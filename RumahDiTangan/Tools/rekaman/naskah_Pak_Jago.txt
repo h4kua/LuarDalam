@@ -1,0 +1,228 @@
+2fbf52c8  (senang) KUKURUYUUUK! Rumahnya yang ciut. Kalian teriak, dia ciut. Teriak lagi, ciut lagi.
+a9be2bd6  (biasa) Dari dulu. Kalian saja yang nggak pernah nanya.
+be36edb0  (biasa) Angkat dia, Dam. Pelan-pelan, isinya adikmu.
+bcd6670b  (biasa) Perkakas Kakek ada di loteng. Naiknya lewat dapur.
+a3c39422  (marah) Berantemnya nanti! Pintu kebun kebuka. LARI, Dam!
+b46da6c9  (marah) Marahnya besar, badannya IKUT besar! LARI!
+55b1c65c  (kaget) Dam. Rumahnya dengar.
+880cffae  (biasa) Itu namanya kecil hati. Rumah ini kalau dengar sesuatu, ditelan mentah-mentah.
+20441ad6  (marah) Jangan mau diseret, Dam!
+1e831485  (biasa) Rumahnya di depanmu, Dam. Dekati saja.
+60b4850d  (biasa) Ikuti panah kuning, Dam. Jalan sampai ke rumahnya.
+50d26c73  (biasa) Miringkan sedikit rumahnya, Dam. Atapnya nanti kebuka.
+fe6d5963  (biasa) Tahan tombol bidik, Dam. Nanti Kirana kelihatan.
+828583ad  (biasa) Lemarinya sudah pas. Ayo nyeberang, Kirana.
+351a4aa0  (biasa) Damar diam dulu. Kirana jalan di atas lemari ke dapur.
+7a31a7f1  (biasa) Apa yang terjadi di dalam kalau rumahnya dimiringkan, Dam?
+11f0cfa2  (biasa) Tahan tombol bidik, Dam. Lihat barang yang paling besar.
+1c9c8c65  (biasa) Lemari itu bisa jadi jembatan, asal berhenti di atas lubang.
+155a24d4  (biasa) Kirana tahan tombol pegangan. Damar miringkan ke arah lubang, lalu tegakkan pelan-pelan.
+9546c197  (biasa) Semua sudah lengkap. Bawa ke kincir, Dam.
+6417d447  (biasa) Berdiri dekat kincir di samping gerbang, lalu tekan tombol pakai.
+bff89ab5  (biasa) Taruh rumahnya di batang pohon, Dam. Di sebelah kanan jalan.
+474afb84  (biasa) Ikuti panah kuning ke batang pohon, lalu tekan tombol pakai.
+7ca1c4f0  (biasa) Kakek suka naruh barang di kursinya, Dam.
+a3a7ccc7  (biasa) Ada ketapel di kursi Kakek. Dekati, lalu tekan tombol pakai.
+ed103787  (biasa) Hhh... ya sudah. Tembak aku saja, Dam. Pelan-pelan ya.
+20d7b955  (biasa) Arahkan pakai tombol bidik ke aku, terus tekan tombol tembak. Aku merem.
+a1aecce4  (biasa) Kirana, tangga itu ke loteng. Coba naik.
+b3b8c6c2  (biasa) Dekati tangga di dapur, Kirana, lalu tekan tombol pakai.
+08225f4a  (biasa) Kaca itu cocok buat jendela bulat, Kirana.
+69070291  (biasa) Bawa kacanya ke jendela bulat, lalu tekan tombol pakai.
+c7bcbfad  (biasa) Petinya sudah turun. Isinya apa, ya?
+745e0ea5  (biasa) Dekati peti di tengah loteng, Kirana, lalu tekan tombol pakai.
+c7f42c0a  (biasa) Gagak itu gampang tergoda benda berkilau.
+9dfc34d6  (biasa) Kirana senterin gagaknya, bawa menjauh. Lalu Damar tembak talinya.
+acdb6880  (biasa) Yang satu nyangkut di atas tebing. Nyeberangnya lewat bunga.
+cf7b41ac  (biasa) Kirana senterin bunganya sampai mekar. Damar lompat di atasnya.
+1fa17f84  (biasa) Yang satu lagi di pulau tengah kolam.
+d731d585  (biasa) Tunggu kayunya sampai ke tepi, lompat ke atasnya, lalu ke pulau.
+ad4f885e  (biasa) Paku kayunya ada di loteng. Kakek suka naruh di tempat tinggi.
+993a833f  (biasa) Ikuti panah kuning, Kirana. Naik lewat peti dan papan.
+796d973a  (biasa) Kalengnya di rak atas. Miringkan rumahnya biar jatuh, Dam.
+b9f356e6  (biasa) Miringkan ke kiri sampai kalengnya jatuh. Kirana tinggal ambil.
+f688f160  (biasa) Gagangnya buat keran di dapur, Kirana.
+e5925837  (biasa) Ikuti panah ke keran, Kirana, lalu tekan tombol pakai.
+c72ee45e  (biasa) Kincirnya butuh air. Di dapur airnya kebanyakan.
+07b15143  (biasa) Damar berdiri dekat kincir, miringkan ke kanan. Kirana naik ke meja dulu.
+9729c002  (biasa) Gerbangnya sudah kebuka. Ayo jalan!
+8d55b71b  (biasa) Jalan lurus lewat gerbang, Dam.
+affbffe0  (biasa) Garam Nenek disimpan di bawah lantai dapur.
+e3613f5b  (biasa) Ikuti panah kuning ke lubang di lantai, Kirana, lalu tekan tombol pakai.
+9f28bf6b  (biasa) Payung Nenek ada di dekatmu, Kirana.
+a7eddebe  (biasa) Dekati payungnya, Kirana, lalu tekan tombol pakai.
+1e2b2633  (biasa) Jamurnya butuh matahari. Mataharinya ikut arah badan Damar.
+b4176f60  (biasa) Damar putar pakai tombol kamera sampai jamurnya terang. Kirana lompat, tahan tombol lompat.
+672e0830  (biasa) Tanganmu harus kosong buat mukul kentongan, Dam.
+3d3a1283  (biasa) Taruh rumahnya di batang pohon, Dam. Ikuti panah, lalu tekan tombol pakai.
+22ba57d6  (biasa) Jamurnya di gudang, Kirana. Turun dulu.
+544edaa4  (biasa) Tangganya sudah jadi. Tinggal naik.
+c2fcee30  (biasa) Kirana lompat dari jamur ke jamur sampai ke sereh, lalu tekan tombol pakai.
+84162a74  (biasa) Lagunya buat berdua. Yang berwarna buat Damar, yang nyala bareng buat Kirana.
+1ad21569  (biasa) Kirana sebutkan urutannya. Damar pukul warnanya, Kirana tekan tombol pakai di bagian tepuk.
+ceb41d03  (biasa) Serehnya sudah dapat. Jemput Kirana, Dam.
+2e40f766  (biasa) Dekati batang pohon, Dam, lalu tekan tombol pakai.
+2744cb11  (biasa) Naik dulu, Kirana. Daunnya jatuh ke dapur.
+a5243eb5  (biasa) Ikuti panah kuning ke tangga tali, Kirana, lalu tekan tombol pakai.
+75ca9060  (biasa) Daunnya bisa masuk lewat cerobong.
+94b53318  (biasa) Damar goyang pohon, lalu berdiri di lingkaran terang. Kirana iris sereh sambil siap tangkap.
+a1f75207  (biasa) Sup itu urusan berdua. Satu ngipas, satu ngaduk.
+df596753  (biasa) Kirana tekan tombol pakai pelan-pelan. Damar putar tombol bidik, ikuti bola putihnya.
+3d3264f3  (biasa) Serehnya masih utuh, Kirana.
+e325319f  (biasa) Dekati talenan di meja dapur, Kirana, lalu tekan tombol pakai berkali-kali.
+ffd3173d  (biasa) Tungkunya di dapur, Kirana.
+c7eebdc5  (biasa) Dekati tungku, Kirana, lalu tekan tombol pakai tiga kali.
+a2dd0536  (biasa) Api besar bikin naik. Jendela terbuka bikin turun.
+ac0a1e0b  (biasa) Kirana kipas api dan tutup jendela. Damar berayun, lempar jeruk ke gagak.
+99e84c3e  (biasa) Ke kebun samping, Dam! Cepat!
+9aca248f  (biasa) Ikuti panah kuning ke pintu kebun, Dam!
+7d9ee47d  (biasa) Ayunan di kebun bikin lampu di dalam ikut goyang.
+6df349cc  (biasa) Damar ayun tinggi, lalu tahan tombol lompat. Kirana lompat ke lampunya.
+26715332  (biasa) Sedikit lagi, Dam. Airnya sudah naik.
+6a3f4887  (biasa) Damar tahan tombol atas terus. Kirana naik ke perahu.
+ecb69b2e  (biasa) Airnya kok nggak naik? Pasti ada yang bocor.
+0881fba7  (biasa) Kirana, tutup lubang di lantai dapur dulu. Ikuti panah kuning.
+b85caf38  (biasa) Kalau Damar gowes, mobil mainan di dalam ikut jalan.
+10c508db  (biasa) Kirana naik ke atap mobil. Damar gowes. Ada palang? Bunyikan bel!
+cf813bee  (biasa) Ayam-ayam itu suka sekali lagu Nenek.
+1044dc9c  (biasa) Kirana injak kayu yang nyala. Damar jalan ke kandang, ayamnya ikut.
+215a3d3d  (biasa) Mainan di kebun nyambung ke kamar Kirana. Coba naiki satu, Dam.
+c6ed1b15  (biasa) Ikuti panah kuning ke mainannya, Dam, lalu tekan tombol pakai.
+dddcccf3  (biasa) Segede apa pun, dia tetap kucing. Pasti geli kalau dikelitikin.
+62f53548  (biasa) Damar lawan guncangannya. Kirana hindari bayangan, lalu tekan tombol pakai pas kakinya nyangkut. Damar elus.
+6a4d6c91  (biasa) Oyen nggak pernah tahan lihat benang.
+40f9c289  (biasa) Lari dari bayangannya dulu. Waktu dia ngintip, Damar gelindingkan benang ke matanya. Kirana tendang.
+e2c69fda  (biasa) Dia cuma mau tidur. Lagu Nenek pasti manjur.
+5f0131f9  (biasa) Kirana main piano kayu terus. Damar jalan pelan ke kardus.
+8fc605f5  (kaget) Eh, Dam! Mau ke mana? Jalannya ke sini!
+01ce12c7  (biasa) Dam, jangan jauh-jauh. Kirana ikut kebawa, lho.
+b07bb693  (marah) DAMAAAR! Balik! Kirana nungguin kamu!
+acc60509  (kaget) Kirana, mau ke mana? Damar nungguin, tuh.
+b1e819fd  (biasa) Kirana, balik dulu. Damar butuh bantuanmu.
+2e8a2607  (marah) KIRANAAA! Jalan-jalannya nanti saja!
+a57be3b9  (senang) Dulu aku paling ganteng sekampung.
+1549125b  (biasa) Tiga. Nyebar. Aku cuma lihat jatuhnya, nggak lihat nyangkutnya.
+e0127213  (biasa) Tuh, pintu ke lembah dia bukain. Dia percaya sama kamu, Dam.
+b80629d3  (biasa) Sendok Nenek hilang tiga. Ya dia itu pelakunya.
+2de0b968  (marah) ADUUUH! Pusing, pusing, PUSING!
+e096a9e3  (biasa) Talinya nyambung ke kakiku. Tapi aku karatan, nggak kuat muter sendiri.
+fba6278b  (kaget) Kenapa kamu lihat aku kayak gitu, Dam?
+11c4a5a9  (biasa) Lembah sama loteng dia tutup lagi. Yang di situ sudah beres.
+09bc6f5f  (biasa) Satu lampion, satu kali akur. Aku hitung dari atap.
+27164057  (biasa) ...
+50aa86ea  (sedih) Aku yang patahin.
+ee41a7fd  (sedih) Ayam kaleng mana bisa ngomong, Dam. Dari tadi yang ngomong itu RUMAHNYA.
+b779d582  (sedih) Kalau pintunya kebuka, kamu balik ke kota. Damar jual aku. Terus aku KOSONG lagi.
+69f2530f  (sedih) Kalian berdua juga nggak pernah bilang.
+f4302dc1  (sedih) Nggak bisa. Yang patah ya patah. Kuncinya tinggal satu, di atas sana.
+09f1442e  (senang) JANJI!
+d507610d  (biasa) Jemurannya ada daster Nenek, Dam. Kelihatan dari mana-mana.
+79e0b820  (biasa) Potnya di sebelah kanan jalan, dekat gerbang. Tekan tombol pakai.
+ac6bdf48  (biasa) Damar cek potnya, Kirana cek ruang tamu. Nenek suka nyatet.
+29efcdf9  (biasa) Lihat rak buku di ujung ruang tamu, Kirana. Tekan tombol pakai.
+54c4b8b7  (biasa) Kirana buka-buka yang bawah. Damar kan tinggi, bisa lihat yang atas.
+a785c352  (biasa) Damar, tahan tombol bidik sebentar. Lihat ATAS rak dapurnya.
+663369ff  (biasa) Katanya lurus doang. Coba aja, Dam.
+11abbf74  (biasa) Jalan lewat gerbang, Dam. Masuk ke kabutnya.
+f0277fbf  (biasa) Nenek suka nempel kertas di dinding, Kirana.
+eaf1bfe5  (biasa) Kertasnya di dinding dapur, dekat lemari. Tekan tombol pakai.
+d6f3665a  (biasa) Daun jeruk purut itu nyambung dua. Coba goyang satu-satu, Dam.
+ca0c35fd  (biasa) Pohonnya di sebelah kanan jalan, dekat gerbang. Tekan tombol pakai.
+853f355d  (biasa) Pohon itu Kakek yang tanam. Empat puluh tahun aku menunjuk ke situ.
+fee14572  (biasa) Jamur di dinding itu suka lagu. Nenek dulu sering nyanyi di situ.
+af8b0f9e  (biasa) Nenek kalau nyanyi selalu sambil tepuk tangan.
+f44cfae0  (senang) Pancinya kan ikut rumahnya.
+b6db1647  (biasa) Persis Kakekmu. Tiga jam dia muter-muter di situ.
+3edc442f  (biasa) Nenek masak sup. Kakek jalan ikut baunya.
+429ae52e  (marah) Uapnya nggak bisa keluar! PEGANGAN, Dam!
+b9780d7d  (biasa) Lewati sembilan. Dia jalan ikut baunya, sama kayak Kakek.
+464f1b37  (kaget) Wanginya belum cukup! Dia muter SEKALI LAGI!
+c9c812f9  (biasa) Muter lagi. Sedikit lagi, ayo!
+bddfbb32  (biasa) Siap-siap turun! Pelan, pelan, PELAN!
+11831807  (biasa) Itu dari mata air Kakek, di bawah halaman. Pintu airnya jatuh nutup waktu rumahnya ciut.
+31f563b8  (biasa) Bukan nggak boleh. Dia malu. Lihat saja sendiri nanti.
+b6f1534c  (senang) Rumahnya yang buka. Dia mau kalian turun BERDUA.
+ca87f9e0  (biasa) Itu sumur tua. Airnya bakal ngangkat kalian sampai halaman.
+24faf9da  (marah) Tapi awas, banyak balok melintang!
+c1308813  (senang) Kepalamu keras, Dam. Turunan Kakek.
+3224ba76  (biasa) Mata airnya di ujung, di balik pintu besi yang jatuh itu.
+b3b85e2a  (biasa) Lorinya peka banget. Kirana bersin saja, dia jalan.
+fab9e1fb  (biasa) Di bawah gelap. Nyalakan lampu dapurnya dulu, Kirana.
+33cebce9  (biasa) Saklarnya di dinding kanan dapur. Dekati, lalu tekan tombol pakai.
+5447eeb4  (biasa) Pintunya sudah kebuka, Dam.
+fc41e5dd  (biasa) Berdiri di depan pintu tanah, lalu tekan tombol pakai.
+027eaa28  (biasa) Dengar ketukannya, Dam. Makin dekat makin keras.
+b9e64c7f  (biasa) Di dekat gerbang kampung. Ikuti panah kuning ke pintu kayu di tanah.
+f73f1307  (biasa) Rakitnya ikut berat kalian berdua. Jalan ke arah yang sama.
+19716046  (biasa) Lihat baloknya. Kalau baloknya di kiri, dua-duanya ke kanan.
+50c73064  (biasa) Naik ke rakit, Dam! Airnya sudah naik.
+4509e65b  (biasa) Rakitnya di antara dua teras. Lompat pakai tombol lompat.
+fd56fe72  (biasa) Kelelawar takut lampu rumah. Jalan bareng-bareng.
+1f38bb51  (biasa) Kirana ke kanan: maju. Di tengah: ngerem. Tekan tombol pakai buat nyalain lampu terang sebentar.
+390622f6  (biasa) Papan itu naik kalau rumahnya maju.
+7a798304  (biasa) Damar berdiri di papan. Kirana jalan ke kanan terus sampai Damar menarik tuasnya pakai tombol pakai.
+f7bbcf4f  (biasa) Akar lembek nggak bisa putus. Harus ditarik kencang dulu.
+75df244b  (biasa) Damar tekan tombol pakai berkali-kali. Kirana ke kiri dulu, lalu lari ke kanan waktu akarnya kencang.
+cf998524  (biasa) Majukan rumahnya sampai ujung, Kirana.
+aa4db43d  (biasa) Kirana jalan ke kanan. Damar lompat ke rakit, lalu ke teras seberang.
+060cb11a  (biasa) Rodanya cuma mau muter kalau rantainya kencang.
+c4d1cef0  (biasa) Kirana jalan ke kiri dan tahan di situ. Damar tekan tombol pakai berkali-kali di depan roda.
+b90af1cc  (senang) NAH.
+da59a51b  (biasa) Itu Mbok Jum. Kupingnya budek, loncengnya nggak bakal kedengaran.
+d544e0b4  (biasa) Dia cuma bangun kalau nyium JAGUNG.
+062b55c7  (biasa) Dia pusing, rumahnya goyang terus. Taruh dulu di batang pohon, Dam.
+07ee7357  (biasa) Tapi Mbok Jum lagi tidur di situ. Dia cuma mau pindah kalau ada jagung.
+ce674b4f  (senang) Itu simpanan burung gereja! Sudah setahun nggak diambil.
+c08c63bb  (marah) Kejauhan! Matanya kan rabun.
+a41f6ae9  (kaget) Mbok Jum PINDAH?! Sepuluh tahun aku nggak pernah lihat dia jalan sejauh itu!
+99795133  (biasa) Ada tangga tali di dapur, Kirana. Naik saja.
+33c48299  (biasa) Dekati tangga tali itu, lalu tekan tombol pakai.
+500f8a09  (biasa) Pintunya sudah kebuka, Kirana.
+4df757f1  (biasa) Jalan ke pintu di kanan atas, lalu tekan tombol pakai.
+5dea88ec  (biasa) Kirana dorong jagungnya keluar, Damar jalan pelan di depan Mbok Jum.
+ed710ab6  (biasa) Kirana: berdiri di depan pintu kucing, tekan tombol pakai berkali-kali. Damar: jangan jauh-jauh dari ayamnya.
+1f42873b  (biasa) Kasurnya mantul, Dam. Kalau kamu mantul, Kirana ikut terlempar tinggi.
+c9479f4f  (biasa) Damar: peti, meja, papan setrika, laci, kasur. Kirana lompat waktu Damar di udara.
+80fafdab  (biasa) Keranjang jemurannya jalan kalau rumahnya miring.
+7d107961  (biasa) Damar miringkan ke kiri, Kirana tarik talinya pakai tombol pakai. Kalau sudah mentok, tegakkan, lalu lompat.
+44face3b  (biasa) Kalau ketinggian, minta Damar ikut lompat.
+9ff17124  (biasa) Damar tekan tombol lompat, Kirana tekan tombol lompat. Hampir bareng juga boleh.
+c2a9952f  (senang) Ayam penunjuk angin! Kakekmu yang bikin, dari kaleng kerupuk.
+61ce90fd  (biasa) Biasanya aku ngobrol sama Nenek, tiap pagi. Sejak dia nggak ada, nggak ada yang nyapa.
+13935091  (biasa) Kakekmu janji ke Nenek: rumah ini bakal selalu segede hati yang tinggal di dalamnya.
+34ab12d9  (marah) Di rumah ini omongan itu BENERAN, Dam! Kalian teriak, hatinya sempit. Ya rumahnya ikut.
+fe1db9d8  (biasa) ...Aku kan nempel di atapnya. Ikut ciut juga.
+e93cc4ca  (biasa) Dulu bisa. Kakek sama Nenek pernah ribut, rumahnya tinggal segede kandang ayam.
+d0103bd3  (biasa) GARAM.
+116750b2  (biasa) Makanya kuncinya digantung jauh. Sampai atas sudah lupa ributnya. Subuh, rumahnya gede lagi.
+8e750e89  (biasa) Pembelinya enak. Tinggal masukin KANTONG.
+589d245f  (sedih) Ya kamu ikut kebawa. Aku juga.
+b8659d58  (biasa) Kakiku dipaku ke atap. Jauh dari rumah sebentar saja, aku lemas.
+077828b3  (biasa) Sekali. Ada ayam betina di atap Bu Minah. Ternyata ANTENA.
+12637f45  (biasa) Tiap tahun aku latihan jadi pembawa acara. Tiap tahun diketawain. Katanya cuma ayam KALENG.
+a281982b  (sedih) ...Sudah lama nggak ada yang janji sama aku.
+a68eef85  (biasa) Tahu. Tiap malam aku dengar batuknya, dari semua dinding.
+a524014a  (kaget) Eh... maksudku dari atap. Kedengaran.
+e545c150  (biasa) Itu bukan punyaku buat diceritain, Kirana.
+df1421e1  (biasa) Badanmu nggak kenapa-kenapa. Hatimu yang ciut.
+88072fa0  (biasa) Kancing itu Nenek yang jahit. Jahitan Nenek nggak gampang lepas.
+f74887a2  (biasa) Belum sampai ke yang punya. Rumahnya belum rela.
+5c4549c4  (biasa) Anginnya memang usil di sini.
+484dfe32  (biasa) Itu rak titipan. Isinya barang yang DIPINJAM.
+7730745c  (biasa) Yang masak malah senang, lho. Lihat, tuh.
+14ce801c  (biasa) Kamu nggak pernah nanya, mereka nggak pernah bilang. Sama saja kalian.
+d7048e03  (biasa) Nah. Itu namanya PAMIT.
+8e3f1042  (biasa) Barangnya di rak kecil dekat jendela ruang tamu, Kirana.
+709f52d9  (biasa) Dekati rak TITIPAN di dinding kiri, lalu tekan tombol pakai.
+0f0035fb  (biasa) Layangan butuh angin. Di sawah anginnya paling kencang.
+6c16db88  (biasa) Damar jalan ke sawah di kiri. Kirana bawa layangannya ke jendela dapur, lalu tekan tombol pakai.
+2ec0c50a  (biasa) Benang yang kencang bisa ngangkat orang, Dam.
+c7a466a4  (biasa) Kirana jaga layangannya di tengah angin. Begitu Damar lompat, tekan tombol pakai!
+5cebe631  (biasa) Papannya sudah keluar. Taruh barangnya di situ, Kirana.
+1926f198  (biasa) Berdiri di depan jendela dapur sebelah kanan, lalu tekan tombol pakai.
+4aded12b  (biasa) Di jendela dapur ada papan jemuran. Bisa dijulurkan ke luar.
+95a24913  (biasa) Bawa barangnya ke jendela di dinding kanan, lalu tekan tombol pakai.
+fcd17cdc  (biasa) Rantang itu tinggi. Kalau kemiringan, dia oleng.
+6dc10b5c  (biasa) Damar miringkan ke kanan pelan-pelan di depan bangku. Kirana tahan tombol pegangan, lepas waktu hijau.
+0dc05170  (biasa) Kentongan itu bulat. Miring sedikit saja sudah lari.
+f056c282  (biasa) Damar berdiri di depan tikar. Miring sedikit ke kanan, tunggu hijau, baru Kirana lepas tombol pegangan.

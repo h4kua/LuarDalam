@@ -1,0 +1,29 @@
+{
+  "potongan": [
+    {"lama": 3.636, "dari": [["bos", 46.05]], "suara": [["suara/bos", 46.05, 1.0]],
+     "teks": [{"di": 0, "sampai": 3.5, "teks": ["Adikku ada di", "*dalam* rumah itu."], "besar": 84}]},
+    {"lama": 2.609, "susun": "tumpuk", "dari": [["adegan", 39.8], ["adegan", 37.6]], "fokus": [0.62, 0.35], "suara": [["suara/adegan", 39.8, 1.0]],
+     "teks": [{"di": 0.05, "sampai": 2.55, "teks": ["Kami *berantem,*"]}]},
+    {"lama": 2.609, "cepat": 1.45, "dari": [["selesai", 0.5]], "suara": [["suara/selesai", 62.4, 1.0]],
+     "teks": [{"di": 0.05, "sampai": 2.55, "teks": ["terus rumahnya *menciut.*"], "besar": 68}]},
+    {"lama": 2.609, "dari": [["tangga", 23.75]], "nama": true, "bunyi": [["lompat_damar1", 0.1, 0.7], ["lompat_kirana1", 0.4, 0.7], ["vo_6b138018", 0.45, 1.0]],
+     "teks": [{"di": 0.05, "sampai": 2.55, "teks": ["Aku lompat di luar,", "dia *mental* di dalam."], "besar": 68}]},
+    {"lama": 2.609, "dari": [["kincir", 56.55]], "suara": [["suara/kincir", 56.55, 1.0, 2.2]],
+     "teks": [{"di": 0.05, "sampai": 2.55, "teks": ["Dia nyorotin lampu,", "aku yang *loncat.*"], "besar": 68}]},
+    {"lama": 2.609, "dari": [["balon", 3.9]], "suara": [["suara/balon", 3.9, 1.0]],
+     "teks": [{"di": 0.05, "sampai": 2.55, "teks": ["Selimut di cerobong?", "Jadi *balon.*"], "besar": 68}]},
+    {"lama": 1.305, "dari": [["sumber", 12.2]], "suara": [["suara/sumber", 9.3, 1.0]]},
+    {"lama": 3.636, "dari": [["bos", 0.95]], "suara": [["suara/bos", 0.95, 1.0]],
+     "teks": [{"di": 0.05, "sampai": 3.5, "teks": ["\"Ada kaki kucing di jendela!", "*Segede* *bus!\"*"], "besar": 54}]},
+    {"lama": 3.636, "susun": "kartu", "dari": [["bos", 8.3]], "suara": [["suara/bos", 8.3, 1.1]]}
+  ],
+  "kartu": [
+    {"di": 0.25, "y": 860, "teks": ["Game co-op buat 2 orang"], "besar": 58, "putar": -1},
+    {"di": 0.9, "y": 1120, "teks": ["Kamu pilih di *luar*", "atau di *dalam?*"], "besar": 80, "putar": 1.5}
+  ],
+  "musik": [
+    {"lagu": "lagu_oyen", "dari": 0, "mulai": 0, "selesai": 3.636, "keras": 0.6},
+    {"lagu": "lagu_lembah", "dari": 0, "mulai": 3.636, "selesai": 17.986, "keras": 0.75},
+    {"lagu": "lagu_oyen", "dari": 14.545, "mulai": 17.986, "selesai": 25.258, "keras": 0.6, "redup": 0.9}
+  ]
+}

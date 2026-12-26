@@ -1,0 +1,33 @@
+# Hasil bangunan Unreal
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.slnx
+Paket/
+
+# Milik Epic, tidak boleh disebar di repo umum. Disalin dari folder Unreal oleh siapkan.ps1
+RumahDiTangan/Content/Characters/
+
+# Alat pembuat suara, 11 GB. Cara memasangnya ada di docs/cara-bangun-dan-uji.md
+alat-suara/
+
+# Hasil skrip di Tools, bisa dibuat ulang. Versi jadinya sudah ada di Content
+RumahDiTangan/Tools/model/
+RumahDiTangan/Tools/tekstur/
+RumahDiTangan/Tools/suara/
+RumahDiTangan/Tools/mcp/potret/
+RumahDiTangan/Tools/mcp/daftar.txt
+RumahDiTangan/Tools/autosdk/
+RumahDiTangan/Tools/rekaman/contoh_*.wav
+
+__pycache__/
+*.pyc
+*.blend1
+*.log
+.claude/settings.local.json
+
+# Video promosi (besar, bisa dibuat ulang)
+/Promosi/*.mp4

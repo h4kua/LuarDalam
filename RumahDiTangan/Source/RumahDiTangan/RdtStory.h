@@ -1,0 +1,346 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "HouseStateSubsystem.h"
+#include "RdtLessons.h"
+#include "RdtWater.h"
+#include "UObject/StrongObjectPtr.h"
+
+class ARdtGameMode;
+class ARdtCharacter;
+class AWaterGate;
+class UAudioComponent;
+class UMaterialInstanceDynamic;
+class FRdtAmbience;
+
+/** Suasana hati pembicara. Urutannya sama dengan urutan potret di Tools/potret.py. */
+enum class ERdtMood : uint8
+{
+	Calm,
+	Angry,
+	Surprised,
+	Happy,
+	/** Ditulis "~" di naskah. Potretnya di baris keempat lembarnya. */
+	Sad
+};
+
+struct FRdtLine
+{
+	bool bDamar = true;
+	/** Suara Nenek yang bercerita. Ditulis di pita bawah adegan, tanpa potret. */
+	bool bNenek = false;
+	/** Pak Jago, ayam besi penunjuk arah di atap. */
+	bool bJago = false;
+	ERdtMood Mood = ERdtMood::Calm;
+	FString Text;
+	/** Kalimat asli di naskah, penunjuk rekaman pengisi suaranya. */
+	FString Raw;
+	/** Huruf pembicaranya: D, K, J, N, C catatan Nenek, H papan Kakek, M Bu Minah, U Ucup, R Pak Darto. */
+	TCHAR Who = TEXT('K');
+	bool IsKirana() const { return Who == TEXT('K'); }
+};
+
+/** Sutradara: urutan cerita, dialog, dan suara. Aturan mainnya sendiri tetap di aktor masing-masing. */
+class FRdtStory
+{
+public:
+	FRdtStory(ARdtGameMode& InGame, EStoryBeat InStart);
+
+	void Tick(float DeltaTime);
+
+	/** Huruf pertama menandai pembicaranya: lihat FRdtLine::Who. Huruf kedua suasana hatinya: spasi biasa, ! marah, ? kaget, + senang. */
+	void Say(const TArray<const TCHAR*>& Texts);
+	/** Membuang semua ucapan yang tersisa. */
+	void Hush();
+
+	/** Menyelesaikan kalimat yang sedang diucapkan, atau pindah ke kalimat berikutnya. */
+	/** bPlayer = pemain yang menekan tombolnya. Yang lewat sendiri tidak berbunyi, supaya tidak menabrak kalimat berikutnya. */
+	void SkipLine(bool bPlayer = true);
+
+	/** Kalimat yang sedang tampil. Kosong kalau tidak ada yang bicara. */
+	const FRdtLine* GetLine() const { return Lines.Num() > 0 ? &Lines[0] : nullptr; }
+	FString GetSpoken() const { return Lines.Num() > 0 ? Lines[0].Text.Left(FMath::FloorToInt32(Letters)) : FString(); }
+
+	/** Banyaknya huruf yang sudah terucap, termasuk pecahannya, untuk gerak huruf di layar. */
+	double GetLetters() const { return Letters; }
+
+	/** Naik satu setiap kali kalimat baru mulai. */
+	int32 GetLineNumber() const { return LineNumber; }
+
+	/** Petunjuk singkat untuk satu pemain. */
+	FString GetObjective(bool bDamar) const;
+
+	/** Tempat tujuan berikutnya di dunia, ditunjuk Pak Jago dan penanda di layar. Kosong kalau tugasnya tidak punya tempat. Di RdtStoryGuide.cpp. */
+	TOptional<FVector> GetGoal(bool bDamar) const;
+	/** Tujuan yang boleh ditunjuk di layar. Selama barangnya masih harus dicari, panahnya menunggu sampai pemainnya buntu. Di RdtStorySearch.cpp. */
+	TOptional<FVector> GetShownGoal(bool bDamar) const;
+	/** Memeriksa tempat di dekatnya. Kosong kalau tidak ada yang bisa diperiksa. */
+	TOptional<FVector> Rummage(bool bDamar);
+	TPair<FString, FString> GetNookPrompt(bool bDamar) const;
+	/** Tempat berikutnya yang diperiksa pemain otomatis, di dalam memakai cm rumah. */
+	TOptional<FVector> GetNookSpot(bool bDamar) const;
+
+	/** Daftar Nenek: benang merah bab ini. Yang sudah beres dicentang. */
+	static const TArray<const TCHAR*>& GetList();
+	int32 GetListDone() const;
+	/** Detik sejak daftarnya muncul di layar karena ada yang baru dicentang. */
+	double GetListAge() const { return ListAge; }
+	/** Kejadian sekali jalan yang sudah lewat. Dipakai pemain otomatis. */
+	/** Kartu tutorial kedua pemain. */
+	FRdtLessons Lessons;
+	/** Damar menekan tombol pakai di samping rumahnya, di awal cerita. */
+	bool LiftHouse();
+	bool Knows(const TCHAR* Event) const { return Done.Contains(Event); }
+	static constexpr double ListLong = 4.6;
+
+	/** Meminta petunjuk Pak Jago. Pertanyaan kedua untuk tugas yang sama dijawab lebih jelas. */
+	void AskJago();
+	/** Benar selama Pak Jago sedang mengucapkan sesuatu. */
+	bool IsJagoTalking() const { return Lines.Num() > 0 && Lines[0].bJago && IsSpeaking(); }
+	/** Suaranya masih terdengar, atau tulisannya masih berjalan kalau kalimatnya tidak bersuara. */
+	bool IsSpeaking() const { return Lines.Num() > 0 && (VoiceLong > 0.0 ? LineHold < VoiceLong : Letters < Lines[0].Text.Len()); }
+	/** Mulutnya terbuka tepat saat suaranya berbunyi. Kosong kalau kalimat ini tidak punya suara. */
+	TOptional<bool> GetLips() const;
+
+	/** Sedang ada adegan yang tidak boleh disela, misalnya Kirana mengecil. */
+	bool IsStaging() const { return bStaging; }
+
+	/** Detik sejak bagian cerita ini mulai. */
+	double GetBeatTime() const { return BeatTime; }
+
+	/** Detik sejak kartu tujuan bab ini muncul. Kurang dari nol berarti belum waktunya. */
+	double GetGoalAge() const { return GoalAge; }
+	static constexpr double GoalLong = 5.5;
+
+	/** Layarnya sedang dipakai satu hal penting: nama tokoh, tujuan bab, atau obrolan pembuka. Petunjuk lain menunggu giliran. */
+	bool IsQuiet() const;
+	/** Lama nama tokoh tampil di awal bermain. */
+	static constexpr double NameLong = 3.8;
+	double GetPlayTime() const { return PlayTime; }
+
+	/** Ukuran rumah pada detik tertentu saat menyusut. */
+	static double ShrinkSize(double Time);
+	static constexpr double ShrinkStart = 2.2;
+	static constexpr double ShrinkEnd = 5.8;
+
+private:
+	ARdtGameMode& Game;
+	UHouseStateSubsystem& House;
+	TWeakObjectPtr<AWaterGate> Gate;
+	EStoryBeat Start = EStoryBeat::Bertengkar;
+	bool bReady = false;
+
+	double BeatTime = 0.0;
+	double GoalAge = -1.0;
+	/** Detik bermain di luar adegan. */
+	double PlayTime = 0.0;
+	TArray<FRdtLine> Lines;
+	double Letters = 0.0;
+	double LineHold = 0.0;
+	/** Tarikan napas: di koma, di akhir kalimat, dan sebelum orang lain menjawab. */
+	double Breath = 0.0;
+	int32 Blips = 0;
+	int32 LineNumber = 0;
+
+	/** Hal yang sudah pernah dikatakan atau dibunyikan. */
+	TSet<FName> Done;
+	int32 LastCrash = 0;
+	int32 LastFall = 0;
+	int32 LastLost = 0;
+	int32 WashCount = 0;
+	double WetTime = 0.0;
+	double MissTime = 0.0;
+	double LastHouseSize = 1.0;
+	EHandlePhase LastHandle = EHandlePhase::Shelf;
+
+	/** Rekaman kalimat yang sedang diucapkan, dan panjangnya. Tanpa rekaman, tokohnya bergumam mengikuti huruf hidup. */
+	TWeakObjectPtr<UAudioComponent> Voice;
+	double VoiceLong = 0.0, BlipWait = 0.0;
+	const char* Lips = nullptr;
+	bool bVoiced = false;
+	/** Pemilik suaranya, supaya terdengar dari sisi layarnya. Pak Jago dan Nenek di tengah. */
+	const UObject* Mouth(const FRdtLine& Line) const;
+	void Mumble(const FRdtLine& Line, int32 At);
+	TWeakObjectPtr<UAudioComponent> Song, TapSound, PourSound, SlideSound, WheelSound, BoilSound, FlySound;
+	/** Suara latar tiap tempat dan musik tiap bagian. */
+	TSharedPtr<FRdtAmbience> Ambience;
+	/** Lampion di jalan bukit yang seharusnya sudah menyala pada bagian cerita ini. */
+	void LightHill();
+	/** Dalam adegan: menyalakan lampion satu demi satu. */
+	void LightLanterns(double Time, int32 From, double Delay, double Gap);
+	double ShiverFrom = -1.0;
+
+	/** Bunyi kecil: derit saat dimiringkan, kertas dialog, dan tugas baru. */
+	void TickNoises(float DeltaTime);
+	FVector2D LastTilt = FVector2D::ZeroVector;
+	double CreakWait = 0.0;
+	double TaskWait = 0.0;
+	uint32 LastTask = 0;
+
+	/** Petunjuk Pak Jago: petunjuk halus lalu yang jelas untuk tugas sekarang. */
+	TPair<const TCHAR*, const TCHAR*> GetHint() const;
+	void TickGuide(float DeltaTime);
+	/** Barang yang mengundang komentar, di RdtStoryLook.cpp. */
+	void TickLook(float DeltaTime);
+	TSet<int32> Seen;
+	int32 LookAt = INDEX_NONE;
+	double LookTime = 0.0, LookWait = 6.0;
+	/** Yang sedang memandangi barangnya, dan sisa detiknya. */
+	TWeakObjectPtr<ARdtCharacter> Looker;
+	double LookLeft = 0.0;
+	static constexpr double LookLong = 0.8, LookGap = 12.0;
+	/** Obrolan dengan Pak Jago di sela permainan, di RdtStoryTalk.cpp. */
+	void TickTalk(float DeltaTime);
+	void SkipTalks(EStoryBeat Beat);
+	TSet<int32> Talked, TalkCut;
+	int32 TalkNow = INDEX_NONE, TalkLine = 0;
+	double TalkQuiet = 0.0, TalkWait = 0.0;
+	/** Hening sebelum obrolan dimulai, dan jarak antarobrolan. */
+	static constexpr double TalkPause = 2.8, TalkGap = 48.0;
+	int32 CountDone() const;
+	/** Detik tanpa tugas baru, dan berapa petunjuk yang sudah diberikan untuk tugas ini. */
+	double StillTime = 0.0;
+	int32 HintStep = 0;
+	/** Pemain yang menjauh dari tujuannya dipanggil balik. */
+	struct FStray
+	{
+		FVector Goal = FVector::ZeroVector;
+		double Best = 0.0, Time = 0.0;
+	};
+	FStray Strays[2];
+	double CallWait = 0.0;
+	int32 Calls = 0;
+
+	/** Pencarian barang, di RdtStorySearch.cpp. */
+	int32 FindNook(bool bDamar) const;
+	bool IsHunting(int32 Hunt, bool bDamar) const;
+	bool IsSearching(bool bDamar) const;
+	TOptional<FVector> GetHuntGoal(bool bDamar) const;
+	/** Tujuannya tempat baru yang sudah boleh didatangi, bukan teka-teki. */
+	bool IsTravel(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetHuntHint() const;
+	void TickSearch(float DeltaTime);
+	/** Pot yang sedang diungkit Damar, dan letaknya semula. */
+	void TipPot(const FVector& Spot);
+	void LeanPot(double Angle);
+	TSet<int32> Checked;
+	TWeakObjectPtr<class AStaticMeshActor> Tipped;
+	FTransform TipRest;
+	double TipAge = 0.0, TinLook = 0.0;
+	double ListAge = -1.0;
+
+	bool Prepare();
+	void Enter(EStoryBeat Beat);
+	void Interrupt(const TArray<const TCHAR*>& Texts);
+	void StartLine();
+	bool Once(const TCHAR* Name);
+	void Speak(float DeltaTime);
+	void TickBeat(float DeltaTime);
+	void TickKitchen(float DeltaTime);
+	void TickWash(float DeltaTime);
+	/** Kebun dan ruang raksasa: mengecil, mencari empat kancing hati, lalu Oyen. */
+	void TickTiny(float DeltaTime);
+	void TickHints(float DeltaTime);
+	void TickFinds();
+	void TickBoss();
+	void Collect(EMemory Which);
+	/** Bagian Kincir, di RdtStoryMend.cpp. */
+	/** Bagian Tangga Ambruk, di RdtStoryStairs.cpp. */
+	void EnterStairs();
+	void TickStairs(float DeltaTime);
+	FString GetStairsObjective(bool bDamar) const;
+	TOptional<FVector> GetStairsGoal(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetStairsHint() const;
+	double StairsWait = 0.0, LastWait = 0.0;
+	/** Bagian Mata Air Kakek, di RdtStorySpring.cpp. */
+	void EnterSpring();
+	void TickSpring(float DeltaTime);
+	void HearSpring(ESpringEvent Event);
+	FString GetSpringObjective(bool bDamar) const;
+	TOptional<FVector> GetSpringGoal(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetSpringHint() const;
+	/** Cahaya halaman padam selama mereka di bawah tanah. */
+	void SetCave(bool bIn);
+	void PlayCave();
+	void PlayWell();
+	void PlayRaft();
+	double CaveWait = 0.0;
+	/** Bagian Titipan Tetangga, di RdtStoryTitip.cpp. */
+	void EnterTitip();
+	void TickTitip(float DeltaTime);
+	void HearTitip(ETitipEvent Event);
+	/** Pertama kali Damar datang membawa rumah sekecil itu ke depan mereka. */
+	void PlayNeighbor();
+	void PlayGuard();
+	/** Wajah seorang warga mendekat sampai memenuhi jendela ruang tamu. Poke: kalimat yang disertai colekan. */
+	struct FRdtShot PeekShot(TCHAR Who, const TArray<const TCHAR*>& Texts, const TCHAR* Poke);
+	/** Obrolan yang dimulai pemain dengan warga di dekatnya. Kosong kalau tidak ada yang bisa diajak bicara. */
+	const TArray<const TCHAR*>* FindChat(bool bDamar, int32& Index) const;
+	TSet<int32> Chatted;
+	FString GetTitipObjective(bool bDamar) const;
+	TOptional<FVector> GetTitipGoal(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetTitipHint() const;
+	void PlayRack();
+	void PlayLetter();
+	void PlayRoster();
+	void PlayPromise();
+	void PlayFarewell();
+	/** Berapa lama Damar menatap lumpur yang tidak bisa ia lompati. */
+	double TitipWait = 0.0;
+	void EnterMend();
+	void TickMend(float DeltaTime);
+	FString GetMendObjective(bool bDamar) const;
+	/** Bagian Sup dan Balon, di RdtStorySoup.cpp. */
+	void EnterSoup();
+	void TickSoup(float DeltaTime);
+	FString GetSoupObjective(bool bDamar) const;
+	void EnterBalloon();
+	void TickBalloon(float DeltaTime);
+	FString GetBalloonObjective(bool bDamar) const;
+	/** Tebal kabut, 0 sampai 1. Di dalam rumah hanya jendelanya yang memutih. */
+	void SetMist(double Amount);
+	double MistNow = -1.0;
+	/** Langit yang menggelap selama Oyen mengamuk: 0 sore biasa, 1 paling gelap. */
+	double StormNow = 0.0;
+	void SetStorm(double Amount);
+	TStrongObjectPtr<UMaterialInstanceDynamic> MistShade;
+	double LandedTime = 0.0;
+	int32 LastRiver = 0;
+	double InstalledTime = 0.0;
+	/** Adegan-adegan, di RdtStoryScenes.cpp. */
+	void PlayOpening();
+	void PlayTree();
+	/** Perkenalan Pak Jago dan aturan rumahnya. */
+	void PlayJago();
+	/** Perkenalan Mbok Jum: satu-satunya ayam yang tidak ikut lari. Lalu jagung yang dijanjikan Kirana. */
+	void PlayOldHen();
+	void PlayCorn();
+	/** Loteng Kakek, lembah, dan cahaya pertama dari jendela bulat. */
+	void PlayAttic();
+	void PlayValley();
+	void PlayLens();
+	void PlayGate();
+	void PlayAroma();
+	void PlayCatName();
+	/** Pengakuan Pak Jago, lalu perjalanan ke bukit. */
+	void PlayEnding();
+	/** Mengganti ukuran Kirana dan memindahkannya ke ruangan yang sesuai. */
+	void Resize(bool bTiny);
+	/** Mengatur keadaan rumah seolah bagian sebelumnya sudah dimainkan. */
+	void SkipTo(EStoryBeat Beat);
+	FString GetTinyObjective(bool bDamar) const;
+	FString GetBossObjective(bool bDamar) const;
+
+	/** Kerasnya musik selama adegan. */
+	float SceneSong = 0.0f;
+	bool bStaging = false;
+	double StageTime = 0.0;
+	double BlockedTime = 0.0;
+	int32 LastBuckets = 0;
+	double LastSwing = 0.0;
+	bool bHeardBell = false;
+	int32 LastInside = 0;
+	double PedalNoise = 0.0;
+	void TickReactions();
+	void TickLoops(float DeltaTime);
+};
