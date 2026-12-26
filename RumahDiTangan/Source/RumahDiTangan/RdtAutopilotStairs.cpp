@@ -20,7 +20,8 @@ void FRdtAutopilot::Leap(const AKiranaCharacter& Person, const FVector& Feet, co
 		WalkTo(Person, Feet, To);
 		return;
 	}
-	const bool bThere = FVector2D::Distance(FVector2D(Feet), From) < 24.0;
+	// Harus lebih longgar dari batas sampai di WalkTo (25). Kalau tidak, ada celah tempat ia berhenti berjalan tetapi tidak pernah siap.
+	const bool bThere = FVector2D::Distance(FVector2D(Feet), From) < 26.0;
 	bWantsLift = bThere && Need > FStairSim::Plain;
 	if (bThere && Sim.GetLift() >= Need)
 	{

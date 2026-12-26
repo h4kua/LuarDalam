@@ -137,18 +137,18 @@ bool FRdtTitipKiteTest::RunTest(const FString&)
 	Pilot(Sim, Now, 0.1, true);
 	TestFalse(TEXT("terlambat menyentak tidak mengangkat siapa-siapa"), Sim.Events.Contains(ETitipEvent::Boosts));
 
-	FTitipSim Left = Loaded(FTitipSim::Layangan);
+	FTitipSim Alone = Loaded(FTitipSim::Layangan);
 	Now = FTitipInput();
-	Pilot(Left, Now, 30.0, false);
-	TestTrue(TEXT("dibiarkan, layangannya akhirnya menukik"), Left.Events.Contains(ETitipEvent::Stalls));
+	Pilot(Alone, Now, 30.0, false);
+	TestTrue(TEXT("dibiarkan, layangannya akhirnya menukik"), Alone.Events.Contains(ETitipEvent::Stalls));
 	Now.Along = 1.0;
-	Pilot(Left, Now, 0.1, false);
+	Pilot(Alone, Now, 0.1, false);
 	Now.Along = 0.2;
-	Pilot(Left, Now, 0.1, false);
-	TestTrue(TEXT("layangannya hanya bisa membesar"), Left.Grow == 1.0);
-	Left.GiveKite();
-	Left.Next();
-	TestTrue(TEXT("sesudah layangan, semuanya pulang"), Left.bDone);
+	Pilot(Alone, Now, 0.1, false);
+	TestTrue(TEXT("layangannya hanya bisa membesar"), Alone.Grow == 1.0);
+	Alone.GiveKite();
+	Alone.Next();
+	TestTrue(TEXT("sesudah layangan, semuanya pulang"), Alone.bDone);
 	return true;
 }
 

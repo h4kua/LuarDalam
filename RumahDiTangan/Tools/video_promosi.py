@@ -1,4 +1,5 @@
-"""Menyusun video promosi tegak 1080x1920 dari rekaman rekam.sh: layar Damar di atas, layar Kirana di bawah.
+"""Menyusun video promosi dari rekaman rekam.sh, dalam dua bentuk: tegak 1080x1920 (layar Damar di atas, Kirana di bawah)
+dan lebar 1920x1080 (bersebelahan seperti di gamenya). Bentuk lebar dipilih dengan BENTUK=lebar.
 
 Jalankan: python video_promosi.py <folder rekaman> <hasil.mp4>            (seluruh video)
           python video_promosi.py <folder rekaman> <contoh.jpg> 0 2.5 9   (hanya gambar di detik itu, untuk diperiksa)
@@ -15,7 +16,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILM, OUT, PEEK = sys.argv[1], sys.argv[2], [float(x) for x in sys.argv[3:]]
-FPS, W, H, HALF, RATE = 30, 1080, 1920, 960, 48000
+FPS, RATE = 30, 48000
+WIDE = os.environ.get("BENTUK") == "lebar"
+W, H = (1920, 1080) if WIDE else (1080, 1920)
+# Kotak layar Damar lalu Kirana: x, y, lebar, tinggi.
+PANELS = ((0, 0, 960, 1080), (960, 0, 960, 1080)) if WIDE else ((0, 0, 1080, 960), (0, 960, 1080, 960))
+# Tempat tulisan, papan nama, dan judul di akhir.
+TEXT_Y, TAG_AT, TITLE_Y = (900, ((50, 80), (1010, 80)), 330) if WIDE else (960, ((60, 190), (60, 1190)), 640)
 CREAM, DARK, RED, BLUE, GOLD = (240, 227, 200), (56, 30, 24), (196, 68, 44), (38, 84, 140), (196, 112, 20)
 
 PLAN = json.load(open(os.path.join(HERE, "video_promosi.json"), encoding="utf-8"))
@@ -71,6 +78,8 @@ def paste(frame, im, center, scale):
 SEAM = Image.new("RGBA", (W, 22), DARK + (255,))
 for x in range(0, W, 36):
     ImageDraw.Draw(SEAM).line((x + 6, 11, x + 26, 11), fill=CREAM + (255,), width=4)
+if WIDE:
+    SEAM = SEAM.rotate(90, expand=True).crop((0, 0, 22, H))
 
 
 class Clip:
@@ -114,9 +123,9 @@ TAGS = {"damar": patch(["Damar, di luar"], 44, BLUE, CREAM, 0, (26, 14)), "kiran
 def draw(t0, s, first, last, sink):
     """Menggambar satu potongan. first..last adalah nomor gambar di seluruh video."""
     a = int(round(t0 * FPS))
-    texts = [(x["di"], x["sampai"], patch(x["teks"], x.get("besar", 72), turn=x.get("putar", -1.5)), x.get("y", HALF), x.get("x", W / 2)) for x in s.get("teks", [])]
+    texts = [(x["di"], x["sampai"], patch(x["teks"], x.get("besar", 72), turn=x.get("putar", -1.5)), x.get("y_lebar", TEXT_Y) if WIDE else x.get("y", TEXT_Y), x.get("x", W / 2)) for x in s.get("teks", [])]
     count, speed = int(round((t0 + s["lama"]) * FPS)) - a, s.get("cepat", 1)
-    clips = [Clip(name, at, count, speed) for name, at in s["dari"]] if s.get("dari") else []
+    clips = [Clip(name, at, count, *(own or [speed])) for name, at, *own in s["dari"]] if s.get("dari") else []
     for i in range(count):
         images = [c.next() for c in clips]
         age, n = i / FPS, a + i
@@ -125,29 +134,25 @@ def draw(t0, s, first, last, sink):
         frame = Image.new("RGB", (W, H), DARK)
         punch = 1 + s.get("dekat", 0.05) * age / s["lama"] + 0.07 * math.exp(-age * 9)
         kind = s.get("susun", "dua")
-        if kind == "dua":
+        if kind in ("dua", "kartu", "tumpuk"):
             half = images[0].width // 2
-            for k in range(2):
-                view = images[0].crop((k * half, 0, (k + 1) * half, images[0].height))
-                frame.paste(fit(view, W, HALF, 0.5, punch, s.get("up", 0.5)), (0, k * HALF))
-        elif kind == "tumpuk":
-            for k in range(2):
-                frame.paste(fit(images[k], W, HALF, s["fokus"][k], punch), (0, k * HALF))
-        elif kind == "penuh":
-            frame.paste(fit(images[0], W, H, s["fokus"][0], punch), (0, 0))
-        elif kind == "kartu":
-            half = images[0].width // 2
-            for k in range(2):
-                view = images[0].crop((k * half, 0, (k + 1) * half, images[0].height))
-                frame.paste(fit(view, W, HALF, 0.5, punch), (0, k * HALF))
-            frame = Image.blend(frame, Image.new("RGB", (W, H), DARK), 0.62 * min(1, age / 0.25))
+            for k, (x, y, w, h) in enumerate(PANELS):
+                view = images[k] if kind == "tumpuk" else images[0].crop((k * half, 0, (k + 1) * half, images[0].height))
+                frame.paste(fit(view, w, h, s["fokus"][k] if kind == "tumpuk" else 0.5, punch, s.get("up", 0.5)), (x, y))
+            if kind == "kartu":
+                frame = Image.blend(frame, Image.new("RGB", (W, H), DARK), 0.62 * min(1, age / 0.25))
+            else:
+                frame.paste(SEAM, (PANELS[1][0] - 11, 0) if WIDE else (0, PANELS[1][1] - 11), SEAM)
+        else:
+            frame.paste(fit(images[0], W, H, s["fokus"][0], punch, s.get("up", 0.5)), (0, 0))
+            if s.get("redup"):
+                frame = Image.blend(frame, Image.new("RGB", (W, H), DARK), s["redup"] * min(1, age / 0.25))
+        if s.get("judul"):
             card(frame, age)
-        if kind in ("dua", "tumpuk"):
-            frame.paste(SEAM, (0, HALF - 11), SEAM)
         if s.get("nama"):
             show = pop(age - 0.1, s["lama"] - age)
-            paste(frame, TAGS["damar"], (60 + TAGS["damar"].width / 2, 190), show)
-            paste(frame, TAGS["kirana"], (60 + TAGS["kirana"].width / 2, 1190), show)
+            for tag, (x, y) in zip(("damar", "kirana"), TAG_AT):
+                paste(frame, TAGS[tag], (x + TAGS[tag].width / 2, y), show)
         for start, stop, im, y, x in texts:
             scale = pop(age - start, stop - age)
             # Tulisan pembuka sudah harus terbaca di gambar pertama, karena itu yang jadi sampul.
@@ -167,9 +172,9 @@ def card(frame, age):
     d.text((x, 42), "Luar Dalam", font=f, fill=(226, 84, 54, 255), stroke_width=10, stroke_fill=CREAM + (255,))
     d.text((x, 42), "Luar Dalam", font=f, fill=(226, 84, 54, 255))
     d.text((x, 42), "Luar Dalam", font=g, fill=CREAM + (255,))
-    paste(frame, title, (W / 2, 640), pop(age - 0.05, 9))
+    paste(frame, title, (W / 2, TITLE_Y), pop(age - 0.05, 9))
     for i, item in enumerate(PLAN["kartu"]):
-        paste(frame, patch(item["teks"], item["besar"], turn=item["putar"]), (W / 2, item["y"]), pop(age - item["di"], 9))
+        paste(frame, patch(item["teks"], item["besar"], turn=item["putar"]), (W / 2, item["y_lebar"] if WIDE else item["y"]), pop(age - item["di"], 9))
 
 
 def read(path, rate=RATE):
@@ -222,16 +227,17 @@ def sound(path):
     os.remove(path + ".raw")
 
 
+SMALL, ROW = ((768, 432), 3) if WIDE else ((432, 768), 5)
 if PEEK:
     got = {}
     for t in PEEK:
         for t0, s in shots():
             if t0 <= t < t0 + s["lama"]:
                 n = int(t * FPS)
-                draw(t0, s, n, n + 1, lambda _, im, t=t: got.__setitem__(t, im.resize((432, 768), Image.LANCZOS)))
-    sheet = Image.new("RGB", (432 * min(5, len(got)), 768 * math.ceil(len(got) / 5)))
+                draw(t0, s, n, n + 1, lambda _, im, t=t: got.__setitem__(t, im.resize(SMALL, Image.LANCZOS)))
+    sheet = Image.new("RGB", (SMALL[0] * min(ROW, len(got)), SMALL[1] * math.ceil(len(got) / ROW)))
     for i, t in enumerate(PEEK):
-        sheet.paste(got[t], (432 * (i % 5), 768 * (i // 5)))
+        sheet.paste(got[t], (SMALL[0] * (i % ROW), SMALL[1] * (i // ROW)))
     sheet.save(OUT, quality=88)
 else:
     sound(OUT + ".wav")

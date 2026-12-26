@@ -50,6 +50,7 @@ public:
 	/** Salah kalau adegannya sudah habis. */
 	bool Tick(float DeltaTime);
 	void Skip() { bSkipped = true; }
+	bool WasSkipped() const { return bSkipped; }
 	/** Tombol lewati sedang ditahan. Adegan dilompati setelah cukup lama. */
 	void Hold(bool bHeld, float DeltaTime);
 	double GetHold() const { return Held / HoldLength; }

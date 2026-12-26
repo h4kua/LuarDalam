@@ -414,8 +414,8 @@ void ARdtSpring::ShowRail(double Dt)
 
 	PinAge += Dt;
 	// Pasaknya jatuh begitu tuasnya ditarik, dan duduk di belakang roda.
-	const double Fall = FMath::Max(0.0, 32.0 - 0.5 * 980.0 * FMath::Square(FMath::Min(PinAge, 1.0)));
-	Wedge->SetWorldLocation(World3D(FVector(RdtSpring::HookTo - 34.0, RdtSpring::RailY, RdtSpring::RailZ + (Sim.bPinned ? Fall : 32.0))));
+	const double Drop = FMath::Max(0.0, 32.0 - 0.5 * 980.0 * FMath::Square(FMath::Min(PinAge, 1.0)));
+	Wedge->SetWorldLocation(World3D(FVector(RdtSpring::HookTo - 34.0, RdtSpring::RailY, RdtSpring::RailZ + (Sim.bPinned ? Drop : 32.0))));
 	RdtMath::Spring(PinSwing, PinSpeed, Sim.bPinned ? 1.0 : -1.0, 150.0, 13.0, Dt);
 	LeverArm->SetWorldLocationAndRotation(World3D(RdtSpring::Pin + FVector(0.0, 0.0, 40.0)), FRotator(-34.0 * PinSwing, 0.0, 0.0));
 

@@ -216,8 +216,8 @@ void FRdtAmbience::TickTune(double Dt, bool bTalking)
 	}
 	const bool bPlays = Want && Rest <= 0.0;
 	const bool bSame = TuneName && Want && FCString::Strcmp(TuneName, Want) == 0;
-	const double Aim = bPlays && bSame ? (bKeeps ? 0.62 : 0.50) * (bTalking ? 0.36 : 1.0) : 0.0;
-	TuneVolume = RdtMath::Ease(TuneVolume, Aim, Dt, Aim > TuneVolume ? 1.2 : 1.8);
+	const double Aim = bPlays && bSame ? (bKeeps ? 0.62 : 0.50) * (bTalking ? 0.28 : 1.0) : 0.0;
+	TuneVolume = RdtMath::Ease(TuneVolume, Aim, Dt, Aim > TuneVolume ? 1.2 : bTalking ? 5.0 : 1.8);
 	if (Aim <= 0.0 && TuneVolume < 0.004 && TuneName)
 	{
 		Close(Tune);

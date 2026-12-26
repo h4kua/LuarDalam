@@ -6,6 +6,7 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "EngineUtils.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "HouseCarried.h"
 #include "HouseProp.h"
 #include "HouseStateSubsystem.h"
@@ -126,6 +127,26 @@ void ARdtGarden::BeginPlay()
 	MoveToys(0.0f);
 
 	CollectThin(false);
+
+	// Atap dan tiangnya tidak ikut di kerangka tabrakan model, jadi kamera pernah masuk ke dalam dan layar Damar tertutup balok.
+	const TPair<const TCHAR*, FBox> Insides[] = {{TEXT("SM_PosRonda"), FBox(FVector(-88.0, -103.0, 62.0), FVector(88.0, 103.0, 320.0))}, {TEXT("SM_Warung"), FBox(FVector(-106.0, -144.0, 10.0), FVector(112.0, 144.0, 350.0))}};
+	for (const AStaticMeshActor* Home : TActorRange<AStaticMeshActor>(GetWorld()))
+	{
+		for (const TPair<const TCHAR*, FBox>& Inside : Insides)
+		{
+			if (GetNameSafe(Home->GetStaticMeshComponent()->GetStaticMesh()) == Inside.Key)
+			{
+				UBoxComponent* Filling = NewObject<UBoxComponent>(this);
+				Filling->SetBoxExtent(Inside.Value.GetExtent());
+				Filling->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+				Filling->SetCollisionResponseToAllChannels(ECR_Ignore);
+				Filling->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+				Filling->ComponentTags.Add(TEXT("IsiBangunan"));
+				Filling->SetWorldTransform(FTransform(Inside.Value.GetCenter()) * Home->GetActorTransform());
+				Filling->RegisterComponent();
+			}
+		}
+	}
 }
 
 void ARdtGarden::CollectThin(bool bDoors)
@@ -140,19 +161,20 @@ void ARdtGarden::CollectThin(bool bDoors)
 	{
 		const FString Kind = Mesh && !Mesh->IsA<UInstancedStaticMeshComponent>() ? GetNameSafe(Mesh->GetStaticMesh()) : FString();
 		const bool bTree = Kind.StartsWith(TEXT("SM_Pohon")), bHedge = Kind.StartsWith(TEXT("SM_Semak")), bBush = bHedge || Kind == TEXT("SM_Pot") || Kind.StartsWith(TEXT("SM_GantungDaun")), bSign = Kind == TEXT("SM_Gapura"), bArch = bSign || Kind == TEXT("SM_PagarPintu"), bDoor = Kind == TEXT("SM_PintuKebun");
+		const bool bFrame = Kind == TEXT("SM_Pagar") || Kind == TEXT("SM_RangkaAyun") || Kind == TEXT("SM_Sumur");
 		// Pohon jeruk milik gudang, dan modelnya juga baru terpasang belakangan.
 		const bool bLate = bDoor || Kind == TEXT("SM_PohonJeruk");
-		if (bDoors != bLate || (!bDoors && !bTree && !bBush && !bArch))
+		if (bDoors != bLate || (!bDoors && !bTree && !bBush && !bArch && !bFrame))
 		{
 			continue;
 		}
 		for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
 		{
 			const FString Name = GetNameSafe(Mesh->GetMaterial(Slot));
-			if (bDoor || Name.StartsWith(TEXT("MI_Daun")) || Name == TEXT("MI_Kulit_Kayu") || (bTree && Name == TEXT("MI_Jeruk")) || (bArch && Name != TEXT("MI_Cat_Putih") && Name != TEXT("MI_Bata") && Name != TEXT("MI_Batu") && Name != TEXT("MI_Kain_Merah")))
+			if (bDoor || (bFrame && Name != TEXT("MI_Batu") && Name != TEXT("MI_Kaca")) || Name.StartsWith(TEXT("MI_Daun")) || Name == TEXT("MI_Kulit_Kayu") || (bTree && Name == TEXT("MI_Jeruk")) || (bArch && Name != TEXT("MI_Cat_Putih") && Name != TEXT("MI_Bata") && Name != TEXT("MI_Batu") && Name != TEXT("MI_Kain_Merah")))
 			{
 				UMaterialInterface* Full = Mesh->GetMaterial(Slot);
-				UMaterialInterface* Thin = RdtAsset::Material(*Name.Replace(TEXT("MI_"), bTree ? TEXT("MD_") : bArch ? TEXT("MG_") : bDoor ? TEXT("MP_") : bHedge ? TEXT("MB_") : TEXT("MS_")));
+				UMaterialInterface* Thin = RdtAsset::Material(*Name.Replace(TEXT("MI_"), bTree ? TEXT("MD_") : bArch ? TEXT("MG_") : bFrame ? TEXT("MF_") : bDoor ? TEXT("MP_") : bHedge ? TEXT("MB_") : TEXT("MS_")));
 				if (!Thin)
 				{
 					// Pohon jeruk pernah menutup seluruh layar Damar karena bahan daunnya belum punya kembaran.
@@ -160,7 +182,7 @@ void ARdtGarden::CollectThin(bool bDoors)
 				}
 				LeafKeep.AddUnique(Full);
 				LeafKeep.AddUnique(Thin);
-				Trees.Add({Mesh, Slot, Full, Thin, false, bTree || bArch ? 600.0 : bDoor ? 340.0 : bHedge ? 400.0 : 220.0});
+				Trees.Add({Mesh, Slot, Full, Thin, false, bTree || bArch ? 600.0 : bFrame ? 460.0 : bDoor ? 340.0 : bHedge ? 400.0 : 220.0});
 			}
 		}
 	}
@@ -627,9 +649,10 @@ void ARdtGiantRoom::BeginPlay()
 	const TCHAR* Colours[] = {TEXT("MI_Cat_Merah"), TEXT("MI_Meteran"), TEXT("MI_Cat_Hijau"), TEXT("MI_Cat_Biru"), TEXT("MI_Kain_Merah"), TEXT("MI_Cat_Putih")};
 	for (int32 Index = 0; Index < RdtGiant::Bars; ++Index)
 	{
-		Paints.Add(RdtAsset::Material(Colours[Index]));
+		Bars[Index]->SetMaterial(0, RdtAsset::Material(Colours[Index]));
+		Paints.Add(Bars[Index]->CreateDynamicMaterialInstance(0));
+		Paints[Index]->SetVectorParameterValue(TEXT("Warna_Nyala"), FLinearColor(1.0f, 0.74f, 0.32f));
 	}
-	LitPaint = RdtAsset::Material(TEXT("MI_Lampu_Kecil"));
 	// Bola benang di model biasa jauh lebih kecil dari yang dibutuhkan, jadi ukurannya dihitung dari modelnya.
 	if (Ball->GetStaticMesh())
 	{
@@ -776,7 +799,8 @@ void ARdtGiantRoom::PlayBars(float DeltaTime)
 	{
 		Dip[Index] = RdtMath::Ease(Dip[Index], 0.0, DeltaTime, 7.0);
 		Bars[Index]->SetRelativeLocation(FVector(RdtGiant::BarX + (Index + 0.5) * RdtGiant::BarWide, (RdtGiant::BarY0 + RdtGiant::BarY1) * 0.5, -0.7 * Dip[Index]) * RdtGiant::Scale);
-		const bool bLit = Index == Music.Next && FMath::Sin(Time * 7.0) > -0.55;
-		Bars[Index]->SetMaterial(0, bLit ? LitPaint.Get() : Paints[Index].Get());
+		// Bernapas, bukan berkedip: bilahnya sebesar tempat tidur bagi Kirana, jadi kedip putih menyilaukan. Padam sesudah Oyen tidur.
+		const bool bLit = Index == Music.Next && House->Memories.Oyen.Mood != EOyen::Asleep;
+		Paints[Index]->SetScalarParameterValue(TEXT("Nyala"), bLit ? 1.15f + 0.65f * float(FMath::Sin(Time * 5.0)) : 0.0f);
 	}
 }

@@ -223,6 +223,21 @@ Diperiksa ulang dari pesan pertama. **Jadi** = ada di game dan lolos uji otomati
 - [ ] **Kamu:** dengarkan suara Damar, Kirana, dan Pak Jago. Kalau tetap terasa sintetis, rekam sendiri (lihat "Merekam suara tokoh" di panduan)
 - [ ] **Kamu:** sengaja coba merusak gamenya selama 10 menit, foto layarnya kalau ada yang aneh
 
+Ditemukan dari menonton rekaman seluruh bagian (27 Desember 2026):
+
+- [x] Dialog di pertarungan Oyen tertutup bunyi lain. Musik adegan, detak jantung, langkah Oyen, dan ekor bunyi yang panjang sekarang mundur begitu ada yang bicara. Di bagian bos, ucapan yang kalah keras turun dari dua belas menjadi nol
+- [x] Bu Minah tertutup terpal warungnya sendiri waktu diajak ngobrol. Kameranya sekarang memilih sudut yang melihat dahi dan dagunya, lalu menoleh supaya Damar dan lawan bicaranya sama-sama masuk layar
+- [x] Waktu ngobrol dengan warga, orangnya sering di luar layar atau tertutup badan Damar. Sekarang pandangan bergeser pelan ke atas bahu selama Damar diam, dan berhenti begitu pemain melihat sendiri
+- [x] Pagar, tiang ayunan, dan sumur menutupi Damar saat melawan Oyen. Sekarang menipis kalau tepat di depan kamera
+- [x] Waktu pohon jeruk menipis, jeruknya tertinggal melayang. Sekarang ikut menipis
+- [x] Daun gugur yang lewat tepat di depan kamera tampak sebesar kepala. Sekarang mengecil sebelum sampai
+- [x] Oyen membesar persis di balik punggung Damar, jadi pemain tidak melihatnya
+- [x] Suara Kirana kembali ke suara bocilnya yang lama, tetapi kalimat yang katanya tertelan, patah-patah, atau datar direkam ulang dan dipilih yang terbaik. Jeda di tanda baca dan di tengah frasa semua tokoh ikut dirapikan. Diukur komputer, **belum didengar telinga manusia**
+- [x] Damar bisa terjebak selamanya di lumpur sawah: kalau nyemplung di bibir pematang sambil menahan maju, tarikan Kirana selalu gagal. Sekarang selalu sampai
+- [x] Kamera Damar masuk ke dalam pos ronda dan warung, layarnya tertutup balok
+- [x] Hitungan cincin wangi bisa tertulis "12/9"
+- [x] Bilah gambang berkedip putih menyilaukan, bahkan sesudah Oyen tidur
+
 ## Isi yang masih kurang dibanding It Takes Two
 
 - [ ] Dua atau tiga minigame adu iseng di halaman, misalnya suit batu gunting kertas yang kalah gepeng, balap tutup panci, atau adu lempar jeruk
@@ -236,6 +251,11 @@ Diperiksa ulang dari pesan pertama. **Jadi** = ada di game dan lolos uji otomati
 - [x] Kalau tombolnya bentrok, tombol lamanya bertukar, jadi tidak ada aksi yang kehilangan tombol
 - [x] Semua petunjuk di layar ikut berubah sesuai tombol barunya
 - [x] Ada tombol kembali ke bawaan
+- [x] Layar judul memakai rumahnya sendiri: Kirana di jendela yang terbuka, Damar di halaman, dan keduanya bergantian menengok, ngambek, dan bergaya
+- [x] Pengaturan dan Ganti tombol berlatar ruang tamu, ditemani Kirana
+- [x] Album memperlihatkan rumah utuh di atas lembarnya, dan cahayanya ikut berganti tiap bab
+- [x] Jeda mengaburkan permainan supaya tulisannya terbaca, tetapi Pengaturan dari jeda dibiarkan jernih untuk menilai mutu gambar
+- [x] Semua layar menu difoto di 1920x1080 dan 1024x768, tidak ada yang terpotong
 - [ ] **Kamu:** coba ganti dua atau tiga tombol, lalu main sebentar
 
 ## Sebelum dibagikan ke orang lain

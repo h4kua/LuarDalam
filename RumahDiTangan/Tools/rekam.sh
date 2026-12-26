@@ -9,7 +9,7 @@ P="${PROYEK:-$(cygpath -m "$(cd .. && pwd)")}"
 K="$P/Saved/Film"; G="$K/$1${NAMA}_gambar"; mkdir -p "$G"; rm -f "$P/Saved/BouncedWavFiles/$1.wav"
 export MSYS_NO_PATHCONV=1
 "${UE:-/e/UE_5.9}/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$P/RumahDiTangan.uproject" -game -RdtAuto=$1 -RdtRekam=$2 -RdtFilmDari=${DARI:-0} "-RdtFilm=$G" -usefixedtimestep -fps=30 -DeterministicAudio \
-  -windowed -ResX=${LEBAR:-2160} -ResY=${TINGGI:-960} -ForceRes -RenderOffscreen -unattended -nosplash -abslog="$P/Saved/Logs/Rekam_$1${NAMA}.log" $LAIN "-ExecCmds=r.VSync 0" > /dev/null 2>&1 &
+  -windowed -ResX=${LEBAR:-2160} -ResY=${TINGGI:-960} -ForceRes -RenderOffscreen -unattended -nosplash -abslog="$P/Saved/Logs/Rekam_$1${NAMA}.log" $LAIN "-ExecCmds=r.VSync 0, r.DynamicRes.OperationMode 0, r.ScreenPercentage 100" > /dev/null 2>&1 &
 GAME=$!
 python film.py "$G" "$K/$1${NAMA}.mp4" $(($2 - ${DARI:-0}))
 for i in $(seq 1 60); do [ -s "$P/Saved/BouncedWavFiles/$1.wav" ] && break; sleep 0.5; done

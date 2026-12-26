@@ -84,7 +84,13 @@ Suaranya dibuat VoxCPM2 di komputer ini, tanpa internet. Alatnya ada di `alat-su
 1. `../../alat-suara/venv/Scripts/python buat_bicara.py` membuat kalimat yang suaranya belum ada. Suara tiap tokoh dicontoh dari `rekaman/acuan/<Tokoh>.wav`, jadi semua kalimatnya terdengar dari orang yang sama.
 2. `... buat_bicara.py periksa` mendengarkan ulang semuanya dengan Whisper dan menghapus yang katanya meleset. Ulangi langkah 1 dan 2 sampai tidak ada yang dihapus.
 3. `... buat_bicara.py seru` membuat seruan loncat, kaget, dan bergumam.
-4. `python buat_bibir.py`, kompilasi, lalu jalankan `unreal/_1.py` di editor.
+4. `... pilih_bicara.py ukur` menilai rasa tiap kalimat: jelas, naik turun nadanya, temponya, dan cocok dengan suasananya. `... pilih_bicara.py ulang 0.6 3` merekam ulang yang nilainya jelek tiga kali, lalu `... pilih_bicara.py pilih` mengambil yang terbaik. Ulangi sampai daftarnya pendek.
+5. `... rapikan_jeda.py` merapikan diamnya: berhenti di tanda baca, tidak berhenti di tengah frasa. Yang sudah dirapikan ditandai di `bicara.json`, jadi aman dijalankan berulang.
+6. `python buat_bibir.py`, kompilasi, lalu jalankan `unreal/_1.py` di editor.
+
+Iramanya ditiru dari `rekaman/acuan/suasana_<Tokoh>_<suasana>.wav`. Jangan memakai petunjuk berupa kata ("cheerful, bouncy") di depan kalimat: suaranya jadi patah-patah, 2,6 potongan per kalimat dibanding 1,3. Contoh yang isinya kata lepas ("Panci. Panci.") juga jangan dipakai.
+
+Mengganti suara dasar seorang tokoh: ubah gambarannya di `CAST`, `buat_bicara.py acuan <Tokoh>`, `pilih_bicara.py ukur`, lalu `pilih_bicara.py ulang 0.6 1 <Tokoh>` dan `pilih`. Semua kalimatnya ikut direkam ulang.
 
 Semua 980 kalimat memakan waktu sekitar satu setengah jam di RTX 4060 Laptop. Mengganti satu kalimat hanya beberapa detik.
 
@@ -153,6 +159,14 @@ Setiap Kirana jatuh, baris `RDT_JATUH` mencatat jejak langkahnya.
 
 Setiap skenario yang Damar-nya membawa rumah juga mencetak `RDT_TEMBUS|...|kepala ke rumah`: sedalam apa kulit kepala dan rambutnya masuk ke rumah. Di bawah 2,5 cm berarti hanya gelungan kainnya yang tertekan.
 
+### Memeriksa gerak dan suara satu bab
+
+Tambahkan pada baris perintah game bersama `-RdtAuto=<bagian>`:
+
+- `-RdtJejak=<berkas.csv>` mencatat letak badan, tangan, kaki, dan kamera kedua tokoh tiap langkah. `python periksa_gerak.py <berkas.csv>` mencari kaki yang meluncur, badan yang melompat, dan kamera yang menyentak.
+- `-RdtFilmTiap=<n>` menyimpan satu gambar tiap n langkah, dan `-RdtFilmLayar` ikut merekam tulisan di layar.
+- `python periksa_suara.py <rekaman.wav> <catatan.log>` mencari ucapan yang terpotong, tenggelam, atau bertumpuk. Rekam suaranya pada `-fps=30`, karena pada 60 lajunya menjadi dua kali.
+
 ## Jebakan yang sudah pernah kena
 
 - **Kegagalan satu pemain juga ditonton pemain lain.** Kain penutup layar hanya ada di layar yang jatuh. Di layar pasangannya jatuh, hanyut, dan bangkitnya harus terlihat utuh.
@@ -190,7 +204,14 @@ Setiap skenario yang Damar-nya membawa rumah juga mencetak `RDT_TEMBUS|...|kepal
 - **V di Blender dihitung dari bawah gambar.** Petak atlas yang diukur dari atas harus dibalik (`rect()` di `buat_titip.py`). Pernah lupa: catatan kunci Nenek menampilkan tulisan layangan, dan uji otomatis tidak bisa melihatnya. Setiap tulisan di benda harus difoto dan dibaca.
 - **Jangan mengompilasi saat uji sedang menyala.** UnrealBuildTool mengunci dirinya, sehingga game uji menggantung di `ValidatePlatforms` lalu dilaporkan "tidak ada hasil". Itu bukan kegagalan skenarionya; ulangi setelah kompilasi selesai.
 - **Setengah detik pertama jangan diperlihatkan.** Daun pohon baru muncul setelah beberapa bingkai. Tirai cokelat (`GetVeil()` di `RdtGameMode`) menutupinya, dan cerita baru berjalan setelah tirainya terbuka.
-- **Benda besar yang dilewati Damar harus bisa menipis.** Pintu kebun dan gapura pernah menutupi seluruh kameranya. Pasang bahan `MG_*` dari `thin_leaves()` lewat `ARdtGarden::BeginPlay`.
+- **Dunia hilang atau modelnya kasar di rekaman berarti memori kartu grafis penuh.** Model suara memegang sekitar 6 GB walau prosesnya ditunda. Rekam gambar hanya kalau pembuat suaranya sudah selesai.
+- **Benda besar yang dilewati Damar harus bisa menipis.** Pintu kebun dan gapura pernah menutupi seluruh kameranya. Pasang bahan `MG_*` dari `thin_leaves()` lewat `ARdtGarden::BeginPlay`. Pagar, tiang ayunan, dan sumur memakai `MF_*`. Kalau `RDT_TIPIS` muncul di log, ada bahan yang belum punya kembaran.
+- **Bangunan berongga perlu isi untuk kamera.** Pos ronda dan warung modelnya kosong di dalam, jadi kamera bisa masuk dan layarnya tertutup balok. Kotak tak terlihat bertanda `IsiBangunan` di `ARdtGarden::BeginPlay` menolak kamera saja, tokohnya tidak.
+- **Kamera obrolan memilih sudut sendiri.** `ADamarCharacter::FaceTalker` menilai empat puluh sudut dan mengambil yang paling murah. Tembok pembatas tak terlihat harus dilewati waktu menghitung garis pandang, dan titik contohnya harus selebar kepala warga. Dulu Bu Minah tertutup pisang gantungnya karena dua hal itu.
+- **Bunyi panjang yang terlanjur jalan juga menutupi dialog.** `FRdtMixer` hanya mengatur bunyi yang baru dimulai. Yang lebih dari 0,9 detik dicatat di `Tails` pada `RdtSound.cpp`, lalu dipelankan saat kalimat berikutnya mulai.
+- **Kerasnya ucapan dinilai di 300 sampai 4000 Hz.** Detak jantung dan langkah Oyen keras di bawah 150 Hz, tetapi tidak menutupi kata-kata. `periksa_suara.py` dulu menghitung semuanya dan salah menunjuk penyebabnya.
+- **Kompilasi bisa lolos di satu folder dan gagal di folder lain.** Berkas yang berubah menurut git dikompilasi terpisah, sisanya digabung. Variabel lokal yang namanya sama dengan konstanta di berkas lain lalu bentrok (C4459). Kompilasi di folder yang ikut git sebelum mengunggah.
+- **Lontaran otomatis harus mengunci arah mendatarnya.** `LaunchCharacter` masih bisa dibelokkan tombol. Damar yang ditarik dari lumpur pernah melayang balik ke lumpur yang sama tanpa akhir, dan itu cuma ketahuan lewat uji `_stik`. Lihat `Haul` di `ARdtTitip`.
 - **Skenario `_acak` bisa gagal karena botnya, bukan gamenya.** Periksa `RDT_LACAK` dulu: kalau posisi kaki diam sementara tokohnya bebas, botnya menabrak perabot. `WalkRound()` memutarinya.
 - **Cahaya di udara harus larut di tepinya.** Kerucut kaca pembesar pernah kelihatan seperti kaca cokelat yang memotong Damar di lembah. `M_Sinar` sekarang memudar di tepi, di dekat kamera, dan di dekat benda.
 - **Sesudah menambah atau membuang komponen di aktor level, jalankan `level.py` lagi.** Nama komponennya memakai nomor urut.
@@ -207,6 +228,11 @@ Setiap skenario yang Damar-nya membawa rumah juga mencetak `RDT_TEMBUS|...|kepal
 - **Badan yang tidak menapak ditarik turun oleh animasi bawaan.** `ABP_Unarmed` mencari lantai untuk telapaknya, dan menurunkan pinggul sampai 48 cm kalau tokohnya duduk atau bergantung. Akibatnya Damar pernah terbenam di sadel dan sikunya terangkat. Setiap gaya yang kakinya tidak menapak harus menyetel `Acting.bFloat = true`.
 - **Plugin AndroidFileServer dimatikan di `.uproject`.** Kalau menyala, editor menulis `SecurityToken` baru ke `DefaultEngine.ini` setiap dibuka, lalu ikut terunggah ke repo publik.
 - **Foto pegangan dari depan dan belakang.** Uji angka bilang tangan Damar tepat di gagang luncur, padahal gagangnya di belakang kepala. `-RdtTangan=1`, `2`, dan `3` memotret dari tiga sisi.
+
+- **Bunyi yang berputar jangan dimainkan dengan `RdtAsset::Play`.** `S_geser` dan kawan-kawannya tidak pernah berhenti sendiri, dan pernah terdengar dari Titipan sampai bab selesai. Untuk sekali bunyi pakai aset yang tidak berputar.
+- **`Interrupt` tidak memotong orang di tengah kata.** Kalimat yang sedang terucap diselesaikan dulu, antrean di belakangnya yang diganti. Hanya teriakan (suasana `!`, "AAAA", "Waaa") yang boleh memotong.
+- **Laju animasi kaki harus diukur, bukan dikira-kira.** Kaki yang menapak harus diam terhadap lantai. Ukur dengan `periksa_gerak.py` sesudah mengubah kecepatan jalan atau ukuran badan.
+- **Batas "sudah sampai" dan "sudah siap" di pemain otomatis tidak boleh bercelah.** Yang kedua harus lebih longgar, kalau tidak ia diam selamanya.
 
 ## Memegang benda
 
@@ -266,7 +292,7 @@ Kabutnya bahan pascaolah `M_Kabut` di `bahan.py`, bukan kabut tinggi bawaan. Kab
 
 ## Merekam video promosi
 
-`bash rekam.sh bos 138` memainkan bagian itu otomatis dan menyimpan `Saved/Film/bos.mp4` (30 fps, tanpa tulisan di layar) beserta `bos.wav`. Waktunya dibuat tetap, jadi videonya tidak tersendat walau komputernya lambat. Belahan kiri dan kanan masing-masing 1080x960, sehingga bisa ditumpuk menjadi video tegak. Untuk adegan satu layar: `LEBAR=1920 TINGGI=1080 bash rekam.sh bos_adegan 200`.
+`bash rekam.sh bos 138` memainkan bagian itu otomatis dan menyimpan `Saved/Film/bos.mp4` (30 fps, tanpa tulisan di layar) beserta `bos.wav`. Waktunya dibuat tetap, jadi videonya tidak tersendat walau komputernya lambat. Belahan kiri dan kanan masing-masing 1080x960, sehingga bisa ditumpuk menjadi video tegak. Untuk adegan satu layar: `LEBAR=1920 TINGGI=1080 bash rekam.sh bos_adegan 200`. Waktu merekam, pengatur mutu otomatis (`RdtQuality`) tidak bekerja, jadi gambarnya selalu di tingkat tertinggi. Suara tanpa musik untuk video promosi direkam terpisah dengan `-RdtTanpaMusik -nullrhi`, lalu ditaruh di `Saved/Film/suara`.
 
 ## Kelancaran
 

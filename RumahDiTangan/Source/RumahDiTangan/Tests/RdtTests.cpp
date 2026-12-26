@@ -125,8 +125,8 @@ bool FRdtTiltCamera::RunTest(const FString&)
 {
 	const FQuat Base = FRotator(0.0, -90.0, 0.0).Quaternion();
 	TestTrue(TEXT("0 persen tidak mengubah kamera"), RdtTilt::CameraOffset({30.0, 0.0}, 0.0).Equals(FQuat::Identity, 1e-9));
-	const FVector Right = (RdtTilt::CameraOffset({30.0, 0.0}, 0.3) * Base).GetRightVector();
-	TestEqual(TEXT("gulung 9 derajat dan sisi kanan layar tampak turun"), FMath::RadiansToDegrees(FMath::Asin(Right.Z)), 9.0, 1e-3);
+	const FVector SideAxis = (RdtTilt::CameraOffset({30.0, 0.0}, 0.3) * Base).GetRightVector();
+	TestEqual(TEXT("gulung 9 derajat dan sisi kanan layar tampak turun"), FMath::RadiansToDegrees(FMath::Asin(SideAxis.Z)), 9.0, 1e-3);
 	return true;
 }
 

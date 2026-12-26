@@ -22,6 +22,8 @@ RumahDiTangan/Tools/mcp/potret/
 RumahDiTangan/Tools/mcp/daftar.txt
 RumahDiTangan/Tools/autosdk/
 RumahDiTangan/Tools/rekaman/contoh_*.wav
+RumahDiTangan/Tools/rekaman/nilai.json
+RumahDiTangan/Tools/rekaman/acuan/*_[0-9]*.wav
 
 __pycache__/
 *.pyc

@@ -212,7 +212,7 @@ void FRdtStory::PlayRack()
 	SceneSong = 0.35f;
 	TArray<FRdtShot> Shots;
 	// Damar melangkah ke gerbang bukit, dan rumahnya mengerem.
-	FRdtShot Stop = Film(4.4, {FVector(2560.0, -250.0, 190.0), FVector(2500.0, -215.0, 205.0), FVector(2215.0, 0.0, 150.0), FVector(2225.0, 0.0, 165.0), 52.0f, 46.0f},
+	FRdtShot Stop = Film(4.4, {FVector(2700.0, 46.0, 170.0), FVector(2620.0, 40.0, 185.0), FVector(2215.0, 0.0, 140.0), FVector(2215.0, 0.0, 152.0), 48.0f, 44.0f},
 		{TEXT("D?Lho. Rumahnya kok narik ke belakang?")});
 	Stop.Begin = [Damar] { FRdtScene::Place(Damar, FVector(2120.0, 0.0, 0.0), 0.0); };
 	Stop.Act = [this, Damar, Pulled = MakeShared<int32>(0)](double Time)

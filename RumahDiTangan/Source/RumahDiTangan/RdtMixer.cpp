@@ -19,7 +19,8 @@ float FRdtMixer::Ask(const FString& Name, int32 Side, double Now, double Long)
 	const ENoise Kind = KindOf(Name);
 	if (Kind == ENoise::Free)
 	{
-		return 1.0f;
+		// Gambang dipukul pemain kapan saja, jadi tidak pernah dibuang, tetapi tetap mengalah pada dialog.
+		return bTalking && Name.StartsWith(TEXT("gambang")) ? 0.45f : 1.0f;
 	}
 	if (Now < LastTime)
 	{
@@ -78,7 +79,10 @@ float FRdtMixer::Ask(const FString& Name, int32 Side, double Now, double Long)
 
 	if (bTalking)
 	{
-		Gain *= Kind == ENoise::Tiny ? 0.35f : Kind == ENoise::Plain ? 0.55f : 0.8f;
+		// Detak jantung, langkah Oyen, dan pekik yang berulang juga mundur, karena ketiganya terus berbunyi sepanjang orang bicara.
+		const bool bKeeps = Name.StartsWith(TEXT("jantung")) || Name.StartsWith(TEXT("langkah_raksasa")) || Name.StartsWith(TEXT("kaget_"));
+		const bool bBeast = Name.StartsWith(TEXT("geram")) || Name.StartsWith(TEXT("cakar")) || Name.StartsWith(TEXT("dengkur"));
+		Gain *= Kind == ENoise::Tiny || bKeeps ? 0.35f : Kind == ENoise::Plain || bBeast ? 0.5f : 0.72f;
 	}
 	// Ekornya sudah pelan, jadi yang dihitung menempati ruang hanya bagian depannya.
 	Voices.Add({Now, Now + FMath::Clamp(Long, 0.08, 1.2), Side, Kind});

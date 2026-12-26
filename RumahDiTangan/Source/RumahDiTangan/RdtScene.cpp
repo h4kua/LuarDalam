@@ -206,6 +206,10 @@ void FRdtScene::Place(ACharacter* Person, const FVector& Spot, double Yaw)
 	FCollisionQueryParams Skip;
 	Skip.AddIgnoredActor(Person);
 	Person->GetWorld()->LineTraceSingleByChannel(Ground, Spot + FVector(0.0, 0.0, 200.0), Spot - FVector(0.0, 0.0, 500.0), ECC_Visibility, Skip);
+	if (ADamarCharacter* Damar = Cast<ADamarCharacter>(Person))
+	{
+		Damar->EndHop();
+	}
 	Person->GetCharacterMovement()->StopMovementImmediately();
 	Person->SetBase(static_cast<UPrimitiveComponent*>(nullptr));
 	Person->SetActorLocationAndRotation((Ground.bBlockingHit ? Ground.ImpactPoint : Spot) + FVector(0.0, 0.0, 98.0), FRotator(0.0, Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);

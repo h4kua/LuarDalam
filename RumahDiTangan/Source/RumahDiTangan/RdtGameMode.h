@@ -209,8 +209,8 @@ public:
 	double GetRefuseTime() const { return RefuseTime; }
 	URdtProgress* GetProgress() const { return Progress; }
 	double GetAlbumTime() const { return AlbumTime; }
-	/** Gelapnya layar saat kamera menembus jendela. */
-	float GetDiveShade() const { return FMath::Clamp(1.0f - (FMath::Abs(float(Dive) - 0.5f) - 0.06f) / 0.2f, 0.0f, 1.0f); }
+	/** Gelapnya layar saat kamera menembus jendela, atau saat tokohnya berganti tempat antara judul dan album. */
+	float GetDiveShade() const { return FMath::Max(FMath::Clamp(1.0f - (FMath::Abs(float(Dive) - 0.5f) - 0.06f) / 0.2f, 0.0f, 1.0f), float(Dimmed)); }
 	void TurnPage(int32 Step);
 	/** Benar kalau babnya sudah jadi dan sudah terbuka. */
 	bool PlayPage();
@@ -278,8 +278,18 @@ private:
 	double Curtain = 1.0;
 	/** Kain penutup selagi levelnya baru dimuat: tanpa ini daun dan bunga baru muncul setengah detik sesudah pohonnya. */
 	double Veil = 1.2;
-	/** 1 = menu awal, 0 = album. Di antaranya kedua tokoh sedang berpindah tempat. */
-	double TitleView = 1.0;
+	/** Panggung layar awal: Kirana di jendela dan Damar di halaman, keduanya di depan rumah, atau Kirana di ruang tamu. Isinya di RdtGameModeMenu.cpp. */
+	enum class EStand : uint8 { None, Title, Album, Room };
+	EStand BackNext = EStand::Title, BackNow = EStand::None;
+	/** 1 = layar gelap, saatnya memindahkan tokoh. */
+	double Dimmed = 0.0;
+	void TakeStand(EStand Next);
+	void PoseTitle();
+	/** Membereskan panggungnya sebelum bab dimulai. */
+	void CloseAlbum();
+	/** Lampu ruang tamu yang tumpah keluar lewat jendela. Hanya ada di layar awal. */
+	UPROPERTY()
+	TArray<TObjectPtr<class APointLight>> AlbumLamps;
 	/** 0 di halaman, 1 di dalam rumah. Di tengahnya kamera menembus jendela. */
 	double Dive = 0.0;
 	/** Bagian yang sudah dicatat waktunya di permainan ini. */
@@ -295,7 +305,9 @@ private:
 	FRdtAir AirNow, AirFrom;
 	/** Tempat kedua tokoh sebelum dipinjam untuk berfoto di layar judul. */
 	TOptional<FTransform> Homes[2];
-	FVector AlbumWay = FVector::ForwardVector;
+	/** Selama dijeda, permainannya kabur dan memudar di belakang menunya. */
+	UPROPERTY()
+	TObjectPtr<class APostProcessVolume> PauseVeil;
 	UPROPERTY()
 	TObjectPtr<URdtProgress> Progress;
 	UPROPERTY()

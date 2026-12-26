@@ -342,8 +342,8 @@ def gapura():
             m.box((-r, y - r, z - 6), (r, y + r, z + 9), "Batu")
         m.prism([(y - 15, 298), (y + 15, 298), (y, 338)], 0, -13, 13, "Bata")
         m.box((-5, y - s * 25 - 1, 150), (5, y - s * 25 + 1, 205), "Kain_Merah")
-        # Janur melengkung dari tiangnya.
-        path = [np.array((22, y - s * 30, 230)) + np.array((0, -s * 62 * t, 74 * math.sin(t * 2.5) - 24 * t)) for t in np.linspace(0, 1.15, 12)]
+        # Janur melengkung ke luar dari tiangnya, supaya tidak menutupi tulisan.
+        path = [np.array((22, y + s * 30, 230)) + np.array((0, s * 62 * t, 74 * math.sin(t * 2.5) - 24 * t)) for t in np.linspace(0, 1.15, 12)]
         m.tube(path, np.linspace(2.8, 0.8, 12), "Bambu", 7)
         for k, p in enumerate(path[2:]):
             m.sheet([[tuple(p + (0, -3, 0)), tuple(p + (0, 3, 0))], [tuple(p + (4, -2, -15 - k)), tuple(p + (4, 2, -15 - k))], [tuple(p + (1, -0.4, -30 - k)), tuple(p + (1, 0.4, -30 - k))]], "Kain_Emas" if k % 2 else "Daun_Terang")

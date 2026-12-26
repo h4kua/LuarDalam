@@ -308,7 +308,7 @@ void AHouseCarried::Tick(float DeltaTime)
 	House->CarryAge += House->bCarried && !House->bScene ? DeltaTime : 0.0;
 	Place(DeltaTime);
 	Cover->SetVisibility(!House->bPeeking);
-	FrontWindows->SetVisibility(!House->bPeeking);
+	FrontWindows->SetVisibility(!House->bPeeking && !bAiring);
 
 	if (const ASlidingCabinet* Cabinet = House->Cabinet.Get())
 	{

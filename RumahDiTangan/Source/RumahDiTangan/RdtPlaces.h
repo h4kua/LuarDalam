@@ -5,6 +5,7 @@
 #include "RdtMemories.h"
 #include "RdtPlaces.generated.h"
 
+class UMaterialInstanceDynamic;
 class UBoxComponent;
 class UInstancedStaticMeshComponent;
 class UPointLightComponent;
@@ -197,9 +198,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UPointLightComponent> Lights[3];
 	UPROPERTY()
-	TArray<TObjectPtr<UMaterialInterface>> Paints;
-	UPROPERTY()
-	TObjectPtr<UMaterialInterface> LitPaint;
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> Paints;
 
 	double Time = 0.0;
 	double Dip[RdtGiant::Bars] = {};

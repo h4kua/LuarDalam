@@ -38,6 +38,7 @@ bool FRdtMixerTest::RunTest(const FString&)
 		TestTrue(TEXT("langkah mundur saat ada yang bicara"), Step < 0.4f);
 		TestTrue(TEXT("kabar penting tidak mundur jauh"), Bad > 0.7f);
 		TestEqual(TEXT("gumaman tidak menyela"), Mixer.Ask(TEXT("gumam_damar"), -1, 9.0, 0.5), 0.0f);
+		TestTrue(TEXT("detak jantung dan gambang mengalah pada dialog"), Mixer.Ask(TEXT("jantung"), -1, 20.0, 0.3) < 0.4f && Mixer.Ask(TEXT("gambang"), 0, 30.0, 0.5) < 0.5f);
 		TestEqual(TEXT("tombol menu tidak diatur"), Mixer.Ask(TEXT("ui_buka"), 0, 9.1, 0.2), 1.0f);
 	}
 	return true;

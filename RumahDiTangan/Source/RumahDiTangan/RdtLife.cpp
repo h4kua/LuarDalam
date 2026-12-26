@@ -1,4 +1,6 @@
 #include "RdtLife.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
@@ -180,6 +182,8 @@ void ARdtLife::TickLeaves(const FVector& Damar, double Dt)
 	const double Wind = GetWind(GetWorld());
 	TArray<FTransform> Places;
 	Places.Reserve(LeafCount);
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const FVector Lens = Viewer && Viewer->PlayerCameraManager ? Viewer->PlayerCameraManager->GetCameraLocation() : Damar + FVector(0.0, 0.0, 9999.0);
 	for (FLeaf& One : Falling)
 	{
 		One.Age += Dt;
@@ -225,7 +229,9 @@ void ARdtLife::TickLeaves(const FVector& Damar, double Dt)
 			// Daun di tanah ikut terseret kalau anginnya kencang.
 			One.Pos += WindWay * (90.0 * Wind * Dt);
 		}
-		const double Shown = FMath::SmoothStep(0.0, 0.5, One.Age) * (1.0 - FMath::SmoothStep(3.2, 4.0, One.Down));
+		const double Shown = FMath::SmoothStep(0.0, 0.5, One.Age) * (1.0 - FMath::SmoothStep(3.2, 4.0, One.Down))
+			// Yang lewat persis di depan lensa menutupi setengah layar.
+			* FMath::SmoothStep(70.0, 190.0, FVector::Dist(One.Pos, Lens));
 		Places.Add(FTransform(One.Turn, One.Pos, FVector(FMath::Max(0.0001, One.Size * Shown))));
 	}
 	Leaves->BatchUpdateInstancesTransforms(0, Places, true, true, true);

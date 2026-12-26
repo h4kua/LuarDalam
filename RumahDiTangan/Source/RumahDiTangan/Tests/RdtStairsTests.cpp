@@ -75,22 +75,22 @@ bool FRdtStairBasketTest::RunTest(const FString&)
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
 		FStairSim Sim;
-		FStairInput Left;
-		Left.Tilt = -3.0;
-		RunStairs(Sim, Left, 2.0, Index ? 24.0 : 144.0);
+		FStairInput Leaning;
+		Leaning.Tilt = -3.0;
+		RunStairs(Sim, Leaning, 2.0, Index ? 24.0 : 144.0);
 		TestEqual(TEXT("goyangan kecil tidak menggeser keranjang"), Sim.Basket, RdtStairs::BasketFrom);
-		Left.Tilt = -14.0;
-		RunStairs(Sim, Left, 1.0, Index ? 24.0 : 144.0);
+		Leaning.Tilt = -14.0;
+		RunStairs(Sim, Leaning, 1.0, Index ? 24.0 : 144.0);
 		const double Alone = RdtStairs::BasketFrom - Sim.Basket;
 		TestTrue(TEXT("tanpa ditarik cuma merayap"), Alone > 20.0 && Alone < 62.0);
 		for (int32 Tug = 0; Tug < 4; ++Tug)
 		{
 			Sim.Pull();
-			RunStairs(Sim, Left, 0.5, Index ? 24.0 : 144.0);
+			RunStairs(Sim, Leaning, 0.5, Index ? 24.0 : 144.0);
 		}
 		Ends[Index] = Sim.Basket;
 		TestTrue(TEXT("ditarik bareng jauh lebih cepat"), RdtStairs::BasketFrom - Sim.Basket - Alone > 190.0);
-		RunStairs(Sim, Left, 9.0, Index ? 24.0 : 144.0);
+		RunStairs(Sim, Leaning, 9.0, Index ? 24.0 : 144.0);
 		TestEqual(TEXT("berhenti di ujung kawat"), Sim.Basket, RdtStairs::BasketTo);
 		FStairInput Move;
 		Move.bMoving = true;

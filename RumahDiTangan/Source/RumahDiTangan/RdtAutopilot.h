@@ -113,6 +113,13 @@ private:
 	/** Untuk video promosi: folder tempat tiap gambar disimpan, tanpa tulisan di layar. Dipakai Tools/rekam.sh, bersama -RdtRekam. */
 	static const FString& FilmFolder();
 	int32 FilmFrame = 0;
+	int32 FilmTick = 0;
+	/** Rekaman suaranya belum ditulis ke berkas, jadi permainannya jangan ditutup dulu. */
+	bool bRecording = false;
+	/** Menulis letak kaki, tangan, kepala, dan kamera kedua tokoh setiap bingkai ke -RdtJejak=<berkas>. Dibaca Tools/periksa_gerak.py. */
+	void WatchMoves();
+	TUniquePtr<FArchive> MoveFile;
+	double MoveClock = 0.0;
 	bool HidesScreen() const { return Scenario == TEXT("judul"); }
 	TArray<float> FrameTimes;
 	TArray<double> PropStart;

@@ -70,6 +70,9 @@ public:
 	void SetHoldAlpha(float Alpha) { HoldAlpha = Alpha; }
 	FTransform GetTilted() const { return Tilted->GetComponentTransform(); }
 
+	/** Jendela depan dibuka lebar: gambar kacanya hilang dan ruangan sungguhannya terlihat. Dipakai layar judul. */
+	bool bAiring = false;
+
 	/** Letak rumah di depan dada, relatif terhadap pembawanya. */
 	static const FVector ChestOffset;
 

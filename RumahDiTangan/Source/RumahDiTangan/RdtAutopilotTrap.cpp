@@ -279,8 +279,8 @@ void FRdtAutopilot::SurveyTraps()
 	if (House->Mend.bParked)
 	{
 		constexpr double Up = RdtMend::Base + 100.0;
-		const FVector Top(1700.0, -2900.0, RdtMend::Base + 520.0), North(1870.0, -1720.0, Up), South(1870.0, -2290.0, Up), Bank(1480.0, -2000.0, Up), Island(720.0, -2000.0, RdtMend::Base + 290.0);
-		Links = {{North, South}, {South, North}, {FVector(1700.0, -2740.0, Up), Top}, {RdtMend::RopeFrom, RdtMend::RopeTo + FVector(60.0, 60.0, -100.0)}, {Island, FVector(1400.0, -1700.0, Up)}, {FVector(1400.0, -1700.0, Up), Island}};
+		const FVector Top(1700.0, -2900.0, RdtMend::Base + 520.0), FarSide(1870.0, -1720.0, Up), NearSide(1870.0, -2290.0, Up), Bank(1480.0, -2000.0, Up), Island(720.0, -2000.0, RdtMend::Base + 290.0);
+		Links = {{FarSide, NearSide}, {NearSide, FarSide}, {FVector(1700.0, -2740.0, Up), Top}, {RdtMend::RopeFrom, RdtMend::RopeTo + FVector(60.0, 60.0, -100.0)}, {Island, FVector(1400.0, -1700.0, Up)}, {FVector(1400.0, -1700.0, Up), Island}};
 	}
 	const double Pit = bStairs ? UHouseStateSubsystem::StairsOrigin.Z - 100.0 : House->bCellar ? UHouseStateSubsystem::CellarOrigin.Z - 100.0 : (House->bTiny ? UHouseStateSubsystem::GiantOrigin.Z - 500.0 : UHouseStateSubsystem::InteriorOrigin.Z - 120.0);
 	if (!bSurveyed)

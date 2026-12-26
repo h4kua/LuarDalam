@@ -727,6 +727,13 @@ def yard():
             elif rng.random() < 0.92:
                 kind = short if rng.random() < 0.62 else tall
                 (kind if here is None else here).append((x, y, rng.uniform(0.75, 1.15)))
+    # Bekas pot tempat catatan Nenek: tanahnya gundul, supaya daftarnya terbaca pada adegannya (lihat PlayTree di RdtStoryScenes.cpp).
+    def di_bekas_pot(x, y):
+        (ax, ay), (bx, by) = denah.CATATAN
+        t = min(max(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0), 1)
+        return math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) < 40 + 22 * t
+
+    short, tall, long = ([p for p in places if not di_bekas_pot(p[0], p[1])] for places in (short, tall, long))
     total = scatter("SM_Rumput_B", short, "Rumput_Pendek", 3200) + scatter("SM_Rumput_A", tall, "Rumput", 3600) + scatter("SM_Rumput_C", long, "Rumput_Tinggi", 5200)
     flowers = {"A": [], "B": [], "C": []}
     for _ in range(46):
@@ -749,6 +756,7 @@ def yard():
             if denah.di_kebun(x, y, -22) and free_of_garden(x, y, 14):
                 flowers[kind].append((x, y, rng.uniform(0.85, 1.35)))
     for kind, places in flowers.items():
+        places = [p for p in places if not di_bekas_pot(p[0], p[1])]
         total += scatter("SM_Bunga_" + kind, places, "Bunga_" + kind, 4200, True)
     return total
 

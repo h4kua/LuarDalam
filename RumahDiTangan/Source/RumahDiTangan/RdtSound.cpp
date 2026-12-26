@@ -116,6 +116,9 @@ void RdtAsset::SetEcho(const UWorld& World, float Amount)
 
 float RdtAsset::MusicVolume = 0.7f;
 
+/** Bunyi panjang yang mungkin masih terdengar waktu dialog berikutnya mulai. */
+static TArray<TWeakObjectPtr<UAudioComponent>> Tails;
+
 UStaticMesh* RdtAsset::Mesh(const TCHAR* Name)
 {
 	return Load<UStaticMesh>(FString::Printf(TEXT("/Game/Model/%s.%s"), Name, Name));
@@ -160,7 +163,13 @@ void RdtAsset::Play(const UObject* World, const FString& Name, float Volume, flo
 			return;
 		}
 		Volume *= Gain;
-		if (Spot)
+		if (Long > 0.9 && !Mixer.bTalking && FRdtMixer::KindOf(Name) != ENoise::Free)
+		{
+			// Yang panjang diingat, supaya ekornya bisa dipelankan kalau sebentar lagi ada yang bicara.
+			Tails.RemoveAll([](const TWeakObjectPtr<UAudioComponent>& Tail) { return !Tail.IsValid() || !Tail->IsPlaying(); });
+			Tails.Add(Spot ? UGameplayStatics::SpawnSoundAtLocation(World, Sound, *Spot, FRotator::ZeroRotator, Volume, Pitch, 0.0f, SideOnly(Echo > 0.0f && World->IsA<AKiranaCharacter>())) : UGameplayStatics::SpawnSound2D(World, Sound, Volume, Pitch));
+		}
+		else if (Spot)
 		{
 			UGameplayStatics::PlaySoundAtLocation(World, Sound, *Spot, FRotator::ZeroRotator, Volume, Pitch, 0.0f, SideOnly(Echo > 0.0f && World->IsA<AKiranaCharacter>()));
 		}
@@ -193,6 +202,17 @@ void RdtAsset::Vary(const UObject* World, const TCHAR* Name, int32 Count, float 
 
 void RdtAsset::SetTalking(bool bTalking)
 {
+	if (bTalking && !Mixer.bTalking)
+	{
+		for (const TWeakObjectPtr<UAudioComponent>& Tail : Tails)
+		{
+			if (Tail.IsValid() && Tail->IsPlaying())
+			{
+				Tail->AdjustVolume(0.25f, 0.3f);
+			}
+		}
+		Tails.Reset();
+	}
 	Mixer.bTalking = bTalking;
 }
 
@@ -215,6 +235,7 @@ UAudioComponent* RdtAsset::Speak(const UObject* World, const FString& Line, floa
 	const FString Path = TEXT("/Game/Suara/") + Name;
 	if (!FPackageName::DoesPackageExist(Path))
 	{
+		UE_LOG(LogRdt, Verbose, TEXT("RDT_BISU|%.2f|%s"), World->GetWorld()->GetAudioTimeSeconds(), *Line);
 		return nullptr;
 	}
 	// Dipakai untuk teks di video promosi: -LogCmds="LogRdt Verbose".

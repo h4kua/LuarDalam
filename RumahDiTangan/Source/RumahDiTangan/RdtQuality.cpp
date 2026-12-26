@@ -66,7 +66,8 @@ bool FRdtQuality::Judge(double GpuMs, float DeltaTime)
 
 void FRdtQuality::Tick(float DeltaTime)
 {
-	if (CurrentMode != 3 && CurrentLevel < LowestLevel && FApp::CanEverRender() && Judge(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()), DeltaTime))
+	// Waktu merekam, jamnya buatan dan lambatnya bukan dari gamenya. Dulu semua videonya jadi bermutu paling rendah.
+	if (CurrentMode != 3 && !FApp::UseFixedTimeStep() && CurrentLevel < LowestLevel && FApp::CanEverRender() && Judge(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()), DeltaTime))
 	{
 		Apply(CurrentLevel + 1);
 	}

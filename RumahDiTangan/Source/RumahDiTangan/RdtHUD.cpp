@@ -547,10 +547,11 @@ void ARdtHUD::DrawDialog()
 		/** Tulisan yang dibacakan: potretnya satu gambar, tanpa mulut. */
 		bool bPage;
 	};
+	static const FLinearColor Bark(FColor(124, 88, 58));
 	static const FVoice Voices[] = {
 		{TEXT('D'), TEXT("Damar"), TEXT("KotakDamar"), Denim, nullptr, false}, {TEXT('K'), TEXT("Kirana"), TEXT("KotakKirana"), Mustard, nullptr, false},
-		{TEXT('J'), TEXT("Pak Jago"), TEXT("KotakJago"), Leaf, TEXT("PotretJago"), false}, {TEXT('C'), TEXT("Catatan Nenek"), TEXT("KotakCatatan"), Cream, TEXT("PotretCatatan"), true},
-		{TEXT('H'), TEXT("Tulisan Kakek"), TEXT("KotakPapan"), Cream, TEXT("PotretPapan"), true}, {TEXT('M'), TEXT("Bu Minah"), TEXT("KotakMinah"), Leaf, TEXT("PotretMinah"), false},
+		{TEXT('J'), TEXT("Pak Jago"), TEXT("KotakJago"), Leaf, TEXT("PotretJago"), false}, {TEXT('C'), TEXT("Catatan Nenek"), TEXT("KotakCatatan"), Bark, TEXT("PotretCatatan"), true},
+		{TEXT('H'), TEXT("Tulisan Kakek"), TEXT("KotakPapan"), Bark, TEXT("PotretPapan"), true}, {TEXT('M'), TEXT("Bu Minah"), TEXT("KotakMinah"), Leaf, TEXT("PotretMinah"), false},
 		{TEXT('U'), TEXT("Ucup"), TEXT("KotakUcup"), Brick, TEXT("PotretUcup"), false}, {TEXT('R'), TEXT("Pak Darto"), TEXT("KotakDarto"), Denim, TEXT("PotretDarto"), false}};
 	const int32 Who = FMath::Max(0, int32(Algo::IndexOfByPredicate(Voices, [Line](const FVoice& One) { return One.Who == Line->Who; })));
 	const FVoice& Said = Voices[Who];

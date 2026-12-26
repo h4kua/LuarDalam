@@ -180,7 +180,10 @@ public:
 	FVector GetPocket() const;
 
 	/** Naik atau turun dari mainan di kebun. */
-	void Mount(EToy Toy);
+	/** Naik ke mainan, atau turun kalau None. bAtOnce = tanpa lompatan, untuk pergantian adegan. */
+	void Mount(EToy Toy, bool bAtOnce = false);
+	/** Lompatan turunnya dianggap selesai, karena adegan akan menaruhnya di tempat lain. */
+	void EndHop() { if (bHopsOff) { StandDown(); } }
 	/** Tanpa rumah di kepala, semuanya di RdtDamarFree.cpp. */
 	bool IsAiming() const { return AimAlpha > 0.5f; }
 	void Shoot();
@@ -238,6 +241,13 @@ private:
 	void Roam(const FRdtInput& Input, float DeltaTime);
 	FVector FaceSpot = FVector::ZeroVector;
 	double FaceLeft = 0.0;
+	/** Tetangga yang sedang diajak bicara: kameranya berputar pelan sampai keduanya terlihat, kecuali pemain memutarnya sendiri. */
+	void FaceTalker(const FRdtInput& Input, float DeltaTime);
+	TWeakObjectPtr<const class ARdtFolk> Talker;
+	double TalkLeft = 0.0, TalkYaw = 0.0, TalkPitch = 0.0, TalkSpeed = 0.0;
+	/** Kameranya menoleh sebanyak ini dari arah kendali, supaya Damar dan lawan bicaranya sama-sama masuk layar. */
+	double TalkTurn = 0.0;
+	bool bTalkOwn = false;
 	int32 LeftFrom = -1;
 	void Climb(const FRdtInput& Input, float DeltaTime);
 	void Glide(const FRdtInput& Input, float DeltaTime);
@@ -263,6 +273,15 @@ private:
 	/** Mainan yang baru saja ditinggalkan, untuk melebur kameranya. */
 	EToy LastToy = EToy::None;
 	float ToyView = 0.0f;
+	/** Lompatan kecil naik ke mainan dan turun lagi, 0 sampai 1. */
+	void HopOff(float DeltaTime);
+	void StandDown();
+	FTransform HopFrom;
+	/** Letak kedua tangan saat mulai melompat, di ruang badan. */
+	FVector HopHands[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	FVector HopTo = FVector::ZeroVector;
+	double Hop = 1.0;
+	bool bHopsOff = false;
 
 	/** 0 = kamera jalan biasa, 1 = kamera mengintip ke dalam rumah. */
 	float PeekAlpha = 0.0f;

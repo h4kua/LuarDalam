@@ -72,7 +72,7 @@ void FRdtStory::PlayValley()
 	// Tiga baling-baling, tiga penghalang. Pemain melihat masalahnya, bukan jawabannya.
 	FRdtShot Crow;
 	Crow.Length = 5.0;
-	Crow.Camera = {FVector(1700.0, -1235.0, -70.0), FVector(1745.0, -1262.0, -40.0), FMath::Lerp(RdtMend::BladeSpots[0], RdtMend::Nest, 0.35), FMath::Lerp(RdtMend::BladeSpots[0], RdtMend::Nest, 0.62), 56.0f, 50.0f};
+	Crow.Camera = {FVector(1700.0, -1235.0, -70.0), FVector(1745.0, -1262.0, -40.0), FMath::Lerp(RdtMend::BladeSpots[0], RdtMend::Nest, 0.45), FMath::Lerp(RdtMend::BladeSpots[0], RdtMend::Nest, 0.74), 62.0f, 60.0f};
 	Crow.Lines = {TEXT("D+Itu satu! Digantung di pohon kering. ...Ada yang jagain."), TEXT("J Si Gagak. Apa yang mengilap, dia ambil. Sendok Nenek sudah tiga.")};
 	Crow.Begin = [this] { RdtAsset::Vary(Game.GetWorld(), TEXT("gagak"), 3, 0.7f, 0.0f); };
 	Shots.Add(MoveTemp(Crow));

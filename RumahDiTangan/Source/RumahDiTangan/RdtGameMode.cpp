@@ -12,6 +12,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/PostProcessVolume.h"
 #include "GameFramework/GameUserSettings.h"
 #include "AudioDevice.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -118,7 +119,7 @@ void ARdtGameMode::BeginPlay()
 		}
 		else
 		{
-			TitleView = 0.0;
+			BackNext = EStand::Album;
 		}
 	}
 	else
@@ -174,6 +175,19 @@ void ARdtGameMode::SetPaused(bool bPause)
 	{
 		Menu->Close();
 	}
+	if (!PauseVeil)
+	{
+		PauseVeil = GetWorld()->SpawnActor<APostProcessVolume>();
+		PauseVeil->bUnbound = true;
+		PauseVeil->Priority = 50.0f;
+		FPostProcessSettings& Soft = PauseVeil->Settings;
+		Soft.bOverride_DepthOfFieldFstop = Soft.bOverride_DepthOfFieldFocalDistance = Soft.bOverride_DepthOfFieldSensorWidth = Soft.bOverride_ColorSaturation = true;
+		Soft.DepthOfFieldFstop = 1.2f;
+		Soft.DepthOfFieldFocalDistance = 22.0f;
+		Soft.DepthOfFieldSensorWidth = 36.0f;
+		Soft.ColorSaturation = FVector4(0.8, 0.8, 0.8, 1.0);
+	}
+	PauseVeil->bEnabled = bPause;
 	UGameplayStatics::SetGamePaused(this, bPause);
 	RdtAsset::Play(GetWorld(), TEXT("ui_buka"), 0.6f, bPause ? 1.0f : 0.85f);
 }
@@ -334,141 +348,6 @@ void ARdtGameMode::ReachPart(EStoryBeat Beat)
 	}
 }
 
-void ARdtGameMode::OpenAlbum()
-{
-	bAlbum = true;
-	Page = 0;
-	// Halaman pertama yang bisa dimainkan tetapi belum pernah selesai.
-	while (Progress->CanPlay(Page + 1) && Progress->GetBest(Page) > 0.0f)
-	{
-		++Page;
-	}
-	AirNow = AirFrom = FRdtChapter::All()[Page].Air;
-	SetShare(1.0);
-	AlbumCamera = GetWorld()->SpawnActor<ACameraActor>();
-	AlbumCamera->GetCameraComponent()->SetConstraintAspectRatio(false);
-	AlbumCamera->GetCameraComponent()->SetFieldOfView(58.0f);
-	AlbumSong = RdtAsset::Loop(GetWorld(), TEXT("lagu"));
-}
-
-void ARdtGameMode::TickAlbum(float DeltaTime)
-{
-	AlbumTime += DeltaTime;
-	PageTime += DeltaTime;
-	if (AlbumSong.IsValid())
-	{
-		AlbumSong->SetVolumeMultiplier(FMath::Clamp(float(AlbumTime) * 0.3f, 0.001f, 0.72f) * FMath::Max(0.002f, RdtAsset::MusicVolume));
-	}
-	// Cahaya halaman lama melebur ke halaman baru.
-	if (const double Alpha = FMath::SmoothStep(0.0, 0.9, PageTime); PageTime < 1.2)
-	{
-		AirNow = FRdtAir::Mix(AirFrom, FRdtChapter::All()[Page].Air, Alpha);
-		AirNow.Apply(*GetWorld());
-	}
-
-	const UHouseStateSubsystem* State = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
-	APlayerController* Viewer = GetGameInstance()->GetFirstLocalPlayerController(GetWorld());
-	const AHouseCarried* House = State->House.Get();
-	ARdtCharacter* People[] = {State->Damar.Get(), State->Kirana.Get()};
-	if (!House || !People[0] || !People[1] || !Viewer)
-	{
-		return;
-	}
-	// Di menu keduanya berdiri berdekatan di kanan layar. Di album mereka mengapit halamannya, rumahnya di belakang.
-	constexpr double Far = 1780.0;
-	const FVector Home = House->GetActorLocation();
-	if (!Homes[0].IsSet())
-	{
-		AlbumWay = (People[0]->GetActorLocation() - Home).GetSafeNormal2D();
-		for (int32 Who = 0; Who < 2; ++Who)
-		{
-			Homes[Who] = People[Who]->GetActorTransform();
-		}
-	}
-	const bool bTitle = Menu->IsOpen();
-	const FVector Side = FVector::CrossProduct(FVector::UpVector, -AlbumWay);
-	for (int32 Who = 0; Who < 2; ++Who)
-	{
-		const FVector Spot = bTitle ? Home + AlbumWay * (Far - (Who ? 800.0 : 860.0)) + Side * (Who ? 125.0 : -5.0)
-			: Home + AlbumWay * (Far - (Who ? 490.0 : 600.0)) + Side * (Who ? 212.0 : -262.0);
-		if (AlbumTime <= DeltaTime * 1.5)
-		{
-			FRdtScene::Place(People[Who], Spot, AlbumWay.Rotation().Yaw);
-		}
-		People[Who]->PartnerSide = Who ? 1 : -1;
-		if (!FRdtScene::Walk(People[Who], Spot, 0.8))
-		{
-			People[Who]->Pose.Reset();
-			continue;
-		}
-		FRdtScene::Face(People[Who], People[Who]->GetActorLocation() + AlbumWay * 200.0 - Side * (bTitle ? 0.0 : Who ? 70.0 : -70.0));
-		// Drama kecil yang berulang di menu: ngambek, lalu akur lagi, lalu bergaya.
-		const double Turn = FMath::Fmod(AlbumTime, 24.0);
-		People[Who]->Pose.Reset();
-		if (bTitle && Turn > 6.0 && Turn < 10.5)
-		{
-			People[Who]->Pose = EPose::Ngambek;
-		}
-		else if (bTitle && Turn > 12.0 && Turn < 16.5)
-		{
-			People[Who]->Pose = EPose::Rangkul;
-		}
-		else if (bTitle && Turn > 19.0 && Turn < 22.0)
-		{
-			People[Who]->Pose = Who ? EPose::Heboh : EPose::Keren;
-		}
-	}
-	TitleView = RdtMath::Ease(TitleView, bTitle ? 1.0 : 0.0, double(DeltaTime), 2.6);
-	// Kamera turun dari langit saat game dibuka.
-	const double Drop = 1.0 - FMath::SmoothStep(0.0, 4.2, AlbumTime);
-	const FVector Way = AlbumWay.RotateAngleAxis(2.2 * FMath::Sin(AlbumTime * 0.21), FVector::UpVector);
-	const FVector From = Home + Way * (Far + 260.0 * Drop) + FVector(0.0, 0.0, 205.0 + 14.0 * FMath::Sin(AlbumTime * 0.17) + 420.0 * Drop);
-	FRotator View = (Home + FVector(0.0, 0.0, 42.0) - From).Rotation();
-	View.Yaw -= 12.5 * TitleView;
-	View.Pitch += 24.0 * Drop;
-	// Membuka pengaturan: kamera terbang ke jendela depan, menembusnya, lalu mendarat di ruang tamu. Kembali berarti keluar lagi.
-	Dive = FMath::FInterpConstantTo(Dive, Menu->IsInside() ? 1.0 : 0.0, double(DeltaTime), 2.1);
-	FVector Eye = From;
-	float Fov = 58.0f;
-	FPostProcessSettings& Look = AlbumCamera->GetCameraComponent()->PostProcessSettings;
-	Look.bOverride_DepthOfFieldFstop = Look.bOverride_DepthOfFieldFocalDistance = Look.bOverride_DepthOfFieldSensorWidth = Dive >= 0.5;
-	if (Dive < 0.5)
-	{
-		const double Push = FMath::Square(Dive * 2.0);
-		const FTransform Small = House->Tilted->GetComponentTransform();
-		const FVector A = Small.TransformPosition(FVector(-14.5, 13.1, 8.7)), B = Small.TransformPosition(FVector(-14.5, -13.1, 8.7));
-		const FVector Pane = FVector::DistSquared(A, From) < FVector::DistSquared(B, From) ? A : B;
-		Eye = FMath::Lerp(From, Pane, 0.8 * Push);
-		View = FMath::Lerp(View, View + ((Pane - From).Rotation() - View).GetNormalized(), FMath::SmoothStep(0.0, 0.5, Dive));
-		Fov = FMath::Lerp(58.0f, 48.0f, float(Push));
-	}
-	else
-	{
-		const double Land = 1.0 - FMath::Square(1.0 - (Dive - 0.5) * 2.0);
-		const FVector Room = UHouseStateSubsystem::InteriorOrigin;
-		const FVector Seat = Room + FVector(70.0 + 10.0 * FMath::Sin(AlbumTime * 0.16), 216.0, 168.0), Aim = Room + FVector(-190.0, -250.0, 128.0);
-		View = (Aim - Seat).Rotation();
-		Eye = Seat - View.Vector() * 34.0 * (1.0 - Land);
-		Fov = FMath::Lerp(78.0f, 66.0f, float(Land));
-		Look.DepthOfFieldSensorWidth = 36.0f;
-		Look.DepthOfFieldFstop = 2.0f;
-		Look.DepthOfFieldFocalDistance = 70.0f;
-	}
-	if (const TOptional<double> Close = Autopilot ? Autopilot->GetCloseUp() : TOptional<double>())
-	{
-		const FVector Middle = (People[0]->GetActorLocation() + People[1]->GetActorLocation()) * 0.5 - FVector(0.0, 0.0, 14.0);
-		Eye = Middle + AlbumWay.RotateAngleAxis(*Close, FVector::UpVector) * 300.0 + FVector(0.0, 0.0, 40.0);
-		View = (Middle - Eye).Rotation();
-		Fov = 52.0f;
-	}
-	AlbumCamera->GetCameraComponent()->SetFieldOfView(Fov);
-	AlbumCamera->SetActorLocationAndRotation(Eye, View);
-	if (Viewer->GetViewTarget() != AlbumCamera)
-	{
-		Viewer->SetViewTarget(AlbumCamera);
-	}
-}
-
 void ARdtGameMode::TurnPage(int32 Step)
 {
 	const int32 Next = FMath::Clamp(Page + Step, 0, FRdtChapter::All().Num() - 1);
@@ -501,6 +380,7 @@ void ARdtGameMode::StartChapter(int32 Index, EStoryBeat From)
 	if (bAlbum)
 	{
 		bAlbum = false;
+		CloseAlbum();
 		FRdtChapter::All()[Chapter].Air.Apply(*GetWorld());
 		const UHouseStateSubsystem* State = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 		ARdtCharacter* People[] = {State->Damar.Get(), State->Kirana.Get()};
@@ -508,7 +388,6 @@ void ARdtGameMode::StartChapter(int32 Index, EStoryBeat From)
 		{
 			if (People[Who] && Homes[Who].IsSet())
 			{
-				People[Who]->Pose.Reset();
 				People[Who]->GetCharacterMovement()->StopMovementImmediately();
 				People[Who]->SetActorTransform(*Homes[Who], false, nullptr, ETeleportType::TeleportPhysics);
 			}
@@ -570,6 +449,11 @@ void ARdtGameMode::Tick(float DeltaTime)
 	Veil = FMath::Max(0.0, Veil - FMath::Min(0.05, double(DeltaTime)));
 	if (GetWorld()->IsPaused())
 	{
+		if (PauseVeil)
+		{
+			// Selama mengatur gambar, permainannya dibiarkan jernih supaya perubahannya kelihatan.
+			PauseVeil->bEnabled = Menu->IsOpen() && Menu->GetPage() != EMenu::Settings;
+		}
 		if (Autopilot)
 		{
 			Autopilot->Tick(DeltaTime);
@@ -638,9 +522,10 @@ void ARdtGameMode::Tick(float DeltaTime)
 		{
 			// Adegannya dibongkar dulu, karena akhirnya boleh langsung membuka adegan lain.
 			const TFunction<void()> Done = MoveTemp(Scene->Done);
+			const bool bSkipped = Scene->WasSkipped();
 			Scene.Reset();
 			SetShare(0.5, ShareNow > 0.9);
-			Story->Hush();
+			Story->Hush(bSkipped);
 			Done();
 		}
 	}

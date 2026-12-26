@@ -385,6 +385,20 @@ void ARdtHUD::DrawPlayers(float Right, float Top, float Alpha)
 	}
 }
 
+void ARdtHUD::Shadow(const FBox2D& Area, const FLinearColor& Color, float Strength, bool bBottom)
+{
+	// Paling pekat di kiri, atau di bawah, lalu menghilang tanpa garis tepi.
+	constexpr int32 Strips = 110;
+	const FVector2D Size = Area.GetSize();
+	for (int32 Index = 0; Index < Strips; ++Index)
+	{
+		const double From = double(Index) / Strips, To = double(Index + 1) / Strips, Way = 1.0 - (From + To) * 0.5;
+		const FBox2D Strip = bBottom ? FBox2D(FVector2D(Area.Min.X, Area.Max.Y - Size.Y * To), FVector2D(Area.Max.X, Area.Max.Y - Size.Y * From))
+			: FBox2D(FVector2D(Area.Min.X + Size.X * From, Area.Min.Y), FVector2D(Area.Min.X + Size.X * To, Area.Max.Y));
+		Paper(Strip, Color.CopyWithNewOpacity(Strength * float(Way * Way * (3.0 - 2.0 * Way))));
+	}
+}
+
 void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 {
 	// Saat permainan dijeda, hanya waktu sungguhan yang berjalan.
@@ -396,11 +410,19 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 	const FBox2D All(FVector2D(0.0, 0.0), FVector2D(Wide, double(Tall)));
 	if (bTitle)
 	{
-		// Bayangan di kiri supaya tulisannya terbaca, makin tipis ke kanan.
-		constexpr int32 Strips = 110;
-		for (int32 Index = 0; Index < Strips; ++Index)
+		// Bayangan sewarna langit petang di kiri supaya tulisannya terbaca, makin tipis ke kanan.
+		const FLinearColor Evening(0.012f, 0.010f, 0.028f);
+		if (Page == EMenu::Title || Page == EMenu::Fresh)
 		{
-			Paper(FBox2D(FVector2D(Wide * 0.62f * Index / Strips, 0.0), FVector2D(Wide * 0.62f * (Index + 1) / Strips, double(Tall))), Dark.CopyWithNewOpacity(0.66f * FMath::Square(1.0f - float(Index) / Strips)));
+			Shadow(FBox2D(FVector2D(0.0, 0.0), FVector2D(Wide * 0.56, double(Tall))), Evening, 0.62f, false);
+		}
+		else if (Page == EMenu::Ready)
+		{
+			Paper(All, Evening.CopyWithNewOpacity(0.5f));
+		}
+		else
+		{
+			Shadow(FBox2D(FVector2D(0.0, Tall * 0.72), FVector2D(Wide, double(Tall))), Dark, 0.6f, true);
 		}
 		if (const float Black = Game.GetDiveShade(); Black > 0.0f)
 		{
@@ -410,7 +432,8 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 	else if (!(Page == EMenu::Settings && bKirana))
 	{
 		// Selama mengatur gambar dan suara, layar Kirana dibiarkan terang supaya perubahannya langsung kelihatan.
-		Paper(All, Dark.CopyWithNewOpacity(0.7f));
+		Paper(All, Dark.CopyWithNewOpacity(0.46f));
+		Shadow(FBox2D(FVector2D(0.0, 0.0), FVector2D(Wide, double(Tall))), Dark, 0.55f, false);
 	}
 	if (Page == EMenu::Ready)
 	{
@@ -508,6 +531,12 @@ void ARdtHUD::DrawAlbum()
 	const bool bPlayable = Progress->CanPlay(Page);
 	const float Middle = Wide * 0.5f, Width = 980.0f, Height = 330.0f, Left = Middle - Width * 0.5f, Top = Tall - 530.0f;
 
+	const FLinearColor Dark(0.02f, 0.01f, 0.008f);
+	Shadow(FBox2D(FVector2D(0.0, Tall * 0.56), FVector2D(Wide, double(Tall))), Dark, 0.72f, true);
+	if (const float Black = Game->GetDiveShade(); Black > 0.0f)
+	{
+		Paper(FBox2D(FVector2D(0.0, 0.0), FVector2D(Wide, double(Tall))), Dark.CopyWithNewOpacity(Black));
+	}
 	Felt(TEXT("Album Nenek"), Middle, 128.0f, 104.0f, Denim, 9.0);
 	{
 		// Halaman baru meluncur masuk dari samping, lalu diam rata.

@@ -203,6 +203,8 @@ private:
 	void DrawAim(const class UHouseStateSubsystem& House);
 	void DrawScope(const class UHouseStateSubsystem& House);
 	/** Kertas foto polos. */
+	/** Bayangan lembut dari kiri, atau dari bawah. */
+	void Shadow(const FBox2D& Area, const FLinearColor& Color, float Strength, bool bBottom);
 	void Paper(const FBox2D& Area, const FLinearColor& Color);
 	float GetHouseLean() const;
 	float Fade(double Start, double Length) const;

@@ -603,13 +603,15 @@ def thin_leaves():
     """
     # MS_X: pot dan tanaman gantung. Kecil, jadi baru menipis kalau benar-benar di depan kamera.
     # MB_X: semak halaman. Kamera Damar bisa masuk ke dalamnya waktu ia berputar.
-    for kind, name, near in (("MD", "Daun_Pohon", 0), ("MD", "Daun_Jingga", 0), ("MD", "Daun_Semak", 0), ("MD", "Daun_Gelap", 540), ("MD", "Kulit_Kayu", 380), ("MD", "Jeruk", 0),
+    for kind, name, near in (("MD", "Daun_Pohon", 0), ("MD", "Daun_Jingga", 0), ("MD", "Daun_Semak", 0), ("MD", "Daun_Gelap", 540), ("MD", "Kulit_Kayu", 380), ("MD", "Jeruk", 540),
                              ("MS", "Daun", 150), ("MS", "Daun_Semak", 150), ("MS", "Daun_Gelap", 160),
                              ("MB", "Daun", 330), ("MB", "Daun_Semak", 330), ("MB", "Daun_Gelap", 340),
                              # Daun pintu kebun yang terbuka ke arah lembah, tepat di belakang Damar.
                              ("MP", "Cat_Biru", 320), ("MP", "Besi", 320), ("MP", "Logam", 320),
                              # Lengkungan pintu kebun: berdiri tepat di antara kamera dan Damar yang baru lewat.
-                             *(("MG", name, 580) for name in ("Daun", "Bunga_Ungu", "Bunga_Putih", "Kayu", "Kayu_Muda", "Besi", "Hitam", "Jepit", "Papan_Kampung", "Genteng", "Bambu", "Kain_Emas", "Daun_Terang"))):
+                             *(("MG", name, 580) for name in ("Daun", "Bunga_Ungu", "Bunga_Putih", "Kayu", "Kayu_Muda", "Besi", "Hitam", "Jepit", "Papan_Kampung", "Genteng", "Bambu", "Kain_Emas", "Daun_Terang")),
+                             # Pagar, tiang ayunan, dan sumur: saat Oyen menempel, kameranya menyerong jauh dari Damar dan sering jatuh di baliknya.
+                             *(("MF", name, 340) for name in ("Cat_Putih", "Logam", "Kayu", "Kayu_Muda", "Kulit_Kayu", "Rotan", "Genteng", "Daun", "Bunga_Kuning", "Bunga_Ungu", "Bunga_Putih", "Bunga_Merah", "Besi", "Jepit"))):
         masked_twin(f"{kind}_{name}", assets.load_asset(f"{MAT}/MI_{name}"), f"{MAT}/{kind}_{name}")
         if near:
             item = assets.load_asset(f"{MAT}/{kind}_{name}")

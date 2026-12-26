@@ -130,7 +130,7 @@ void AOutsideView::Tick(float DeltaTime)
 
 	// Saat hanyut, Kirana benar-benar berada di Luar dan melihat halaman yang asli.
 	// Begitu juga saat ia melihat keluar lewat kaca pembesar Kakek.
-	const bool bShow = !House->IsWashedOut() && !House->Mend.bScope && !House->bCellar && !House->bStairs;
+	const bool bShow = !House->IsWashedOut() && !(House->Mend.bScope && !House->bScene) && !House->bCellar && !House->bStairs;
 	if (bShow != bShown)
 	{
 		bShown = bShow;

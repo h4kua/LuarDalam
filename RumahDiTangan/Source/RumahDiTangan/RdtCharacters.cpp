@@ -20,6 +20,7 @@
 #include "RdtSound.h"
 #include "RdtStairs.h"
 #include "RdtStory.h"
+#include "RdtFolk.h"
 #include "RdtMend.h"
 #include "RdtTilt.h"
 #include "RdtTitip.h"
@@ -151,7 +152,9 @@ void ARdtCharacter::Tick(float DeltaTime)
 	const bool bOwnView = Viewer && Viewer->PlayerCameraManager && Viewer->GetViewTarget() == this;
 	Body->SetPresence(bOwnView ? float(FMath::SmoothStep(75.0, 135.0, FVector::Dist(Viewer->PlayerCameraManager->GetCameraLocation(), URdtBody::GetHeadCentre(*Body)))) : 1.0f);
 	const UCharacterMovementComponent* Movement = GetCharacterMovement();
-	Body->GlobalAnimRateScale = Movement->IsMovingOnGround() && Movement->Velocity.SizeSquared2D() > 400.0 ? BodyStride : 1.0f;
+	// Diukur dari kaki yang menapak: makin kencang larinya, makin tertinggal langkah animasinya. Tools/periksa_gerak.py mengukurnya lagi.
+	const double Pace = Movement->Velocity.Size2D();
+	Body->GlobalAnimRateScale = Movement->IsMovingOnGround() && Pace > 20.0 ? BodyStride * float(1.0 + 0.0009 * (FMath::Clamp(Pace, 200.0, 460.0) - 350.0)) : 1.0f;
 	constexpr double EdgeGrace = 0.14;
 	EdgeTime = Movement->IsMovingOnGround() ? EdgeGrace : EdgeTime - DeltaTime;
 	JumpWish -= DeltaTime;
@@ -344,7 +347,19 @@ FVector ARdtCharacter::PullIn(const FVector& Focus, const FVector& Wanted, float
 	}
 	// Di tempat lapang, batang pohon yang lewat di antara kamera dan tokohnya dibiarkan. Yang dihindari hanya kamera yang masuk ke dalam benda.
 	const bool bFree = bOnlyInside && !GetWorld()->OverlapBlockingTestByChannel(Wanted, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(20.0f), Query);
-	const bool bBlocked = !bFree && GetWorld()->SweepSingleByChannel(Struck, Focus, Wanted, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(16.0f), Query);
+	bool bBlocked = !bFree && GetWorld()->SweepSingleByChannel(Struck, Focus, Wanted, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(16.0f), Query);
+	if (bBlocked && Struck.bStartPenetrating && Struck.Component.IsValid() && Struck.Component->ComponentHasTag(TEXT("IsiBangunan")))
+	{
+		// Tokohnya sendiri naik ke dalam bangunannya, jadi kameranya boleh ikut masuk.
+		Query.AddIgnoredComponent(Struck.Component.Get());
+		bBlocked = GetWorld()->SweepSingleByChannel(Struck, Focus, Wanted, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(16.0f), Query);
+	}
+	// Bangunan bukan batang pohon: dari balik pos ronda, layarnya penuh balok dan tokohnya tidak kelihatan.
+	for (int32 Layer = 0; bFree && Layer < 6 && !bBlocked && GetWorld()->SweepSingleByChannel(Struck, Focus, Wanted, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(16.0f), Query); ++Layer)
+	{
+		bBlocked = !Struck.bStartPenetrating && Struck.Component.IsValid() && Struck.Component->ComponentHasTag(TEXT("IsiBangunan"));
+		Query.AddIgnoredComponent(Struck.Component.Get());
+	}
 	const double Free = bBlocked ? FMath::Max(0.12, double(Struck.Time)) : 1.0;
 	// Mendekat seketika supaya tidak menembus dinding, menjauh pelan supaya tidak berdenyut.
 	CameraReach = Free < CameraReach ? Free : RdtMath::Ease(CameraReach, Free, double(DeltaTime), 4.0);
@@ -474,7 +489,7 @@ void ARdtCharacter::UseBody(const TCHAR* MeshPath, double Size, float Stride)
 	BodySize = Size;
 	BodyStride = Stride;
 	// Kedua tokoh tidak bernapas dan bergoyang seirama.
-	StillTime = Stride * 5.0;
+	StillTime = 4.0 + 40.0 * (Size - 1.0);
 	// Titik nol badannya di telapak kaki, jadi kakinya tetap menapak seberapa pun ukurannya.
 	GetMesh()->SetRelativeScale3D(FVector(Size));
 	// Badan ini ditiru di dunia lain, jadi posenya harus selalu dihitung walau tidak terlihat.
@@ -526,7 +541,7 @@ ADamarCharacter::ADamarCharacter(const FObjectInitializer& Initializer)
 	: Super(Initializer)
 {
 	Who = TEXT("damar");
-	UseBody(TEXT("/Game/Tokoh/SK_Damar.SK_Damar"), DamarSize, 1.34f);
+	UseBody(TEXT("/Game/Tokoh/SK_Damar.SK_Damar"), DamarSize, 1.01f);
 	// Atas gelungan batik di ubun-ubun: baris SUNGGI dari Tools/buat_tokoh.py.
 	GetBody()->CrownRest = FVector(0.0, 1.3, 157.0);
 	GetBody()->ArmSpread = 15.0f;
@@ -794,6 +809,108 @@ void ADamarCharacter::HoldHouse(const AHouseCarried& House) const
 	Body->HoldAlpha = FMath::FInterpConstantTo(Body->HoldAlpha, 1.0f, GetWorld()->GetDeltaSeconds(), 2.5f);
 }
 
+void ADamarCharacter::FaceTalker(const FRdtInput& Input, float DeltaTime)
+{
+	const FRdtStory* Story = GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetStory();
+	const FRdtLine* Line = Story ? Story->GetLine() : nullptr;
+	const FVector Here = GetActorLocation();
+	const ARdtFolk* Folk = Line && FCString::Strchr(TEXT("MUR"), Line->Who) ? ARdtFolk::Find(GetWorld(), Line->Who) : nullptr;
+	if (Folk && !Folk->Stage && FVector::Dist2D(Folk->Wish.Spot, Here) < 520.0)
+	{
+		if (Talker != Folk)
+		{
+			Talker = Folk;
+			bTalkOwn = false;
+			// Menyerong dari belakang bahu Damar. Dipilih sisi yang lapang, dan kalau sama-sama lapang, yang putarannya paling sedikit.
+			const FVector Neck = Here + FVector(0.0, 0.0, 80.0), Face = Folk->Wish.Spot + FVector(0.0, 0.0, 125.0);
+			const double Toward = (Folk->Wish.Spot - Here).Rotation().Yaw, Now = GetControlRotation().Yaw;
+			FCollisionQueryParams Skip(SCENE_QUERY_STAT(FaceTalker), false, this);
+			Skip.AddIgnoredActor(Folk);
+			Skip.AddIgnoredActor(GetWorld()->GetSubsystem<UHouseStateSubsystem>()->House.Get());
+			// Sejauh mana kameranya bisa mundur, dengan aturan yang sama seperti PullIn. Untuk garis pandang, tembok pembatas yang tak terlihat dilewati.
+			const auto Blocked = [this, &Skip](const FVector& From, const FVector& To, float Thick)
+			{
+				FCollisionQueryParams Query = Skip;
+				Query.bTraceComplex = Thick <= 0.0f;
+				const bool bInside = Thick > 0.0f && GetWorld()->OverlapBlockingTestByChannel(To, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(20.0f), Skip);
+				FHitResult Hit;
+				for (int32 Layer = 0; Layer < 6; ++Layer)
+				{
+					// Garis tipis memeriksa bentuk aslinya, karena tirai warung dan atap tidak ikut di kerangka tabrakannya.
+					if (!(Thick > 0.0f ? GetWorld()->SweepSingleByChannel(Hit, From, To, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(Thick), Query) : GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Camera, Query)))
+					{
+						return 1.0;
+					}
+					const UPrimitiveComponent* Struck = Hit.GetComponent();
+					if (!Struck || (Thick > 0.0f ? !Hit.bStartPenetrating && (bInside || Struck->ComponentHasTag(TEXT("IsiBangunan"))) : Struck->IsVisible() && !Struck->bHiddenInGame && !Struck->GetOwner()->IsHidden()))
+					{
+						break;
+					}
+					Query.AddIgnoredComponent(Struck);
+				}
+				return double(Hit.Time);
+			};
+			const FVector Aside = FVector::UpVector ^ (Folk->Wish.Spot - Here).GetSafeNormal2D();
+			double Best = TNumericLimits<double>::Max();
+			// Kurang dari 35 derajat, badan Damar sendiri yang menutupi.
+			for (const double Side : {-75.0, -65.0, -55.0, -45.0, -35.0, 35.0, 45.0, 55.0, 65.0, 75.0})
+			{
+				// Pandangan yang lebih rendah untuk melihat ke bawah tirai atau atap.
+				for (const double Tip : {-11.0, -6.0, -1.0, 5.0})
+				{
+					const FVector Behind = FRotator(Tip, Toward + Side, 0.0).Vector() * -400.0;
+					const double Reach = Blocked(Neck, Neck + Behind, 16.0f);
+					const FVector From = Neck + Behind * Reach;
+					// Yang paling enak sekitar 50 derajat: cukup menyerong supaya Damar tidak menutupi, tidak sampai membelakangi.
+					double Cost = 0.4 * FMath::Abs(FMath::FindDeltaAngleDegrees(Now, Toward + Side)) + 1.5 * FMath::Abs(FMath::Abs(Side) - 50.0) + (Tip + 11.0) * 2.0;
+					Cost += 200.0 * (1.0 - Reach);
+					// Seluruh mukanya harus kelihatan, bukan cuma sela di antara dagangannya.
+					for (const FVector2D& Part : {FVector2D(0.0, 0.0), FVector2D(0.0, 20.0), FVector2D(0.0, -20.0), FVector2D(17.0, 0.0), FVector2D(-17.0, 0.0), FVector2D(32.0, 0.0), FVector2D(-32.0, 0.0), FVector2D(0.0, -45.0)})
+					{
+						Cost += Blocked(From, Face + Aside * Part.X + FVector(0.0, 0.0, Part.Y), 0.0f) < 1.0 ? 110.0 : 0.0;
+					}
+					if (Cost < Best)
+					{
+						Best = Cost;
+						TalkYaw = Toward + Side;
+						TalkPitch = Tip;
+					}
+				}
+			}
+		}
+		TalkLeft = 2.5;
+	}
+	else
+	{
+		// Giliran Damar atau Kirana menjawab masih bagian dari obrolan yang sama.
+		TalkLeft -= Line ? 0.3 * DeltaTime : DeltaTime;
+	}
+	bTalkOwn |= !Input.Look.IsNearlyZero();
+	if (TalkLeft <= 0.0)
+	{
+		Talker.Reset();
+	}
+	AController* Owning = GetController();
+	const bool bTurns = Owning && Talker.IsValid() && !bTalkOwn && PeekAlpha <= 0.0f && Input.Move.IsNearlyZero() && GetVelocity().Size2D() < 10.0;
+	// Mulai dan berhentinya halus supaya tidak menyentak.
+	TalkSpeed = FMath::FInterpConstantTo(TalkSpeed, bTurns ? 1.0 : 0.0, DeltaTime, bTurns ? 1.2 : 6.0);
+	if (bTurns)
+	{
+		FRotator View = Owning->GetControlRotation();
+		View.Yaw += FMath::Clamp(FMath::FindDeltaAngleDegrees(View.Yaw, TalkYaw) * 1.8, -75.0, 75.0) * TalkSpeed * DeltaTime;
+		View.Pitch += (TalkPitch - FRotator::NormalizeAxis(View.Pitch)) * 1.8 * TalkSpeed * DeltaTime;
+		Owning->SetControlRotation(View);
+	}
+	double Turn = 0.0;
+	if (bTurns)
+	{
+		const double Yaw = Owning->GetControlRotation().Yaw;
+		const FVector Eye = Here - FRotator(0.0, Yaw, 0.0).Vector() * 400.0 * CameraReach;
+		Turn = 0.55 * FMath::Clamp(FMath::FindDeltaAngleDegrees(Yaw, (Talker->Wish.Spot - Eye).Rotation().Yaw), -50.0, 50.0) * TalkSpeed;
+	}
+	TalkTurn = FMath::FInterpTo(TalkTurn, Turn, DeltaTime, bTurns ? 2.0 : 5.0);
+}
+
 void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 {
 	Super::ApplyInput(Given, DeltaTime);
@@ -813,6 +930,7 @@ void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 		View.Yaw = RdtMath::Ease(FRotator(0.0, View.Yaw, 0.0), FRotator(0.0, (FaceSpot - GetActorLocation()).Rotation().Yaw, 0.0), DeltaTime, 5.0f).Yaw;
 		Owning->SetControlRotation(View);
 	}
+	FaceTalker(Input, DeltaTime);
 	if (Input.bInteract)
 	{
 		GetWorld()->GetAuthGameMode<ARdtGameMode>()->DamarInteract();
@@ -820,6 +938,11 @@ void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 	if (State->Memories.Toy != EToy::None)
 	{
 		Ride(Input, DeltaTime);
+		return;
+	}
+	if (bHopsOff)
+	{
+		HopOff(DeltaTime);
 		return;
 	}
 	if (State->Beat == EStoryBeat::Balon && State->Balloon.bFlying && House)
@@ -863,6 +986,16 @@ void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 			FaceSpot += Across * ((Sight | Across) > 0.0 ? 0.30 : -0.30);
 		}
 		FaceLeft = FMath::Max(FaceLeft, 0.2);
+	}
+	// Oyen membesar tepat di balik punggung Damar. Selama Damar masih diam, pandangannya bergeser supaya kejadian itu terlihat. Begitu ia lari, arahnya milik pemain lagi.
+	if (bCarrying && State->Beat == EStoryBeat::Kecil && !State->bTiny && !State->bScene && Cat.bRoused && Input.Look.IsNearlyZero() && Input.Move.IsNearlyZero())
+	{
+		const FVector Gap = FVector(Cat.Pos, 0.0) - FVector(FVector2D(GetActorLocation()), 0.0), Across = FVector::UpVector ^ Gap;
+		if (Gap.Size() < 900.0)
+		{
+			FaceSpot = FVector(Cat.Pos, 0.0) + Across * ((GetControlRotation().Vector() | Across) > 0.0 ? 0.6 : -0.6);
+			FaceLeft = FMath::Max(FaceLeft, 0.2);
+		}
 	}
 	// Selama layangannya di langit, rumahnya duduk tegak di kepala dan ditarik angin. Di lumpur, kakinya tidak bisa melangkah.
 	const bool bKite = State->Beat == EStoryBeat::Titipan && State->Titip.Where == ETitip::Sky, bMired = State->Beat == EStoryBeat::Titipan && State->Titip.Mud >= 0.0;
@@ -968,7 +1101,38 @@ void ADamarCharacter::Float(const FRdtInput& Input, float DeltaTime)
 	}
 }
 
-void ADamarCharacter::Mount(EToy Toy)
+void ADamarCharacter::StandDown()
+{
+	bHopsOff = false;
+	Hop = 1.0;
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+}
+
+void ADamarCharacter::HopOff(float DeltaTime)
+{
+	constexpr double HopTime = 0.38;
+	Hop = FMath::Min(1.0, Hop + DeltaTime / HopTime);
+	const FVector Spot = FMath::Lerp(HopFrom.GetLocation(), HopTo, FMath::SmoothStep(0.0, 1.0, Hop)) + FVector(0.0, 0.0, 30.0 * FMath::Sin(UE_DOUBLE_PI * Hop));
+	const FQuat Upright = FRotator(0.0, HopFrom.Rotator().Yaw, 0.0).Quaternion();
+	SetActorLocationAndRotation(Spot, FQuat::Slerp(HopFrom.GetRotation(), Upright, FMath::Min(1.0, Hop * 2.0)), false, nullptr, ETeleportType::TeleportPhysics);
+	if (const AHouseCarried* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->House.Get())
+	{
+		// Kembali menyangga rumah sebelum kakinya mendarat.
+		URdtBody* Body = GetBody();
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Body->HoldGrips[Side].Reset();
+			Body->HandTargets[Side] = FMath::Lerp(HopHands[Side], Body->GetComponentTransform().InverseTransformPosition(House->GetGrip(Side == 1)), FMath::SmoothStep(0.0, 1.0, Hop));
+		}
+	}
+	if (Hop >= 1.0)
+	{
+		StandDown();
+	}
+}
+
+void ADamarCharacter::Mount(EToy Toy, bool bAtOnce)
 {
 	FRdtMemories& M = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Memories;
 	if (M.Toy == Toy)
@@ -979,6 +1143,11 @@ void ADamarCharacter::Mount(EToy Toy)
 	M.Toy = Toy;
 	M.Push = M.Pedal = 0.0;
 	M.bBrace = M.bTurn = M.bBell = false;
+	HopFrom = GetActorTransform();
+	Hop = 0.0;
+	HopHands[0] = GetBody()->GetSocketTransform(TEXT("hand_l"), RTS_Component).GetLocation();
+	HopHands[1] = GetBody()->GetSocketTransform(TEXT("hand_r"), RTS_Component).GetLocation();
+	bHopsOff = false;
 	PeekAlpha = PeekHold = 0.0f;
 	GetMesh()->SetOwnerNoSee(false);
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
@@ -992,9 +1161,13 @@ void ADamarCharacter::Mount(EToy Toy)
 	}
 	else
 	{
-		SetActorLocationAndRotation(ARdtGarden::GetExit(Before), FRotator(0.0, GetActorRotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
-		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		Movement->SetMovementMode(MOVE_Falling);
+		HopTo = ARdtGarden::GetExit(Before);
+		bHopsOff = true;
+		if (bAtOnce)
+		{
+			SetActorLocationAndRotation(HopTo, FRotator(0.0, GetActorRotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
+			StandDown();
+		}
 	}
 }
 
@@ -1019,14 +1192,17 @@ void ADamarCharacter::Ride(const FRdtInput& Input, float DeltaTime)
 	GetBody()->Balance = GetBody()->HoldAlpha;
 
 	const FTransform Seat = Garden->GetRider(M.Toy, GetHip());
-	SetActorLocationAndRotation(Seat.GetLocation(), Seat.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	Hop = FMath::Min(1.0, Hop + DeltaTime / 0.45);
+	const double Near = FMath::SmoothStep(0.0, 1.0, Hop);
+	SetActorLocationAndRotation(FMath::Lerp(HopFrom.GetLocation(), Seat.GetLocation(), Near) + FVector(0.0, 0.0, 34.0 * FMath::Sin(UE_DOUBLE_PI * Hop)), FQuat::Slerp(HopFrom.GetRotation(), Seat.GetRotation(), Near), false, nullptr, ETeleportType::TeleportPhysics);
 	URdtBody* Body = GetBody();
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const TOptional<FVector> Grip = Garden->GetGrip(M.Toy, Side == 1);
-		Body->HandTargets[Side] = Body->GetComponentTransform().InverseTransformPosition(Grip.IsSet() ? *Grip : House->GetGrip(Side == 1));
+		// Tangannya berpindah selama melompat, dari gagang rumah ke pegangan mainan. Jarinya baru menutup di ujungnya.
+		Body->HandTargets[Side] = FMath::Lerp(HopHands[Side], Body->GetComponentTransform().InverseTransformPosition(Grip.IsSet() ? *Grip : House->GetGrip(Side == 1)), Near);
 		Body->HoldGrips[Side].Reset();
-		if (Grip.IsSet())
+		if (Grip.IsSet() && Hop > 0.75)
 		{
 			const double In = Side ? 1.0 : -1.0;
 			FRdtGrip& How = Body->HoldGrips[Side].Emplace();
@@ -1110,7 +1286,7 @@ void ADamarCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 	const bool bStairs = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bStairs;
 	const double Alpha = FMath::SmoothStep(0.0f, 1.0f, bStairs ? FMath::Min(1.0f, PeekAlpha * 2.0f) : PeekAlpha);
 	OutResult.Location = FMath::Lerp(WalkLocation, PeekLocation, Alpha);
-	OutResult.Rotation = FQuat::Slerp(View.Quaternion(), PeekView.Quaternion(), Alpha).Rotator();
+	OutResult.Rotation = FQuat::Slerp((View + FRotator(0.0, TalkTurn, 0.0)).Quaternion(), PeekView.Quaternion(), Alpha).Rotator();
 	OutResult.FOV = FMath::Lerp(75.0f, FMath::Lerp(52.0f, 62.0f, PourView), Alpha);
 	if (bStairs && PeekAlpha > 0.5f)
 	{
@@ -1186,7 +1362,7 @@ AKiranaCharacter::AKiranaCharacter(const FObjectInitializer& Initializer)
 	: Super(Initializer)
 {
 	Who = TEXT("kirana");
-	UseBody(TEXT("/Game/Tokoh/SK_Kirana.SK_Kirana"), KiranaSize, 1.6f);
+	UseBody(TEXT("/Game/Tokoh/SK_Kirana.SK_Kirana"), KiranaSize, 1.065f);
 	GetBody()->ArmSpread = 34.0f;
 	// Bola wol BALL di Tools/buat_tokoh.py dan pangkal lehernya. Wolnya empuk, jadi sentuhan sedikit dibiarkan.
 	FRdtTorso& Torso = GetBody()->Torso;

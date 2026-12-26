@@ -410,7 +410,7 @@ void ARdtTitip::Tell(ETitipEvent Event)
 	switch (Event)
 	{
 	case ETitipEvent::Slips:
-		RdtAsset::Play(this, Sim.Now == FTitipSim::Kentongan ? TEXT("gelinding") : TEXT("geser"), 0.35f, 1.5f);
+		RdtAsset::Play(this, Sim.Now == FTitipSim::Kentongan ? TEXT("gelinding") : TEXT("derit_halus1"), 0.45f, 1.35f);
 		break;
 	case ETitipEvent::Topples:
 		RdtAsset::Vary(this, TEXT("bentur_logam"), 3, 0.7f, 0.0f, 1.2f);
@@ -565,10 +565,11 @@ void ARdtTitip::PullOut(ADamarCharacter& Damar)
 {
 	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	const RdtTitip::FBank& Bank = RdtTitip::BankSpots[LastBank];
-	const FVector From = Damar.GetActorLocation(), To(FMath::Clamp(From.X, Bank.X0 + 60.0, Bank.X1 - 62.0), RdtTitip::BankY, Bank.Top + 100.0);
+	const FVector From = Damar.GetActorLocation(), To(FMath::Clamp(From.X, Bank.X0 + 60.0, Bank.X1 - 105.0), RdtTitip::BankY, Bank.Top + 100.0);
 	constexpr double Long = 0.82;
 	Damar.GetCharacterMovement()->GravityScale = 1.0f;
 	Damar.LaunchCharacter(FVector((To.X - From.X) / Long, (To.Y - From.Y) / Long, (To.Z - From.Z) / Long - 0.5 * GetWorld()->GetGravityZ() * Long), true, true);
+	Haul = FVector2D(To - From) / Long;
 	House->Titip.Mud = -1.0;
 	MudSafe = 0.6;
 	RdtAsset::Play(&Damar, TEXT("ptuih"), 0.9f, 0.7f);
@@ -584,6 +585,19 @@ void ARdtTitip::Wade(ADamarCharacter& Damar, double Dt)
 	BoostAge += Dt;
 	MudSafe -= Dt;
 	const bool bGround = Damar.IsOnGround();
+	if (Haul.IsSet())
+	{
+		// Yang masih menahan maju pernah melayang balik ke lumpur yang sama, berulang tanpa akhir.
+		if (bGround && MudSafe < 0.4)
+		{
+			Haul.Reset();
+		}
+		else
+		{
+			Movement->Velocity.X = Haul->X;
+			Movement->Velocity.Y = Haul->Y;
+		}
+	}
 	if (bGround && Movement->GravityScale < 1.0f && BoostAge > 0.12)
 	{
 		Movement->GravityScale = 1.0f;
@@ -599,6 +613,7 @@ void ARdtTitip::Wade(ADamarCharacter& Damar, double Dt)
 		if (Mud.IsSet() && Bank == INDEX_NONE && Feet.Z < *Mud - 5.0 && Movement->Velocity.Z <= 0.0 && MudSafe < 0.0)
 		{
 			Sim.Mud = 0.0;
+			Haul.Reset();
 			MudFree = 0.0;
 			++MudCount;
 			Movement->GravityScale = 1.0f;

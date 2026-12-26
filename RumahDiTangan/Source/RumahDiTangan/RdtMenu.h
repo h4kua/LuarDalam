@@ -45,7 +45,8 @@ public:
 	void Open(EMenu Page);
 	void Close();
 	bool IsOpen() const { return Stack.Num() > 0; }
-	EMenu GetPage() const { return Stack.Last().Page; }
+	/** Sesudah menu tertutup jawabannya layar judul, jadi bertanya kapan saja aman. */
+	EMenu GetPage() const { return Stack.IsEmpty() ? EMenu::Title : Stack.Last().Page; }
 	const TCHAR* GetTitle() const;
 	TArray<FRdtMenuItem> GetItems() const { return GetItems(Tab, bPadKeys); }
 	/** Isi lembar yang lain, untuk kolom pemain yang sedang tidak diatur. */

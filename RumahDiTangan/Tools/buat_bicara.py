@@ -35,7 +35,8 @@ RATE = 44100
 CAST = {
     "Damar": ("A young Indonesian man in his late twenties, low warm relaxed voice, a little tired, dry sense of humor, speaks casually as if chatting with his younger sister at home", (90, 150),
               "Iya, iya, sebentar. Ini juga lagi dicari. Tadi kayaknya kutaruh di dekat pintu, deh. Kamu sih, ngajak ngobrol terus."),
-    "Kirana": ("A lively Indonesian woman of twenty, bright clear youthful voice, playful and quick, expressive everyday conversation, teasing her older brother", (190, 290),
+    # Sengaja kekanakan dan lucu, sekitar 314 Hz. Pemilik game sudah membandingkan dan memilih yang ini, jadi jangan direndahkan.
+    "Kirana": ("A lively Indonesian woman of twenty, bright clear youthful voice, playful and quick, expressive everyday conversation, teasing her older brother", (280, 350),
                "Dam, sini deh, lihat! Lucu banget, kan? Eh, jangan dipegang dulu. Kamu tuh ya, dari dulu nggak pernah sabaran."),
     "Pak Jago": ("An old Indonesian man with a thin nasal raspy comical voice, sly and grumpy but fond of children, like a village storyteller", (120, 230),
                  "Lha, kalian ini. Tiap pagi aku teriak di atas genteng, yang bangun cuma tetangga. Ya sudah, sini, kuceritain pelan-pelan."),
@@ -43,7 +44,7 @@ CAST = {
               "Kalau sudah pulang, makan dulu, ya. Nasinya masih hangat, di bawah tudung saji. Jangan lupa lampunya dimatikan."),
     "Kakek": ("An Indonesian grandfather in his seventies, deep hoarse gruff voice, stubborn, few words, slow", (75, 135),
               "Jangan dipinjam. Sudah dibilang, ini perkakas, bukan mainan. Ya sudah, ambil saja, tapi nanti dikembalikan."),
-    "Bu Minah": ("A cheerful talkative Indonesian woman in her fifties who runs a food stall, warm full loud voice, motherly, fast chatty", (170, 260),
+    "Bu Minah": ("An Indonesian woman in her fifties who runs a food stall, low mature full voice, slightly raspy, motherly and chatty, not high pitched", (165, 235),
                  "Eh, ayo mampir dulu! Lodehnya baru mateng, nih. Kamu kok kurusan, sih? Udah makan belum? Duduk, duduk, Ibu ambilin."),
     "Ucup": ("A ten year old Indonesian village boy, high childish voice, excited and curious, a bit cheeky", (230, 380),
              "Mas, Mas! Lihat, layanganku udah tinggi banget! Kemarin putus, nyangkut di pohon mangga. Sekarang udah kusambung lagi."),
@@ -104,10 +105,11 @@ class Voice:
         self.rate = self.model.tts_model.sample_rate
         print(f"memori {torch.cuda.memory_allocated() / 1e9:.1f} GB", flush=True)
 
-    def say(self, text, seed, ref=None, cfg=2.0):
+    def say(self, text, seed, ref=None, cfg=2.0, start=(None, None)):
+        """start: rekaman contoh dan tulisannya. Pengucap meneruskannya, jadi iramanya ikut."""
         self.torch.manual_seed(seed)
         np.random.seed(seed % (1 << 31))
-        return np.asarray(self.model.generate(text=text, reference_wav_path=ref, cfg_value=cfg, inference_timesteps=10), float).ravel()
+        return np.asarray(self.model.generate(text=text, reference_wav_path=ref, prompt_wav_path=start[0], prompt_text=start[1], cfg_value=cfg, inference_timesteps=10), float).ravel()
 
 
 def save(path, sound, rate):
@@ -279,7 +281,7 @@ def references(only):
     for who, (looks, _, text) in CAST.items():
         if only and who != only:
             continue
-        for k in range(5):
+        for k in range(12):
             start = time.time()
             if os.path.exists(os.path.join(REF, f"{who.replace(' ', '')}_{k}.wav")):
                 continue

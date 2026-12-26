@@ -202,6 +202,65 @@ void FRdtAutopilot::Shot(const FString& Name)
 	}
 }
 
+void FRdtAutopilot::WatchMoves()
+{
+	static const FString Path = []
+	{
+		FString Value;
+		FParse::Value(FCommandLine::Get(), TEXT("RdtJejak="), Value);
+		return Value;
+	}();
+	if (Path.IsEmpty())
+	{
+		return;
+	}
+	if (!MoveFile)
+	{
+		MoveFile.Reset(IFileManager::Get().CreateFileWriter(*Path));
+		if (!MoveFile)
+		{
+			return;
+		}
+	}
+	MoveClock += Game.GetWorld()->GetDeltaSeconds();
+	const UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const ARdtCharacter* People[] = {House->Damar.Get(), House->Kirana.Get()};
+	for (int32 Who = 0; Who < 2; ++Who)
+	{
+		const ARdtCharacter* Person = People[Who];
+		if (!Person)
+		{
+			continue;
+		}
+		const URdtBody* Body = Person->GetBody();
+		// Telapak diukur terhadap pijakannya, supaya lantai yang miring atau rakit yang jalan tidak dikira kaki licin.
+		const UPrimitiveComponent* Base = Person->GetMovementBase();
+		const FTransform Ground = Base ? Base->GetComponentTransform() : FTransform::Identity;
+		FString Row = FString::Printf(TEXT("%.3f,%s,%d,%d,%d,%d,%.2f,%.2f"), MoveClock, Who ? TEXT("K") : TEXT("D"), int32(House->Beat), Game.GetScene() ? 1 : 0, Person->IsOnGround() ? 1 : 0,
+			Person->Pose.IsSet() ? int32(*Person->Pose) : -1, Body->HoldAlpha, Body->Acting.Sit);
+		const auto Add = [&Row](const FVector& Spot) { Row += FString::Printf(TEXT(",%.1f,%.1f,%.1f"), Spot.X, Spot.Y, Spot.Z); };
+		Add(Person->GetActorLocation());
+		Add(FVector(Person->GetActorRotation().Yaw, Person->GetVelocity().Size2D(), Person->GetVelocity().Z));
+		for (const TCHAR* Bone : {TEXT("foot_l"), TEXT("foot_r")})
+		{
+			const FVector Spot = Body->GetSocketLocation(Bone);
+			Add(FTransform(Ground.GetRotation(), Ground.GetLocation()).InverseTransformPosition(Spot));
+		}
+		for (const TCHAR* Bone : {TEXT("hand_l"), TEXT("hand_r"), TEXT("head"), TEXT("pelvis")})
+		{
+			Add(Person->GetActorTransform().InverseTransformPosition(Body->GetSocketLocation(Bone)));
+		}
+		const APlayerController* Owner = Cast<APlayerController>(Person->GetController());
+		const FVector Eye = Owner && Owner->PlayerCameraManager ? Owner->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+		const FRotator Look = Owner && Owner->PlayerCameraManager ? Owner->PlayerCameraManager->GetCameraRotation() : FRotator::ZeroRotator;
+		Add(Eye);
+		Add(FVector(Look.Pitch, Look.Yaw, Look.Roll));
+		Row += FString::Printf(TEXT(",%s\n"), Base ? *Base->GetOwner()->GetClass()->GetName() : TEXT("-"));
+		const FTCHARToUTF8 Text(*Row);
+		MoveFile->Serialize(const_cast<ANSICHAR*>(reinterpret_cast<const ANSICHAR*>(Text.Get())), Text.Length());
+	}
+}
+
 void FRdtAutopilot::WatchArms()
 {
 	const UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
@@ -881,6 +940,10 @@ void FRdtAutopilot::Solve(const ASlidingCabinet& Cabinet, const AKiranaCharacter
 			bPassed &= Scenario != TEXT("tabrak") || bCrashed;
 			bPassed &= Scenario != TEXT("jatuh") || bFell;
 			bPassed &= bWasWashed == (Scenario == TEXT("hanyut"));
+			if (bRecording)
+			{
+				return;
+			}
 			Finish(bPassed, PlaysWholeChapter() ? TEXT("bab selesai") : TEXT("gerbang terbuka"));
 		}
 		break;
@@ -1057,12 +1120,19 @@ void FRdtAutopilot::Tick(float DeltaTime)
 			UE_LOG(LogRdt, Verbose, TEXT("RDT_UCAP|%.2f|MULAI"), Game.GetWorld()->GetAudioTimeSeconds());
 			UAudioMixerBlueprintLibrary::StartRecordingOutput(Game.GetWorld(), float(Record));
 		}
-		if (!FilmFolder().IsEmpty() && RecordTime < Record && RecordTime >= FilmFrom)
+		static const int32 FilmEvery = []
+		{
+			int32 Value = 1;
+			FParse::Value(FCommandLine::Get(), TEXT("RdtFilmTiap="), Value);
+			return FMath::Max(Value, 1);
+		}();
+		if (!FilmFolder().IsEmpty() && RecordTime < Record && RecordTime >= FilmFrom && FilmTick++ % FilmEvery == 0)
 		{
 			FScreenshotRequest::RequestScreenshot(FilmFolder() / FString::Printf(TEXT("f%05d.bmp"), FilmFrame++), false, false);
 		}
 		const double Was = RecordTime;
 		RecordTime += DeltaTime;
+		bRecording = RecordTime < Record + 2.0;
 		if (Was < Record && RecordTime >= Record)
 		{
 			UAudioMixerBlueprintLibrary::StopRecordingOutput(Game.GetWorld(), EAudioRecordingExportType::WavFile, Scenario, TEXT(""));
@@ -1099,6 +1169,7 @@ void FRdtAutopilot::Tick(float DeltaTime)
 		}
 	}
 	WatchArms();
+	WatchMoves();
 	// Pemeriksaan obrolan: sesudah detik kelima keduanya diam saja, seperti pemain yang sedang berpikir.
 	if (Scenario.EndsWith(TEXT("_diam")) && Game.GetStory() && !Game.GetScene())
 	{
@@ -1112,7 +1183,7 @@ void FRdtAutopilot::Tick(float DeltaTime)
 			return;
 		}
 	}
-	if (HidesScreen() || !FilmFolder().IsEmpty())
+	if (HidesScreen() || (!FilmFolder().IsEmpty() && !FParse::Param(FCommandLine::Get(), TEXT("RdtFilmLayar"))))
 	{
 		for (const ULocalPlayer* Local : Game.GetGameInstance()->GetLocalPlayers())
 		{
@@ -1164,7 +1235,7 @@ void FRdtAutopilot::Tick(float DeltaTime)
 	if (Scenario == TEXT("adegan") && Game.GetStory() && Game.GetStory()->GetBeatTime() > 1.0)
 	{
 		Shot(TEXT("sesudah"));
-		if (Game.GetStory()->GetBeatTime() > 1.6 && !bEnding)
+		if (Game.GetStory()->GetBeatTime() > 1.6 && !bEnding && (Record <= 0.0 || RecordTime > Record + 2.0))
 		{
 			const UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 			FrameTimes.Add(FApp::GetDeltaTime());

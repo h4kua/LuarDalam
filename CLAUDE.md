@@ -24,7 +24,7 @@ Semua di `RumahDiTangan/`. Kode di `Source/RumahDiTangan/`.
 | Bagian permainan | Tangga `RdtStairs*`, Kincir `RdtValley*` `RdtMend*`, Gua `RdtSpring*`, Titipan `RdtTitip*`, Sup dan Balon `RdtCellar*` `RdtSoup*`, Kebun dan bos `RdtPlaces*` `RdtMemories*` |
 | Aturan murni yang bisa diuji sendiri | `*Rules.h`, `Tests/` |
 | Daftar bab dan titik simpan | `RdtChapters.*`. Bab dengan `bBuilt = false` tampil "Bersambung" |
-| Menu dan tampilan layar | `RdtMenu.*` (isi), `RdtHUDMenu.cpp` (gambar), `RdtHUD.*` |
+| Menu dan tampilan layar | `RdtMenu.*` (isi), `RdtHUDMenu.cpp` (gambar), `RdtGameModeMenu.cpp` (panggung di belakangnya), `RdtHUD.*` |
 | Tombol dan stik | `RdtBind.*`, `RdtPad.*`, `RdtPlayerController.*` |
 | Kartu tutorial | `RdtLessons.*` |
 | Suara dan pencampurnya | `RdtSound.*`, `RdtMixer.*`, `RdtAmbience.*` |
@@ -41,7 +41,7 @@ bash uji.sh unit                          # uji hitungan
 bash uji.sh kincir sup                    # mainkan bagian itu otomatis, tanpa gambar
 GAMBAR=1 bash uji.sh kincir               # sama, dengan foto di Saved/UjiMiring dan fps
 python periksa_dialog.py                  # kalimat muat di kotaknya
-bash rekam.sh bos 60                      # rekam gameplay ke Saved/Film; disusun video_promosi.py dari video_promosi.json
+bash rekam.sh bos 60                      # rekam gameplay ke Saved/Film; disusun video_promosi.py dari video_promosi.json, tegak atau BENTUK=lebar
 ```
 
 Bagian: `tangga kincir sumber air titipan sup balon kecil bos`. Seluruh bab: `BATAS=1900 bash uji.sh selesai`. Lulus kalau tercetak `RDT_HASIL|...|LULUS`.

@@ -261,3 +261,5 @@ SUMBER_GALIAN = ((92.0, -62.0, 60.0), (1962.0, -44.0, 230.0), (2492.0, -46.0, 60
 def di_sumur(x, y, tepi=0.0):
     """Pintu tanah dan sumur tua di halaman, supaya tidak ditumbuhi rumput atau tertimpa pohon."""
     return any(math.hypot(x - a, y - b) < 135 + tepi for a, b in (SUMBER_PINTU, SUMBER_KELUAR))
+# Garis pandang ke catatan Nenek di bawah pot, dari kameranya sampai potnya. Tidak ditumbuhi rumput.
+CATATAN = ((1762.0, 155.0), (1864.0, 258.0))

@@ -51,7 +51,9 @@ public:
 	/** Huruf pertama menandai pembicaranya: lihat FRdtLine::Who. Huruf kedua suasana hatinya: spasi biasa, ! marah, ? kaget, + senang. */
 	void Say(const TArray<const TCHAR*>& Texts);
 	/** Membuang semua ucapan yang tersisa. */
-	void Hush();
+	/** Mengosongkan antrean. Kalimat yang sedang terucap diselesaikan dulu, kecuali bNow. */
+	void Hush(bool bNow = false);
+	bool IsMidWord() const { return Lines.Num() > 0 && bVoiced && VoiceLong > 0.0 && LineHold < VoiceLong; }
 
 	/** Menyelesaikan kalimat yang sedang diucapkan, atau pindah ke kalimat berikutnya. */
 	/** bPlayer = pemain yang menekan tombolnya. Yang lewat sendiri tidak berbunyi, supaya tidak menabrak kalimat berikutnya. */

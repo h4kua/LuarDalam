@@ -468,7 +468,7 @@ FString FRdtStory::GetBalloonObjective(bool bDamar) const
 	}
 	if (bDamar)
 	{
-		return Sky.CanKick() ? FString(TEXT("Usir gagaknya!")) : FString::Printf(TEXT("Kumpulkan cincin wangi (%d/%d)"), Sky.Taken, FBalloonSim::RingsNeeded);
+		return Sky.CanKick() ? FString(TEXT("Usir gagaknya!")) : FString::Printf(TEXT("Kumpulkan cincin wangi (%d/%d)"), FMath::Min(Sky.Taken, FBalloonSim::RingsNeeded), FBalloonSim::RingsNeeded);
 	}
 	return Sky.bOpen[0] || Sky.bOpen[1] ? TEXT("Panasnya bocor!") : Sky.Heat > 0.85 ? TEXT("Awas, kepanasan!") : TEXT("Jaga rumahnya tetap terbang");
 }

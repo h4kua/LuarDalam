@@ -137,17 +137,19 @@ double FRailSim::GetLength()
 FTransform FRailSim::At(double Along)
 {
 	const double First = FVector::Dist(RailPoints[0], RailPoints[1]), Second = RailTurn * UE_DOUBLE_HALF_PI;
+	const FVector Way = (RailPoints[1] - RailPoints[0]).GetSafeNormal();
+	// Di ujung tanjakan moncongnya turun pelan-pelan. Kalau mendadak, yang duduk di atasnya terlempar semeter.
+	const double Nose = Way.Rotation().Pitch * (1.0 - FMath::SmoothStep(First - 16.0, First + 16.0, Along));
 	if (Along <= First)
 	{
-		const FVector Way = (RailPoints[1] - RailPoints[0]).GetSafeNormal();
-		return FTransform(Way.Rotation(), RailPoints[0] + Way * FMath::Max(Along, 0.0));
+		return FTransform(FRotator(Nose, Way.Rotation().Yaw, 0.0), RailPoints[0] + Way * FMath::Max(Along, 0.0));
 	}
 	if (Along <= First + Second)
 	{
 		// Belok seperempat lingkaran ke arah rak.
 		const double Turn = (Along - First) / RailTurn;
 		const FVector Center(RailPoints[1].X, RailPoints[2].Y, RailPoints[1].Z);
-		return FTransform(FRotator(0.0, 180.0 + FMath::RadiansToDegrees(Turn), 0.0), Center + FVector(-FMath::Sin(Turn), FMath::Cos(Turn), 0.0) * RailTurn);
+		return FTransform(FRotator(Nose, 180.0 + FMath::RadiansToDegrees(Turn), 0.0), Center + FVector(-FMath::Sin(Turn), FMath::Cos(Turn), 0.0) * RailTurn);
 	}
 	return FTransform(FRotator(0.0, -90.0, 0.0), RailPoints[2] + FVector(0.0, -FMath::Min(Along - First - Second, 130.0), 0.0));
 }

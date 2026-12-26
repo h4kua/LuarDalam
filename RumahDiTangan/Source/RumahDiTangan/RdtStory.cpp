@@ -75,23 +75,48 @@ void FRdtStory::StartLine()
 	Lips = nullptr;
 	if (UAudioComponent* Old = Voice.Get())
 	{
-		Old->FadeOut(0.06f, 0.0f);
+		Old->FadeOut(0.14f, 0.0f);
 	}
 	Voice.Reset();
 	++LineNumber;
 }
 
-void FRdtStory::Hush()
+void FRdtStory::Hush(bool bNow)
 {
+	if (!bNow && IsMidWord())
+	{
+		Lines.SetNum(1);
+		return;
+	}
 	Lines.Reset();
 	StartLine();
 }
 
+/** Teriakan boleh memotong orang yang sedang bicara. Yang lain menunggu kalimatnya selesai. */
+static bool IsShout(const TCHAR* Text)
+{
+	return Text[1] == TEXT('!') || FCString::Strncmp(Text + 2, TEXT("AAA"), 3) == 0 || FCString::Strncmp(Text + 2, TEXT("Waaa"), 4) == 0 || FCString::Strncmp(Text + 2, TEXT("Dingin!"), 7) == 0;
+}
+
 void FRdtStory::Interrupt(const TArray<const TCHAR*>& Texts)
 {
-	Lines.Reset();
-	StartLine();
+	if (!IsMidWord() || Texts.Num() == 0 || IsShout(Texts[0]))
+	{
+		Lines.Reset();
+		StartLine();
+		Say(Texts);
+		return;
+	}
+	// Surat Nenek dibaca sampai habis: sisanya disambung sesudah celetukan ini.
+	TArray<FRdtLine> Rest(Lines);
+	const int32 Page = Rest.IndexOfByPredicate([](const FRdtLine& Line) { return Line.bNenek || Line.Who == TEXT('C'); });
+	Lines.SetNum(1);
 	Say(Texts);
+	if (Page != INDEX_NONE)
+	{
+		Rest.RemoveAt(0, FMath::Max(1, Page));
+		Lines.Append(Rest);
+	}
 }
 
 void FRdtStory::SkipLine(bool bPlayer)
@@ -349,7 +374,7 @@ void FRdtStory::Enter(EStoryBeat Beat)
 		break;
 	}
 	case EStoryBeat::Bos:
-		House.Damar->Mount(EToy::None);
+		House.Damar->Mount(EToy::None, true);
 		House.Memories.Oyen.Begin();
 		Hush();
 		PlayCatName();
@@ -748,7 +773,7 @@ void FRdtStory::TickLoops(float DeltaTime)
 		}
 	};
 	// Lagu Nenek hanya untuk adegan. Di luar itu, musiknya ikut bagian cerita, lihat RdtAmbience.
-	Fade(Song, (Game.GetScene() ? SceneSong : 0.0f) * 1.4f * RdtAsset::MusicVolume);
+	Fade(Song, (Game.GetScene() ? SceneSong : 0.0f) * (Lines.Num() > 0 ? 0.6f : 1.4f) * RdtAsset::MusicVolume);
 	Ambience->Tick(DeltaTime, Lines.Num() > 0);
 	const float Room = RdtAsset::GetRoom();
 	Fade(TapSound, Room * (House.Water.bTapOpen ? 0.3f : 0.0f));

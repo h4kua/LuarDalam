@@ -183,6 +183,11 @@ void ARdtFolk::Tick(float DeltaTime)
 		break;
 	case EFolkPose::Shock:
 		R = FVector(0.38, 0.55 + Shiver, 0.74);
+		if (Who == TEXT('R') && Now.Look)
+		{
+			// Senternya selalu di tangan kanan. Kalau tangannya diangkat, senternya masuk ke kepala, jadi ia menyorot yang mengagetkannya.
+			R = (Trunk.InverseTransformPosition(*Now.Look) - Shoulder).GetSafeNormal() + FVector(0.0, Shiver, 0.0);
+		}
 		L = FVector(0.38, -0.55 + Shiver, 0.74);
 		break;
 	case EFolkPose::Cheeks:
