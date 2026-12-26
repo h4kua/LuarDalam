@@ -68,3 +68,7 @@ Awas bocoran cerita: `docs/rancangan-rumah-di-tangan.md` dan `docs/rencana-6-bab
 - Suara tokohnya suara buatan komputer, dibuat dengan [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2).
 - Kerangka dan gerak dasar tokoh memakai Mannequin dari Epic Games.
 - Dibuat dengan bantuan Claude Code.
+
+## Lisensi
+
+Hak cipta 2026 h4kua, semua hak dilindungi. Kamu boleh main gratis, membaca kodenya untuk belajar, dan membuat video tentang game ini. Menjual, menyebarkan ulang, atau memakai isinya di karya lain harus minta izin dulu. Lengkapnya di [LICENSE](LICENSE).

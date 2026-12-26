@@ -1,24 +1,62 @@
-This is free and unencumbered software released into the public domain.
+Luar Dalam
+Hak Cipta (c) 2026 h4kua. Semua hak dilindungi.
+Copyright (c) 2026 h4kua. All rights reserved.
 
-Anyone is free to copy, modify, publish, use, compile, sell, or
-distribute this software, either in source code form or as a compiled
-binary, for any purpose, commercial or non-commercial, and by any
-means.
 
-In jurisdictions that recognize copyright laws, the author or authors
-of this software dedicate any and all copyright interest in the
-software to the public domain. We make this dedication for the benefit
-of the public at large and to the detriment of our heirs and
-successors. We intend this dedication to be an overt act of
-relinquishment in perpetuity of all present and future rights to this
-software under copyright law.
+BAHASA INDONESIA
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
-OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
+Lisensi ini berlaku untuk game Luar Dalam dan seluruh isi repositori ini: kode,
+cerita, dialog, tokoh, gambar, model, suara, musik, huruf, dan dokumen.
 
-For more information, please refer to <https://unlicense.org>
+Kamu boleh:
+1. mengunduh dan memainkan game ini secara gratis, untuk keperluan pribadi;
+2. membaca kode dan isi repositori ini untuk belajar, dan membangunnya di
+   komputermu sendiri untuk dimainkan;
+3. membuat dan menayangkan video, siaran langsung, tangkapan layar, dan ulasan
+   tentang game ini, termasuk yang menghasilkan uang.
+
+Tanpa izin tertulis dari pemegang hak cipta, kamu tidak boleh:
+1. menjual atau menyewakan game ini maupun isinya;
+2. menyebarkan ulang game ini atau isinya, baik asli maupun yang sudah diubah;
+3. memakai kode, tokoh, cerita, gambar, suara, atau musiknya di karya lain;
+4. mengaku sebagai pembuatnya.
+
+Hak melihat dan membuat fork di GitHub mengikuti Ketentuan Layanan GitHub.
+
+
+ENGLISH
+
+This license covers the game Luar Dalam and everything in this repository: code,
+story, dialogue, characters, images, models, sounds, music, fonts and documents.
+
+You may:
+1. download and play the game free of charge for personal use;
+2. read the code and contents of this repository to learn from them, and build
+   the game on your own computer in order to play it;
+3. make and publish videos, live streams, screenshots and reviews of the game,
+   including monetized ones.
+
+Without written permission from the copyright holder, you may not:
+1. sell or rent the game or its contents;
+2. redistribute the game or its contents, whether original or modified;
+3. use its code, characters, story, images, sounds or music in other works;
+4. claim to be its author.
+
+The rights to view and fork on GitHub are governed by the GitHub Terms of Service.
+
+
+KARYA PIHAK LAIN / THIRD-PARTY WORKS
+
+Unreal Engine dan konten milik Epic Games, serta karya pihak lain mana pun, tetap
+mengikuti lisensi pemiliknya dan tidak termasuk dalam lisensi ini.
+Unreal Engine, Epic Games content and any other third-party works remain under
+their owners' licenses and are not covered by this one.
+
+
+TANPA JAMINAN / NO WARRANTY
+
+Game dan isi repositori ini diberikan apa adanya, tanpa jaminan apa pun. Pemegang
+hak cipta tidak bertanggung jawab atas kerugian yang timbul dari pemakaiannya.
+The game and the contents of this repository are provided "as is", without
+warranty of any kind. The copyright holder is not liable for any damages arising
+from their use.

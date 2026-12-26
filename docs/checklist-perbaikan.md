@@ -242,7 +242,7 @@ Diperiksa ulang dari pesan pertama. **Jadi** = ada di game dan lolos uji otomati
 
 - [x] README, CLAUDE.md, `.gitignore`, dan `siapkan.ps1` untuk GitHub
 - [x] Cara main jarak jauh (`docs/main-online.md`)
-- [ ] **Kamu:** pilih lisensi. Repo sekarang memakai Unlicense, artinya siapa pun boleh mengambil dan menjual game ini
+- [x] **Lisensi:** hak cipta dilindungi atas nama h4kua sejak 26 Desember 2026. Sebelumnya Unlicense, jadi salinan yang diambil sebelum itu tetap bebas dipakai
 - [ ] **Kamu:** coba main lewat Parsec dengan satu teman, dan catat apakah jeda tombolnya mengganggu di bagian lempar dan bos
 
 ## Boleh lanjut ke Bab 2 kalau
