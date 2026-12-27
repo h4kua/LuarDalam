@@ -106,7 +106,7 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 
 ## Menguji
 
-- `bash uji.sh unit` untuk 32 uji hitungan.
+- `bash uji.sh unit` untuk 60 uji hitungan.
 - `python periksa_dialog.py` memastikan semua kalimat muat di kotak dialog dan semua hurufnya ada.
 - `bash uji.sh hanyut tabrak jatuh` untuk beberapa skenario sekaligus tanpa gambar. Paling banyak tiga, karena tiap game memakai 2 sampai 3 GB memori.
 - `GAMBAR=1 bash uji.sh selesai` untuk satu skenario dengan tangkapan layar di `Saved/UjiMiring` dan fps yang sebenarnya.
@@ -248,7 +248,7 @@ Memeriksanya: tambahkan `-RdtTangan=1` (depan kiri), `2` (depan kanan), atau `3`
 
 ## Menulis dialog
 
-Kalimat ditulis sebagai `TEXT("K?Kok gelap?")`. Huruf pertama tokohnya (`D`, `K`, `J`, `N`), huruf kedua perasaannya: spasi biasa, `+` senang, `?` kaget, `!` marah, `~` sedih. Muka tokoh di dunia dan di kotak dialog mengikuti tanda itu. Tombol ditulis sebagai kata kunci, misalnya `{Enter}` untuk lompat Damar dan `{E}` untuk pakai Kirana, supaya ikut berubah kalau tombolnya diganti. Sesudah mengubah kalimat, jalankan `periksa_dialog.py` dan `buat_suara_tokoh.py`.
+Kalimat ditulis sebagai `TEXT("K?Kok gelap?")`. Huruf pertama tokohnya (`D`, `K`, `J`, `N`), huruf kedua perasaannya: spasi biasa, `+` senang, `?` kaget, `!` marah, `~` sedih. Muka tokoh di dunia dan di kotak dialog mengikuti tanda itu. Tombol ditulis sebagai kata kunci, misalnya `{Enter}` untuk lompat Damar dan `{E}` untuk pakai Kirana, supaya ikut berubah kalau tombolnya diganti. Sesudah mengubah kalimat, jalankan `periksa_dialog.py` dan `buat_suara_tokoh.py`. Naskah urutnya di `naskah-bab-1.md`, dibuat ulang dengan `buat_naskah.py`.
 
 ## Letak kode bagian yang baru
 

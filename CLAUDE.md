@@ -6,7 +6,7 @@ Balas pengguna dalam bahasa Indonesia sehari-hari, singkat. Nama aset, komentar,
 
 ## Hemat konteks
 
-- Jangan baca utuh: `RdtLips.inl`, `RdtHUD.cpp`, `RdtCharacters.cpp`, `RdtAutopilot.cpp`, `RdtStory.cpp`, `docs/rancangan-rumah-di-tangan.md`. Cari dengan `grep -n`, lalu baca potongannya.
+- Jangan baca utuh: `RdtLips.inl`, `RdtHUD.cpp`, `RdtCharacters.cpp`, `RdtAutopilot.cpp`, `RdtStory.cpp`, `docs/rancangan-rumah-di-tangan.md`, `docs/naskah-bab-1.md`. Cari dengan `grep -n`, lalu baca potongannya.
 - Tiap berkas `.h` dibuka satu kalimat yang menerangkan isinya. Baca itu dulu.
 - Sebelum mengubah sebuah sistem, cari namanya di bagian "Jebakan" pada `docs/cara-bangun-dan-uji.md`.
 
@@ -59,10 +59,20 @@ Bagian: `tangga kincir sumber air titipan sup balon kecil bos`. Seluruh bab: `BA
 
 Seperti *It Takes Two*, tidak pusing. Tiap tantangan punya sebab dalam cerita. Teka-teki tanpa bocoran. Porsi Damar dan Kirana sama. Dialog seperti orang sungguhan. Tidak boleh ada celah untuk melompati bagian. Tidak ada tempat yang cuma pajangan.
 
-## Dokumen lain
+## Dokumen, dibuka kalau perlu
 
-- `docs/cara-bangun-dan-uji.md`: langkah lengkap, semua skenario, dan jebakan yang pernah kena
-- `docs/rencana-6-bab.md`: isi Bab 2 sampai 6
-- `docs/checklist-perbaikan.md`: yang sudah, yang belum, dan yang menunggu manusia
-- `docs/main-online.md`: cara main jarak jauh dan rencana daring
-- `docs/rancangan-rumah-di-tangan.md`: rancangan penuh (60 KB)
+| Mau tahu | Buka |
+|---|---|
+| Sudah sampai mana, apa yang belum terbukti, apa berikutnya | `docs/status.md` |
+| Yang sudah ditolak atau ditetapkan pemilik. Baca sebelum mengusulkan hal baru | `docs/keputusan.md` |
+| Cerita dari awal sampai akhir, kejutan, dan yang masih dirahasiakan | `docs/cerita-lengkap.md` |
+| Siapa tokohnya, cara bicaranya, suaranya, dan letak tempatnya | `docs/tokoh-dan-dunia.md` |
+| Isi sebelas bagian Bab 1 dan aturan merancang tantangan | `docs/cara-main.md` |
+| Kalimat persis di Bab 1 (31 KB, dibuat `buat_naskah.py`) | `docs/naskah-bab-1.md` |
+| Isi Bab 2 sampai 6 | `docs/rencana-6-bab.md` |
+| Langkah lengkap, semua skenario uji, dan jebakan | `docs/cara-bangun-dan-uji.md` |
+| Tiap permintaan pemilik satu per satu, dan yang menunggu manusia | `docs/checklist-perbaikan.md` |
+| Main jarak jauh | `docs/main-online.md` |
+| Riset dan rancangan awal (60 KB, sebagian sudah berubah) | `docs/rancangan-rumah-di-tangan.md` |
+
+Kalau rancangan awal berbeda dengan dokumen lain, dokumen lain yang benar. Sesudah mengubah cerita, bagian, atau keputusan, perbarui dokumennya di pekerjaan yang sama.

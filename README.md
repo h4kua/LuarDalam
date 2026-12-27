@@ -61,7 +61,7 @@ Mau main dari rumah masing-masing? Baca [docs/main-online.md](docs/main-online.m
 
 Model, tekstur, huruf, dan suara dibuat oleh skrip di `RumahDiTangan/Tools`. Cara menjalankannya dan cara membuat paketnya ada di [docs/cara-bangun-dan-uji.md](docs/cara-bangun-dan-uji.md).
 
-Awas bocoran cerita: `docs/rancangan-rumah-di-tangan.md` dan `docs/rencana-6-bab.md` menceritakan kejutannya.
+Awas bocoran cerita: hampir semua berkas di `docs` menceritakan kejutannya, terutama `cerita-lengkap.md` dan `naskah-bab-1.md`. Yang aman cuma `main-online.md`.
 
 ## Kredit
 

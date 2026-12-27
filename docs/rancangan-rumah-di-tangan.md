@@ -8,6 +8,8 @@ Kode seperti [J1] atau [W1] merujuk ke daftar sumber di bagian akhir. Kalimat ta
 
 ---
 
+> Ini rancangan awal beserta risetnya, dan sebagian isinya sudah berubah. Yang cocok dengan game sekarang: `cerita-lengkap.md`, `tokoh-dan-dunia.md`, dan `cara-main.md`.
+
 ## 1. Ringkasan
 
 Game petualangan teka-teki untuk tepat dua pemain. Rumah nenek menyusut sampai sebesar koper dan satu saudara terjebak di dalamnya. Saudara yang lain harus membawa rumah itu pulang ke bukit tempat rumah tersebut pertama kali berdiri.
@@ -88,7 +90,7 @@ Tujuan itu muncul sebagai kartu di awal bagian, di menu jeda, dan di jalur kecil
 **Mengapa mengecil, dua kali:**
 
 1. **Rumahnya ciut karena mereka teriak.** Teriak sekali, ciut sekali.
-2. **Kirana mengecil karena kecil hati.** Damar bilang "Mau bilang ke siapa? Kamu kan nggak ada!", dan Kirana menjawab "Ternyata aku kecil banget ya, buat kamu." Rumah ini menelan ucapan mentah-mentah. Kirana membesar lagi sesudah mereka saling mengaku salah.
+2. **Kirana mengecil karena kecil hati.** Damar bilang "Tiga tahun, Kir! Lama-lama aku lupa punya adik!", dan Kirana cuma menjawab "...Oh." Rumah ini menelan ucapan mentah-mentah. Kirana membesar lagi sesudah mereka saling mengaku salah.
 
 **Sebab dan akibat di Bab 1.** Rumahnya hanya mau berangkat kalau empat pesan di daftar Nenek sudah beres: (1) betulkan yang rusak, (2) balikin yang dipinjam, (3) makan dulu, (4) jangan ada yang ditinggal. Tiap tantangan lahir dari akibat yang sebelumnya:
 
