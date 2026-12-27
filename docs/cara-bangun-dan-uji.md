@@ -233,6 +233,7 @@ Tambahkan pada baris perintah game bersama `-RdtAuto=<bagian>`:
 - **`Interrupt` tidak memotong orang di tengah kata.** Kalimat yang sedang terucap diselesaikan dulu, antrean di belakangnya yang diganti. Hanya teriakan (suasana `!`, "AAAA", "Waaa") yang boleh memotong.
 - **Laju animasi kaki harus diukur, bukan dikira-kira.** Kaki yang menapak harus diam terhadap lantai. Ukur dengan `periksa_gerak.py` sesudah mengubah kecepatan jalan atau ukuran badan.
 - **Batas "sudah sampai" dan "sudah siap" di pemain otomatis tidak boleh bercelah.** Yang kedua harus lebih longgar, kalau tidak ia diam selamanya.
+- **GPU macet (`DXGI_ERROR_DEVICE_HUNG`).** Tiga kali berhenti di `CullPerPageDrawCommandsCs`, bayangan virtual, selagi Lumen memakai antrean async compute. Karena itu `r.Lumen.AsyncCompute=0` di `DefaultEngine.ini`. Biayanya sekitar 3 fps. Kalau terjadi lagi, cari `Active GPU breadcrumbs` dan `Function =` di `Saved/Logs/RumahDiTangan.log`.
 
 ## Memegang benda
 

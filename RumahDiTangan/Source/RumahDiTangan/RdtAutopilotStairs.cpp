@@ -98,6 +98,12 @@ void FRdtAutopilot::SolveStairsKirana(const AKiranaCharacter& Person)
 		{
 			// Dari lantai: memutar ke kaki tangga di dinding kiri.
 			Shot(TEXT("s0_ruang"));
+			if (Feet.Y < -20.0 && Feet.X > -540.0)
+			{
+				// Jatuh dari sisa tangga: barang di sepanjang dinding menghalangi, jadi ke tengah ruangan dulu.
+				WalkTo(Person, Feet, FVector2D(Feet.X, 40.0));
+				return;
+			}
 			if (Feet.Y > -20.0 && Feet.X > -560.0)
 			{
 				WalkTo(Person, Feet, FVector2D(-585.0, 40.0));
