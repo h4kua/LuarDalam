@@ -73,6 +73,8 @@ Lereng longsor ada di antara angkot dan jalan pulang: 130 meter, 32 bongkah, tuj
 
 Diukur sendirian dengan gambar: 66 fps, 1 persen paling lambat 53. Uji hitungan: 87 lulus. `ganti`, `kincir_tombol`, `kincir_stik`, `angkot`, `titipan`, `balai`, `lereng_iseng`, dan `menu` lulus sesudah cara membaca keyboardnya diubah. `Paket/GendongRumah-Windows.zip` (746 MB) dicoba dari folder kosong: bagian lereng sampai selesai.
 
+`utuh` lulus dalam 1.782 detik tanpa jatuh, dari menit pertama sampai tamat. Percobaan pertamanya gagal: sesudah lereng Kirana terkunci di atap. Sudah dibetulkan, dan sambungannya diuji `tamat_lereng`.
+
 Belum terbukti: dua keyboard lewat Parsec sungguhan. Yang sudah diperiksa cuma bahwa tombol buatan program datang tanpa nama alat, dan itu tanda yang dipakai gamenya.
 
 Yang masih terlihat: tangan Damar menembus tiang di balai (sampai 17 cm, sekejap), dan tangan Kirana menembus badannya waktu mengikat barang di titipan (12 cm).
