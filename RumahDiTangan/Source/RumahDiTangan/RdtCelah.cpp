@@ -54,7 +54,7 @@ ARdtCelah* ARdtCelah::Open(UWorld* World, const FVector& Here, const FRotator& T
 	Made->Pane->SetMaterial(0, Look);
 	// Bidangnya: X ke kanan yang masuk, Y ke bawah, mukanya ke yang datang.
 	const FVector Ahead = Turn.Vector(), Right = FRotationMatrix(Turn).GetUnitAxis(EAxis::Y), Up = FRotationMatrix(Turn).GetUnitAxis(EAxis::Z);
-	Made->SetActorTransform(FTransform(FMatrix(Right, -Up, -Ahead, FVector::ZeroVector).Rotator(), Here + Up * Size.Y * 0.5, FVector(Size.X / 100.0, Size.Y / 100.0, 1.0)));
+	Made->SetActorTransform(FTransform(FQuat(FMatrix(Right, -Up, -Ahead, FVector::ZeroVector)), Here + Up * Size.Y * 0.5, FVector(Size.X / 100.0, Size.Y / 100.0, 1.0)));
 	return Made;
 }
 
@@ -69,13 +69,22 @@ void ARdtCelah::Hang(const FVector& Hinge, double Shut, double Wide)
 void ARdtCelah::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	const AKiranaCharacter* Kirana = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Kirana.Get();
-	const APlayerController* Player = Kirana ? Cast<APlayerController>(Kirana->GetController()) : nullptr;
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const APawn* Person = bDamar ? static_cast<const APawn*>(House->Damar.Get()) : static_cast<const APawn*>(House->Kirana.Get());
+	const APlayerController* Player = Person ? Cast<APlayerController>(Person->GetController()) : nullptr;
 	if (!Player || !Player->PlayerCameraManager || !InUse())
 	{
 		return;
 	}
-	const double Far = FVector::Dist(Kirana->GetActorLocation(), From);
+	FVector Look;
+	FRotator Turned;
+	Player->PlayerCameraManager->GetCameraViewPoint(Look, Turned);
+	const FRotationMatrix Axes(Way);
+	const FVector To = From - Look;
+	const double Near = To | Axes.GetUnitAxis(EAxis::X), Side = To | Axes.GetUnitAxis(EAxis::Y), Low = To | Axes.GetUnitAxis(EAxis::Z);
+	// Dari sisi baliknya tidak ada apa-apa yang perlu dilihat.
+	Pane->SetVisibility(Near > 0.0);
+	const double Far = FVector::Dist(Person->GetActorLocation(), From);
 	if (Leaf->GetStaticMesh())
 	{
 		const double Was = Swung;
@@ -91,16 +100,14 @@ void ARdtCelah::Tick(float DeltaTime)
 		}
 	}
 	bSkip = !bSkip;
-	if (Far > 900.0 || bSkip)
+	if (Far > 900.0 || bSkip || !Pane->WasRecentlyRendered(0.3f))
 	{
 		return;
 	}
-	FVector Look;
-	FRotator Turned;
-	Player->PlayerCameraManager->GetCameraViewPoint(Look, Turned);
-	const FRotationMatrix Axes(Way);
-	const FVector To = From - Look;
-	const double Near = To | Axes.GetUnitAxis(EAxis::X), Side = To | Axes.GetUnitAxis(EAxis::Y), Low = To | Axes.GetUnitAxis(EAxis::Z);
+	if (Next)
+	{
+		Shift = Next() - From;
+	}
 	if (Near < 8.0)
 	{
 		return;
@@ -115,6 +122,6 @@ void ARdtCelah::Tick(float DeltaTime)
 	Lens.M[2][3] = 1.0;
 	Lens.M[3][2] = Near;
 	Eye->CustomProjectionMatrix = Lens;
-	Eye->SetWorldLocationAndRotation(Look + Shift, Way);
+	Eye->SetWorldLocationAndRotation(Look + Shift, FQuat(Axes));
 	Eye->CaptureScene();
 }

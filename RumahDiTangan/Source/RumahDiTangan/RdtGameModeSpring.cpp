@@ -42,7 +42,7 @@ ESpringAct ARdtGameMode::FindSpringAct(bool bDamar) const
 	}
 	if (!Sim.bInside)
 	{
-		return Sim.bOpen && Sim.OpenTime > 1.4 && House->bCarried && FVector::Dist2D(Damar->GetActorLocation(), RdtSpring::Door) < 200.0 ? ESpringAct::Down : ESpringAct::None;
+		return Sim.bOpen && Sim.OpenTime > 1.6 && House->bCarried && FVector::Dist2D(Damar->GetActorLocation(), RdtSpring::Door) < 200.0 ? ESpringAct::Down : ESpringAct::None;
 	}
 	if (!Sim.bPinned)
 	{

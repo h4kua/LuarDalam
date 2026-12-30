@@ -89,6 +89,9 @@ private:
 	void Scribble(float DeltaTime);
 	/** Skenario yang berakhiran "iseng": bagiannya dimainkan seperti biasa, tetapi berkali-kali diselingi ulah yang tidak ada hubungannya dengan tujuan. */
 	bool PlaysPranks() const { return Scenario.EndsWith(TEXT("iseng")); }
+	bool IsRowdy() const { return PlaysPranks() && Attempts <= 3 && Total < 300.0; }
+	/** Berapa kali bagiannya dimulai, termasuk ulangan sesudah celaka berdua. Yang berulah kapok sesudah tiga kali atau lima menit: sesudah itu bagiannya harus tetap bisa ditamatkan. */
+	static inline int32 Attempts = 0;
 	bool Prank(float DeltaTime);
 	double PrankWait = 4.0, PrankLeft = 0.0;
 	int32 PrankKind = 0, Pranks = 0;
@@ -103,6 +106,8 @@ private:
 	double CameraDrift = 0.0;
 	double LadderTime = 0.0;
 	double DoorWait = 0.0;
+	double GazeTime = 0.0;
+	bool Gaze(float DeltaTime);
 	FString DriftBase;
 	bool bWasLifted = false;
 	/** Pijakan terakhir sebelum jatuh, untuk mencari penyebabnya. */

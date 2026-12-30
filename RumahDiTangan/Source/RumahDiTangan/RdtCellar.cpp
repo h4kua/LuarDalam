@@ -1,4 +1,6 @@
 #include "RdtCellar.h"
+#include "RdtCelah.h"
+#include "Components/PointLightComponent.h"
 #include "RdtMath.h"
 #include "Components/StaticMeshComponent.h"
 #include "EngineUtils.h"
@@ -121,6 +123,25 @@ void ARdtCellar::BeginPlay()
 		Part.Key->SetStaticMesh(RdtAsset::Mesh(*Part.Value));
 	}
 	Super::BeginPlay();
+	const UHouseStateSubsystem* Inside = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	// Lampu kecil di dekat tangganya. Tanpa ini yang terlihat dari dapur cuma pojok gelap.
+	UPointLightComponent* Lantern = NewObject<UPointLightComponent>(this);
+	Lantern->SetupAttachment(RootComponent);
+	Lantern->SetUsingAbsoluteLocation(true);
+	Lantern->SetIntensityUnits(ELightUnits::Candelas);
+	Lantern->SetIntensity(70.0f);
+	Lantern->SetLightColor(FLinearColor(1.0f, 0.72f, 0.42f));
+	Lantern->SetAttenuationRadius(900.0f);
+	Lantern->SetCastShadows(false);
+	Lantern->RegisterComponent();
+	Lantern->SetWorldLocation(UHouseStateSubsystem::CellarOrigin + RdtCellar::Climb + FVector(120.0, -60.0, 170.0));
+	ARdtCelah* Pit = ARdtCelah::Open(GetWorld(), UHouseStateSubsystem::InteriorOrigin + RdtCellar::Hatch + FVector(-38.0, 0.0, 1.2), FRotator(-90.0, 0.0, 0.0), FVector2D(76.0, 76.0), UHouseStateSubsystem::CellarOrigin,
+		[Inside]() { return Inside->Soup.bHatch && !Inside->bCellar && !Inside->bAttic && !Inside->bStairs && !Inside->bTiny; });
+	Pit->Follow([Inside]()
+	{
+		const FVector Foot = Inside->Soup.bSalt ? RdtCellar::Rope : RdtCellar::Climb;
+		return UHouseStateSubsystem::CellarOrigin + FVector(Foot.X - 38.0, Foot.Y, RdtCellar::High - 4.0);
+	});
 	GetWorld()->SpawnActor<ARdtSky>();
 	const FVector Below = UHouseStateSubsystem::CellarOrigin, Kitchen = UHouseStateSubsystem::InteriorOrigin;
 	Crates->SetWorldLocation(Below + FVector(RdtCellar::Stack, RdtCellar::Lane, 0.0));
@@ -296,6 +317,7 @@ void ARdtCellar::ShowKitchen(float DeltaTime)
 		const double Before = LidOpen;
 		LockTime = LockTime < 0.0 ? (Below.bHatch ? 0.0 : -1.0) : LockTime + DeltaTime;
 		LidOpen = FMath::FInterpConstantTo(LidOpen, bWants && LockTime > 0.55 ? 1.0 : 0.0, double(DeltaTime), bWants ? 1.5 : 2.6);
+		GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Soup.bLidUp = LidOpen >= 1.0;
 		if (LidOpen != Before && (Before == 0.0 || LidOpen == 0.0 || LidOpen == 1.0))
 		{
 			RdtAsset::Play(GetWorld(), Before == 0.0 ? TEXT("derit_halus1") : TEXT("bentur_kayu0"), 0.7f, 0.8f);

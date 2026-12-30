@@ -196,7 +196,7 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 
 Akhiran `_acak` membuat pemain otomatis menekan tombol sembarangan dulu, lalu bagiannya tetap harus bisa diselesaikan. `selesai`, `tombol`, dan `stik` menamatkan seluruh bab dan butuh `BATAS` paling sedikit 1100.
 
-Akhiran `_iseng` meniru pemain yang tidak mengikuti tujuan: di sela-sela tugas ia berlari ke arah sembarang, melompat terus, dan menekan apa saja. Bagiannya tetap harus bisa ditamatkan, dan tidak ada yang boleh jatuh dari dunia. `LAIN='-RdtBenih=<angka>'` mengganti urutan isengnya.
+Akhiran `_iseng` meniru pemain yang tidak mengikuti tujuan: di sela-sela tugas ia berlari ke arah sembarang, melompat terus, dan menekan apa saja. Bagiannya tetap harus bisa ditamatkan, dan tidak ada yang boleh jatuh dari dunia. `LAIN='-RdtBenih=<angka>'` mengganti urutan isengnya. Sesudah tiga kali mulai atau lima menit ia berhenti berulah (`IsRowdy`). Tanpa batas itu, bagian yang mematikan tidak pernah selesai karena celaka berdua mengulang bagiannya.
 
 Setiap Kirana jatuh, baris `RDT_JATUH` mencatat jejak langkahnya.
 
@@ -218,7 +218,7 @@ Tambahkan pada baris perintah game bersama `-RdtAuto=<bagian>`:
 
 ## Jebakan yang sudah pernah kena
 
-- **Ruangan di dalam rumah dibangun terpisah, berjauhan.** Ambang yang isinya harus kelihatan dibuat dengan `ARdtCelah::Open` (`RdtCelah.cpp`): kamera kedua di ruangan sebelah, dipaskan ke tepi pintunya. Bahannya dibuat `PERENDER=1 bash impor.sh celah.py`.
+- **Ruangan di dalam rumah dibangun terpisah, berjauhan.** Ambang yang isinya harus kelihatan dibuat dengan `ARdtCelah::Open` (`RdtCelah.cpp`): kamera kedua di ruangan sebelah, dipaskan ke tepi pintunya. Bahannya dibuat `PERENDER=1 bash impor.sh celah.py`. Lubang di lantai memakai arah masuk -90 derajat, di langit-langit 90 derajat. `WatchDamar` kalau yang memandang Damar, `Follow` kalau tujuannya berganti menurut cerita. `GAMBAR=1 bash uji.sh sup_ambang` dan `sumber_ambang` memotret isinya.
 - **Jangan menguji dengan foto selagi suara dibuat.** GPU-nya dipakai berdua, ujinya kehabisan waktu tanpa baris `RDT_HASIL`.
 - **Lubang yang memang tanpa dasar harus dikecualikan di `IsOffMap`.** Kalau tidak, pemain ditarik balik di tengah lompatan dan kelihatannya seperti lompatannya kurang jauh. Tandanya `RDT_LUAR` lalu `RDT_LEPAS` berulang di tempat yang sama.
 - **Tanah siang `SM_Tanah` masih mengenai garis lacak selama cerita malam**, walau tidak kelihatan. Tumbuhan yang ditebar di atasnya melayang.

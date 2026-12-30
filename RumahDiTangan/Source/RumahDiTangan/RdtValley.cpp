@@ -1,4 +1,7 @@
 #include "RdtValley.h"
+#include "RdtCelah.h"
+#include "RdtLantaiRules.h"
+#include "RdtStairsRules.h"
 #include "RdtMath.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -210,6 +213,19 @@ void ARdtValley::BeginPlay()
 		Part.Key->SetStaticMesh(RdtAsset::Mesh(*Part.Value));
 	}
 	Super::BeginPlay();
+	// Lubang loteng dari dua sisinya: ke atas dari dapur, ke bawah dari loteng.
+	const UHouseStateSubsystem* Inside = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FVector Ceiling = UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder + FVector(0.0, 0.0, 317.8);
+	ARdtCelah* Above = ARdtCelah::Open(GetWorld(), Ceiling + FVector(32.0, 0.0, 0.0), FRotator(90.0, 0.0, 0.0), FVector2D(64.0, 64.0), UHouseStateSubsystem::AtticOrigin + RdtMend::HatchExit,
+		[Inside]() { return !Inside->bTiny && !Inside->bAttic && !Inside->bStairs && !Inside->bUpper && !Inside->bCellar; });
+	Above->Follow([Inside]()
+	{
+		const bool bRoof = Inside->bNight && !Inside->Upper.bDone, bSteps = Inside->Beat <= EStoryBeat::Tangga;
+		// Sedikit di atas lantainya. Tepat di lantai, yang terlihat cuma sisi bawah tutup lubangnya.
+		return FVector(32.0, 0.0, 7.0) + (bRoof && bSteps ? UHouseStateSubsystem::UpperOrigin + RdtLantai::Enter : bSteps ? UHouseStateSubsystem::StairsOrigin + RdtStairs::Enter : UHouseStateSubsystem::AtticOrigin + RdtMend::HatchExit);
+	});
+	ARdtCelah::Open(GetWorld(), UHouseStateSubsystem::AtticOrigin + RdtMend::Hatch + FVector(-40.0, 0.0, 1.0), FRotator(-90.0, 0.0, 0.0), FVector2D(80.0, 80.0), Ceiling + FVector(-40.0, 0.0, -8.0),
+		[Inside]() { return Inside->bAttic; });
 	HisJago = GetWorld()->SpawnActor<ARdtJago>();
 	HerJago = GetWorld()->SpawnActor<ARdtJago>();
 	Gate->SetCollisionProfileName(TEXT("BlockAllDynamic"));
@@ -525,8 +541,11 @@ void ARdtValley::ShowAttic()
 	const double Down2 = FMath::Max(0.0, LockFall);
 	TrapLock->SetWorldTransform(FTransform(FRotator(0.0, 0.0, 200.0 * Down2), Frame + FVector(0.0, 24.0, -22.0 - 0.5 * 980.0 * FMath::Square(FMath::Min(Down2, LockLands))), FVector(0.13)));
 	TrapLock->SetVisibility(LockFall < 1.6 && !House->bTiny && House->Beat <= EStoryBeat::Kincir);
-	Trapdoor->SetVisibility(!House->bTiny);
-	TrapLeaf->SetVisibility(!House->bTiny);
+	// Langit-langitnya tembus dari atas. Bingkainya ikut hilang, supaya tidak menghalangi kamera yang sedang menunduk.
+	const APlayerController* Eyes = House->Kirana.IsValid() ? Cast<APlayerController>(House->Kirana->GetController()) : nullptr;
+	const bool bUnder = !Eyes || !Eyes->PlayerCameraManager || House->bAttic || Eyes->PlayerCameraManager->GetCameraLocation().Z < Frame.Z;
+	Trapdoor->SetVisibility(!House->bTiny && bUnder);
+	TrapLeaf->SetVisibility(!House->bTiny && bUnder);
 }
 
 void ARdtValley::Tick(float DeltaTime)

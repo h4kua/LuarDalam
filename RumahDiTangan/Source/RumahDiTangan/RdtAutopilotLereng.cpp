@@ -13,7 +13,7 @@ void FRdtAutopilot::SolveSlope(const AKiranaCharacter& Person)
 	const ARdtLereng* Place = ARdtLereng::Find(Game.GetWorld());
 	const FLerengSim& Sim = House->Lereng;
 	const FVector Feet = Brother.GetActorLocation() - UHouseStateSubsystem::LerengOrigin - FVector(0.0, 0.0, 96.0);
-	const bool bLazy = Scenario == TEXT("lereng_sendiri"), bWild = Scenario == TEXT("lereng_iseng") && FMath::Fmod(Total, 20.0) < 5.0, bGround = Brother.IsOnGround();
+	const bool bLazy = Scenario == TEXT("lereng_sendiri"), bWild = IsRowdy() && FMath::Fmod(Total, 20.0) < 5.0, bGround = Brother.IsOnGround();
 	const FLerengSim::FWish Wish = Sim.GetWish(Feet.X, bGround);
 	if (FMath::Fmod(Total, 1.0) < FApp::GetDeltaTime())
 	{

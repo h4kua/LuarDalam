@@ -1,4 +1,5 @@
 #include "RdtSpring.h"
+#include "RdtCelah.h"
 #include "Components/AudioComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -153,6 +154,11 @@ void ARdtSpring::BeginPlay()
 		Part.Key->SetStaticMesh(RdtAsset::Mesh(*Part.Value));
 	}
 	Super::BeginPlay();
+	// Dasar gua dan anak tangganya kelihatan dari pintu tanah begitu kedua daunnya terbuka.
+	const UHouseStateSubsystem* Inside = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	ARdtCelah* Hole = ARdtCelah::Open(GetWorld(), RdtSpring::Door + FVector(0.0, -92.0, 2.0), FRotator(-90.0, 90.0, 0.0), FVector2D(148.0, 184.0), UHouseStateSubsystem::SpringOrigin + RdtSpring::Enter + FVector(0.0, -92.0, 230.0),
+		[Inside]() { return Inside->Spring.bOpen && !Inside->Spring.bInside; });
+	Hole->WatchDamar();
 	for (UStaticMeshComponent* Block : Blocks)
 	{
 		Block->SetCollisionProfileName(TEXT("BlockAllDynamic"));

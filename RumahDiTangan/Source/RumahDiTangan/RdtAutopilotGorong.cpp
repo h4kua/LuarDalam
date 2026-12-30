@@ -12,7 +12,7 @@ void FRdtAutopilot::SolvePipe(const AKiranaCharacter& Person)
 	const FPipeSim& Sim = House->Pipe;
 	const bool bTap = FMath::Fmod(Total, 0.4) < FApp::GetDeltaTime(), bAlone = Scenario == TEXT("gorong_sendiri");
 	FPipeInput Wish = Sim.GetWish();
-	if (Scenario == TEXT("gorong_iseng") && FMath::Fmod(Total, 18.0) < 6.0)
+	if (IsRowdy() && FMath::Fmod(Total, 18.0) < 6.0)
 	{
 		Wish.Walk = FVector2D(FMath::Sin(Total * 1.7), FMath::Cos(Total * 1.1)) * 1.4;
 		Wish.Roll = FMath::Sin(Total * 0.9) > 0.0 ? 1.0 : -1.0;

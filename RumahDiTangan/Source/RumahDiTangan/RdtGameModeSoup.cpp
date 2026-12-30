@@ -102,7 +102,7 @@ ESoupAct ARdtGameMode::FindSoupAct(bool bDamar) const
 	{
 		if (Stage <= FSoupSim::EStage::Grass)
 		{
-			return Soup.bHatch && Near(Feet, RdtCellar::Hatch, 100.0) ? ESoupAct::GoDown : ESoupAct::None;
+			return Soup.bHatch && Soup.bLidUp && Near(Feet, RdtCellar::Hatch, 100.0) ? ESoupAct::GoDown : ESoupAct::None;
 		}
 		if (!Soup.IsSliced() && Soup.Leaf != FSoupSim::ELeaf::Inside && FVector::Dist2D(Feet, RdtCellar::BoardStand) < 58.0)
 		{

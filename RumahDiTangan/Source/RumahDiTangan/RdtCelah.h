@@ -19,6 +19,10 @@ public:
 	static ARdtCelah* Open(UWorld* World, const FVector& Here, const FRotator& Turn, const FVector2D& Size, const FVector& There, TFunction<bool()> bUse);
 	/** Daun pintunya mengayun ke arah pemain sesudah didekati. Yaw saat tertutup dan terbuka. */
 	void Hang(const FVector& Hinge, double Shut, double Wide);
+	/** Ruangan di baliknya bisa berganti menurut ceritanya. Isinya titik There yang baru. */
+	void Follow(TFunction<FVector()> bNext) { Next = MoveTemp(bNext); }
+	/** Yang memandang Damar, bukan Kirana. */
+	void WatchDamar() { bDamar = true; }
 	virtual void Tick(float DeltaTime) override;
 
 private:
@@ -29,9 +33,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<USceneCaptureComponent2D> Eye;
 	TFunction<bool()> InUse;
+	TFunction<FVector()> Next;
 	FVector From = FVector::ZeroVector, Shift = FVector::ZeroVector;
 	FRotator Way = FRotator::ZeroRotator;
 	FVector2D Span = FVector2D::ZeroVector;
 	double LeafShut = 0.0, LeafWide = 0.0, Swung = 0.0;
-	bool bSkip = false;
+	bool bSkip = false, bDamar = false;
 };

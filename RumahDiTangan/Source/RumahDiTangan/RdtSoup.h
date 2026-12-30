@@ -67,6 +67,8 @@ struct RUMAHDITANGAN_API FSoupSim
 {
 	/** Tutup gudang sudah dibuka oleh rumahnya. */
 	bool bHatch = false;
+	/** Tutup gudangnya sudah terbuka penuh, jadi Kirana tidak turun menembus papannya. */
+	bool bLidUp = false;
 	bool bUmbrella = false, bSalt = false, bGrass = false;
 	/** Banyaknya bahan yang sudah masuk panci. */
 	int32 Added = 0;

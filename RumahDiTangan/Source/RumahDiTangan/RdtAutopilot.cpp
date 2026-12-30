@@ -28,6 +28,8 @@
 #include "RumahDiTangan.h"
 #include "SlidingCabinet.h"
 #include "UnrealClient.h"
+#include "RdtMend.h"
+#include "RdtSoup.h"
 #include "RdtSpring.h"
 #include "WaterGate.h"
 
@@ -443,6 +445,79 @@ void FRdtAutopilot::Finish(bool bPassed, const FString& Detail)
 	Game.TellEffort();
 	bEnding = true;
 	FPlatformMisc::RequestExitWithStatus(false, bPassed ? 0 : 1);
+}
+
+bool FRdtAutopilot::Gaze(float DeltaTime)
+{
+	// Berdiri di depan tiap lubang dan menatap isinya. Hasilnya dinilai dari foto.
+	UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const int32 Was = int32(GazeTime / 4.0);
+	GazeTime += DeltaTime;
+	const int32 Spell = int32(GazeTime / 4.0);
+	const bool bLate = FMath::Fmod(GazeTime, 4.0) > 2.6;
+	const bool bCave = Scenario.StartsWith(TEXT("sumber"));
+	if (Spell < 1)
+	{
+		return true;
+	}
+	ACharacter* Person = bCave ? static_cast<ACharacter*>(House->Damar.Get()) : static_cast<ACharacter*>(House->Kirana.Get());
+	AController* Mind = Person->GetController();
+	const auto Stand = [Person, Mind](const FVector& Spot, const FRotator& Gazes)
+	{
+		Person->GetCharacterMovement()->StopMovementImmediately();
+		Person->SetActorLocation(Spot + FVector(0.0, 0.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
+		Mind->SetControlRotation(Gazes);
+	};
+	if (bCave)
+	{
+		House->Spring.bOpen = true;
+		if (Spell != Was && Spell == 1)
+		{
+			Stand(RdtSpring::Door + FVector(0.0, 190.0, 0.0), FRotator(-42.0, -90.0, 0.0));
+		}
+		if (bLate)
+		{
+			Shot(TEXT("a_gua"));
+		}
+		if (Spell == 2)
+		{
+			Finish(true, TEXT("lihat fotonya"));
+		}
+		return true;
+	}
+	House->Soup.bHatch = true;
+	if (Spell == 1)
+	{
+		// Tingkapnya cuma terbuka di bagian tangga dan kincir.
+		House->Beat = EStoryBeat::Tangga;
+		House->Stairs.bOpen = true;
+	}
+	else if (Spell == 2)
+	{
+		House->Beat = EStoryBeat::Sup;
+	}
+	if (Spell != Was && Spell == 1)
+	{
+		Stand(UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder + FVector(-60.0, 190.0, 0.0), FRotator(30.0, -75.0, 0.0));
+	}
+	else if (Spell != Was && Spell == 2)
+	{
+		Stand(UHouseStateSubsystem::InteriorOrigin + RdtCellar::Hatch + FVector(-110.0, 60.0, 0.0), FRotator(-42.0, -60.0, 0.0));
+	}
+	else if (Spell != Was && Spell == 3)
+	{
+		Game.MoveToAttic(true);
+		Stand(UHouseStateSubsystem::AtticOrigin + RdtMend::Hatch + FVector(110.0, 60.0, 0.0), FRotator(-42.0, -120.0, 0.0));
+	}
+	if (bLate)
+	{
+		Shot(Spell == 1 ? TEXT("a_langit") : Spell == 2 ? TEXT("a_gudang") : TEXT("a_loteng"));
+	}
+	if (Spell == 4)
+	{
+		Finish(true, TEXT("lihat fotonya"));
+	}
+	return true;
 }
 
 void FRdtAutopilot::Observe(const AKiranaCharacter& Person, const FVector& Local)
@@ -1347,7 +1422,7 @@ void FRdtAutopilot::Tick(float DeltaTime)
 		Fiddle(DeltaTime);
 		return;
 	}
-	if (PlaysPranks() && Prank(DeltaTime))
+	if (IsRowdy() && Prank(DeltaTime))
 	{
 		return;
 	}
@@ -1477,6 +1552,7 @@ bool FRdtAutopilot::Prank(float DeltaTime)
 {
 	if (Pranks == 0 && PrankLeft <= 0.0 && PrankWait == 4.0)
 	{
+		++Attempts;
 		int32 Seed = int32(FPlatformTime::Cycles() % 100000);
 		FParse::Value(FCommandLine::Get(), TEXT("RdtBenih="), Seed);
 		FMath::RandInit(Seed);
@@ -2007,7 +2083,19 @@ void FRdtAutopilot::Play(float DeltaTime)
 		PathBeat = int32(House->Beat);
 		Leg = BrotherLeg = 0;
 	}
+	if (Scenario.EndsWith(TEXT("_ambang")) && Gaze(DeltaTime))
+	{
+		return;
+	}
 	const UHouseStateSubsystem* Climbs = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	if (Climbs->Soup.bHatch && !Climbs->bCellar && !Climbs->bAttic && FVector::Dist2D(Climbs->GetKiranaFeet(), RdtCellar::Hatch) < 190.0)
+	{
+		Shot(TEXT("ambang_gudang"));
+	}
+	if (Climbs->Damar.IsValid() && Climbs->Spring.bOpen && Climbs->Spring.OpenTime > 2.2 && !Climbs->Spring.bInside && FVector::Dist2D(Climbs->Damar->GetActorLocation(), RdtSpring::Door) < 260.0)
+	{
+		Shot(TEXT("ambang_gua"));
+	}
 	LadderTime = Climbs->Kirana.IsValid() && Climbs->Kirana->IsOnLadder() ? LadderTime + DeltaTime : 0.0;
 	if (LadderTime > 0.7)
 	{
