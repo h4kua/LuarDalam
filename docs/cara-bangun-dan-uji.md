@@ -399,3 +399,33 @@ Yang menjaga angka itu:
 - `RdtQuality.cpp` menurunkan mutu bertahap kalau satu bingkai melewati anggaran waktunya, lalu menaikkannya lagi. Uji dengan `-RdtAnggaran=8`.
 
 Saat mengukur, jalankan satu skenario saja. Dua permainan sekaligus membuat angkanya tidak berarti.
+
+## Tambahan 30 Desember 2026
+
+**Alat baru**
+
+| Skrip | Gunanya |
+|---|---|
+| `buat_bak.py`, `buat_ramai.py` | Model Tangga Air, dan tumbuhan, hewan kecil, serta tambalan atap |
+| `buat_jalur.py` | Membaca `RDT_JALUR` di catatan pemain otomatis (perlu `LogRdt Verbose`), lalu menulis `RdtJalur.inl`. Jalankan lagi kalau jalan yang dilewati Damar berubah |
+| `buat_tekstur.py Kusut Pori` | Dengan nama, hanya tekstur itu yang ditulis ulang |
+| `unreal/bahan_baru.py` | Membuat bahan yang belum ada tanpa menyusun ulang induknya. `PERENDER=1 BATAS=110` |
+| `unreal/tokoh_rupa.py` | Kulit, kaus, celana, dan rambut kedua tokoh. `PERENDER=1` |
+
+**Skenario baru:** `bak`, `bak_iseng`, `bak_sendiri`; akhiran `_pingsan` (Damar, Kirana, lalu dua-duanya pingsan di tempat; untuk gorong, balai, angkot, dan balon), `_berdua` (dua-duanya celaka, lalu bagiannya diulang) dan `_sapa` (saling mengetuk).
+
+**Jebakan**
+
+- `parents()` di `bahan.py` dan `poles.py` bisa menjatuhkan editor (`!IsRooted()`) kalau induknya sudah ada. Tambah induk baru lewat skrip sendiri, atau ganti isi simpulnya di tempat seperti `daun.py`.
+- Bentuk badan berubah berarti `model.py` dulu, baru `tokoh.py`. Kalau terbalik: "titik tidak punya bobot".
+- Tembakan garis ke tanah di `BeginPlay` belum mengenai apa-apa. Tunggu satu dua gambar. Lantai kotak yang tidak kelihatan juga ikut kena.
+- Langit cerita malam hanya lewat `ApplySky()`. `FRdtAir::Apply` langsung akan ditimpa `TickSky` beberapa detik kemudian.
+- `SM_Bantal` adalah ransel Kirana, bukan bantal.
+- Di cerita malam kampung dan warganya disembunyikan sesudah gua (`ShowVillage(false)`). Yang butuh melihatnya lagi memanggil `UnveilVillage()`. Warga yang "tidak muncul" biasanya karena ini.
+- `-RdtLihat=X,Y,Z,TX,TY,TZ` memaku kamera Damar di satu tempat selama uji bergambar, untuk memeriksa benda yang jarang masuk layar.
+- Letak cerobong yang dipakai balon ditulis di `RdtBalloon.cpp` menurut `home()` di `level.py`. Rumah warga pindah berarti angka itu ikut diganti.
+
+- **Jangan membaca hasil uji sesudah kompilasi yang gagal.** `uji.sh` tetap jalan memakai versi lama dan tetap mencetak LULUS.
+- **Yang celaka harus melepas benda yang dipegangnya.** Tiang terpal pernah tetap menempel di tangan Damar yang pingsan, lalu roboh dan menyeret Kirana.
+- **Jalur balon berbelok seketika waktu lingkaran tambahan disisipkan.** Arahnya dihaluskan di `FBalloonSim::Heading`; jangan memakai `WayAt` langsung untuk posisinya.
+- **Uji `_pingsan` memakai kejadian aslinya** (`Rehearse` di aturannya), dan memotret `celaka6D` dan `celaka6K` waktu kena, terduduk, dan hampir pulih. Lihat fotonya: yang kena harus tampak, dan reaksinya harus cocok dengan sebabnya.

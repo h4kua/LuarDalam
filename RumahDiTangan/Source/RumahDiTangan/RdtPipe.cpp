@@ -9,6 +9,7 @@
 #include "RdtBody.h"
 #include "RdtCharacters.h"
 #include "RdtMath.h"
+#include "RdtNightRules.h"
 #include "RdtPuffs.h"
 #include "RdtSound.h"
 
@@ -102,11 +103,24 @@ void ARdtPipe::BeginPlay()
 	Put(TEXT("SM_Umbul"), FTransform(FRotator(74.0, 80.0, 0.0), At(FVector(1330.0, 46.0, Mud + 4.0)), FVector(0.12)));
 	Put(TEXT("SM_PerahuKertas"), FTransform(FRotator(0.0, 200.0, -14.0), At(FVector(1770.0, -34.0, Mud + 3.0)), FVector(0.8)));
 	Put(TEXT("SM_Kelapa_A"), FTransform(FRotator(20.0, 0.0, 0.0), At(FVector(2130.0, 44.0, Mud + 2.0)), FVector(0.05)));
+	for (const double Where : FPipeSim::Muds)
+	{
+		// Kubangannya: genangan lumpur yang mengilap, dengan pinggiran yang tidak rata.
+		for (int32 Index = 0; Index < 5; ++Index)
+		{
+			const FVector Off(-34.0 + 19.0 * Index, Index % 2 ? 17.0 : -15.0, Mud - 1.0);
+			UStaticMeshComponent* Pat = Put(TEXT("SM_Bekas"), FTransform(FRotator(0.0, Index * 63.0, 0.0), At(FVector(Where + 14.0, 0.0, 0.0) + Off), FVector(0.52 + 0.07 * (Index % 3), 0.46, 0.05)));
+			Pat->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")));
+			Pat->SetMaterial(0, RdtAsset::Material(TEXT("MI_Sawah_Air")));
+			Pat->SetCastShadow(false);
+		}
+	}
 	Plug = Put(TEXT("SM_SumbatAkar"), FTransform(At(FVector(FPipeSim::End + 4.0, 0.0, 0.0))), true);
 	Window = Glow(At(FVector::ZeroVector), FLinearColor(1.0f, 0.72f, 0.42f), 2.4f, 260.0f);
 
 	Hall = Put(TEXT("SM_LorongGuling"), FTransform(Room(FVector::ZeroVector)), true);
 	Bar = Put(TEXT("SM_PalangTingkap"), FTransform(Room(FVector::ZeroVector)), true);
+	BarOut = Put(TEXT("SM_PalangTingkap"), FTransform(Room(FVector::ZeroVector)), true);
 	Knot = Put(TEXT("SM_SimpulBesar"), FTransform(Room(FVector::ZeroVector)), true);
 	Pool = Put(TEXT("SM_AirSungaiLorong"), FTransform(Room(FVector::ZeroVector)), true);
 	Pool->SetCastShadow(false);
@@ -135,6 +149,11 @@ void ARdtPipe::Tick(float DeltaTime)
 	const double Dt = FMath::Min(double(DeltaTime), 0.05);
 	if (!House->bScene)
 	{
+		if (House->Kirana.IsValid() && House->Kirana->GetOut() != EOut::None)
+		{
+			// Selama ia tenggelam Damar menunggu, karena rumahnya tidak boleh digulingkan.
+			House->Pipe.Wait = FMath::Max(House->Pipe.Wait, 0.4);
+		}
 		House->Pipe.Advance(Dt, House->PipeNow);
 	}
 	House->PipeNow = FPipeInput();
@@ -153,9 +172,14 @@ void ARdtPipe::ShowPipe(double Dt)
 	const double Rolled = Sim.Rolling != 0 ? Sim.Rolling * FMath::Sin(FMath::Clamp(Sim.RollAge / FPipeSim::RollLong, 0.0, 1.0) * UE_DOUBLE_PI) : 0.0;
 	Lift = RdtMath::Ease(Lift, Sim.Wait > 0.6 && Sim.Stage == EPipeStage::Crawl && Sim.Floods > 0 ? 1.0 : 0.0, Dt, 6.0);
 	Shake = RdtMath::Ease(Shake, Sim.bPulls && Sim.Push > 0.5 ? 1.0 : 0.0, Dt, 7.0);
+	// Amblas: hidungnya menukik ke lumpur. Tiap lompatan Kirana di depan mengangkat belakangnya sebentar.
+	Sunk = RdtMath::Ease(Sunk, Sim.bSunk ? 1.0 - 0.7 * Sim.Loosen : 0.0, Dt, 5.0);
+	Heave = Sim.bSunk && Sim.Loosen > LastLoosen + 0.2 ? 1.0 : FMath::Max(0.0, Heave - 2.6 * Dt);
+	LastLoosen = Sim.Loosen;
+	Lopsided = RdtMath::Ease(Lopsided, Sim.bSunk ? double(Sim.Deep) : 0.0, Dt, 5.0);
 	const double Tremble = Shake * 0.5 * FMath::Sin(Time * 47.0);
-	FVector Spot(Sim.X, 9.0 * Rolled * (1.0 - Socket), FMath::Lerp(Mud + Rest, 0.0, Socket) + 17.0 * Lift + Tremble);
-	FQuat Turn = Spin(Angle) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(11.0 * Lift + (Sim.Push > 0.1 ? 0.7 * FMath::Sin(Time * 9.0) : 0.0)));
+	FVector Spot(Sim.X, 9.0 * Rolled * (1.0 - Socket), FMath::Lerp(Mud + Rest, 0.0, Socket) + 17.0 * Lift + Tremble - 5.0 * Sunk + 5.0 * Heave);
+	FQuat Turn = Spin(Angle + 8.0 * Lopsided) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(11.0 * Lift + 5.0 * Sunk + 7.0 * Heave + (Sim.Push > 0.1 ? 0.7 * FMath::Sin(Time * 9.0) : 0.0)));
 	if (Drift.IsSet())
 	{
 		Spot = FVector(FPipeSim::End + *Drift, 6.0 * FMath::Sin(Time * 5.0), 4.0 * FMath::Sin(Time * 7.0));
@@ -187,7 +211,7 @@ void ARdtPipe::ShowPipe(double Dt)
 		}
 		if (Falls[Index] >= 0.0 && Falls[Index] < 1.0)
 		{
-			Falls[Index] = FMath::Min(1.0, Falls[Index] + Dt / 0.7);
+			Falls[Index] = FMath::Min(1.0, Falls[Index] + Dt / 0.38);
 			const double Down = FMath::Square(Falls[Index]);
 			const FPipeGate& Gate = FPipeSim::GetGates()[Index];
 			Gates[Index]->SetWorldLocationAndRotation(At(FVector(Gate.X + 6.0 * Down, 0.0, Bed - 95.0 * Down)), Spin(90.0 * Gate.Roof + 9.0 * Down));
@@ -225,12 +249,23 @@ void ARdtPipe::ShowHall(double Dt)
 	const double Time = GetWorld()->GetTimeSeconds(), Angle = Sim.GetAngle(), Speed = Dt > 0.0 ? (Angle - LastAngle) / Dt : 0.0;
 	LastAngle = Angle;
 	const double Rock = Drift.IsSet() ? 12.0 * FMath::Sin(Time * 4.0) : Shake * 0.5 * FMath::Sin(Time * 43.0);
-	const FQuat Turn = Spin(Angle + Rock);
+	const FQuat Turn = Spin(Angle + Rock + 2.2 * Lopsided);
 	Hall->SetWorldLocationAndRotation(Room(FVector::ZeroVector), Turn);
 
 	// Palangnya: terpasang di jendelanya, atau di pelukan Kirana.
 	const AKiranaCharacter* Kirana = House->Kirana.Get();
 	Bar->SetVisibility(Sim.Stage == EPipeStage::Crawl);
+	// Sisi 0 lantai, 1 dinding depan, 2 atap, 3 dinding belakang. Yang di lantai tertutup rumahnya sendiri.
+	const bool bShown = Sim.Stage == EPipeStage::Crawl && Sim.Bar >= 1 && House->House.IsValid();
+	BarOut->SetVisibility(bShown);
+	if (bShown)
+	{
+		const double Side = Sim.Bar == 3 ? -1.0 : 1.0, Slope = (FRoofSim::Ridge - FRoofSim::Eave) / FRoofSim::HalfX;
+		const FTransform Fixed = Sim.Bar == 2
+			? FTransform(FQuat(FVector::ForwardVector, FMath::Atan(Slope)), FVector(150.0, 150.0, FRoofSim::Ridge - Slope * 150.0 + 14.0), FVector(1.1, 2.0, 1.6))
+			: FTransform(FRotationMatrix::MakeFromXZ(FVector::XAxisVector, FVector(0.0, Side, 0.0)).ToQuat(), FVector(Sim.Bar == 1 ? 150.0 : -150.0, Side * 268.0, 175.0), FVector(1.1, 2.0, 1.6));
+		BarOut->SetWorldTransform(Fixed * House->House->Tilted->GetComponentTransform());
+	}
 	if (Sim.Bar >= 0)
 	{
 		FVector Inward;

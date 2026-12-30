@@ -411,7 +411,7 @@ void FRdtStory::TickNightPeek(float DeltaTime)
 	if (House.bPeeking && Lines.Num() <= 1 && Once(TEXT("mata raksasa")))
 	{
 		InterruptKeep({TEXT("K?AAAA! Ada muka! Gede banget!"), TEXT("D Ini aku."), TEXT("K!Iya, tahu! Mundur dikit, lubang hidungmu kelihatan!"),
-			TEXT("D?Telepon tukang kunci, deh. ...HP-ku ngecas di dapur."), TEXT("K Punyaku mati dari di bus."),
+			TEXT("D?Telepon tukang kunci, deh. ...HP-ku ngecas di dapur."), TEXT("K Ada, nih. Tapi ikut ciut. Nggak ada sinyalnya."), TEXT("D?Punyamu?"), TEXT("K Mati dari di bus."),
 			TEXT("D Ya udah, aku pinjam linggis ke seberang."), TEXT("K Aku cari-cari di sini. Kali aja ada kunci cadangannya.")});
 	}
 	if (Knows(TEXT("mata raksasa")) && Lines.Num() <= 1)
@@ -491,7 +491,7 @@ void FRdtStory::PlayFarTree()
 	const FVector Look(1500.0, 620.0, 0.0), Tree = ARdtPlace::TreeOff, Way = (Tree - Look).GetSafeNormal2D(), Side = FVector::UpVector ^ Way;
 	TArray<FRdtShot> Shots;
 	FRdtShot Far = Film(6.0, {Look - Way * 330.0 - Side * 60.0 + FVector(0.0, 0.0, 190.0), Look - Way * 300.0 - Side * 20.0 + FVector(0.0, 0.0, 196.0), Look + Way * 900.0 + FVector(0.0, 0.0, 190.0), Look + Way * 900.0 + FVector(0.0, 0.0, 230.0), 56.0f, 34.0f},
-		{TEXT("D Pohon baikan. Itu, yang lampionnya nyala."), TEXT("K Di seberang jurang, Dam."), TEXT("D Iya. Jembatannya baru aja kita putusin.")});
+		{TEXT("D Pohon baikan. Itu, yang lampionnya nyala."), TEXT("K Di seberang jurang, Dam."), TEXT("D Iya. Jembatannya baru aja kita putusin."), TEXT("K?Keranjang gantung Kakek?"), TEXT("D Barusan kucoba. Kurang berat, nggak mau jalan dia.")});
 	Far.Begin = [Damar, Look, Way] { FRdtScene::Place(Damar, Look, Way.Rotation().Yaw); };
 	Far.Act = [Damar, Tree](double) { Damar->Watch = Tree + FVector(0.0, 0.0, 1500.0); };
 	Shots.Add(MoveTemp(Far));

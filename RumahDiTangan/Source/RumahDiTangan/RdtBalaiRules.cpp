@@ -73,17 +73,39 @@ void FBalaiSim::Advance(double Dt, const FBalaiInput& Now)
 	Shadow = FMath::Clamp(Shadow + ShadowSpeed * Dt, Left, Right);
 	Size = FMath::Clamp(Size + Push.Y * 0.55 * Dt, 0.0, 1.0);
 
+	Near = Size > Hot ? Near + Dt : FMath::Max(0.0, Near - 2.0 * Dt);
+	Recoil = FMath::Max(0.0, Recoil - Dt);
+	// Rombongan pertama untuk belajar: lampunya cuma mengagetkan dan tiangnya cuma lepas dari tangan.
+	const bool bLearning = Round == 0;
+	if (Near > HotLong)
+	{
+		Near = 0.0;
+		Recoil = 0.6;
+		if (!bLearning)
+		{
+			Events.Add(EBalaiEvent::Burnt);
+		}
+	}
+	if (Recoil > 0.0)
+	{
+		Size = FMath::Max(0.2, Size - 1.5 * Dt);
+	}
+
 	const int32 Held = bSpent || Now.Pole >= Poles ? -1 : Now.Pole;
 	Holding = Held;
 	if (Held >= 0)
 	{
 		const double Wind = 0.55 * FMath::Sin(Time * 1.1 + 2.0 * Held) + 0.35 * FMath::Sin(Time * 0.53 + 1.3);
-		SwaySpeed += (1.8 * Sway + 0.9 * Wind + 3.2 * FMath::Clamp(Now.Steady, -1.0, 1.0) - 1.8 * SwaySpeed) * Dt;
+		SwaySpeed += (1.8 * Sway + (bLearning ? 0.9 : 1.35) * Wind + 3.2 * FMath::Clamp(Now.Steady, -1.0, 1.0) - 1.8 * SwaySpeed) * Dt;
 		Sway += SwaySpeed * Dt;
 		if (FMath::Abs(Sway) > 1.0)
 		{
-			Sway = FMath::Sign(Sway);
+			Sway = 0.0;
 			SwaySpeed = 0.0;
+			Arm = 0.0;
+			bSpent = true;
+			++Drops;
+			Events.Add(bLearning ? EBalaiEvent::Tired : EBalaiEvent::Topple);
 		}
 	}
 	else

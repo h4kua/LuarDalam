@@ -136,6 +136,11 @@ private:
 	TObjectPtr<ARdtFolk> Ucup;
 	UPROPERTY(Transient)
 	TObjectPtr<ARdtFolk> Darto;
+	/** Selama bos, warga menonton dari luar pagar kebun: ngeri waktu Oyen menerkam, bersorak waktu ia ditenangkan. */
+	void WatchBoss(const UHouseStateSubsystem& House, double Dt);
+	double CheerAge = 100.0, WatchZ[3] = {-10000.0, -10000.0, -10000.0};
+	int32 SeenCalm = 0;
+	bool bWatched = false;
 	static constexpr int32 Threads = 12;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Thread[Threads];

@@ -33,7 +33,7 @@ void ADamarCharacter::Roam(const FRdtInput& Input, float DeltaTime)
 {
 	UHouseStateSubsystem* State = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (!State->Spring.bInside)
+	if (!State->Spring.bInside && !(State->Beat == EStoryBeat::Bak && State->Bak.bLoaded))
 	{
 		State->Tilt = RdtTilt::StepTilt(State->Tilt, FVector2D::ZeroVector, DeltaTime);
 	}
@@ -96,7 +96,7 @@ void ADamarCharacter::Roam(const FRdtInput& Input, float DeltaTime)
 	}
 	Movement->bOrientRotationToMovement = !bAims;
 	// Di dasar lembah yang gelap ia meraba. Begitu disorot Kirana, ia berani lari.
-	Pace = RdtMath::Ease(Pace, State->Beat == EStoryBeat::Tempuran && !IsLitHere() ? 0.3 : 1.0, double(DeltaTime), 4.0);
+	Pace = RdtMath::Ease(Pace, State->Beat == EStoryBeat::Tempuran && !IsLitHere() ? 0.3 : State->BakNow.bTow ? 0.6 : 1.0, double(DeltaTime), 4.0);
 	Movement->MaxWalkSpeed = (bAims ? AimWalkSpeed : RunSpeed) * Pace;
 	Movement->JumpZVelocity = FreeJump;
 	TOptional<FVector2D> Steer;

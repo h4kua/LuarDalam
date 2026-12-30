@@ -354,20 +354,66 @@ void FRdtAutopilot::SolveBalloon(const AKiranaCharacter& Person)
 		}
 		return;
 	}
-	for (int32 Index = 1; Index < 6; ++Index)
+	for (int32 Index = 1; Index < 14; ++Index)
 	{
-		if (Sky.Along > Sky.GetLength() * Index * 0.17)
+		if (Sky.Along > Sky.GetLength() * Index * 0.07)
 		{
 			Shot(FString::Printf(TEXT("t2_terbang%d"), Index));
 		}
 	}
 	for (const FBalloonSim::FRing& Ring : Sky.Rings)
 	{
+		if (!Ring.bPassed && Ring.Along < Sky.Along + 420.0)
+		{
+			Shot(FString::Printf(TEXT("t8_naik%d_%d"), int32(Ring.Kind), Sky.Leg));
+		}
+	}
+	for (const FBalloonSim::FFlock& Flock : Sky.Flocks)
+	{
+		if (!Flock.bPassed && Flock.Along < Sky.Along + 380.0)
+		{
+			Shot(FString::Printf(TEXT("t7_bangau%d"), int32(&Flock - Sky.Flocks.GetData())));
+		}
+	}
+	for (const FBalloonSim::FCloud& Cloud : Sky.Clouds)
+	{
+		if (Cloud.Along > Sky.Along && Cloud.Along < Sky.Along + 480.0)
+		{
+			Shot(FString::Printf(TEXT("t9_awan%d"), int32(&Cloud - Sky.Clouds.GetData())));
+		}
+	}
+	for (const FBalloonSim::FRing& Ring : Sky.Rings)
+	{
 		if (!Ring.bPassed)
 		{
-			const double Off = Ring.Side - Sky.Side - Sky.SideSpeed * 0.5;
+			// Awan di depan dihindari dulu, kecuali angin naiknya sudah dekat.
+			double Goal = Ring.Side;
+			for (const FBalloonSim::FCloud& Cloud : Sky.Clouds)
+			{
+				if (Cloud.Along > Sky.Along - 150.0 && Cloud.Along < Sky.Along + 700.0 && Cloud.Along < Ring.Along - 250.0 && FMath::Abs(Goal - Cloud.Side) < 150.0)
+				{
+					Goal = Cloud.Side + (Cloud.Side > 0.0 ? -170.0 : 170.0);
+				}
+			}
+			const double Off = Goal - Sky.Side - Sky.SideSpeed * 0.5;
 			Damar.Move.X = FMath::Abs(Off) < 14.0 ? 0.0 : PressesKeys() ? FMath::Sign(Off) : FMath::Clamp(Off / 60.0, -1.0, 1.0);
 			break;
+		}
+	}
+	if (!Sky.IsClimbing())
+	{
+		for (int32 Index = 0; Index + 1 < Sky.Kites.Num(); Index += 2)
+		{
+			if (!Sky.Kites[Index + 1].bPassed)
+			{
+				if (Sky.Kites[Index].Along < Sky.Along + 330.0)
+				{
+					Shot(FString::Printf(TEXT("t9b_layangan%d"), Index / 2));
+				}
+				const double Off = 0.5 * (Sky.Kites[Index].Side + Sky.Kites[Index + 1].Side) - Sky.Side - Sky.SideSpeed * 0.4;
+				Damar.Move.X = FMath::Abs(Off) < 14.0 ? 0.0 : PressesKeys() ? FMath::Sign(Off) : FMath::Clamp(Off / 60.0, -1.0, 1.0);
+				break;
+			}
 		}
 	}
 	if (Sky.Crow == FBalloonSim::ECrow::Pecking)
@@ -384,12 +430,32 @@ void FRdtAutopilot::SolveBalloon(const AKiranaCharacter& Person)
 	{
 		Shot(TEXT("t5_jendela"));
 		WalkTo(Person, Feet, Sky.bOpen[0] ? FVector2D(430.0, -165.0) : FVector2D(510.0, 0.0));
+		if (Act == ESoupAct::Shut)
+		{
+			Shot(Sky.bOpen[0] ? TEXT("t5b_terbuka0") : TEXT("t5b_terbuka1"));
+		}
 		Kirana.bInteract = bTap && Act == ESoupAct::Shut;
 		return;
+	}
+	double Warm = 0.6;
+	for (const FBalloonSim::FRing& Ring : Sky.Rings)
+	{
+		if (!Ring.bPassed)
+		{
+			Warm = Ring.Kind == ELift::Smoke ? 0.55 : 0.5 + 0.5 * Ring.Up / FBalloonSim::UpReach;
+			break;
+		}
+	}
+	for (const FBalloonSim::FFlock& Flock : Sky.Flocks)
+	{
+		if (Flock.bTold && !Flock.bPassed)
+		{
+			Warm = Flock.Up > 0.0 ? 0.26 : 0.86;
+		}
 	}
 	if (Act != ESoupAct::Fan)
 	{
 		WalkTo(Person, Feet, FVector2D(360.0, -115.0));
 	}
-	Kirana.bInteract = Act == ESoupAct::Fan && bTap && Sky.Heat < 0.68;
+	Kirana.bInteract = Act == ESoupAct::Fan && bTap && Sky.Heat < Warm;
 }

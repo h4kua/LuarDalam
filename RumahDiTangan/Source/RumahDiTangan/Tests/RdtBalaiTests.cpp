@@ -51,6 +51,37 @@ bool FRdtBalaiTest::RunTest(const FString&)
 		Big.Advance(Dt, Close);
 	}
 	TestTrue(TEXT("kebesaran menakutkan"), Big.Scares > 0);
+	const auto Count = [](FBalaiSim& Sim, EBalaiEvent Kind)
+	{
+		int32 Found = 0;
+		EBalaiEvent Event;
+		while (Sim.Take(Event)) { Found += Event == Kind; }
+		return Found;
+	};
+	TestTrue(TEXT("menempel di lampu membuat Kirana pingsan"), Count(Big, EBalaiEvent::Burnt) > 0);
+	FBalaiSim Loose;
+	Loose.Start(1);
+	FBalaiInput Wrong;
+	Wrong.Pole = 1;
+	Wrong.Steady = 1.0;
+	for (int32 Index = 0; Index < 60 * 3; ++Index)
+	{
+		Loose.Advance(Dt, Wrong);
+	}
+	TestTrue(TEXT("tiang yang dimiringkan menimpa Damar"), Count(Loose, EBalaiEvent::Topple) > 0);
+	FBalaiSim Learn;
+	Learn.Start(0);
+	Wrong.Shadow = FVector2D(0.0, 1.0);
+	for (int32 Index = 0; Index < 60 * 12; ++Index)
+	{
+		Learn.Advance(Dt, Wrong);
+	}
+	int32 Hurts = 0;
+	for (EBalaiEvent Event; Learn.Take(Event);)
+	{
+		Hurts += Event == EBalaiEvent::Topple || Event == EBalaiEvent::Burnt;
+	}
+	TestTrue(TEXT("rombongan pertama untuk belajar, tidak ada yang pingsan"), Hurts == 0 && Learn.Drops > 0);
 	FBalaiSim Tired;
 	Tired.Start(0);
 	FBalaiInput Holds;
@@ -101,6 +132,19 @@ bool FRdtAngkotTest::RunTest(const FString&)
 	TestTrue(TEXT("kabutnya butuh Kirana"), Play(EAngkotStage::Fog, false, true, 150.0).Stage == EAngkotStage::Fog);
 	TestTrue(TEXT("tanjakannya butuh Damar"), Play(EAngkotStage::Climb, true, false, 120.0).Stage == EAngkotStage::Climb);
 	TestTrue(TEXT("tanjakannya butuh Kirana"), Play(EAngkotStage::Climb, false, true, 120.0).Stage == EAngkotStage::Climb);
+	// Kirana pingsan di kabut sambil talinya kendor: rumahnya terguling juga, jadi dua-duanya kena.
+	FAngkotSim Down;
+	Down.Start(EAngkotStage::Fog);
+	Down.Struck = 0.0;
+	Down.bLoose[1] = true;
+	Down.Slack[1] = 0.4;
+	FAngkotInput Out;
+	Out.bWaits = true;
+	for (int32 Index = 0; Index < 60 * 7; ++Index)
+	{
+		Down.Advance(Dt, Out);
+	}
+	TestTrue(TEXT("tali yang ditinggal waktu Kirana pingsan ikut lepas"), Down.Falls > 0);
 	// Merebah terus-terusan tidak bisa jadi jalan pintas.
 	FAngkotSim Lying;
 	Lying.Start(EAngkotStage::Fog);

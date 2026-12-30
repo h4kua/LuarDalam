@@ -60,7 +60,7 @@ Yang sudah diputuskan pemilik game, supaya tidak diusulkan ulang. Tambahkan bari
 - Tidak boleh berat. Lancar lebih penting daripada gambar yang lebih bagus.
 - Animasi, fisika, dan detail kecil diperiksa di setiap hal baru tanpa perlu diminta.
 - Main daring: Parsec sekarang, Steam Remote Play nanti, jaringan sungguhan paling akhir.
-- Rancangan cerita utuh belum dianggap terbukti sampai dimainkan pasangan manusia; versi game yang ada masih Bab 1 lama.
+- Rancangan cerita utuh belum dianggap terbukti sampai dimainkan pasangan manusia; versi yang dirilis masih Bab 1 lama.
 
 ### Dunia dan perjalanan, disetujui 29 Desember 2026
 
@@ -112,7 +112,7 @@ Pemilik minta ceritanya langsung diselesaikan, sebatas limit mingguan. Yang dike
 
 Sesudah gua, urutannya sekarang gorong-gorong, balai, angkot, sup, lalu balon (ditambah 30 Desember sore). Kalimat lama yang bertentangan diganti waktu diucapkan, lewat daftar di `RdtStoryTamat.cpp`. Yang masih benar dibiarkan. Tidak ada suara arwah Nenek di cerita malam.
 
-Yang belum ada: Tangga Air dengan rumah mengapung.
+Tangga Air disisipkan di antara Tempuran dan kampung sejak 30 Desember malam.
 
 - **World building ikut catatan.** Tanjung cuma ditinggali keluarga Damar, jadi di pinggir talang yang ada cuma bekas Kakek, pohon gagak, layangan Ucup, dan sepasang mata di semak. Tidak ada pos ronda atau warga di situ.
 - **Keranjang gantung menghadap timur**, ke pohon baikan. Tiangnya di luar pagar selatan halaman.
@@ -125,6 +125,17 @@ Yang belum ada: Tangga Air dengan rumah mengapung.
 - **Damar tidak membidik barang titipan.** Penguji kesusahan mengarahkannya. Rumahnya disandarkan, lalu Damar cuma mengatur miring dan Kirana melepas. Bagian lain yang butuh posisi dan sudut pas sekaligus harus dibuat dengan cara yang sama: yang satu dikunci dulu, baru yang lain diatur.
 - **Petunjuk cara main cuma di awal,** tidak menempel terus di layar. Yang lupa bisa bertanya ke Pak Jago. Tugas di atas layar tetap ada.
 
+## Bahaya, akibat, dan dunia yang hidup (30 Desember 2026)
+
+- **Tidak ada "Bersambung".** Bagian lama dan baru dijalani sebagai satu cerita dari jam tiga pagi sampai jam delapan. Layar terakhirnya "Tamat". Album bab dan daftar bab yang belum jadi dibuang dari game.
+- **Waktu dan cuaca berubah pelan.** Jamnya berjalan sepanjang bagian: gelap, hujan turun waktu mereka naik Tangga Air, reda sebelum kampung, matahari terbit di balai, kabut tipis, lalu terang. Tidak boleh berganti sekaligus. Angkanya di `RdtStoryLangit.cpp`.
+- **Celaka itu serius.** Bangkitnya 30 detik, dan bisa dipercepat dengan menekan tombol sendiri berkali-kali. Kalau dua-duanya celaka, bagian itu diulang dari awal. Yang diulang bagiannya, bukan seluruh cerita.
+- **Ada adegan yang dikejar waktu.** Kirana bisa tenggelam di Tangga Air dan di gorong-gorong.
+- **Gagal meninggalkan bekas.** Atap rumahnya makin banyak tambalan, langit-langit ruang tamunya bocor ke panci, yang habis kecebur menggigil dan jalannya berat, dan obrolan di akhir cerita berbeda menurut banyaknya celaka.
+- **Sekitar tokoh harus ramai.** Semak, ilalang, dan pohon ditebar di sepanjang jalan yang benar-benar dilewati. Kodok, pipit, cicak, dan kunang-kunang bereaksi kalau didekati.
+- **Tokohnya saling menyapa.** Tombol pakai saat tidak ada apa-apa di dekatnya jadi ketukan. Yang lain merasakannya, membalas, kadang mengobrol. Warga di dekatnya ikut melambai.
+- **Damar dan Kirana tidak boleh kelihatan seperti tanah liat.** Kaus dan celana berserat dan kusut, kulit berpori, rambut per helai. Berdiri pun bernapas, memindahkan tumpuan, dan menoleh dulu sebelum berbelok.
+
 ## Cara kerja yang diminta
 
 - Balas dalam bahasa Indonesia sehari-hari, singkat.
@@ -133,3 +144,45 @@ Yang belum ada: Tangga Air dengan rumah mengapung.
 - Sebelum bilang selesai, periksa semua permintaan satu per satu di `checklist-perbaikan.md`.
 - Sebut dengan jujur mana yang belum diuji manusia. Waktu pemain otomatis bukan waktu manusia.
 - Tanya dulu sebelum mengunduh, membayar, mengunggah, atau menghapus.
+
+## Detail di dua layar, balon, dan bos (30 Desember 2026, malam)
+
+- **Kejadian yang sama harus tampak di kedua layar, sampai detail kecil.** Cakar yang masuk di layar Kirana juga masuk di layar Damar, jendela yang terbuka di dalam terbuka juga di rumah kecilnya, dan satu kucing cuma punya satu kepala.
+- **Beban harus terasa di badan.** Damar yang ditindih kucing menekuk lutut, oleng ke sisi yang berat, dan rumahnya ikut miring.
+- **Angka di layar jangan bisa disangka hal lain.** "0 dari 3" di bawah hati disangka nyawa. Sekarang hati adalah nyawa, dan "amarah Oyen" punya batangnya sendiri yang menyusut.
+- **Cincin dan pusaran daun yang melayang tanpa sebab ditolak.** Jalur balon yang lama dinilai terlalu pendek, tidak masuk akal, dan kurang menarik. Gantinya udara naik yang sebabnya kelihatan di tanah, di atas kampung yang sudah pernah didatangi.
+- **Bos lebih sulit, tetapi mengendur kalau pemainnya kalah.** Tiap kali rumahnya direbut, Oyen sedikit lebih lambat, paling banyak tiga kali. Tidak ada menu tingkat kesulitan.
+- **Yang terasa hampa diisi orang yang punya alasan datang**, bukan hiasan: warga mengejar balon, lalu menonton di pagar dengan reaksinya masing-masing.
+
+## Celaka di semua bagian, dan kerja yang seimbang (30 Desember 2026, malam)
+
+- **Kedua tokoh harus bisa celaka di tiap bagian yang berbahaya,** seperti *It Takes Two*: yang jatuh bangkit kalau dibantu tombol, dan celaka berdua mengulang bagiannya. Sebelumnya gorong-gorong, balai, angkot, dan balon cuma menyendat sebentar.
+- **Pingsan di tempat** (`EOut::Faint`) dipakai waktu tokohnya tidak punya tempat jatuh. Kalau yang masih pingsan kena lagi, pasangannya ikut kena. Aturannya satu, di `ARdtGameMode::Harm`.
+- **Sebab celakanya selalu benda di tempat itu:** tiang terpal, lampu petromaks, batu langit-langit, tali yang lepas, panci yang meluap, bangau, dan pucuk pohon.
+- **Tidak ada obrolan santai selama salah satunya celaka.** Kalimatnya ditunda sampai yang celaka bangkit.
+- **Bagian yang tenang tetap tenang.** Titipan dan masak sup tidak diberi bahaya mati, supaya ada jeda.
+- **Yang satu melihat, yang lain bekerja.** Di lumpur gorong-gorong, Damar melihat sisi yang amblas dan Kirana melompat di sisi seberangnya.
+
+## Layar yang sepi dan cerita tiga jam (30 Desember 2026, malam)
+
+- **Tulisan di layar terlalu ramai, jadi dikurangi.** "Jangan ikut celaka, nanti ulang dari awal", hitungan mundur bangkit, dan "Ulang dari awal bagian ini" dibuang. Akibatnya cukup dirasakan pemainnya sendiri.
+- **Tulisan boleh muncul sekali, lalu gambar dan tokohnya yang berbicara.** Tugas tidak menetap di atas layar. Pasangan yang celaka dikabarkan lewat teriakan tokohnya.
+- **Cerita minimal tiga jam.** Tambahannya harus kerja baru yang bersebab dan berbahaya untuk dua-duanya, bukan jalan kosong atau ulangan. Sembilan tambahannya di `rancangan-tiga-jam.md`.
+
+## Celaka harus masuk akal (30 Desember 2026, malam)
+
+- **Tidak ada pingsan tanpa sebab.** Urutannya selalu: bendanya terlihat, bendanya mengenai badan, badannya bereaksi menurut sebab itu. Yang tenggelam karena air, yang memar karena dicakar atau ketimpa.
+- **Reaksinya dibedakan** lewat `EHurt`: terbentur (tangan memegangi kepala, berbintang), kepanasan (mundur, terduduk, berkipas, kepalanya mengepul, tanpa bintang), terbanting (terpental dulu baru terduduk), tersiram (terpental dan basah), dicakar (bekas goresan di layar).
+- **Yang kena harus kelihatan di layarnya sendiri.** Di gorong-gorong kameranya mundur ke belakang Damar waktu batunya rontok.
+- **Kalau celakanya menular ke pasangannya, sebabnya guncangan,** bukan benda yang sama.
+
+| Tempat | Yang kena | Sebab yang terlihat |
+|---|---|---|
+| Gorong-gorong | Damar | Rumahnya membentur pipa, batu langit-langit rontok ke kepalanya |
+| Balai | Damar | Tiang yang dibiarkan oleng roboh |
+| Balai | Kirana | Terlalu lama menempel di lampu petromaks |
+| Angkot | Damar | Tali lepas, rumahnya terguling, ia terpental di dalam |
+| Angkot | Kirana | Dahan atau kabel yang melintang |
+| Balon | Damar | Ditabrak bangau atau menyapu pucuk pohon |
+| Balon | Kirana | Panci meluap, uap dan kuahnya menyembur |
+| Tempuran | Kirana | Jembatan timbang tercelup, air masuk lewat jendela |

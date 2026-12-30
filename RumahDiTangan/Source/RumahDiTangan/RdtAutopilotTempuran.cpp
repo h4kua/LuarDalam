@@ -30,7 +30,7 @@ void FRdtAutopilot::SolveConfluence(const AKiranaCharacter& Person)
 	const ADamarCharacter& Brother = *House->Damar;
 	const FVector& Zero = UHouseStateSubsystem::ConfluenceOrigin;
 	const FVector Here = Brother.GetActorLocation() - Zero - FVector(0.0, 0.0, 98.0), Local = Person.GetActorLocation() - UHouseStateSubsystem::AtticOrigin;
-	if (House->Beat == EStoryBeat::Titipan)
+	if (House->Beat == EStoryBeat::Bak)
 	{
 		StepTime += FApp::GetDeltaTime();
 		if (StepTime > 1.5)

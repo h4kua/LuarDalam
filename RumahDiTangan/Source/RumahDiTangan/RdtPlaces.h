@@ -120,6 +120,11 @@ private:
 	TObjectPtr<UStaticMeshComponent> Tail;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Legs[4];
+	/** Kaki kanan depan selagi masuk ke jendela, dan cakar mungilnya di dalam rumah. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Sunk;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Inner;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Asleep;
 	/** Muka marahnya: telinga rebah dan mulut menganga. Dipasang selama ia besar. */
@@ -159,7 +164,7 @@ private:
 	double Vault = -1.0;
 	double Stride = 0.0, Climb = 0.0, Pitch = 0.0, Low = 0.0, Hop = 0.0, Shade = 0.0;
 	/** Satu cakarnya terulur ke jendela rumah, dan ayunan sabetannya. */
-	double Hooks = 0.0, Slash = 0.0;
+	double Hooks = 0.0, Slash = 0.0, Strain = 0.0, Shift = 0.0;
 	double CatFloor = 0.0, StuckTime = 0.0, OverTime = 0.0;
 	FVector LastFlow = FVector::ZeroVector;
 	double Sway = 0.0;
@@ -250,5 +255,8 @@ private:
 	double BallTurn = 0.0;
 	double LastBall = 0.0;
 	double FaceIn = 0.0;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Leaves[8];
+	double Ajar[4] = {};
 	bool bShown = true;
 };

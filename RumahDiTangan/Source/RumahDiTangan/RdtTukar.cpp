@@ -29,7 +29,7 @@ bool ADamarCharacter::Brace(const FRdtInput& Input, float DeltaTime)
 	State->BalaiNow.Steady = 0.0;
 	const FVector Feet = GetActorLocation() - UHouseStateSubsystem::BalaiOrigin - FVector(0.0, 0.0, Middle);
 	const int32 Pole = ARdtBalai::GetPoleNear(Feet);
-	if (Input.Move.Size() > 0.35 || Pole < 0 || State->bCarried || State->bScene || State->Balai.bSpent)
+	if (Input.Move.Size() > 0.35 || Pole < 0 || State->bCarried || State->bScene || State->Balai.bSpent || Out != EOut::None)
 	{
 		bPersists = false;
 	}
@@ -69,7 +69,7 @@ void ADamarCharacter::Ferry(const FRdtInput& Input, float DeltaTime)
 	Now.Damar = State->Beat == EStoryBeat::Angkot ? FMath::Clamp(-Feet.X / Span, -1.0, 1.0) : 0.0;
 	Now.bKnock = Input.bInteract && !State->bScene;
 	// Rumahnya miring ke sisi yang talinya longgar, dan mendongak di tanjakan.
-	const FVector2D Off = Sim.Stage == EAngkotStage::Ropes ? Sim.GetShift() : FVector2D::ZeroVector;
+	const FVector2D Off = Sim.Stage != EAngkotStage::Climb ? Sim.GetShift() : FVector2D::ZeroVector;
 	const double Time = GetWorld()->GetTimeSeconds(), Fast = State->Beat == EStoryBeat::Angkot ? FMath::Clamp(FMath::Abs(Sim.V) / 620.0, 0.0, 1.0) : 0.0;
 	const FVector2D Lean(-13.0 * Off.X - (Sim.Stage == EAngkotStage::Climb ? 3.0 * Now.Damar : 0.0) + Fast * 0.9 * FMath::Sin(Time * 2.3), -9.0 * Off.Y + Fast * 0.7 * FMath::Sin(Time * 3.1));
 	State->Tilt = RdtMath::Ease(State->Tilt, Lean, DeltaTime, 4.0f);
@@ -239,7 +239,12 @@ bool AKiranaCharacter::Guard(const FRdtInput& Input, float DeltaTime)
 		Goal = FVector(-98.0, 0.0, 0.0);
 		Now.Lean = Input.Move.X;
 		Now.bDuck = Input.Move.Y < -0.4 || Input.bGrip || Input.bHold;
-		RidePull = RdtMath::Ease(RidePull, 0.0, double(DeltaTime), 8.0);
+		// Tali belakang ada di depan lututnya. Tangannya cuma dua: menghindar berarti melepas talinya.
+		RideSide = 0;
+		bRidePulls = Sim.bLoose[1] && !Now.bDuck && FMath::Abs(Now.Lean) < 0.35 && (bRidePulls || Input.bInteract);
+		Now.Rope = 1;
+		Now.bPull = bRidePulls;
+		RidePull = RdtMath::Ease(RidePull, Now.bPull ? 1.0 : 0.0, double(DeltaTime), 8.0);
 	}
 	else
 	{
@@ -298,7 +303,7 @@ bool AKiranaCharacter::ActSwapped(FRdtActing& Acting, float DeltaTime)
 	Acting.bPlant = false;
 	Acting.bFloat = true;
 	Acting.Straddle = 9.0f;
-	if (Sim.Stage == EAngkotStage::Ropes && !House->bScene)
+	if ((Sim.Stage == EAngkotStage::Ropes || (Sim.Stage == EAngkotStage::Fog && RidePull > 0.3)) && !House->bScene)
 	{
 		const int32 Rope = RideSide < 0 ? 0 : RideSide > 0 ? 2 : 1;
 		const FVector Knot = Car->GetRide().TransformPosition(ARdtAngkot::GetKnot(Rope) + FVector(0.0, 0.0, 20.0 + 14.0 * RidePull));

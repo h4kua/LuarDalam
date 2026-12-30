@@ -36,6 +36,15 @@ void FRdtAutopilot::SolvePipe(const AKiranaCharacter& Person)
 		return;
 	}
 	const FString Tag = Sim.Stage == EPipeStage::Plug ? FString::Printf(TEXT("sumbat%d"), Sim.Knot) : FString::Printf(TEXT("celah%d"), Sim.Gate);
+	if (Sim.bSunk && Sim.Loosen < 0.1)
+	{
+		SunkFor += FApp::GetDeltaTime();
+	}
+	if (Sim.bSunk && SunkFor > 0.6)
+	{
+		SunkFor = 0.0;
+		Shot(FString::Printf(TEXT("p5_amblas%d"), Sim.Mud));
+	}
 	if (Sim.Rolling != 0 && Sim.RollAge > 0.7)
 	{
 		Shot(FString::Printf(TEXT("p2_guling%d"), Sim.Rolls));

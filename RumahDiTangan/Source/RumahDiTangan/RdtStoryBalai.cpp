@@ -75,7 +75,7 @@ void FRdtStory::PrepareHall(int32 Rest)
 
 void FRdtStory::EnterHall()
 {
-	GetAir().Apply(*Game.GetWorld());
+	ApplySky();
 	SetMist(0.05);
 	HallWait = 0.0;
 }
@@ -159,6 +159,20 @@ void FRdtStory::HearHall(EBalaiEvent Event)
 			Interrupt({TEXT("K!Dam, terpalnya turun! Dia jongkok di bawahnya!"), TEXT("D Bentar, aku pindah tiang!")});
 		}
 		break;
+	case EBalaiEvent::Topple:
+		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.9f, 0.0f, 0.7f);
+		House.Quake = FMath::Max(House.Quake, 0.3);
+		ARdtPuffs::Dust(World, House.Damar->GetActorLocation(), FVector(40.0, 40.0, 30.0), 14, 12.0f, 110.0f);
+		Game.Harm(true);
+		break;
+	case EBalaiEvent::Burnt:
+		RdtAsset::Play(World, TEXT("menyusut"), 0.5f, 1.3f);
+		Game.Harm(false, EHurt::Heat);
+		if (Once(TEXT("kepanasan lampu")))
+		{
+			Interrupt({TEXT("K!Panas! Lampunya panas banget!"), TEXT("D Jangan nempel ke lampu, Kir!")});
+		}
+		break;
 	case EBalaiEvent::Tired:
 		RdtPad::Rumble(House.Damar.Get(), 0.6f, 0.4f);
 		RdtAsset::Vary(World, TEXT("derit"), 1, 0.6f, 0.0f, 0.8f);
@@ -238,7 +252,7 @@ void FRdtStory::PlayHall()
 	};
 	Shots.Add(MoveTemp(Out));
 	FRdtShot Sun = Film(6.0, {Eyes(190.0, -250.0, 190.0), Eyes(240.0, -330.0, 270.0), At(380.0, 180.0, 170.0), At(380.0, 260.0, 190.0), 60.0f, 56.0f},
-		{TEXT("K?Dam. Itu matahari."), TEXT("D?Kita keluar di belakang balai. Kok ramai banget?"), TEXT("K Tratagnya ambruk. Kena banjir semalam.")});
+		{TEXT("K?Dam. Itu matahari."), TEXT("D?Kita keluar di belakang balai. Kok ramai banget?"), TEXT("K Tratagnya ambruk. Kena luapan parit tadi.")});
 	Sun.Begin = [Damar] { Damar->Watch = At(400.0, 100.0, 150.0); };
 	Shots.Add(MoveTemp(Sun));
 	FRdtShot Mats = Film(6.0, {At(-520.0, -330.0, 210.0), At(-470.0, -300.0, 190.0), At(-250.0, 10.0, 50.0), At(-200.0, 10.0, 60.0), 54.0f, 48.0f},

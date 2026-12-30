@@ -140,11 +140,10 @@ def ruang():
 
 
 def window(m, x, y):
-    """Bingkai, palang, dan gorden jendela di dinding belakang."""
+    """Bingkai dan gorden jendela di dinding belakang."""
     for a0, a1, z0, z1, d in ((-74, -62, 103, 249, 4.5), (62, 74, 103, 249, 4.5), (-78, 78, 237, 251, 5.5), (-82, 82, 104, 113, 13)):
         m.box((x + a0, y, z0), (x + a1, y + d, z1), "Kayu", skip=("y-",))
-    m.box((x - 2, y - 3, LOW), (x + 2, y + 1, HIGH), "Kayu")
-    m.box((x - 62, y - 3, 173), (x + 62, y + 1, 177), "Kayu")
+    # Palang kacanya ikut daun jendela yang bisa terbuka ditiup angin atau didobrak cakar Oyen: SM_DaunJendela.
     m.tube([(x - 92, y + 13, 262), (x + 92, y + 13, 262)], 1.6, "Logam", 12)
     for s in (-1, 1):
         m.ball((x + s * 94, y + 13, 262), (3.4, 3.4, 3.4), "Logam", 14, 10)
@@ -163,6 +162,15 @@ def window(m, x, y):
             rows.append(row)
         m.sheet(rows, "Gorden")
         m.tube([(x + s * (70 + 20 * math.cos(a)), y + 13 + 6 * math.sin(a), 155) for a in np.linspace(0, 2 * math.pi, 17)], 1.5, "Logam", 8)
+
+
+def daun_jendela():
+    """Satu daun jendela. Engselnya di titik asal, daunnya ke X positif."""
+    m = Model("SM_DaunJendela")
+    for lo, hi in (((0, -3, 0), (5, 1, 124)), ((57, -3, 0), (62, 1, 124)), ((5, -3, 0), (57, 1, 5)), ((5, -3, 119), (57, 1, 124)), ((5, -2.4, 60), (57, 0.4, 64))):
+        m.box(lo, hi, "Kayu")
+    m.box((52, 1, 56), (55, 3.4, 68), "Logam")
+    return m.build(0.6)
 
 
 def kulit(name, parts):
@@ -866,6 +874,7 @@ def pagar():
 
 
 GROUPS = {
+    "daun": (daun_jendela,),
     "rumah": (rumah_luar, rumah_tutup, bingkai_ruang, lambda: kaca("SM_RumahJendela", False), lambda: kaca("SM_RumahJendelaDepan", True)),
     "dalam": (ruang, semua_kulit, balok, bufet, dapur),
     "benda": (lampu, saklar, toples, apel, kursi, kaleng, gagang, kardus, kotak, papan_jual, kincir, dudukan, gerbang, tiang, pagar),

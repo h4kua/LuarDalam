@@ -507,3 +507,23 @@ for part in range(4):
             s.put(tak(), at + 2.5, 0.05)
 s.finish("lagu_gua", 3.2, 0.62, 0.075)
 print("SUASANA gua")
+
+# Cicak di dinding: lima decak pendek, makin rapat.
+decak, letak = np.zeros(int(0.95 * RATE)), 0.02
+for index in range(5):
+    q = time(0.05)
+    ketuk = band(noise(0.05), 1500, 5200) * np.exp(-q * 130) + 0.7 * np.sin(TAU * (2350 - 60 * index) * q) * np.exp(-q * 95)
+    a = int(letak * RATE)
+    decak[a:a + len(ketuk)] += ketuk * (0.75 + 0.07 * index)
+    letak += 0.165 - 0.013 * index
+save("cicak", room(decak, 0.5, 0.16), 0.05)
+
+# Hujan sedang: desis rata, ditambah tetes yang satu-satu kena daun dan genteng.
+n = int(9.0 * RATE)
+desis = band(noise(9.0), 900, 9000) * 0.55 + band(noise(9.0), 250, 900) * 0.30
+tetes = np.zeros(n)
+for at in rng.integers(0, n, 520):
+    q = time(0.018)
+    ketuk = np.sin(TAU * rng.uniform(900, 3600) * q) * np.exp(-q * rng.uniform(160, 420)) * rng.uniform(0.15, 0.9)
+    tetes[(at + np.arange(len(ketuk))) % n] += ketuk
+bed("alam_hujan", desis + 0.9 * tetes, LEFT, 0.05)

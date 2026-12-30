@@ -67,6 +67,11 @@ public:
 	void GoHome();
 	/** Atapnya bisa diinjak: tubuh kasarnya hanya setinggi dinding, dan bidang atapnya dari ARdtNight. */
 	void OpenRoof(bool bOpen);
+	/** Tambalan di atapnya bertambah sesuai banyaknya celaka. */
+	void ShowScars(int32 Count);
+	int32 GetPatches() const { return Patches.Num(); }
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> Patches;
 	/** Menggantung di lori gua atau duduk di rakit: tempatnya ditentukan oleh yang membawanya, setiap bingkai. */
 	void Hang(const FTransform& Where, const FQuat& Lean);
 
@@ -114,6 +119,9 @@ private:
 	TObjectPtr<UBoxComponent> Blocker;
 	UPROPERTY(Transient)
 	TObjectPtr<UProceduralMeshComponent> MiniWater;
+	/** Lampu ruang tengahnya, menyala waktu dinding depannya terbuka di luar kamera intip. */
+	UPROPERTY(Transient)
+	TObjectPtr<class UPointLightComponent> Inside;
 	UPROPERTY(Transient)
 	TObjectPtr<UInstancedStaticMeshComponent> Stream;
 	UPROPERTY(Transient)

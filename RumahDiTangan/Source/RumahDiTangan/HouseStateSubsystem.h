@@ -4,6 +4,7 @@
 #include "RdtConfluenceRules.h"
 #include "RdtAngkotRules.h"
 #include "RdtPipeRules.h"
+#include "RdtBakRules.h"
 #include "RdtBalaiRules.h"
 #include "RdtGutterRules.h"
 #include "RdtLampRules.h"
@@ -39,6 +40,8 @@ enum class EStoryBeat : uint8
 	Talang,
 	/** Dasar lembah yang gelap: rumahnya jadi mercusuar, dan kincir Kakek dipasangi bilahnya lagi. */
 	Tempuran,
+	/** Rumahnya dinaikkan rakit lewat tiga bak air ke jalan kampung. */
+	Bak,
 	/** Rumahnya ditaruh dulu: Damar mencari bilah kincir di lembah, Kirana mencari pasak di loteng. */
 	Kincir,
 	/** Kincirnya utuh tetapi kering: menyusuri gua mata air Kakek di bawah halaman. */
@@ -104,6 +107,8 @@ public:
 	/** Halaman balai pagi hari, dan jalan atas yang dilewati angkot. */
 	static const FVector BalaiOrigin;
 	static const FVector AngkotOrigin;
+	/** Tangga Air: permukaan kolam bawahnya. */
+	static const FVector BakOrigin;
 	/** Sumbu gorong-gorong, dan lorong rumah yang ikut berguling di dalamnya. */
 	static const FVector PipeOrigin;
 	static const FVector PipeRoomOrigin;
@@ -121,6 +126,11 @@ public:
 
 	/** Perjalanan malam sedang dimainkan, bukan Bab 1. */
 	bool bNight = false;
+	/** Jam di cerita, misalnya 4.5 = setengah lima pagi. Bab 1 yang lama selalu siang. */
+	double Hour = 12.0;
+	/** 0 kering, 1 hujan: turun waktu mereka naik Tangga Air, reda waktu mereka di gorong-gorong. */
+	double GetRain() const { return bNight ? FMath::SmoothStep(4.08, 4.30, Hour) * (1.0 - FMath::SmoothStep(4.42, 4.60, Hour)) : 0.0; }
+	bool IsDark() const { return bNight && Hour < 5.45; }
 	/** Berjalan kaki di antara dua tempat. Babaknya masih yang barusan selesai, tetapi aturannya tidak berlaku lagi. */
 	bool bTrail = false;
 	/** Kirana masih di luar, sebesar biasa: baru turun dari bus, atau sedang ribut di halaman. */
@@ -140,7 +150,7 @@ public:
 	/** Rumahnya disandarkan di depan bangku atau tikar tetangga: kemiringannya bertahan walau tangannya diam. */
 	bool bLeaned = false;
 	/** Rumahnya sedang tidak di kepala Damar, jadi ia bebas berlari dan melompat. */
-	bool IsLoose() const { return Mend.bParked || Spring.bInside || ((Beat == EStoryBeat::Tempuran || Beat == EStoryBeat::Balai) && !bCarried); }
+	bool IsLoose() const { return Mend.bParked || Spring.bInside || ((Beat == EStoryBeat::Tempuran || Beat == EStoryBeat::Balai || Beat == EStoryBeat::Bak) && !bCarried); }
 	/** Kirana sedang di kaca pembesar atau di keran Tempuran, jadi yang dilihatnya dunia luar. */
 	bool IsAtLamp() const { return Beat == EStoryBeat::Tempuran && (Confluence.bLens || Confluence.bValve); }
 	FSoupSim Soup;
@@ -148,6 +158,8 @@ public:
 	/** Mencocokkan lampu dari loteng sebelum turun lewat talang. */
 	FLampSim Lamps;
 	FConfluenceSim Confluence;
+	FBakSim Bak;
+	FBakInput BakNow;
 	/** Damar sudah berjongkok di dalam talang. */
 	bool bGutter = false;
 	FBalaiSim Balai;
@@ -199,6 +211,8 @@ public:
 
 	/** Damar sedang memiringkan: atap dan dinding depan rumah kecil dibuka supaya isinya terlihat. */
 	bool bPeeking = false;
+	/** Atap dan dinding depan rumah kecilnya sedang dilepas: diintip, atau Oyen merogoh dan isinya perlu terlihat dari luar. */
+	bool IsOpened() const { return bPeeking || (Beat == EStoryBeat::Bos && Memories.Oyen.IsReaching() && Memories.Oyen.Mood != EOyen::Hooked); }
 
 	/** Kirana sudah menekan saklar. */
 	bool bLightsOn = false;

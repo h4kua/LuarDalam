@@ -14,8 +14,10 @@ class AHouseCarried;
 /** Payung Nenek: terlipat di punggung, jadi parasut, atau dibalik jadi mangkuk. */
 enum class EUmbrella : uint8 { Shut, Glide, Bowl };
 
-/** Celaka yang membuat tokoh tidak bisa dikendalikan sebentar: jatuh ke lubang, tercebur, gepeng, pusing. Aturannya di RdtOut.cpp. */
-enum class EOut : uint8 { None, Pit, River, Squash, Dizzy };
+/** Celaka yang membuat tokoh tidak bisa dikendalikan sebentar: jatuh ke lubang, tercebur, gepeng, pusing, atau pingsan di tempat. Aturannya di RdtOut.cpp. */
+enum class EOut : uint8 { None, Pit, River, Squash, Dizzy, Drown, Faint };
+/** Sebab celakanya, supaya badannya bereaksi menurut yang mengenainya: terbentur, kepanasan, terbanting, tersiram, atau dicakar. */
+enum class EHurt : uint8 { Blow, Heat, Thrown, Soaked, Claw };
 
 /**
  * Gerak kedua tokoh. Mesinnya menambahkan kecepatan pijakan ke badan yang baru lepas dari pijakan itu. Rakit dan papan di sini dipindahkan langsung,
@@ -72,18 +74,25 @@ public:
 	/** Tergelincir selama adegan, 0 sampai 1. */
 	double Stumble = 0.0;
 
-	void GoOut(EOut Kind);
+	void GoOut(EOut Kind, EHurt By = EHurt::Blow);
+	EHurt GetHurtBy() const { return HurtBy; }
 	EOut GetOut() const { return Out; }
 	/** Satu tekanan tombol lompat saat celaka: hatinya terisi lebih cepat. */
 	void Mash();
 	bool IsHealed() const { return Heal >= 1.0; }
+	/** Detik lagi sampai bajunya kering: sesudah tercebur atau tenggelam ia menggigil, menetes, dan larinya berat. */
+	double Wet = 0.0;
+	/** Celaka yang mematikan, jadi pasangannya tidak boleh ikut celaka. Pusing kena serempet tidak termasuk. */
+	bool IsDown() const { return Out != EOut::None && Out != EOut::Dizzy && !IsLeaping(); }
+	/** Detik yang tersisa sampai bangkit sendiri. */
+	double GetHealLeft() const;
 	double GetHeal() const { return FMath::Clamp(Heal, 0.0, 1.0); }
 	double GetOutTime() const { return OutTime; }
 	double GetMashTime() const { return MashTime; }
 	/** Seberapa rapat kain menutup layar pemain ini, 0 sampai 1. */
 	double GetShut() const;
 	/** Benar selama bintang berputar di atas kepalanya. */
-	bool SeesStars() const { return Out == EOut::Dizzy || (Out == EOut::Squash && OutTime > 0.4) || (Out == EOut::Pit && LandTime > 0.1); }
+	bool SeesStars() const { return Out == EOut::Dizzy || (Out == EOut::Faint && HurtBy != EHurt::Heat && OutTime > 0.35) || (Out == EOut::Squash && OutTime > 0.4) || (Out == EOut::Pit && LandTime > 0.1); }
 	/** Bangkit di tempatnya sekarang, dengan lompatan kecil. */
 	void Rise();
 	/** Dilempar kembali ke pijakannya lewat lengkung yang terlihat, juga dari layar saudaranya. Delay = bagian awal yang hanya naik. */
@@ -100,6 +109,8 @@ protected:
 	void TickOut(float DeltaTime);
 	void ActOut(struct FRdtActing& Acting);
 	EOut Out = EOut::None;
+	EHurt HurtBy = EHurt::Blow;
+	double SteamAt = 0.0;
 	/** Detik sejak menyentuh dasar lubang. Negatif berarti masih jatuh. */
 	double LandTime = -1.0;
 	double OutTime = 0.0, Heal = 0.0, MashTime = 10.0, RiseTime = 10.0;
@@ -172,6 +183,8 @@ private:
 	FVector2D Push = FVector2D::ZeroVector;
 	double StillTime = 0.0;
 	double NextGlance = 0.0;
+	/** Kaki yang menumpu saat berdiri: 1 kiri, -1 kanan, dan kapan berganti. */
+	double Stance = 0.7, NextStance = 3.0;
 	FVector2D Glance = FVector2D::ZeroVector;
 	double NextFidget = 2.2;
 	double FidgetTime = -1.0;
@@ -265,7 +278,13 @@ private:
 	void TurnToFlight(const FVector2D& Look, float DeltaTime);
 	float FlightView = 0.0f;
 	FVector FlightShift = FVector::ZeroVector;
-	float BossView = 0.0f;
+	float BossView = 0.0f, BossNear = 0.0f;
+	/** Beban Oyen di rumah yang dijunjung: 0 kosong, 1 ditindih penuh. Bergerak seperti pegas, jadi hantaman cakarnya membuat Damar amblas lalu terangkat lagi. */
+	double Burden = 0.0, BurdenSpeed = 0.0;
+	EOyen BurdenMood = EOyen::Asleep;
+	/** Sisi yang tertekan: -1 kiri Damar, 1 kanan. */
+	double BurdenSide = 0.0;
+	void BearCat(double Dt);
 	virtual double GetFear() const override { return Fear; }
 	void Tremble(float DeltaTime);
 	void BossCamera(float DeltaTime, FMinimalViewInfo& OutResult);
@@ -304,6 +323,9 @@ private:
 	/** Mengangkat tiang tratag, dan menumpang di dalam rumah waktu tertukar. Di RdtTukar.cpp. */
 	bool Brace(const FRdtInput& Input, float DeltaTime);
 	void Ferry(const FRdtInput& Input, float DeltaTime);
+	/** Tangga Air, di RdtHaul.cpp. Benar kalau tangannya sedang di engkol. */
+	bool Haul(const FRdtInput& Input, float DeltaTime);
+	bool ActHaul(struct FRdtActing& Acting);
 	bool ActSwapped(struct FRdtActing& Acting, float DeltaTime);
 	bool FerryCamera(float DeltaTime, FMinimalViewInfo& View);
 	/** Gorong-gorong, di RdtGuling.cpp. */
@@ -311,6 +333,7 @@ private:
 	bool ActShove(struct FRdtActing& Acting) const;
 	bool ShoveCamera(float DeltaTime, FMinimalViewInfo& View);
 	double CrawlEye = 0.0;
+	float DownView = 0.0f;
 	bool bToils = false, bPersists = false;
 	double HopIn = 1.0, ToilStep = 0.0, SwingPush = 0.0, Pace = 1.0;
 	FVector HopGoal = FVector::ZeroVector, ToilFrom = FVector::ZeroVector, ToilAim = FVector::ZeroVector;
@@ -451,6 +474,9 @@ private:
 	bool WorkTitip(const FRdtInput& Input, float DeltaTime);
 	/** Jadi bayangan di balai, dan menjaga rumah di atap angkot. Di RdtTukar.cpp. */
 	bool Guard(const FRdtInput& Input, float DeltaTime);
+	/** Tangga Air, di RdtHaul.cpp: beratnya untuk rakit, dan gerak menimba serta menarik. */
+	void Bail();
+	bool ActBail(struct FRdtActing& Acting);
 	bool ActSwapped(struct FRdtActing& Acting, float DeltaTime);
 	bool GuardCamera(float DeltaTime, FMinimalViewInfo& View);
 	/** Lorong yang berguling, di RdtGuling.cpp. */

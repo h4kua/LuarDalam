@@ -105,6 +105,10 @@ ARdtGarden::ARdtGarden()
 	{
 		Leg = Add(TEXT("SM_KucingKaki"), Cat);
 	}
+	Sunk = Add(TEXT("SM_KucingRogoh"), Cat);
+	Inner = Add(TEXT("SM_KucingCakar"));
+	// Dari dalam, cakarnya sudah digambar oleh ruang raksasa.
+	Inner->ComponentTags.Add(TEXT("BukanJendela"));
 	Asleep = Add(TEXT("SM_Oyen"));
 	Snarl = Add(TEXT("SM_KucingGalak"), Cat);
 	Landing = Add(TEXT(""));
@@ -585,6 +589,26 @@ void ARdtGarden::MoveCat(float DeltaTime)
 	Snarl->SetVisibility(bAngry);
 	Asleep->SetVisibility(bSleeps);
 	Landing->SetVisibility(bAwake && Sim.ShowsMark());
+	Sunk->SetVisibility(false);
+	Inner->SetVisibility(false);
+	// Waktu melongok, mukanya di satu jendela saja. Kepala besarnya tidak boleh ikut terlihat dari jendela lain.
+	for (UStaticMeshComponent* Part : {Head.Get(), Snarl.Get()})
+	{
+		Part->ComponentTags.Remove(TEXT("TakTampak"));
+		if (House->Beat == EStoryBeat::Bos && Sim.Mood == EOyen::Peeking)
+		{
+			Part->ComponentTags.Add(TEXT("TakTampak"));
+		}
+	}
+	// Selagi merogoh, badannya menempel di dinding. Dilihat dari dalam, perut dan kakinya menembus ruangan, padahal yang masuk cuma satu cakar.
+	for (UStaticMeshComponent* Part : {Trunk.Get(), Tail.Get(), Sunk.Get(), Legs[0].Get(), Legs[1].Get(), Legs[2].Get(), Legs[3].Get()})
+	{
+		Part->ComponentTags.Remove(TEXT("TakTampak"));
+		if (House->Beat == EStoryBeat::Bos && Sim.IsReaching())
+		{
+			Part->ComponentTags.Add(TEXT("TakTampak"));
+		}
+	}
 	Asleep->SetRelativeScale3D(FVector(0.105, 0.105, 0.105 * (1.0 + 0.025 * FMath::Sin(Time * 1.4))));
 	if (!bAwake || !Damar)
 	{
@@ -593,7 +617,7 @@ void ARdtGarden::MoveCat(float DeltaTime)
 
 	const double Size = Sim.Size, Big = FMath::Max(0.0, Size - 1.0);
 	// Kalau Damar guling, Oyen turun dan menunggu ia bangun.
-	const bool bClings = Damar->GetOut() == EOut::None && House->Beat == EStoryBeat::Bos && Sim.Mood >= EOyen::Aiming && Sim.Mood <= EOyen::Stuck;
+	const bool bClings = Damar->GetOut() == EOut::None && House->Beat == EStoryBeat::Bos && Sim.Mood >= EOyen::Aiming && Sim.Mood <= EOyen::Ticklish;
 	const bool bClose = FVector2D::Distance(Sim.Pos, FVector2D(Damar->GetActorLocation())) < Sim.GetStand() + 45.0;
 	// Berdiri dengan kaki belakang di depan Damar: satu cakar mengguncang rumahnya, satu lagi merogoh ke dalam lewat jendela.
 	Climb = FMath::FInterpConstantTo(Climb, bClings && bClose ? 1.0 : 0.0, DeltaTime, 2.6);
@@ -611,7 +635,14 @@ void ARdtGarden::MoveCat(float DeltaTime)
 		Ground = FVector(RdtGarden::Gate.X, FMath::Lerp(610.0, 960.0, Vault), 215.0 * FMath::Sin(Vault * UE_DOUBLE_PI));
 	}
 	// Selagi mengguncang, badannya ikut berayun ke sisi yang sedang didorongnya.
-	const FVector Goal = Ground + Damar->GetActorRightVector() * 13.0 * Sim.Lean * Up;
+	// Tersangkut: badannya tersentak-sentak mau lepas. Melongok: mukanya bergeser ke jendela yang dilihatnya.
+	const bool bCaught = Sim.Mood == EOyen::Stuck || (Sim.Mood == EOyen::Hooked && Sim.Time > FOyenSim::RakeTime);
+	Strain = RdtMath::Ease(Strain, bCaught ? 1.0 : 0.0, DeltaTime, 8.0);
+	const double Yank = Strain * FMath::Abs(FMath::Sin(Time * 9.0));
+	const bool bAtPane = House->Beat == EStoryBeat::Bos && Sim.Mood == EOyen::Peeking && House->House.IsValid();
+	Shift = RdtMath::Ease(Shift, bAtPane ? RdtGiant::WindowX[Sim.Window] * UHouseStateSubsystem::HouseScale : 0.0, DeltaTime, 4.0);
+	const FVector Along = House->House.IsValid() ? House->House->Tilted->GetComponentTransform().GetUnitAxis(EAxis::X).GetSafeNormal2D() : FVector::ZeroVector;
+	const FVector Goal = Ground + Damar->GetActorRightVector() * 13.0 * Sim.Lean * Up + Along * Shift - FRotator(0.0, Sim.Yaw, 0.0).Vector() * 7.0 * Yank;
 	CatSpot = bLeaps || (Vault >= 0.0 && Vault < 1.0) || FVector::Dist2D(CatSpot, Goal) > 420.0 ? Goal : RdtMath::Ease(CatSpot, Goal, DeltaTime, 13.0);
 	CatYaw += FRotator::NormalizeAxis(Sim.Yaw - CatYaw) * FMath::Min(1.0f, DeltaTime * 11.0f);
 	if (Landing->IsVisible())
@@ -666,7 +697,7 @@ void ARdtGarden::MoveCat(float DeltaTime)
 	Cat->SetRelativeLocationAndRotation(CatSpot + FVector(0.0, 0.0, 2.2 * Size * Moves * FMath::Abs(FMath::Sin(Stride * 2.0))), FRotator(0.0, CatYaw + Wiggle * 0.6 + 0.6 * Growl, 2.4 * Laugh + 11.0 * Sim.Lean * Up));
 	Cat->SetRelativeScale3D(FVector(Size));
 	const double Rise = FMath::Clamp(Pitch / 63.0, 0.0, 1.0) * Up;
-	const FTransform Body(FRotator(Pitch + 8.0 * Runs * FMath::Sin(Stride * 2.0) + 10.0 * Hooks, 0.0, 0.0).Quaternion() * AboutX(Wiggle * 0.5), FVector(-6.0 * Rise, Wiggle * 0.4, 40.0 - Low + 18.0 * Rise + 1.2 * Rise * FMath::Sin(Time * 6.0)));
+	const FTransform Body(FRotator(Pitch + 8.0 * Runs * FMath::Sin(Stride * 2.0) + 10.0 * Hooks - 5.0 * Yank, 0.0, 0.0).Quaternion() * AboutX(Wiggle * 0.5), FVector(-6.0 * Rise, Wiggle * 0.4, 40.0 - Low + 18.0 * Rise + 1.2 * Rise * FMath::Sin(Time * 6.0)));
 	Trunk->SetRelativeTransform(Body);
 	// Kepala mengimbangi miringnya badan, dan selalu melirik ke rumah.
 	const FVector Neck = Body.TransformPosition(FVector(38.0, 0.0, 12.0));
@@ -717,6 +748,25 @@ void ARdtGarden::MoveCat(float DeltaTime)
 			Reach = FMath::Lerp(Reach, FMath::Clamp(Arm.Size() / 34.0, 0.6, Hooks > 0.0 ? 2.1 : 1.5), Holds);
 		}
 		Legs[Index]->SetRelativeTransform(FTransform(Bent, Hip, FVector(1.0, 1.0, Reach)));
+		if (Index == 1 && Holds > 0.0 && House->Beat == EStoryBeat::Bos && Sim.IsReaching() && House->House.IsValid())
+		{
+			// Yang masuk di layar Kirana juga masuk di sini: jendela yang sama, dan cakar mungilnya di tempat yang sama.
+			const FTransform Home = House->House->Tilted->GetComponentTransform();
+			const FVector Mouth = Home.TransformPosition(FVector(RdtGiant::WindowX[Sim.Window], RdtGiant::WindowY - 8.0, RdtGiant::WindowZ + 4.0));
+			const FVector Outward = Home.TransformVectorNoScale(-FVector::RightVector);
+			const FVector Arm = Cat->GetComponentTransform().InverseTransformPosition(Mouth) - Hip;
+			// Jendelanya harus sudah menghadap Oyen. Sebelum itu telapaknya masih menekan dinding.
+			if ((Outward | (Cat->GetComponentTransform().TransformPosition(Hip) - Mouth).GetSafeNormal()) > 0.25)
+			{
+				Legs[Index]->SetVisibility(false);
+				Sunk->SetVisibility(true);
+				Sunk->SetRelativeTransform(FTransform(FQuat::FindBetweenNormals(FVector::DownVector, Arm.GetSafeNormal()), Hip, FVector(1.0, 1.0, FMath::Clamp(Arm.Size() / 34.0, 0.4, 3.0))));
+				const FTransform Pose = Sim.GetPawPose(GetWorld()->GetTimeSeconds());
+				const double Long = FVector::Dist(Pose.GetLocation(), FVector(RdtGiant::WindowX[Sim.Window], RdtGiant::WindowY, RdtGiant::WindowZ));
+				Inner->SetVisibility(true);
+				Inner->SetWorldTransform(FTransform(Pose.GetRotation(), Pose.GetLocation(), FVector(FMath::Clamp((Long + 14.0) / 440.0, 0.1, 1.0), 1.0, 1.0)) * Home);
+			}
+		}
 	}
 }
 
@@ -853,6 +903,10 @@ ARdtGiantRoom::ARdtGiantRoom()
 	Plug = Add(TEXT(""), false, 1.0);
 	Ball = Add(TEXT("SM_Benang"));
 	Paw = Add(TEXT("SM_KucingCakar"));
+	for (TObjectPtr<UStaticMeshComponent>& Leaf : Leaves)
+	{
+		Leaf = Add(TEXT("SM_DaunJendela"));
+	}
 	Face = Add(TEXT("SM_KucingGalak"), false, 46.0);
 	const TCHAR* Fallen[] = {TEXT("SM_Buku"), TEXT("SM_Cangkir"), TEXT("SM_Toples"), TEXT("SM_Apel")};
 	for (int32 Index = 0; Index < 4; ++Index)
@@ -1040,11 +1094,8 @@ void ARdtGiantRoom::Tick(float DeltaTime)
 	Aim->SetVisibility(bBoss && Oyen.Roar <= 0.0 && (Oyen.Mood == EOyen::Aiming || Oyen.Mood == EOyen::Slamming || (bRakes && (Oyen.Mood == EOyen::Swiping || Oyen.Time < FOyenSim::RakeTime))));
 	if (bPaw)
 	{
-		const FVector Shoulder(RdtGiant::WindowX[Oyen.Window], RdtGiant::WindowY - 190.0, RdtGiant::WindowZ + 55.0);
-		const double Laugh = Oyen.Mood == EOyen::Ticklish ? FMath::Sin(Time * 33.0) : 0.0;
-		const double Tug = Oyen.Mood == EOyen::Stuck || (Oyen.Mood == EOyen::Hooked && Oyen.Time > FOyenSim::RakeTime) ? 1.8 * FMath::Abs(FMath::Sin(Time * 9.0)) : 0.0;
-		const FVector Tip = Oyen.Paw + FVector(2.2 * Laugh, -Tug, Tug * 0.5 + 1.0);
-		Paw->SetRelativeLocationAndRotation(Tip * S, FRotationMatrix::MakeFromXZ(Tip - Shoulder, FVector::UpVector).ToQuat());
+		const FTransform Pose = Oyen.GetPawPose(GetWorld()->GetTimeSeconds());
+		Paw->SetRelativeLocationAndRotation(Pose.GetLocation() * S, Pose.GetRotation());
 		KeepOffPaw();
 		// Bayangan sasaran di lantai, makin kecil makin dekat hantamannya.
 		const double Wide = 2.7 + Oyen.Paw.Z * 0.035;
@@ -1057,10 +1108,20 @@ void ARdtGiantRoom::Tick(float DeltaTime)
 			Aim->SetRelativeScale3D(FVector(FMath::Abs(Oyen.RakeTo - Oyen.RakeFrom) * 0.1 + 2.0, 2.4, 0.02));
 		}
 	}
+	for (int32 Index = 0; Index < 4; ++Index)
+	{
+		// Daun jendela yang didobrak cakarnya terbanting ke luar, yang lain tetap tertutup.
+		const bool bForced = bBoss && Oyen.IsReaching() && Oyen.Window == Index;
+		Ajar[Index] = RdtMath::Ease(Ajar[Index], bForced ? 1.0 : 0.0, double(DeltaTime), bForced ? 26.0 : 9.0);
+		Leaves[Index * 2]->SetRelativeLocationAndRotation(FVector(RdtGiant::WindowX[Index] - 62.0, -250.0, 113.0) * S, FRotator(0.0, -84.0 * Ajar[Index], 0.0));
+		Leaves[Index * 2 + 1]->SetRelativeLocationAndRotation(FVector(RdtGiant::WindowX[Index] + 62.0, -250.0, 113.0) * S, FRotator(0.0, 180.0 + 84.0 * Ajar[Index], 0.0));
+	}
 	const bool bLooks = bBoss && Oyen.Mood == EOyen::Peeking;
 	FaceIn = RdtMath::Ease(FaceIn, bLooks ? 1.0 : 0.0, DeltaTime, 5.0f);
 	Face->SetVisibility(bBoss && FaceIn > 0.02);
-	Face->SetRelativeLocationAndRotation(FVector(RdtGiant::WindowX[Oyen.Window], RdtGiant::WindowY - 82.0 - 260.0 * (1.0 - FaceIn), RdtGiant::WindowZ - 40.0) * S, FRotator(0.0, 90.0 + 4.0 * FMath::Sin(Time * 1.4), 5.0 * FMath::Sin(Time * 1.1)));
+	// Moncongnya menempel di kaca dari luar. Dulu kepalanya tembus sampai ke dalam ruangan.
+	const double Snout = Face->GetStaticMesh() ? Face->GetStaticMesh()->GetBoundingBox().Max.X * Face->GetRelativeScale3D().X / S : 82.0;
+	Face->SetRelativeLocationAndRotation(FVector(RdtGiant::WindowX[Oyen.Window], RdtGiant::WindowY - 24.0 - Snout - 260.0 * (1.0 - FaceIn), RdtGiant::WindowZ - 34.0) * S, FRotator(0.0, 90.0 + 4.0 * FMath::Sin(Time * 1.4), 5.0 * FMath::Sin(Time * 1.1)));
 }
 
 void ARdtGiantRoom::KeepOffPaw()

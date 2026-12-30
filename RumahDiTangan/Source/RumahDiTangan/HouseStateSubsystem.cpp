@@ -12,6 +12,7 @@ const FVector UHouseStateSubsystem::SpringOrigin(50000.0, 150000.0, -10000.0);
 const FVector UHouseStateSubsystem::GutterOrigin(0.0, -400000.0, 0.0);
 const FVector UHouseStateSubsystem::ConfluenceOrigin(0.0, 400000.0, 0.0);
 const FVector UHouseStateSubsystem::TrailOrigin(-400000.0, 400000.0, 0.0);
+const FVector UHouseStateSubsystem::BakOrigin(400000.0, 400000.0, 0.0);
 const FVector UHouseStateSubsystem::BalaiOrigin(-400000.0, 0.0, 0.0);
 const FVector UHouseStateSubsystem::AngkotOrigin(400000.0, 0.0, 0.0);
 const FVector UHouseStateSubsystem::PipeOrigin(50000.0, 210000.0, -10000.0);

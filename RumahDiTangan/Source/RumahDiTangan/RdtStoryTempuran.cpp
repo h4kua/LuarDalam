@@ -392,6 +392,9 @@ void FRdtStory::HearConfluence(EConfluenceEvent Event)
 		break;
 	case EConfluenceEvent::ScaleDip:
 		RdtAsset::Play(World, TEXT("kaget_damar"), 0.7f);
+		// Rumahnya ikut tercelup: airnya menghantam jendela dan Kirana terbanting.
+		House.Jolt += FVector(7.0, 6.0, 0.0);
+		Game.Harm(false, EHurt::Soaked);
 		RdtAsset::Vary(World, TEXT("derit"), 1, 0.7f, 0.0f, 0.7f);
 		if (Once(TEXT("timbangan turun")))
 		{
@@ -469,7 +472,7 @@ void FRdtStory::PlayToothless()
 	FRdtShot Gap;
 	Gap.Length = 5.5;
 	Gap.Camera = {At(1450.0, 1650.0, 300.0), At(1520.0, 1700.0, 380.0), At(1900.0, 2480.0, 420.0), At(1900.0, 2480.0, 460.0), 60.0f, 52.0f};
-	Gap.Lines = {TEXT("K Kincirnya ompong. Bilahnya kurang tiga."), TEXT("D Kebawa banjir semalam. Paling nyangkut di sekitar sini."), TEXT("K Kucariin dari atas. Yang basah pasti mengkilap.")};
+	Gap.Lines = {TEXT("K Kincirnya ompong. Bilahnya kurang tiga."), TEXT("D Kebawa banjir minggu lalu. Paling nyangkut di sekitar sini."), TEXT("K Kucariin dari atas. Yang basah pasti mengkilap.")};
 	Shots.Add(MoveTemp(Gap));
 	Game.PlayScene(TEXT("ompong"), MoveTemp(Shots), [this]
 	{
@@ -628,7 +631,8 @@ void FRdtStory::PlayCrossing()
 		{
 			Place->Leave();
 		}
-		TakeTrail(ETrail::Village, EStoryBeat::Titipan, [this] { ReachVillage(); });
+		PrepareBak(0);
+		Enter(EStoryBeat::Bak);
 	});
 }
 

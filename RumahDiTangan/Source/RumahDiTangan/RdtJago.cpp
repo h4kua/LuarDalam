@@ -155,7 +155,8 @@ void ARdtJago::Move(const FWish& Wish, double Dt)
 			Size = Wish.Nest->GetScale3D().X;
 			Yaw = Wish.Nest->Rotator().Yaw;
 		}
-		SetActorHiddenInGame(!bNested);
+		// Atapnya sedang dibuka untuk diintip: tidak ada bubungan untuk dihinggapi.
+		SetActorHiddenInGame(!bNested || Wish.bRoofless);
 		FVector Goal;
 		// Hanya datang saat memang mau bicara, bukan menyusul sesudah selesai.
 		if (bWants && Wish.bTalks)

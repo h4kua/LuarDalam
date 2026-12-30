@@ -109,6 +109,8 @@ enum class ESoupAct : uint8
 };
 
 /** Aturan main: dua pemain, jatuh lalu muncul lagi, dan benda yang bisa dipakai Kirana. Urutan ceritanya di FRdtStory. */
+enum class EHurt : uint8;
+
 UCLASS()
 class RUMAHDITANGAN_API ARdtGameMode : public AGameModeBase
 {
@@ -151,6 +153,9 @@ public:
 	EMendAct FindMendAct(bool bDamar) const;
 	TOptional<FVector> DoMendAct(bool bDamar);
 	/** Tempuran, di RdtGameModeTempuran.cpp. */
+	/** Tangga Air: menaruh dan mengangkat rumah, mengambil tali, atau memutar engkol. */
+	void DoBakAct();
+	TPair<FString, FString> GetBakPrompt(bool bDamar) const;
 	/** Balai: meja proyektornya terjangkau, dan tiang tratag yang terjangkau atau -1. */
 	bool IsNearTable() const;
 	int32 GetPoleHere() const;
@@ -207,6 +212,24 @@ public:
 	void ReturnToSafety();
 	/** Hentakan: seluruh permainan hampir berhenti sekejap, supaya benturan besar terasa. Scale = kecepatan selama itu. */
 	void Freeze(double Seconds, double Scale = 0.04);
+	/** Detik sejak keduanya celaka bersamaan, atau kurang dari nol. */
+	double GetBothDown() const { return BothDown; }
+	/** Dua-duanya celaka: bagiannya dibuka lagi dari awal. */
+	void CheckBoth(float DeltaTime);
+	bool IsAgain() const { return bAgain; }
+	/** Tiap celaka meninggalkan bekas di rumah: tambalan di atap dan kebocoran di ruang tamu, sampai tamat. */
+	void NoteScar(int32 Count);
+	/** Yang ini pingsan di tempatnya. Kalau ia masih pingsan waktu celaka lagi, pasangannya ikut kena. */
+	void Harm(bool bDamar, EHurt By = EHurt(0));
+	int32 GetScars() const { return Progress ? Progress->Scars : 0; }
+	/** Tidak ada yang bisa dipakai di dekatnya: mengetuk rumahnya, dan yang di seberang dinding membalas. */
+	TOptional<FVector> Greet(bool bDamar);
+	void TickGreet(float DeltaTime);
+	double GreetAge = 100.0, GreetTalk = 100.0;
+	int32 Greeter = 0, GreetCount = 0;
+	double BothDown = -1.0;
+	/** Diulang karena keduanya celaka, jadi adegan pembuka bagiannya tidak diputar lagi. */
+	bool bAgain = false;
 	/** Meneruskan dari titik simpan. */
 	void Continue();
 	void StartFresh();

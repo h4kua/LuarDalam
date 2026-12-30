@@ -278,6 +278,21 @@ void URdtBody::TickActing(float DeltaTime)
 	RdtMath::Spring(Lean, LeanSpeed, Acting.Lean, 110.0, 13.0, Step);
 	RdtMath::Spring(Crouch, CrouchSpeed, Acting.Crouch, 230.0, 17.0, Step);
 	Crouch = FMath::Clamp(Crouch, -3.0f, 34.0f);
+	RdtMath::Spring(Shift, ShiftSpeed, Acting.bPlant && Acting.Sit < 0.1f ? Acting.Shift : 0.0f, 30.0, 9.0, Step);
+	// Napas naik cepat sesudah berlari dan baru reda beberapa detik kemudian.
+	Effort = RdtMath::Ease(Effort, Acting.Effort, Step, Acting.Effort > Effort ? 0.9f : 0.28f);
+	BreathPhase = FMath::Fmod(BreathPhase + Step * FMath::Lerp(1.55, 5.6, double(Effort)), UE_DOUBLE_TWO_PI);
+	// Perut dan pipi tertinggal saat badannya terpental, lalu memantul sebentar.
+	const AActor* Who = GetOwner();
+	const double Fall = Who ? Who->GetVelocity().Z : 0.0;
+	const double Kicked = FMath::Clamp((Fall - LastFall) * 0.0016, -0.6, 0.6);
+	LastFall = Fall;
+	JellySpeed += float(Kicked) + (bStepped[0] || bStepped[1] ? 0.22f : 0.0f);
+	RdtMath::Spring(Jelly, JellySpeed, 0.0f, 270.0, 8.5, Step);
+	Jelly = FMath::Clamp(Jelly, -0.06f, 0.06f);
+	const double Heading = GetComponentRotation().Yaw;
+	TurnRate = RdtMath::Ease(TurnRate, FMath::Clamp(FMath::FindDeltaAngleDegrees(LastYaw, Heading) / Step, -320.0, 320.0), Step, 9.0f);
+	LastYaw = Heading;
 	Straddle = RdtMath::Ease(Straddle, Acting.Straddle, Step, 12.0f);
 	Flail = RdtMath::Ease(Flail, Acting.Flail, Step, 9.0f);
 	Kick = RdtMath::Ease(Kick, Acting.Kick, Step, 9.0f);
@@ -293,6 +308,8 @@ void URdtBody::TickActing(float DeltaTime)
 		// Yang ada di belakang punggung dilirik saja, tidak sampai leher terpelintir.
 		LookAim = FVector2D(FMath::Clamp(Yaw, -58.0, 58.0) * (1.0 - FMath::SmoothStep(105.0, 160.0, FMath::Abs(Yaw))), FMath::Clamp(FMath::RadiansToDegrees(FMath::Asin(Way.Z)), -30.0, 34.0));
 	}
+	// Orang berbelok dengan mata dan kepalanya dulu, badannya menyusul.
+	LookAim.X = FMath::Clamp(LookAim.X - TurnRate * 0.075, -62.0, 62.0);
 	Look = RdtMath::Ease(Look, LookAim, Step, 6.5f);
 
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -402,6 +419,7 @@ void URdtBody::FinalizeBoneTransform()
 	{
 		Unplant(Bones);
 		Clown(Bones);
+		Breathe(Bones);
 		Act(Bones);
 		Squat(Bones);
 		for (int32 Side = 0; Side < 2; ++Side)
@@ -597,10 +615,39 @@ void URdtBody::Act(TArray<FTransform>& Bones) const
 	}
 }
 
+double URdtBody::GetBreath() const
+{
+	// Menarik napas lebih cepat daripada menghembuskannya, lalu diam sebentar.
+	return FMath::Sin(BreathPhase + 0.45 * FMath::Sin(BreathPhase));
+}
+
+void URdtBody::Breathe(TArray<FTransform>& Bones) const
+{
+	const double Air = GetBreath(), Deep = FMath::Lerp(1.0, 2.4, double(Effort));
+	Turn(Bones, TEXT("spine_03"), Around(FVector::XAxisVector, 0.55 * Air * Deep));
+	Turn(Bones, TEXT("neck_01"), Around(FVector::XAxisVector, -0.40 * Air * Deep));
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		// Bahu ikut terangkat. Rumah yang dijunjung hampir tidak ikut, supaya tangannya tidak tampak memompa.
+		Turn(Bones, ArmBones[Side][0], Around(FVector::YAxisVector, (Side ? 1.0 : -1.0) * 0.9 * Air * Deep * (1.0 - 0.7 * HoldAlpha)));
+	}
+	auto Swell = [&](const TCHAR* Name, double Wide)
+	{
+		if (const int32 Index = GetBoneIndex(Name); Index != INDEX_NONE)
+		{
+			Bones[Index].SetScale3D(FVector(1.0 - 0.5 * Wide, 1.0 + Wide, 1.0 + Wide));
+		}
+	};
+	Swell(TEXT("spine_04"), 0.012 * Air * Deep + 0.3 * Jelly);
+	Swell(TEXT("spine_03"), 0.014 * Air * Deep + 0.6 * Jelly);
+	Swell(TEXT("spine_02"), 0.008 * Air * Deep + Jelly);
+	Swell(TEXT("spine_01"), Jelly);
+}
+
 void URdtBody::Squat(TArray<FTransform>& Bones) const
 {
 	const bool bUneven = FMath::Abs(Sink) > 0.2 || FMath::Abs(SoleLift[0]) > 0.2 || FMath::Abs(SoleLift[1]) > 0.2;
-	if (FMath::Abs(Crouch) < 0.1f && Straddle < 0.1f && !bUneven)
+	if (FMath::Abs(Crouch) < 0.1f && Straddle < 0.1f && FMath::Abs(Shift) < 0.05f && !bUneven)
 	{
 		return;
 	}
@@ -616,7 +663,14 @@ void URdtBody::Squat(TArray<FTransform>& Bones) const
 	}
 	for (int32 Index = GetBoneIndex(TEXT("pelvis")); Index < Bones.Num(); ++Index)
 	{
-		Bones[Index].AddToTranslation(FVector(0.0, 0.0, -Crouch - Sink));
+		Bones[Index].AddToTranslation(FVector(Shift, 0.0, -Crouch - Sink - 0.12 * FMath::Abs(Shift)));
+	}
+	if (FMath::Abs(Shift) > 0.05f)
+	{
+		// Pinggul di sisi tumpuan terangkat, lalu pinggang melengkung balik supaya bahunya tetap rata.
+		Turn(Bones, TEXT("pelvis"), Around(FVector::YAxisVector, -0.75 * Shift));
+		Turn(Bones, TEXT("spine_02"), Around(FVector::YAxisVector, 1.05 * Shift));
+		Turn(Bones, TEXT("neck_01"), Around(FVector::YAxisVector, -0.25 * Shift));
 	}
 	for (int32 Side = 0; Side < 2; ++Side)
 	{

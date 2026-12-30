@@ -87,7 +87,7 @@ TArray<const TCHAR*> FRdtStory::Tonight(const TCHAR* Old)
 		// Kampung, setengah lima pagi.
 		{TEXT("K?Rumahmu kan di sini, Dam."), {TEXT("K?Kamu kan belanja ke sini, Dam.")}},
 		{TEXT("D Ya lewat. Nunduk, ngebut, masuk rumah."), {TEXT("D Ya belanja. Nunduk, bayar, pulang.")}},
-		{TEXT("D Dia tiap sore di sawah. Lewat jalan kiri."), {TEXT("D Itu anaknya, di sawah. Subuh-subuh malah main. Lewat jalan kiri.")}},
+		{TEXT("D Dia tiap sore di sawah. Lewat jalan kiri."), {TEXT("D Itu anaknya, di sawah. Katanya habis hujan anginnya bagus. Lewat jalan kiri.")}},
 		{TEXT("M Ya sudah. Kalau mau cerita, warungku buka sampai isya."), {TEXT("M Ya sudah. Kalau mau cerita, malam ini aku nggak tidur, kok.")}},
 		{TEXT("M Tadi pagi masih gede, lho."), {TEXT("M Kemarin sore masih gede, lho.")}},
 		{TEXT("K Sore, Bu Minah!"), {TEXT("K Belum tidur, Bu Minah?")}},
@@ -107,7 +107,8 @@ TArray<const TCHAR*> FRdtStory::Tonight(const TCHAR* Old)
 		{TEXT("D~Kir. Waktu di rumah sakit, Nenek minta sup ini."), {TEXT("K Kalau ingat Nenek, kamu ingat apanya dulu?")}},
 		{TEXT("D~Besok kubikinin, kubilang."), {TEXT("D Sandalnya. Diseret gitu. Sret, sret.")}},
 		{TEXT("K~...Nanti kita taruh semangkuk di teras, ya. Buat dia."), {TEXT("K+Hahaha! Iya! Dari dapur aja kedengeran!")}},
-		{TEXT("D~Iya. Yang nggak asin."), {TEXT("D~Sekarang sepi banget, Kir.")}},
+		{TEXT("K+Besok kuajarin belok kanan."), {TEXT("K+Nanti sore kuajarin belok kanan.")}},
+		{TEXT("D~Iya. Yang nggak asin."), {TEXT("D~Sekarang sepi banget, Kir."), TEXT("D?Eh, ada kertas terbang dari jendelamu. Tiket bus. Nanti sore, jam empat?"), TEXT("K~Buat jaga-jaga. Siapa tahu kamu nggak mau bukain pintu."), TEXT("D Ya kubukain, lah."), TEXT("K~Tiap bulan aku beli tiketnya, Dam. Baru yang ini jadi naik.")}},
 		{TEXT("K?Ya ampun, nomor empat! Kita ninggalin dia!"), {TEXT("K?Ya ampun! Dia ngikutin kita dari semalam!")}},
 		// Kebun: kuitansinya terbaca, dan keduanya jujur tetapi mengira yang lain bohong.
 		{TEXT("K!Kebiasaan! Kardus dibuang, rumah dijual, aku tahunya belakangan terus!"), {TEXT("K?Dam, ada kertas masuk lewat jendela. Kuitansi... rumah sakit?"), TEXT("D!Itu dari tasku. Jangan dibaca!"),
@@ -128,20 +129,6 @@ TArray<const TCHAR*> FRdtStory::Tonight(const TCHAR* Old)
 	};
 	const TArray<const TCHAR*>* Found = Swaps.Find(Old);
 	return Found ? *Found : TArray<const TCHAR*>{Old};
-}
-
-const FRdtAir& FRdtStory::GetAir() const
-{
-	// Jam empat lebih, hujannya tinggal gerimis. Lalu matahari terbit, dan makin tinggi sampai mereka pulang.
-	static const FRdtAir Late{34.0, 128.0, 0.85f, 9800.0f, 1.10f, 0.011f, FLinearColor(0.020f, 0.030f, 0.055f), FLinearColor(0.90f, 0.98f, 1.13f), 0.55f};
-	static const FRdtAir Dawn{8.0, 200.0, 8.5f, 3500.0f, 2.3f, 0.018f, FLinearColor(1.05f, 0.55f, 0.32f), FLinearColor(1.05f, 0.99f, 0.95f), 0.35f};
-	static const FRdtAir Early{17.0, 205.0, 9.0f, 4300.0f, 1.9f, 0.009f, FLinearColor(0.95f, 0.70f, 0.50f), FLinearColor(1.03f, 1.00f, 0.95f), 0.32f};
-	const FRdtAir& Day = FRdtChapter::All()[1].Air;
-	if (!House.bNight || House.Beat == EStoryBeat::Selesai)
-	{
-		return Day;
-	}
-	return House.Beat == EStoryBeat::Titipan || (House.Beat == EStoryBeat::Sumber && !House.Spring.bDone) ? Late : House.Beat < EStoryBeat::Balon ? Dawn : Early;
 }
 
 void FRdtStory::MendFloor()
@@ -243,9 +230,8 @@ void FRdtStory::ShowYard(bool bShow)
 	}
 }
 
-void FRdtStory::ShowVillage(bool bShow)
+void FRdtStory::UnveilVillage()
 {
-	UWorld* World = Game.GetWorld();
 	for (const TWeakObjectPtr<AActor>& Thing : VillageThings)
 	{
 		if (Thing.IsValid())
@@ -254,6 +240,12 @@ void FRdtStory::ShowVillage(bool bShow)
 		}
 	}
 	VillageThings.Reset();
+}
+
+void FRdtStory::ShowVillage(bool bShow)
+{
+	UWorld* World = Game.GetWorld();
+	UnveilVillage();
 	if (!bShow)
 	{
 		for (const TWeakObjectPtr<AActor>& Lamp : VillageLamps)
@@ -290,7 +282,7 @@ void FRdtStory::ShowVillage(bool bShow)
 	{
 		return;
 	}
-	// Besok pesta, jadi lampunya belum ada yang mati: warung, pos ronda, pagar, pematang, dan ujung jalan.
+	// Pagi ini pesta, jadi lampunya belum ada yang mati: warung, pos ronda, pagar, pematang, dan ujung jalan.
 	const TPair<FVector, float> Lamps[] = {{FVector(-800.0, 1080.0, 235.0), 900.0f}, {FVector(-1620.0, -40.0, 235.0), 800.0f}, {FVector(-1060.0, 90.0, 230.0), 750.0f},
 		{FVector(-1080.0, 620.0, 260.0), 800.0f}, {FVector(-1320.0, -560.0, 260.0), 850.0f}, {FVector(-1800.0, -900.0, 240.0), 800.0f}, {FVector(-900.0, -960.0, 300.0), 950.0f}, {FVector(-160.0, -960.0, 260.0), 800.0f}};
 	for (const TPair<FVector, float>& One : Lamps)
@@ -370,7 +362,7 @@ void FRdtStory::PlayArrival()
 	SceneSong = 0.4f;
 	TArray<FRdtShot> Shots;
 	FRdtShot Comes = Film(6.0, {FVector(-2250.0, 330.0, 330.0), FVector(-2080.0, 260.0, 290.0), FVector(-1200.0, 60.0, 90.0), FVector(-1150.0, 120.0, 100.0), 58.0f, 52.0f},
-		{TEXT("D Kampung. Lampunya masih nyala semua."), TEXT("K?Jam setengah lima, Dam. Pada nggak tidur?"), TEXT("D Besok pesta. Dapurnya jalan semalaman.")});
+		{TEXT("D Kampung. Lampunya masih nyala semua."), TEXT("K?Jam setengah lima, Dam. Pada nggak tidur?"), TEXT("D Pagi ini pesta. Dapurnya jalan semalaman.")});
 	Comes.FadeIn = 1.4f;
 	Comes.Begin = [Damar, Kirana]
 	{
@@ -432,7 +424,7 @@ void FRdtStory::PlayFlood()
 	};
 	TArray<FRdtShot> Shots;
 	FRdtShot Ask = Film(5.0, {FVector(-1420.0, 120.0, 230.0), FVector(-1385.0, 110.0, 222.0), FVector(-1050.0, -10.0, 105.0), FVector(-1050.0, -10.0, 112.0), 50.0f, 46.0f},
-		{TEXT("D Bu, jembatan gantungnya putus. Ada jalan lain ke seberang?"), TEXT("M?Putus?! Lha, terus Pak Surya besok lewat mana?"), TEXT("U?Mas Damar. Kok kakiku basah, ya?")});
+		{TEXT("D Kuncinya patah, Bu. Cadangannya di pohon baikan, jembatannya putus. Ada jalan lain?"), TEXT("M?Putus?! Lha, tukang kuncinya kan di seberang juga! Pak Surya nanti lewat mana?"), TEXT("U?Mas Damar. Kok kakiku basah, ya?")});
 	Ask.FadeIn = 0.7f;
 	Ask.Begin = [this, Damar, Faces]
 	{
@@ -564,7 +556,7 @@ void FRdtStory::PlayHome()
 		SetStorm(0.0);
 		SetMist(0.0);
 		Resize(false);
-		GetAir().Apply(*World);
+		ApplySky();
 		*Basket = Prop(World, TEXT("SM_KeranjangGantung"), FTransform(FRotator::ZeroRotator, Rope, FVector(Big)));
 		*Cable = Prop(World, TEXT("SM_KabelKeranjang"), FTransform(Way.Rotation(), Rope + Way * 3600.0 + FVector(0.0, 0.0, 20.0), FVector(1.6, 2.0, 0.02)));
 		House.Memories.Oyen.Pos = FVector2D(2600.0, 0.0);
@@ -768,6 +760,15 @@ void FRdtStory::PlayHome()
 	Answer.Act = [Settle, Surya](double) { Settle(Surya + FVector(0.0, 0.0, 140.0)); };
 	Shots.Add(MoveTemp(Answer));
 
+	// Rumah yang sering celaka pulang penuh tambalan, dan Pak Surya melihatnya.
+	const int32 Scars = Game.GetScars();
+	FRdtShot Mended = Film(6.5, {FVector(300.0, -760.0, 330.0), FVector(390.0, -720.0, 360.0), FVector(860.0, -90.0, 500.0), FVector(880.0, -60.0, 520.0), 46.0f, 40.0f}, {});
+	Mended.Lines = Scars < 3 ? TArray<const TCHAR*>{TEXT("K+Rumahnya masih utuh, Dam. Kita bawa keliling semalaman."), TEXT("D+Jangan bilang-bilang. Nanti jatuh gentengnya.")}
+		: Scars < 10 ? TArray<const TCHAR*>{TEXT("D~Nambah tambalan, deh. Yang itu waktu aku kecebur."), TEXT("K Yang sebelahnya waktu aku. Impas.")}
+		: TArray<const TCHAR*>{TEXT("K~Gentengnya habis, Dam. Isinya tambalan semua."), TEXT("D~Pak Surya nawar turun, nih, kayaknya."), TEXT("K+Bagus. Biar nggak jadi beli.")};
+	Mended.Act = [Settle](double) { Settle(FVector(870.0, -60.0, 420.0)); };
+	Shots.Add(MoveTemp(Mended));
+
 	// 6. Papan yang membuat mereka bertengkar. Tulisannya miring, sama seperti semua catatan di dapur.
 	const FVector Sign(120.0, -255.0, 119.0), Fore(-0.87, -0.49, 0.0);
 	FRdtShot Board = Film(8.0, {Sign + Fore * 330.0 + FVector(0.0, 0.0, 20.0), Sign + Fore * 175.0 + FVector(0.0, 0.0, 6.0), Sign + FVector(0.0, 0.0, 10.0), Sign, 50.0f, 46.0f},
@@ -812,7 +813,7 @@ void FRdtStory::PlayHome()
 	// 7. Sarapan, lalu genteng yang sama dengan menit pertama. Kali ini berdua.
 	const FVector Mat(-120.0, -150.0, 1.0);
 	FRdtShot Meal = Film(8.0, {FVector(-460.0, -520.0, 230.0), FVector(-420.0, -480.0, 215.0), Mat + FVector(0.0, 0.0, 60.0), Mat + FVector(0.0, 0.0, 70.0), 54.0f, 48.0f},
-		{TEXT("M+Sarapan! Yang ini nggak kuantar diam-diam lagi!"), TEXT("R Saya catat. Kirana sudah pulang. Jaga malamnya bubar."), TEXT("U!Mbak! Jam empat, lho!"), TEXT("K?Kok tehku netes?")});
+		{TEXT("M+Sarapan! Yang ini nggak kuantar diam-diam lagi!"), TEXT("R Saya catat. Kirana sudah pulang. Jaga malamnya bubar."), TEXT("U!Mbak! Jam empat, lho!"), TEXT("K+Iya, Cup! Busnya biar jalan sendiri."), TEXT("K?Kok tehku netes?")});
 	Meal.FadeIn = 0.8f;
 	Meal.Begin = [this, World, Damar, Kirana, Mat, Cat]
 	{

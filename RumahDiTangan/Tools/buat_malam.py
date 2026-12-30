@@ -359,6 +359,25 @@ def kecil():
             c, s = 0.28 * math.cos(turn), 0.28 * math.sin(turn)
             m.poly([(x - c, y - s, z), (x + c, y + s, z), (x + c + 1.2, y + s, z + long), (x - c + 1.2, y - s, z + long)], "Percik")
     m.build(0)
+    # Hujan yang sebenarnya: lebih panjang, lebih tipis, dan jauh lebih rapat daripada gerimis di awal cerita.
+    m = Model("SM_Hujan")
+    for _ in range(760):
+        x, y, z = rng.uniform(-600, 600), rng.uniform(-600, 600), rng.uniform(-450, 450)
+        a = rng.uniform(0, math.pi)
+        long = rng.uniform(26, 58)
+        for turn in (a, a + math.pi):
+            c, s = 0.2 * math.cos(turn), 0.2 * math.sin(turn)
+            m.poly([(x - c, y - s, z), (x + c, y + s, z), (x + c + 2.6, y + s, z + long), (x - c + 2.6, y - s, z + long)], "Percik")
+    m.build(0)
+    # Cipratan kecil waktu tetesnya sampai di tanah.
+    m = Model("SM_PercikHujan")
+    for i in range(6):
+        a = i * math.tau / 6 + rng.uniform(-0.3, 0.3)
+        far, high = rng.uniform(3, 6), rng.uniform(4, 9)
+        for turn in (a, a + math.pi):
+            c, s = 0.35 * math.sin(turn), 0.35 * math.cos(turn)
+            m.poly([(c, s, 0), (-c, -s, 0), (far * math.cos(a) - c, far * math.sin(a) - s, high), (far * math.cos(a) + c, far * math.sin(a) + s, high)], "Percik")
+    m.build(0)
 
 
 def bus():

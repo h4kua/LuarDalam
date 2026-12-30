@@ -27,7 +27,7 @@ Bawah tanah → **balai** → **angkot** → halaman sendiri → balon → kebun
 
 **Bertahap.** Rombongan pertama satu anak, untuk belajar. Rombongan kedua tiga anak yang jalannya tidak sama cepat. Rombongan ketiga: bayangan kucing sebesar rumah lewat di layar, anak-anak tertawa dan berhenti, dan Kirana harus memanggil mereka lagi. Terakhir semua tiang ditegakkan bersama bapak-bapak.
 
-**Gagal.** Terpal turun pelan dan anak-anak mundur ke tikar terakhir. Tidak ada yang tertimpa.
+**Gagal.** Terpal turun pelan dan anak-anak mundur ke tikar terakhir. Tidak ada anak yang tertimpa. Sejak 30 Desember malam, tiang yang dibiarkan oleng menimpa Damar dan ia pingsan.
 
 **Penutup.** Tangan Damar gemetar dan rumahnya hampir jatuh. "...Gantian." Tangan mereka bertemu di jendela, dan mereka bertukar tempat.
 
@@ -42,7 +42,7 @@ Bawah tanah → **balai** → **angkot** → halaman sendiri → balon → kebun
 2. **Kabut.** Damar mengarahkan lampu dari jendela depan. Kabel rendah, dahan kiri, dan dahan kanan baru terlihat kalau kena sorot. Kirana merebah atau condong ke sisi sebaliknya.
 3. **Tanjakan.** Angkotnya mundur. Dari jendela belakang Damar melihat roda mana yang selip. Kirana melempar ganjal ke sisi itu, tiga kali, makin cepat.
 
-**Gagal.** Kena dahan: Kirana terjengkang, angkot mengerem, lalu mulai lagi dari belokan terakhir. Ganjal meleset: angkot berhenti di ganjal sebelumnya.
+**Gagal.** Kena dahan: Kirana terjengkang dan pingsan, angkot mengerem dan menunggunya, lalu mulai lagi dari belokan terakhir. Ganjal meleset: angkot berhenti di ganjal sebelumnya.
 
 **Penutup.** Longsor. Mereka turun dan bertukar lagi lewat jendela.
 
@@ -55,4 +55,4 @@ Bawah tanah → **balai** → **angkot** → halaman sendiri → balon → kebun
 
 ## Yang tetap belum dibuat
 
-Membangun jalan dari karcis dan tusuk sate, kamar Nenek yang terkunci, pembicaraan tiket bus, dan menyanyi bergantian dengan Bu Ratmi sebagai permainan. Tangga Air menunggu giliran berikutnya. Menggulingkan rumah sudah ada di gorong-gorong.
+Membangun jalan dari karcis dan tusuk sate, kamar Nenek yang terkunci, pembicaraan tiket bus, dan menyanyi bergantian dengan Bu Ratmi sebagai permainan. Menggulingkan rumah sudah ada di gorong-gorong.

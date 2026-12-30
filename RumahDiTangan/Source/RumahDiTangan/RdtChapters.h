@@ -34,8 +34,6 @@ struct FRdtChapter
 	const TCHAR* Heart;
 	/** Tujuan bab ini, dalam satu kalimat yang bisa dikerjakan. */
 	const TCHAR* Goal;
-	/** Benar kalau sudah bisa dimainkan. */
-	bool bBuilt;
 	FRdtAir Air;
 
 	/** Tujuan seluruh permainan. Selalu terlihat saat jeda, supaya tidak ada yang lupa sedang ke mana. */
@@ -85,6 +83,10 @@ public:
 	/** Tahap terakhir di Tempuran. */
 	UPROPERTY()
 	int32 NightRest = 0;
+
+	/** Banyaknya celaka sejak ceritanya dimulai. Rumahnya makin banyak tambalannya. */
+	UPROPERTY()
+	int32 Scars = 0;
 
 	/** Pengaturan: 0 sampai 10. */
 	UPROPERTY()

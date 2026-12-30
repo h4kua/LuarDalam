@@ -77,6 +77,8 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 		return GetConfluenceGoal(bDamar);
 	case EStoryBeat::Balai:
 		return GetHallGoal(bDamar);
+	case EStoryBeat::Bak:
+		return GetBakGoal(bDamar);
 	case EStoryBeat::Gorong:
 	case EStoryBeat::Angkot:
 		return {};
@@ -367,6 +369,8 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 		return GetGutterHint();
 	case EStoryBeat::Tempuran:
 		return GetConfluenceHint();
+	case EStoryBeat::Bak:
+		return GetBakHint();
 	case EStoryBeat::Gorong:
 		return GetPipeHint();
 	case EStoryBeat::Balai:

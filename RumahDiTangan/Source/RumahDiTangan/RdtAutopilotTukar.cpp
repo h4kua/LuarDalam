@@ -81,7 +81,10 @@ void FRdtAutopilot::SolveRide(const AKiranaCharacter& Person)
 	{
 	case EAngkotStage::Ropes:
 	{
-		const int32 Rope = Wish.Rope, On = House->AngkotNow.Rope;
+		// Yang sedang ditarik diselesaikan dulu, kecuali tali lain sudah hampir lepas.
+		const int32 On = House->AngkotNow.Rope;
+		const bool bStay = House->AngkotNow.bPull && On >= 0 && Sim.bLoose[On] && (Wish.Rope < 0 || Sim.Slack[Wish.Rope] < 0.8);
+		const int32 Rope = bStay ? On : Wish.Rope;
 		if (Rope >= 0 && Rope != On)
 		{
 			Kirana.Move = Rope == 0 ? FVector2D(-1.0, 0.0) : Rope == 2 ? FVector2D(1.0, 0.0) : FVector2D(0.0, -1.0);
@@ -105,6 +108,11 @@ void FRdtAutopilot::SolveRide(const AKiranaCharacter& Person)
 			Damar.Move = FVector2D(FMath::Clamp((Wish.Aim - House->AngkotNow.Aim) * 5.0, -1.0, 1.0), 0.0);
 		}
 		Kirana.Move = bPranks ? FVector2D(1.0, 0.0) : FVector2D(Wish.Lean, Wish.bDuck ? -1.0 : 0.0);
+		Kirana.bInteract = Wish.bPull && !House->AngkotNow.bPull && bTap && !bPranks;
+		if (House->AngkotNow.bPull)
+		{
+			Shot(TEXT("g3b_tali_kabut"));
+		}
 		Shot(TEXT("g3_kabut"));
 		if (Sim.bSeen)
 		{

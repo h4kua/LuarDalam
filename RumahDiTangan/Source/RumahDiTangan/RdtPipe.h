@@ -38,7 +38,7 @@ public:
 
 private:
 	FTransform Middle;
-	double Shake = 0.0, SprayWait = 0.0, DripWait = 0.0, Lift = 0.0, KnotIn = 0.0;
+	double Sunk = 0.0, Heave = 0.0, LastLoosen = 0.0, Lopsided = 0.0, Shake = 0.0, SprayWait = 0.0, DripWait = 0.0, Lift = 0.0, KnotIn = 0.0;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> Gates;
 	TArray<double> Falls;
@@ -50,6 +50,9 @@ private:
 	TObjectPtr<UStaticMeshComponent> Hall;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Bar;
+	/** Palang yang sama di jendela rumah kecilnya, dilihat dari luar. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> BarOut;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Knot;
 	UPROPERTY(Transient)

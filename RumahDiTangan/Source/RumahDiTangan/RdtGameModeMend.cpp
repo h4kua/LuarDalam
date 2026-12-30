@@ -220,7 +220,7 @@ void ARdtGameMode::CheckRiver(float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	ADamarCharacter* Damar = House->Damar.Get();
-	const bool bNight = House->Beat == EStoryBeat::Tempuran;
+	const bool bLocks = House->Beat == EStoryBeat::Bak, bNight = House->Beat == EStoryBeat::Tempuran || bLocks;
 	if (!Damar || !House->IsLoose() || (bNight && Damar->IsToiling()))
 	{
 		if (!bNight || !Damar || !Damar->IsToiling())
@@ -234,7 +234,7 @@ void ARdtGameMode::CheckRiver(float DeltaTime)
 	const double Feet = Here.Z - 96.0;
 	// Air di gua Kakek naik turun sendiri.
 	const bool bCave = House->Spring.bInside;
-	const double Surface = bCave ? UHouseStateSubsystem::SpringOrigin.Z + House->Spring.Level : bNight ? UHouseStateSubsystem::ConfluenceOrigin.Z + RdtConfluence::Water : RdtMend::Water;
+	const double Surface = bCave ? UHouseStateSubsystem::SpringOrigin.Z + House->Spring.Level : bLocks ? UHouseStateSubsystem::BakOrigin.Z + House->Bak.GetSurfaceAt(Here.X - UHouseStateSubsystem::BakOrigin.X) : bNight ? UHouseStateSubsystem::ConfluenceOrigin.Z + RdtConfluence::Water : RdtMend::Water;
 	if (Damar->GetOut() == EOut::River)
 	{
 		if (Damar->IsLeaping())
@@ -243,7 +243,7 @@ void ARdtGameMode::CheckRiver(float DeltaTime)
 		}
 		// Terus terapung juga selama layarnya tertutup: Kirana masih melihatnya dari jendela.
 		FRiverDrift& Drift = Damar->Drifting;
-		if (Drift.Step(DeltaTime, Surface, bCave || bNight ? 0.0 : 78.0, House->Mend.bParked ? TOptional<double>(House->Mend.GetLogX()) : TOptional<double>()))
+		if (Drift.Step(DeltaTime, Surface, bCave || bNight || Damar->GetOutTime() > 5.0 ? 0.0 : 78.0, House->Mend.bParked ? TOptional<double>(House->Mend.GetLogX()) : TOptional<double>()))
 		{
 			ARdtPuffs::Splash(GetWorld(), FVector(Here.X, Here.Y, Surface), 42.0f, 16, 16.0f, 260.0f);
 			RdtAsset::Play(GetWorld(), TEXT("cebur"), 0.45f, 1.5f);
@@ -265,11 +265,11 @@ void ARdtGameMode::CheckRiver(float DeltaTime)
 		if (Damar->IsHealed() && Damar->GetShut() >= 1.0)
 		{
 			ThrowBack(*Damar, 0.0, bCave ? 50.0 : 140.0);
-			if (ARdtConfluence* Place = bNight ? ARdtConfluence::Find(GetWorld()) : nullptr)
+			if (ARdtConfluence* Place = bNight && !bLocks ? ARdtConfluence::Find(GetWorld()) : nullptr)
 			{
 				Place->Fish.Toss(Damar->GetActorLocation(), Surface);
 			}
-			else if (ARdtValley* Valley = ARdtValley::Find(GetWorld()); Valley && !bCave)
+			else if (ARdtValley* Valley = ARdtValley::Find(GetWorld()); Valley && !bCave && !bLocks)
 			{
 				Valley->Fish.Toss(Damar->GetActorLocation(), Surface);
 			}
@@ -287,7 +287,7 @@ void ARdtGameMode::CheckRiver(float DeltaTime)
 		return;
 	}
 	const UPrimitiveComponent* Base = Cast<UPrimitiveComponent>(Damar->GetMovementBaseObject());
-	RiverStandTime = Damar->IsOnGround() && Base && Base->Mobility != EComponentMobility::Movable && Feet > (bCave ? Surface - 14.0 : bNight ? Surface + 42.0 : RdtMend::Base - 6.0) ? RiverStandTime + DeltaTime : 0.0;
+	RiverStandTime = Damar->IsOnGround() && Base && Base->Mobility != EComponentMobility::Movable && Feet > (bCave ? Surface - 14.0 : bLocks ? Surface + 18.0 : bNight ? Surface + 42.0 : RdtMend::Base - 6.0) ? RiverStandTime + DeltaTime : 0.0;
 	if (RiverStandTime > 0.35)
 	{
 		RiverStandTime = 0.0;

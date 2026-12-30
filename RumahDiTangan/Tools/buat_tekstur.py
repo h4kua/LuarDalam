@@ -7,6 +7,7 @@ Setiap permukaan menghasilkan dua gambar yang bisa diulang tanpa sambungan:
   T_<nama>_N  peta normal
 """
 import os
+import sys
 
 import numpy as np
 from PIL import Image
@@ -14,6 +15,8 @@ from PIL import Image
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tekstur")
 os.makedirs(OUT, exist_ok=True)
 N = 1024
+# Nama di baris perintah = hanya itu yang ditulis ulang.
+HANYA = set(sys.argv[1:])
 rng = np.random.default_rng(11)
 Y, X = np.mgrid[0:N, 0:N] / N
 FX, FY = np.meshgrid(np.fft.fftfreq(N) * N, np.fft.fftfreq(N) * N)
@@ -68,6 +71,8 @@ def hollow(height, size):
 
 def save(name, tone, rough, height, strength, tint=None, dirt=0.0):
     """tone = pengali terang (1 = warna asli). tint = geseran warna per kanal. dirt = kotoran di cekungan dan aus di tonjolan."""
+    if HANYA and name not in HANYA:
+        return
     if dirt:
         near, far = hollow(height, 5), hollow(height, 34)
         low = np.minimum(near, 0) * 0.55 + np.minimum(far, 0) * 0.45
@@ -282,6 +287,21 @@ pore = noise(140, 500, seed=151)
 blotch = noise(2, 14, seed=152)
 tint = np.dstack([1 + 0.05 * blotch, 1 - 0.03 * blotch, 1 - 0.04 * blotch])
 save("Kulit", 1.0 + 0.02 * pore, 0.52 + 0.05 * pore, 0.25 * pore, 0.5, tint)
+
+# Pori: titik-titik halus dengan garis kulit tipis di antaranya, dan rona yang tidak rata.
+near, second, _ = cells(46, 155)
+pit = smooth(0.34, 0.05, near)
+line_ = smooth(0.10, 0.0, second - near)
+rona = noise(1, 7, seed=156)
+tint = np.dstack([1 + 0.07 * rona, 1 - 0.05 * rona, 1 - 0.07 * rona])
+save("Pori", 1.0 - 0.10 * pit - 0.035 * line_, 0.56 + 0.10 * pit - 0.07 * noise(30, 200, seed=157), -0.55 * pit - 0.22 * line_, 0.6, tint)
+
+# Kusut: lipatan panjang yang patah-patah, seperti kaus yang seharian dipakai kerja.
+pull_ = noise(2, 14, (1.0, 3.4), 166)
+cross = noise(3, 18, (2.6, 1.0), 167)
+crisp = lambda f: np.sign(f) * np.abs(f) ** 0.72
+fold = crisp(pull_) + 0.55 * crisp(cross) * (0.5 + noise(1, 4, seed=165))
+save("Kusut", 1.0 + 0.13 * fold, 0.9 + 0.0 * fold, 9.0 * fold, 1.4)
 
 # Rambut.
 strand = noise(20, 480, (1, 24), 161)

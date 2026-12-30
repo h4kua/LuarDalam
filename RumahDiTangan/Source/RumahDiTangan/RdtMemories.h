@@ -372,13 +372,22 @@ struct FOyenSim
 	/** Berapa kali Damar (0) dan Kirana (1) kena. Pulih satu per satu kalau lama tidak kena. */
 	int32 Hurt[2] = {0, 0};
 	double Heal[2] = {0.0, 0.0};
+	/** Berapa kali rumahnya sudah direbut. Oyen mulai dengan galak, dan mengendur sedikit tiap kali pemainnya kalah. */
+	int32 Losses = 0;
+	double GetFierce() const { return FMath::Max(0.25, 1.0 - 0.25 * Losses); }
+	/** Cakarnya sedang ada di dalam rumah. Dipakai kedua layar, supaya yang masuk di luar sama dengan yang masuk di dalam. */
+	bool IsReaching() const { return Roar <= 0.0 && (Mood == EOyen::Hooked || (Mood >= EOyen::Aiming && Mood <= EOyen::Ticklish)); }
+	/** Letak dan arah cakarnya di ruang rumah, dalam cm rumah. */
+	FTransform GetPawPose(double Clock) const;
 	/** Selama sabetan atau sapuan berjalan, cakarnya terlihat di dalam. */
 	bool IsRaking() const { return (Mood == EOyen::Swiping && !bYard && Time > SwipeLock) || Mood == EOyen::Hooked; }
 	static constexpr double SwipeLock = 0.15, RakeTime = 0.5;
-	double GetSwipeTell() const { return bYard ? 0.85 : 0.74 - 0.05 * Hits; }
+	double GetSwipeTell() const { return bYard ? 0.85 : 0.76 - (0.03 + 0.04 * GetFierce()) * Hits; }
 	/** Terkaman susulan ancang-ancangnya lebih singkat. */
 	bool bChained = false;
-	double GetLock() const { return bChained ? 0.5 : 0.75; }
+	double GetLock() const { return bChained ? 0.5 : 0.78 - 0.08 * GetFierce(); }
+	/** Lama cakarnya mengincar sebelum menghantam. */
+	double GetAim() const { return 2.45 - 0.25 * Hits - 0.3 * GetFierce(); }
 	/** Sasaran di tanah sudah terkunci: di situ jangan berdiri. */
 	bool IsLocked() const { return Mood == EOyen::Pouncing || (Mood == EOyen::Swiping && Time > SwipeLock) || (Mood == EOyen::Crouching && Time > GetLock()); }
 	bool ShowsMark() const { return Mood == EOyen::Crouching || Mood == EOyen::Pouncing || Mood == EOyen::Swiping; }

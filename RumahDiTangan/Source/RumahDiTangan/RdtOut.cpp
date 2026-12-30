@@ -1,8 +1,10 @@
 // Celaka dan bangkit lagi: jatuh ke lubang, tercebur sungai, dan gepeng kena cakar.
-// Tidak ada yang mati: rumah yang hidup menangkap Kirana, dan saudaranya menunggu. Memencet lompat berkali-kali mempercepatnya.
+// Yang celaka bangkit sendiri sesudah tiga puluh detik, dan memencet lompat berkali-kali mempercepatnya. Kalau pasangannya ikut celaka sebelum ia bangkit, bagiannya diulang dari awal (ARdtGameMode::CheckBoth).
 #include "GameFramework/CharacterMovementComponent.h"
+#include "HouseStateSubsystem.h"
 #include "RdtBody.h"
 #include "RdtCharacters.h"
+#include "RdtGameMode.h"
 #include "RdtPuffs.h"
 #include "RdtRiver.h"
 #include "RdtSound.h"
@@ -14,33 +16,68 @@ namespace
 	{
 		double Lead, Heal;
 	};
-	constexpr FOutTiming Timings[] = {{0.0, 0.0}, {1.55, 2.1}, {1.75, 2.1}, {0.60, 1.9}, {0.30, 1.6}};
-	constexpr double MashGain = 0.085;
+	constexpr FOutTiming Timings[] = {{0.0, 0.0}, {1.55, 30.0}, {1.75, 30.0}, {0.60, 30.0}, {0.30, 1.6}, {2.0, 30.0}, {0.5, 30.0}};
+	// Dipencet lima kali sedetik, bangkitnya sekitar enam detik.
+	constexpr double MashGain = 0.028;
 	/** Lama kain menutup dan membuka lagi. */
 	constexpr double CloseTime = 0.45, OpenTime = 0.5;
 	/** Kain membuka sesudah bagian lemparan ini. */
 	constexpr double OpenFrom = 0.3;
 }
 
-void ARdtCharacter::GoOut(EOut Kind)
+void ARdtCharacter::GoOut(EOut Kind, EHurt By)
 {
 	if (Out != EOut::None || Kind == EOut::None)
 	{
 		return;
 	}
 	Out = Kind;
+	HurtBy = By;
+	SteamAt = 0.0;
 	OutTime = 0.0;
 	Heal = 0.0;
 	LandTime = -1.0;
 	MashTime = 10.0;
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	RdtAsset::Play(GetWorld(), TEXT("kaget_") + Who, 0.9f);
+	if (ARdtGameMode* Mode = GetWorld()->GetAuthGameMode<ARdtGameMode>(); Mode && Kind != EOut::Dizzy)
+	{
+		Mode->NoteScar(1);
+	}
 	if (Kind == EOut::River || Kind == EOut::Squash)
 	{
 		const FVector Speed = Movement->Velocity;
 		Movement->StopMovementImmediately();
 		Movement->SetMovementMode(MOVE_None);
 		Drifting.Enter(GetActorLocation(), Speed);
+	}
+	if (Kind == EOut::Drown)
+	{
+		// Badannya melayang di air yang masih ada, lalu pelan-pelan turun.
+		Movement->StopMovementImmediately();
+		Movement->SetMovementMode(MOVE_None);
+		ARdtPuffs::Splash(GetWorld(), GetActorLocation() + FVector(0.0, 0.0, 40.0), 40.0f, 18, 10.0f, 220.0f);
+	}
+	if (Kind == EOut::Faint)
+	{
+		const FVector Head = GetActorLocation() + FVector(0.0, 0.0, 60.0);
+		if (By == EHurt::Soaked)
+		{
+			Wet = 38.0;
+			ARdtPuffs::Splash(GetWorld(), Head, 46.0f, 26, 9.0f, 240.0f);
+			RdtAsset::Play(GetWorld(), TEXT("cebur"), 0.8f, 0.9f);
+		}
+		// Yang di dalam rumah terpental sungguhan. Yang di atap mobil atau tergantung di balon tetap di pegangannya.
+		if ((By == EHurt::Thrown || By == EHurt::Soaked) && Movement->IsMovingOnGround() && FVector::Dist2D(GetActorLocation(), UHouseStateSubsystem::InteriorOrigin) < 4000.0)
+		{
+			const FVector Shove = GetActorRightVector() * (FMath::RandBool() ? 1.0 : -1.0) - GetActorForwardVector() * 0.6;
+			LaunchCharacter(Shove.GetSafeNormal() * 260.0 + FVector(0.0, 0.0, 230.0), true, true);
+			RdtAsset::Play(GetWorld(), TEXT("bentur_lunak0"), 0.8f, 0.85f);
+		}
+		else if (By == EHurt::Blow)
+		{
+			ARdtPuffs::Dust(GetWorld(), Head, FVector(14.0, 14.0, 6.0), 6, 7.0f, 90.0f);
+		}
 	}
 	if (Kind == EOut::Squash)
 	{
@@ -52,10 +89,15 @@ void ARdtCharacter::Mash()
 {
 	if (Out != EOut::None && OutTime > Timings[int32(Out)].Lead * 0.5)
 	{
-		Heal += MashGain;
+		Heal += Out == EOut::Dizzy ? 0.085 : MashGain;
 		MashTime = 0.0;
 		RdtAsset::Play(GetWorld(), TEXT("ui_lanjut"), 0.5f, 0.9f + 0.6f * float(FMath::Min(Heal, 1.0)));
 	}
+}
+
+double ARdtCharacter::GetHealLeft() const
+{
+	return Out == EOut::None ? 0.0 : FMath::Max(0.0, 1.0 - Heal) * Timings[int32(Out)].Heal;
 }
 
 double ARdtCharacter::GetShut() const
@@ -65,7 +107,7 @@ double ARdtCharacter::GetShut() const
 		return FMath::Clamp(1.0 - (LeapTime - OpenFrom * LeapSpan) / OpenTime, 0.0, 1.0);
 	}
 	// Kain menutup setelah gerak celakanya terlihat. Yang gepeng dan pusing tidak ditutup: justru itu yang lucu.
-	return Out == EOut::Pit || Out == EOut::River ? FMath::Clamp((OutTime - Timings[int32(Out)].Lead) / CloseTime, 0.0, 1.0) : FMath::Clamp(1.0 - RiseTime / OpenTime, 0.0, 1.0) * (bCovered ? 1.0 : 0.0);
+	return Out == EOut::Pit || Out == EOut::River || Out == EOut::Drown ? FMath::Clamp((OutTime - Timings[int32(Out)].Lead) / CloseTime, 0.0, 1.0) : FMath::Clamp(1.0 - RiseTime / OpenTime, 0.0, 1.0) * (bCovered ? 1.0 : 0.0);
 }
 
 void ARdtCharacter::Rise()
@@ -77,9 +119,10 @@ void ARdtCharacter::Rise()
 	const EOut Before = Out;
 	const bool bFlown = IsLeaping();
 	Out = EOut::None;
+	Wet = Before == EOut::River || Before == EOut::Drown ? 38.0 : Wet;
 	// Kainnya sudah mulai membuka di tengah lemparan.
 	RiseTime = bFlown ? LeapTime - OpenFrom * LeapSpan : 0.0;
-	bCovered = Before == EOut::Pit || Before == EOut::River;
+	bCovered = Before == EOut::Pit || Before == EOut::River || Before == EOut::Drown;
 	LeapTime = -1.0;
 	Tip(0.0, 0.0);
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
@@ -92,7 +135,7 @@ void ARdtCharacter::Rise()
 		Movement->Velocity = FVector(0.0, 0.0, -270.0);
 		return;
 	}
-	if (Before != EOut::Dizzy)
+	if (Before != EOut::Dizzy && Before != EOut::Faint)
 	{
 		Movement->StopMovementImmediately();
 		Movement->SetMovementMode(MOVE_Falling);
@@ -106,6 +149,7 @@ void ARdtCharacter::Rise()
 		ARdtPuffs::Dust(GetWorld(), Feet, FVector(34.0, 34.0, 6.0), 12, 13.0f, 130.0f);
 		break;
 	case EOut::River:
+	case EOut::Drown:
 		RdtAsset::Play(GetWorld(), TEXT("cebur"), 0.6f, 1.35f);
 		ARdtPuffs::Splash(GetWorld(), Feet + FVector(0.0, 0.0, 60.0), 34.0f, 18, 6.0f, 230.0f);
 		break;
@@ -173,6 +217,17 @@ void ARdtCharacter::TickOut(float DeltaTime)
 {
 	RiseTime += DeltaTime;
 	MashTime += DeltaTime;
+	if (Wet > 0.0 && Out == EOut::None)
+	{
+		const double Before = Wet;
+		Wet -= DeltaTime;
+		// Menetes makin jarang.
+		const double Gap = FMath::GetMappedRangeValueClamped(FVector2D(38.0, 0.0), FVector2D(0.16, 0.8), Wet);
+		if (FMath::FloorToInt(Before / Gap) != FMath::FloorToInt(Wet / Gap))
+		{
+			ARdtPuffs::Splash(GetWorld(), GetActorLocation() + FVector(FMath::FRandRange(-16.0, 16.0), FMath::FRandRange(-16.0, 16.0), FMath::FRandRange(-40.0, 10.0)), 3.0f, 1, 2.6f, 14.0f);
+		}
+	}
 	// Mendarat keras di dasar lubang: gepeng sekejap, lalu terduduk melihat bintang.
 	const bool bSplat = Out == EOut::Pit && LandTime >= 0.0 && LandTime < 0.16;
 	Flat = FMath::FInterpConstantTo(Flat, Out == EOut::Squash ? 1.0 : bSplat ? 0.6 : 0.0, double(DeltaTime), Out == EOut::Squash || bSplat ? 16.0 : 5.0);
@@ -225,7 +280,24 @@ void ARdtCharacter::TickOut(float DeltaTime)
 		Movement->StopMovementImmediately();
 		Movement->SetMovementMode(MOVE_None);
 	}
-	if (Out == EOut::Squash || Out == EOut::Dizzy)
+	if (Out == EOut::Drown)
+	{
+		// Tangannya masih menggapai ke atas sebentar, lalu badannya hanyut turun.
+		AddActorWorldOffset(FVector(0.0, 0.0, -FMath::Clamp(OutTime - 0.7, 0.0, 1.0) * 26.0 * DeltaTime), true);
+		if (IsHealed() && GetShut() >= 1.0)
+		{
+			Rise();
+		}
+	}
+	if (Out == EOut::Faint && HurtBy == EHurt::Heat && (SteamAt -= DeltaTime) <= 0.0)
+	{
+		// Kepalanya mengepul dan keringatnya menetes, makin jarang sesudah ia mendingin.
+		SteamAt = 0.16 + 0.5 * GetHeal();
+		const FVector Head = GetActorLocation() + GetActorForwardVector() * 6.0 + FVector(0.0, 0.0, 34.0);
+		ARdtPuffs::Steam(GetWorld(), Head, 2, 28.0f);
+		ARdtPuffs::Splash(GetWorld(), Head, 12.0f, 1, 4.0f, 60.0f);
+	}
+	if (Out == EOut::Squash || Out == EOut::Dizzy || Out == EOut::Faint)
 	{
 		if (OutTime > Timing.Lead && IsHealed())
 		{
@@ -278,9 +350,78 @@ void ARdtCharacter::ActOut(FRdtActing& Acting)
 		Tip(Drifting.GetPitch(), Drifting.GetRoll());
 	}
 		break;
+	case EOut::Drown:
+	{
+		// Panik menggapai permukaan, lalu lemas: badan miring ke belakang, lengan terangkat hanyut.
+		const double Limp = FMath::SmoothStep(0.6, 1.6, OutTime), Wave = OutTime * 2.2;
+		Acting.bFloat = true;
+		Acting.Flail = float(0.9 * (1.0 - Limp));
+		Acting.Kick = float(FMath::Lerp(1.0, 0.12, Limp));
+		if (Limp > 0.3)
+		{
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				Acting.Hands[Side] = NearHead(FVector((Side ? -1.0 : 1.0) * (30.0 + 3.0 * FMath::Sin(Wave)), 12.0, 14.0 + 5.0 * FMath::Sin(Wave + Side)));
+			}
+		}
+		Tip(-24.0 * Limp + 4.0 * FMath::Sin(Wave), 9.0 * Limp * FMath::Sin(Wave * 0.6));
+		break;
+	}
 	case EOut::Squash:
 		Acting.Straddle = 6.0f;
 		break;
+	case EOut::Faint:
+	{
+		// Di gorong-gorong tidak ada tempat untuk berdiri: ia tersungkur di tempatnya mendorong.
+		const bool bLow = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Beat == EStoryBeat::Gorong && IsA<ADamarCharacter>();
+		const double Back = 1.0 - 0.6 * FMath::SmoothStep(0.8, 1.0, FMath::Min(Heal, 1.0));
+		if (HurtBy == EHurt::Heat)
+		{
+			// Mundur kaget, terduduk, lalu mengipasi mukanya. Tangan yang lain menopang di belakang.
+			const double Sat = FMath::SmoothStep(0.15, 0.6, OutTime) * Back, Fan = FMath::Sin(OutTime * 11.0);
+			Acting.Flail = float(1.0 - FMath::SmoothStep(0.1, 0.45, OutTime));
+			Acting.Kick = 0.0f;
+			Acting.Sit = float(Sat);
+			Acting.Lean = FVector2D(-15.0 + 2.0 * FMath::Sin(OutTime * 2.3), 3.0 * FMath::Sin(OutTime * 1.3)) * Sat;
+			if (OutTime > 0.4)
+			{
+				Acting.Hands[0] = NearHead(FVector(12.0 + 7.0 * Fan, 24.0, -2.0 + 3.0 * Fan));
+				Acting.Hands[1] = FVector(-27.0, -20.0, 30.0);
+			}
+			break;
+		}
+		if (HurtBy == EHurt::Thrown || HurtBy == EHurt::Soaked)
+		{
+			// Masih melayang: kaki dan tangannya kalang kabut. Sesudah jatuh terduduk memegangi kepala.
+			const double Sat = FMath::SmoothStep(0.45, 0.75, OutTime) * Back;
+			Acting.Flail = Acting.Kick = float(1.0 - FMath::SmoothStep(0.35, 0.6, OutTime));
+			Acting.Sit = float(Sat);
+			Acting.Lean = FVector2D(14.0 + 4.0 * FMath::Cos(OutTime * 2.6), 6.0 * FMath::Sin(OutTime * 2.6)) * Sat;
+			if (OutTime > 0.6)
+			{
+				Acting.Hands[0] = NearHead(FVector(15.0, 7.0, 6.0));
+				Acting.Hands[1] = NearHead(FVector(-15.0, 7.0, 6.0));
+			}
+			break;
+		}
+		// Lututnya lemas, dagunya jatuh ke dada, kedua lengannya menggantung. Hampir pulih: kepalanya terangkat lagi.
+		const double Down = FMath::SmoothStep(0.0, 0.45, OutTime) * (1.0 - 0.6 * FMath::SmoothStep(0.8, 1.0, FMath::Min(Heal, 1.0))), Sag = FMath::Sin(OutTime * 1.7);
+		Acting.Crouch = bLow ? 63.0f : float(34.0 * Down);
+		Acting.Straddle = float(8.0 * Down);
+		Acting.Lean = FVector2D(((bLow ? 44.0 : 26.0) + 2.5 * Sag) * Down, 5.0 * Sag * Down);
+		Acting.Flail = Acting.Kick = Acting.Sit = 0.0f;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Acting.Hands[Side] = FVector((Side ? -1.0 : 1.0) * (24.0 + 1.5 * Sag), 16.0, 58.0 - 10.0 * Down);
+		}
+		// Tangan kanannya memegangi tempat yang kena.
+		if (OutTime > 0.5)
+		{
+			Acting.Hands[0] = NearHead(FVector(10.0, 5.0, 14.0));
+		}
+		Acting.Gaze = GetActorLocation() + GetActorForwardVector() * 60.0 - FVector(0.0, 0.0, 60.0);
+		break;
+	}
 	case EOut::Dizzy:
 	{
 		const double Ease = FMath::Clamp(1.3 - Heal, 0.0, 1.0);

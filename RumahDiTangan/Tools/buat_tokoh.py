@@ -553,8 +553,25 @@ def damar():
         far = 1.0 + 0.12 * np.sin(i * 4.1) - 0.33 * front
         drop = 1.0 + 0.25 * np.sin(i * 2.3)
         start = c + V(0, -2.4, 0)
-        lock(h, [start + way * 6.0 + V(0, 0, 20.4), start + way * 14.5 * far + V(0, 0, 20.6), start + way * 20.6 * far + V(0, 0, 17.2 - drop + 2.2 * front),
-                 start + way * 23.8 * far + V(0, 0, 12.6 - drop + 4.8 * front), start + way * 26.6 * far + V(0, 0, 11.8 - drop + 5.4 * front)], 4.1, 1.1, 0.16)
+        # Tiap gombak adalah segenggam rambut: lima helai besar yang berpisah di ujungnya, bukan satu daun tebal.
+        for part in range(5):
+            wild = np.sin(i * 5.3 + part * 2.9)
+            turn = a + (part - 2) * 0.066
+            to = lambda spread: V(np.sin(a + (turn - a) * spread), np.cos(a + (turn - a) * spread), 0)
+            long_, sink = far * (1.0 + 0.055 * wild), drop + 1.1 * np.cos(i * 3.1 + part * 4.4) - 0.5 * (part % 2)
+            lock(h, [start + to(0.7) * 6.0 + V(0, 0, 20.4), start + to(0.9) * 14.5 * far + V(0, 0, 20.7), start + to(1.0) * 20.6 * long_ + V(0, 0, 17.4 - sink + 2.2 * front),
+                     start + to(1.35) * 23.8 * long_ + V(0, 0, 12.6 - sink + 4.8 * front), start + to(1.8) * 26.4 * long_ + V(0, 0, 11.0 - sink + 5.4 * front + 1.2 * wild)], 2.0, 0.55, 0.22)
+    # Tengkuk dan pelipis: helai pendek yang menempel di kepala, berlapis tiga, supaya belakang kepalanya tidak seperti helm.
+    def scalp(turn, high, out):
+        wide = np.sqrt(max(0.02, 1.0 - ((high - 4.8) / 17.4) ** 2))
+        return c + V(np.sin(turn) * (16.5 * wide + out), -1.6 + np.cos(turn) * (16.2 * wide + out), high)
+    for row, (high, count) in enumerate(((13.0, 19), (6.5, 19), (0.0, 17))):
+        for i in range(count):
+            spread = 1.18 if row == 0 else 1.04 if row == 1 else 0.92
+            turn = np.pi + (i / (count - 1) * 2 - 1) * spread * np.pi / 2 + 0.05 * np.sin(i * 5.7 + row)
+            wild, long_ = np.sin(i * 3.7 + row * 1.9), 9.4 + 1.8 * np.sin(i * 2.3 + row * 4.0)
+            lean = 0.05 * wild
+            lock(h, [scalp(turn, high + 2.0, 0.1), scalp(turn + lean * 0.4, high - long_ * 0.35, 0.8), scalp(turn + lean, high - long_ * 0.7, 1.1), scalp(turn + lean * 1.8, high - long_, 1.5 + 0.6 * wild)], 1.75, 0.35, 0.2)
     # Satu ikal layu yang selalu jatuh ke dahi, dan mengayun paling jauh saat ia berjalan.
     lock(h, [c + V(4.0, 9.0, 21.0), c + V(8.6, 15.6, 21.8), c + V(12.4, 20.4, 18.8), c + V(14.0, 22.4, 13.6), c + V(12.6, 23.0, 9.2), c + V(9.8, 23.2, 8.6), c + V(8.8, 23.0, 11.0), c + V(10.2, 22.8, 12.6)], 2.2, 0.7, 0.3)
     h.custom(lambda q: q[..., 2] - c[2] - 23.2, 1.2, "cut")
@@ -958,7 +975,7 @@ def weigh(name, parts, bones, c):
 
 
 # Batas segitiga tiap bagian. Tokoh ini digambar empat kali tiap bingkai (dua layar, tiruan mungil, dan tiruan raksasa).
-BATAS = {"sunggi": 5000, "tangan": 10000, "rambut": 10000, "wajah": 13000, "kaki": 7000, "jarik": 8000, "baju": 11000, "celana": 6500, "alas": 2400, "alas_atas": 2000, "perut": 2600,
+BATAS = {"sunggi": 5000, "tangan": 10000, "rambut": 23000, "wajah": 13000, "kaki": 7000, "jarik": 8000, "baju": 11000, "celana": 6500, "alas": 2400, "alas_atas": 2000, "perut": 2600,
          "kerah": 4200, "sanggul": 15000, "sweter": 13000, "bot": 6500, "sol": 2400, "kaus_kaki": 2600, "kacamata": 4600}
 
 
@@ -1181,6 +1198,11 @@ def kucing():
         s.ellipsoid((9.2, k * 3.7, -31), (3.2, 2.4, 3.3), 0.9)
     s.custom(lambda p: -34.0 - p[..., 2], 1.0, "cut")
     finish("SM_KucingKaki", [s.object("kaki", lambda p: np.where(p[:, 2] < -21, "Bulu_Putih", "Oyen"), tint=lambda p: ramp(0.45, 0.65, np.sin(p[:, 2] * 0.85) * 0.5 + 0.5) * ramp(-20, -16, p[:, 2]), uv=fur)])
+
+    # Kaki depan yang sedang masuk ke jendela rumah. Apa pun yang lewat ambangnya menciut, jadi telapaknya meruncing ke situ.
+    s = Soft((-12, -11, -39), (12, 11, 11), 0.7)
+    s.chain([(0, 0, 0), (0, 0, -14), (0, 0, -21), (0, 0, -26), (0, 0, -30), (0, 0, -34), (0, 0, -37)], [8.2, 7.0, 6.6, 5.0, 2.8, 1.25, 0.8], 0, 2.5)
+    finish("SM_KucingRogoh", [s.object("rogoh", lambda p: np.where(p[:, 2] < -21, "Bulu_Putih", "Oyen"), tint=lambda p: ramp(0.45, 0.65, np.sin(p[:, 2] * 0.85) * 0.5 + 0.5) * ramp(-20, -16, p[:, 2]), uv=fur)])
 
     # Cakar yang menerobos jendela, dalam cm rumah. Lengannya ke arah X-, telapaknya menukik sampai rata dengan lantai.
     slope = np.radians(24)

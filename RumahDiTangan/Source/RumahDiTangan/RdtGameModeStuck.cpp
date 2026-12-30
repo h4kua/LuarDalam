@@ -147,7 +147,7 @@ void ARdtGameMode::Release(bool bDamar, bool bFarBack)
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	ARdtCharacter* Person = bDamar ? static_cast<ARdtCharacter*>(House->Damar.Get()) : House->Kirana.Get();
 	FStuck& Mine = Stuck[bDamar ? 0 : 1];
-	if (!Person || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Angkot || (!bDamar && House->bShade) || (bDamar && House->Damar->IsPersisting()) || (bDamar && (House->Memories.Toy != EToy::None || House->Damar->IsToiling() || House->Spring.IsSailing())) || (!bDamar && House->Kirana->GetPerch() > 0.0))
+	if (!Person || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Angkot || (!bDamar && House->bShade) || (bDamar && (House->Damar->IsPersisting() || House->BakNow.bTow)) || (bDamar && (House->Memories.Toy != EToy::None || House->Damar->IsToiling() || House->Spring.IsSailing())) || (!bDamar && House->Kirana->GetPerch() > 0.0))
 	{
 		return;
 	}

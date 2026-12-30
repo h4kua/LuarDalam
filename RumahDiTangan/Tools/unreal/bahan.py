@@ -77,7 +77,7 @@ def fonts():
     return [str(type(assets.load_asset(f"/Game/Huruf/{os.path.splitext(os.path.basename(f))[0]}")).__name__) for f in files]
 
 
-LOOPS = {"S_" + name for name in ("air", "tumpah", "lagu", "geser", "kincir", "mendidih", "terbang", "alam_halaman", "alam_sungai", "alam_lembah", "alam_loteng", "alam_gudang", "alam_raksasa", "alam_langit",
+LOOPS = {"S_" + name for name in ("air", "tumpah", "lagu", "geser", "kincir", "mendidih", "terbang", "alam_halaman", "alam_hujan", "alam_sungai", "alam_lembah", "alam_loteng", "alam_gudang", "alam_raksasa", "alam_langit",
                                   "ruangan", "lori", "deras", "alam_gua", "lagu_gua", "lagu_rumah", "lagu_lembah", "lagu_dapur", "lagu_langit", "lagu_kebun", "lagu_oyen")}
 
 
@@ -238,8 +238,43 @@ def solid():
     return out
 
 
+def alive():
+    """M_Baju dan M_KulitHidup: kaus, celana, dan kulit kedua tokoh.
+
+    Jala tokohnya dipahat, jadi UV-nya melar. Serat, kusut, dan porinya diambil dari tiga arah menurut letak titik di pose diam,
+    jadi rapat di mana-mana dan ikut bergerak bersama badannya.
+    """
+    out = {}
+    for name, skin in (("M_Baju", False), ("M_KulitHidup", True)):
+        g = Graph(name, **({"shading_model": unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE} if skin else {}))
+        pin = lambda what: g.node(unreal.MaterialExpressionVertexInterpolator, {"": g.node(what)})
+        where, face = pin(unreal.MaterialExpressionPreSkinnedPosition), pin(unreal.MaterialExpressionPreSkinnedNormal)
+        side = lambda size: g.code("float3 a = abs(N); return (a.y > a.x && a.y > a.z ? P.xz : a.x > a.z ? P.yz : P.xy) / S;", 2, P=where, N=face, S=size)
+        fine, wide = side(g.scalar("Rapat", 14.0)), side(g.scalar("Lebar", 62.0))
+        thread, thread_n = g.tex("Detail", "T_Kain_D", fine), g.tex("Normal", "T_Kain_N", fine, normal=True)
+        crease, crease_n = g.tex("Kusut", "T_Kusut_D", wide), g.tex("Kusut_N", "T_Kusut_N", wide, normal=True)
+        mark = g.uv(1)
+        mix = g.code("return saturate((M - 0.5) * K + 0.5);", 1, M=g.node(unreal.MaterialExpressionOneMinus, {"": g.part(mark, "g")}), K=g.scalar("Tajam", 1.0))
+        base = g.lerp(g.color("Warna", (0.5, 0.5, 0.5)), g.color("Warna2", (0.4, 0.4, 0.4)), mix)
+        base = g.mul(base, g.lerp((1.0, 1.0, 1.0), g.mul((thread, ""), 2.0), g.scalar("Kuat_Detail", 0.8)))
+        base = g.mul(base, g.lerp((1.0, 1.0, 1.0), g.mul((crease, ""), 2.0), g.scalar("Kuat_Kusut", 0.7)))
+        up = g.part(g.node(unreal.MaterialExpressionVertexNormalWS), "b")
+        base = g.mul(base, g.code("return lerp(0.80, 1.05, smoothstep(0.0, 0.85, saturate(U * 0.5 + 0.5)));", 1, U=up))
+        base = g.add(base, g.mul(base, g.mul(g.fresnel(3.0), g.scalar("Bulu", 0.6))))
+        g.out(P.MP_BASE_COLOR, base)
+        g.out(P.MP_ROUGHNESS, g.sat(g.mul((thread, "A"), g.scalar("Kasar", 1.0))))
+        g.out(P.MP_SPECULAR, 0.35 if skin else 0.25)
+        g.out(P.MP_NORMAL, g.code("return normalize(float3(A.xy * K + B.xy * W, 1.0));", 3, A=(thread_n, ""), B=(crease_n, ""), K=g.scalar("Kuat_Normal", 0.6), W=g.scalar("Kuat_Lipat", 0.5)))
+        if skin:
+            g.out(P.MP_OPACITY, 1.0)
+        g.out(P.MP_OPACITY_MASK, clear_view(g))
+        out[name] = g.done()
+    return out
+
+
 def parents():
     out = solid()
+    out.update(alive())
     out["M_Penanda"] = marker()
 
     g = Graph("M_Rajut")
@@ -421,14 +456,14 @@ ITEMS = {
     "Kardus": ("M_Dasar", "Kardus", (0.47, 0.295, 0.155), (0.38, 0.23, 0.12), {"Aus": 0.4, "Warna_Aus": (0.6, 0.42, 0.26)}),
     "Lakban": ("M_Dasar", "Keramik", (0.55, 0.40, 0.21), (0.5, 0.36, 0.2), {"Kasar": 1.8}),
     "Kaleng": ("M_Dasar", "Logam", (0.60, 0.075, 0.040), (0.5, 0.05, 0.03), {"Logam": 0.35}),
-    "Baju_Damar": ("M_Dasar", "Denim", (0.120, 0.265, 0.440), (0.045, 0.105, 0.215), {"Bulu": 0.7, "Skala": 1.6, "Bercak": 0.08, "Kuat_Normal": 0.0, "Kuat_Detail": 0.0, "Tajam": 14.0}),
+    "Baju_Damar": ("M_Baju", "Kain", (0.120, 0.265, 0.440), (0.045, 0.105, 0.215), {"Bulu": 0.7, "Tajam": 14.0}),
     "Baju_Kirana": ("M_Rajut", "Rajut", (0.80, 0.370, 0.045), (0.86, 0.710, 0.470), {"Bulu": 0.9, "Bercak": 0.08}),
-    "Celana": ("M_Dasar", "Kain", (0.235, 0.165, 0.085), (0.18, 0.12, 0.06), {"Bulu": 0.6, "Skala": 1.8, "Bercak": 0.1}),
-    "Celana_Kirana": ("M_Dasar", "Kain", (0.040, 0.100, 0.115), (0.03, 0.08, 0.09), {"Bulu": 0.8, "Skala": 1.8, "Bercak": 0.1}),
+    "Celana": ("M_Baju", "Denim", (0.235, 0.165, 0.085), (0.18, 0.12, 0.06), {"Bulu": 0.6, "Rapat": 26.0, "Kuat_Kusut": 0.9}),
+    "Celana_Kirana": ("M_Baju", "Denim", (0.040, 0.100, 0.115), (0.03, 0.08, 0.09), {"Bulu": 0.8, "Rapat": 24.0, "Kuat_Kusut": 0.9}),
     "Batik": ("M_Gambar", "T_Batik_D", None, None, {"Kasar": 0.9, "Terang": 0.95, "Kuat_Normal": 0.35}),
     "Blirik": ("M_Gambar", "T_Blirik_D", None, None, {"Kasar": 0.22, "Terang": 0.95}),
     "Sandal_Biru": ("M_Dasar", "Keramik", (0.025, 0.190, 0.560), (0.02, 0.15, 0.45), {"Kasar": 2.4}),
-    "Sandal_Hijau": ("M_Dasar", "Keramik", (0.050, 0.400, 0.130), (0.04, 0.32, 0.10), {"Kasar": 2.4}),
+    "Sandal_Hijau": ("M_Dasar", "Keramik", (0.060, 0.235, 0.115), (0.045, 0.18, 0.085), {"Kasar": 2.4}),
     "Bot": ("M_Dasar", "Keramik", (0.520, 0.040, 0.026), (0.4, 0.03, 0.02), {"Kasar": 1.2}),
     "Kaus_Kaki": ("M_Rajut", "Rajut", (0.76, 0.680, 0.540), (0.050, 0.270, 0.270), {"Bulu": 0.6}),
     # Pak Jago: seng yang dicat warna ayam kampung.
@@ -449,9 +484,9 @@ ITEMS = {
     "Iris_Terang": ("M_Dasar", "Keramik", (0.460, 0.210, 0.055), (0.4, 0.18, 0.05), {"Kasar": 0.6}),
     "Gigi": ("M_Muncul", "Keramik", (0.86, 0.820, 0.740), (0.8, 0.76, 0.68), {}),
     "Gigi_Luar": ("M_Muncul", "Keramik", (0.86, 0.820, 0.740), (0.8, 0.76, 0.68), {}),
-    "Rambut": ("M_Dasar", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 0.6, "Skala": 2.0}),
-    "Jambul": ("M_Jambul", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 0.6, "Skala": 2.0}),
-    "Sanggul": ("M_Jambul", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 0.6, "Skala": 2.0, "Inti": 15.0, "Jauh": 26.0}),
+    "Rambut": ("M_Dasar", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 0.9, "Skala": 3.6, "Kuat_Normal": 0.55, "Kuat_Detail": 0.75, "Kasar": 1.35}),
+    "Jambul": ("M_Jambul", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 0.9, "Skala": 3.6, "Kuat_Normal": 0.55, "Kuat_Detail": 0.75, "Kasar": 1.35}),
+    "Sanggul": ("M_Jambul", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 1.1, "Skala": 4.0, "Kuat_Normal": 0.8, "Kasar": 1.5, "Inti": 15.0, "Jauh": 26.0}),
     "Iris": ("M_Dasar", "Keramik", (0.150, 0.058, 0.018), (0.30, 0.13, 0.04), {"Kasar": 0.6}),
     "Mata": ("M_Dasar", "Keramik", (0.86, 0.83, 0.78), (0.8, 0.77, 0.7), {"Kasar": 0.8}),
     "Kilau": ("M_Dasar", "Keramik", (1.0, 1.0, 1.0), (1, 1, 1), {}),
@@ -461,7 +496,7 @@ ITEMS = {
     "Bulu_Putih": ("M_Dasar", "Bulu", (0.80, 0.70, 0.56), (0.7, 0.6, 0.46), {"Bulu": 0.8}),
     "Hidung": ("M_Dasar", "Keramik", (0.62, 0.21, 0.17), (0.5, 0.16, 0.13), {"Kasar": 2.4}),
     "Percik": ("M_Dasar", "Keramik", (0.36, 0.62, 0.68), (0.3, 0.55, 0.6), {"Kasar": 0.5, "Kilap": 0.8}),
-    "Kulit": ("M_Kulit", "Kulit", (0.60, 0.330, 0.200), (0.62, 0.23, 0.135), {"Skala": 2.0, "Bercak": 0.0}),
+    "Kulit": ("M_KulitHidup", "Pori", (0.60, 0.330, 0.200), (0.62, 0.23, 0.135), {"Rapat": 11.0, "Lebar": 38.0, "Kuat_Normal": 0.45, "Kuat_Lipat": 0.05, "Kuat_Kusut": 0.22, "Kuat_Detail": 0.8, "Bulu": 0.35}),
     "Mulut": ("M_Muncul", "Kulit", (0.33, 0.075, 0.055), (0.3, 0.07, 0.05), {}),
     "Alis": ("M_Muncul", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 0.6, "Skala": 2.0}),
     "Alis_Marah": ("M_Muncul", "Rambut", (0.052, 0.027, 0.017), (0.09, 0.045, 0.025), {"Bulu": 0.6, "Skala": 2.0}),
@@ -497,7 +532,10 @@ ITEMS = {
     "SinarAlas": ("M_SinarAlas", None, None, None, {}),
     "Kain_Biru": ("M_Dasar", "Kain", (0.085, 0.175, 0.340), (0.06, 0.13, 0.27), {"Bulu": 0.8, "Skala": 1.5, "Bercak": 0.1}),
     # Terpal plastik: licin dan tanpa bulu, supaya tidak bergaris kalau dilihat dari pinggir.
-    "Terpal": ("M_Dasar", "Keramik", (0.070, 0.165, 0.345), (0.05, 0.12, 0.27), {"Kasar": 1.3, "Bercak": 0.15}),
+    "Kulit_Kodok": ("M_Dasar", "Kulit", (0.105, 0.150, 0.045), (0.060, 0.075, 0.022), {"Kasar": 0.55, "Bercak": 0.9}),
+    "Bulu_Pipit": ("M_Dasar", "Kain", (0.190, 0.105, 0.050), (0.075, 0.040, 0.022), {"Bercak": 0.8}),
+    "Kulit_Cicak": ("M_Dasar", "Kulit", (0.330, 0.235, 0.150), (0.200, 0.140, 0.090), {"Bercak": 0.6}),
+    "Terpal": ("M_Dasar", "Keramik", (0.070, 0.165, 0.345), (0.05, 0.12, 0.27), {"Kasar": 3.0, "Bercak": 0.10}),
     "Kain_Hijau": ("M_Dasar", "Kain", (0.170, 0.290, 0.160), (0.12, 0.22, 0.12), {"Bulu": 0.8, "Skala": 1.5, "Bercak": 0.1}),
     "Rotan": ("M_Dasar", "Kayu", (0.560, 0.335, 0.140), (0.42, 0.235, 0.09), {**WOOD, "Skala": 1.6}),
     "Besi": ("M_Dasar", "Logam", (0.060, 0.056, 0.055), (0.05, 0.046, 0.045), {"Logam": 0.6, "Kasar": 1.7}),
@@ -508,6 +546,11 @@ ITEMS = {
     "Kain_Emas": ("M_Dasar", "Kain", (0.72, 0.40, 0.075), (0.58, 0.29, 0.04), {"Bulu": 0.7, "Skala": 1.5}),
     "Daun_Terang": ("M_Dasar", "Kain", (0.20, 0.42, 0.075), (0.13, 0.31, 0.05), {"Bulu": 0.3, "Skala": 1.2}),
     "Bambu": ("M_Dasar", "Kayu", (0.58, 0.43, 0.17), (0.46, 0.32, 0.11), {"Skala": 0.7, "Kasar": 0.8}),
+    # Lumut basah di pegangan yang licin.
+    "Lumut": ("M_Dasar", "Rumput", (0.085, 0.190, 0.040), (0.045, 0.115, 0.030), {"Skala": 2.6, "Kasar": 0.42, "Bercak": 0.7, "Bulu": 0.4}),
+    # Pelepah gedebok: hijau kecokelatan, licin karena basah, dan urat memanjangnya dari kayu.
+    "Batang_Pisang": ("M_Dasar", "Kayu", (0.235, 0.270, 0.085), (0.150, 0.110, 0.045), {"Skala": 1.3, "Kasar": 0.55, "Bercak": 0.35}),
+    "Gedebok_Muda": ("M_Dasar", "Kayu", (0.640, 0.660, 0.390), (0.52, 0.50, 0.26), {"Skala": 2.0, "Kasar": 0.7}),
     "Pisang": ("M_Dasar", "Keramik", (0.86, 0.50, 0.035), (0.62, 0.40, 0.05), {"Kasar": 1.6}),
     "Jeruk": ("M_Dasar", "Keramik", (0.80, 0.26, 0.020), (0.74, 0.34, 0.03), {"Kasar": 2.2}),
     "Kuah": ("M_Dasar", "Keramik", (0.70, 0.36, 0.07), (0.62, 0.28, 0.05), {"Kasar": 0.9}),
@@ -534,6 +577,7 @@ ITEMS = {
     "Gunung": ("M_Dasar", "Tanah", (0.050, 0.092, 0.080), (0.038, 0.070, 0.066), {"Skala": 0.004, "Kasar": 1.6}),
     "Gunung_Atas": ("M_Dasar", "Tanah", (0.115, 0.100, 0.098), (0.080, 0.075, 0.078), {"Skala": 0.004, "Kasar": 1.6}),
     "Asap": ("M_Debu", None, None, None, {"Warna": (0.62, 0.58, 0.55)}),
+    "Awan": ("M_Debu", None, None, None, {"Warna": (0.86, 0.90, 0.97)}),
     "Titip": ("M_Gambar", "T_Titip_D", None, None, {"Kasar": 0.8}),
     "Papan_Kampung": ("M_Gambar", "T_Papan_Kampung_D", None, None, {"Kasar": 0.8}),
     "Karpet": ("M_Gambar", "T_Karpet_D", None, None, {"Kasar": 0.96, "Terang": 0.95, "Kuat_Normal": 0.9}),

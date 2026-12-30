@@ -36,8 +36,12 @@ namespace
 
 void FRdtStory::SetNight()
 {
-	static const FRdtAir Night{34.0, 128.0, 0.55f, 11000.0f, 0.75f, 0.010f, FLinearColor(0.012f, 0.020f, 0.040f), FLinearColor(0.88f, 0.98f, 1.16f), 0.55f};
-	Night.Apply(*Game.GetWorld());
+	if (!bClock)
+	{
+		// Bagiannya baru dimuat: jamnya disetel saat bagian itu dimulai, lihat TickSky.
+		House.Hour = 3.0;
+	}
+	ApplySky();
 }
 
 void FRdtStory::PrepareGutter()

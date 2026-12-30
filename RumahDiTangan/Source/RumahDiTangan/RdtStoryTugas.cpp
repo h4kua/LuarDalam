@@ -70,6 +70,8 @@ FHow FRdtStory::GetHow(bool bDamar) const
 		return bDamar ? FHow(TEXT("{Jalan}"), TEXT("condong ke samping, mundur buat ngerem")) : FHow(TEXT("{AD}"), TEXT("rumah miring ke arah kamu berdiri"));
 	case EStoryBeat::Tempuran:
 		return GetConfluenceHow(bDamar);
+	case EStoryBeat::Bak:
+		return GetBakHow(bDamar);
 	case EStoryBeat::Gorong:
 		return GetPipeHow(bDamar);
 	case EStoryBeat::Balai:
@@ -111,7 +113,7 @@ FHow FRdtStory::GetHow(bool bDamar) const
 		}
 		return bDamar ? (M.bParked ? FHow(TEXT("{P}"), TEXT("ketuk dinding rumahnya, tanya Kirana yang mana")) : House.bCellar && !House.Soup.bSalt ? FHow(TEXT("{IJKL}"), TEXT("miringkan rumahnya, tanya Kirana ke mana")) : FHow(TEXT("{P}"), TEXT("dekati, lalu pakai"))) : House.bCellar && !House.Soup.bGrass ? FHow(TEXT("{Spasi}"), TEXT("lompat waktu pijakannya dekat")) : FHow(TEXT("{E}"), TEXT("dekati barang, lalu pakai"));
 	case EStoryBeat::Balon:
-		return bDamar ? FHow(TEXT("{Jalan}"), TEXT("berayun ke arah daun yang berputar")) : FHow(TEXT("{E}"), TEXT("kipasi api, tutup jendela yang terbuka"));
+		return bDamar ? FHow(TEXT("{Jalan}"), TEXT("berayun ke daun, asap, atau burung yang naik")) : FHow(TEXT("{E}"), TEXT("kipasi api, tutup jendela yang terbuka"));
 	case EStoryBeat::Kecil:
 		if (!House.bTiny)
 		{

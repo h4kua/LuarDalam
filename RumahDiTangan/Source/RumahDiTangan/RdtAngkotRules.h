@@ -60,13 +60,15 @@ struct FAngkotInput
 	bool bDuck = false;
 	/** Ganjal dilempar ke sisi ini. Nol = tidak melempar. */
 	int32 Throw = 0;
+	/** Kirana pingsan: angkotnya menunggu, tetapi tali yang kendor tetap melonggar. */
+	bool bWaits = false;
 };
 
 struct FAngkotSim
 {
 	static constexpr int32 Ropes = 3, Chocks = 4;
 	/** Tali yang melonggar kencang lagi sesudah ditarik sekian detik. */
-	static constexpr double SlackLong = 8.5, PullLong = 1.5;
+	static constexpr double SlackLong = 8.5, PullLong = 2.4;
 	static constexpr double Cruise = 620.0, FogSpeed = 540.0;
 	static constexpr double RopeRoad = 26000.0, FogRoad = 34000.0;
 	/** Lebar sorot lampu, dan sejauh ini halangannya masih bisa disorot. */
@@ -106,6 +108,8 @@ struct FAngkotSim
 	void Start(EAngkotStage At);
 	void Advance(double Dt, const FAngkotInput& Now);
 	bool Take(EAngkotEvent& Event);
+	/** Hanya untuk uji: kejadian ini terjadi sekarang. */
+	void Rehearse(EAngkotEvent Event) { Events.Add(Event); }
 
 	/** Rumahnya bergeser ke sisi ini di atap, -1 sampai 1. X samping, Y ke belakang. */
 	FVector2D GetShift() const;
@@ -117,5 +121,7 @@ struct FAngkotSim
 private:
 	TArray<EAngkotEvent> Events;
 	void Enter(EAngkotStage At);
+	/** Benar kalau ada tali yang lepas sampai angkotnya harus mengerem. */
+	bool RunRopes(double Dt, const FAngkotInput& Now);
 	void Slipping();
 };

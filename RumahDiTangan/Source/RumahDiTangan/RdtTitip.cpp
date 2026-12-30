@@ -890,4 +890,76 @@ void ARdtTitip::ShowPeople(const ADamarCharacter& Damar, double Dt)
 	Now.Pose = bGot ? EFolkPose::Spool : bFarewell || bSees || Loud > 0.3 ? EFolkPose::Wave : EFolkPose::Rest;
 	Now.Hop = bGot ? 15.0 : bFarewell ? 9.0 : bSees ? 3.0 + 6.0 * Sim.Grow : 9.0 * Loud;
 	Ucup->Wish = Now;
+	if (House->Beat == EStoryBeat::Balon && House->Balloon.bFlying)
+	{
+		// Rumah yang terbang lewat di atas kampung: siapa pun pasti menengadah.
+		for (ARdtFolk* Person : {Minah.Get(), Darto.Get(), Ucup.Get()})
+		{
+			if (const double Away = FVector::Dist2D(Him, Person->Wish.Spot); Away < 3800.0)
+			{
+				Person->Wish.Yaw = (Him - Person->Wish.Spot).Rotation().Yaw;
+				Person->Wish.Look = Him;
+				Person->Wish.Pose = Person == Darto && Away > 1800.0 ? EFolkPose::Shock : EFolkPose::Wave;
+				Person->Wish.Hop = Person == Ucup ? 13.0 : 4.0;
+			}
+		}
+	}
+	WatchBoss(*House, Dt);
+}
+
+void ARdtTitip::WatchBoss(const UHouseStateSubsystem& House, double Dt)
+{
+	const FOyenSim& Cat = House.Memories.Oyen;
+	if (House.Beat != EStoryBeat::Bos)
+	{
+		CheerAge = 100.0;
+		SeenCalm = 0;
+		if (bWatched && !House.bScene)
+		{
+			// Mereka pulang duluan menyiapkan pestanya.
+			bWatched = false;
+			for (ARdtFolk* Person : {Minah.Get(), Darto.Get(), Ucup.Get()})
+			{
+				Person->SetActorHiddenInGame(House.bNight);
+			}
+		}
+		return;
+	}
+	// Kucing sebesar truk kedengaran sampai kampung. Mereka datang, tapi tidak ada yang berani lewat dari pagar kebun.
+	const int32 Calm = Cat.Phase * FOyenSim::HitsPerPhase + Cat.Hits;
+	CheerAge = Calm > SeenCalm ? 0.0 : CheerAge + Dt;
+	if (Calm > SeenCalm)
+	{
+		RdtAsset::Play(this, TEXT("tepuk"), 0.3f);
+	}
+	SeenCalm = Calm;
+	const bool bPounces = Cat.Mood == EOyen::Pouncing || Cat.Mood == EOyen::Slamming || Cat.Roar > 0.3, bCheers = CheerAge < 2.6 || Cat.Phase >= FOyenSim::Home;
+	const FVector Spots[] = {FVector(2648.0, 1300.0, 0.0), FVector(2652.0, 1452.0, 0.0), FVector(2640.0, 1590.0, 0.0)};
+	ARdtFolk* const People[] = {Minah, Darto, Ucup};
+	for (int32 Index = 0; Index < 3; ++Index)
+	{
+		FFolkWish Now;
+		Now.Spot = Spots[Index];
+		if (WatchZ[Index] < -9000.0)
+		{
+			FHitResult Ground;
+			FCollisionQueryParams Skip(NAME_None, false, People[Index]);
+			WatchZ[Index] = GetWorld()->LineTraceSingleByChannel(Ground, Spots[Index] + FVector(0.0, 0.0, 200.0), Spots[Index] - FVector(0.0, 0.0, 300.0), ECC_WorldStatic, Skip) ? Ground.ImpactPoint.Z : 0.0;
+		}
+		Now.Spot.Z = WatchZ[Index];
+		const FVector Beast(Cat.Pos, 70.0 * Cat.Size);
+		Now.Yaw = (Beast - Now.Spot).Rotation().Yaw;
+		Now.Look = Beast;
+		// Masing-masing menurut wataknya: Bu Minah menutup pipi, Pak Darto memberi aba-aba, Ucup tidak bisa diam.
+		Now.Pose = bCheers ? EFolkPose::Wave : bPounces ? EFolkPose::Shock : Index == 0 ? EFolkPose::Cheeks : Index == 1 || Cat.Mood == EOyen::Crouching ? EFolkPose::Point : EFolkPose::Rest;
+		Now.Hop = bCheers ? (Index == 2 ? 15.0 : 6.0) : Index == 2 ? 3.0 : 0.0;
+		Now.Lean = bPounces ? -9.0 : 5.0;
+		People[Index]->Wish = Now;
+		if (!bWatched)
+		{
+			// Di cerita malam mereka disembunyikan bersama kampungnya. Sekarang mereka sudah menyusul balon yang lewat tadi.
+			People[Index]->SetActorHiddenInGame(false);
+		}
+	}
+	bWatched = true;
 }

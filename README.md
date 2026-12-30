@@ -6,18 +6,11 @@ Damar menggendong rumah Nenek yang menciut jadi sebesar koper. Kirana, adiknya, 
 
 ![Damar menggendong rumah, Kirana di dalamnya](docs/gambar/layar-belah.jpg)
 
-## Status build v0.2.0
+## Isinya
 
-| Bab | Judul | Keadaan |
-|---|---|---|
-| 1 | Kaleng Biskuit | Bisa dimainkan sampai tamat |
-| 2 | Kapal Selam Selokan | Bersambung |
-| 3 | Pasar Malam Kertas | Bersambung |
-| 4 | Angkot Keroncong | Bersambung |
-| 5 | Layangan Badai | Bersambung |
-| 6 | Rumah Boneka | Bersambung |
+Satu cerita, satu malam, tanpa bab. Jam tiga pagi Kirana pulang, mereka ribut, dan rumahnya mengecil dengan Kirana di dalamnya. Kunci cadangannya di pohon seberang jurang. Mereka lewat talang air, lembah, tangga air, kampung, gorong-gorong, balai, angkot, dan terbang dengan balon, sampai matahari sudah tinggi. Langit dan cuacanya berubah pelan sepanjang jalan.
 
-Versi game saat ini masih berisi pembuka dan Bab 1. Rancangan cerita utuh dan peta traversal sudah ditulis, tetapi belum diterapkan ke game; pemain akan menjalaninya sebagai satu perjalanan tanpa bab yang terlihat. Baca [docs/cerita-lengkap.md](docs/cerita-lengkap.md) dan [docs/rencana-6-bab.md](docs/rencana-6-bab.md). Isi tabel album di atas menggambarkan menu build lama, bukan struktur cerita baru.
+Cerita utuh ini ada di kode di halaman ini. `LuarDalam-Windows.zip` di Releases masih v0.2.1, yang berisi versi lamanya.
 
 Permainannya baru dites pemain otomatis. Kalau kamu main dan ketemu yang aneh, tulis di Issues: di bagian mana, dan lagi ngapain.
 
@@ -34,7 +27,7 @@ Tombol "Download ZIP" di halaman ini isinya proyek mentah, bukan gamenya. Window
 - Kartu grafis yang mendukung DirectX 12. Diuji di RTX 4060 Laptop
 - Dua orang di satu layar. Boleh satu keyboard berdua, dua stik (Xbox atau PlayStation), atau campuran
 
-Mau main dari rumah masing-masing? Baca [docs/main-online.md](docs/main-online.md).
+Mau main dari rumah masing-masing? Baca [docs/main-online.md](docs/main-online.md). Mau ikut menguji? [docs/panduan-beta.md](docs/panduan-beta.md).
 
 ## Tombol bawaan
 
@@ -63,7 +56,7 @@ Mau main dari rumah masing-masing? Baca [docs/main-online.md](docs/main-online.m
 
 Model, tekstur, huruf, dan suara dibuat oleh skrip di `RumahDiTangan/Tools`. Cara menjalankannya dan cara membuat paketnya ada di [docs/cara-bangun-dan-uji.md](docs/cara-bangun-dan-uji.md).
 
-Awas bocoran cerita: hampir semua berkas di `docs` menceritakan kejutannya, terutama `cerita-lengkap.md` dan `naskah-bab-1.md`. Yang aman cuma `main-online.md`.
+Awas bocoran cerita: hampir semua berkas di `docs` menceritakan kejutannya, terutama `cerita-lengkap.md` dan `naskah-bab-1.md`. Yang aman cuma `main-online.md` dan `panduan-beta.md`.
 
 ## Kredit
 

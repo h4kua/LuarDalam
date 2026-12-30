@@ -39,7 +39,7 @@ void AOutsideView::Include(AActor& Actor)
 	{
 		// Tumbuhan tebing digambar sekaligus. Yang seperti itu di halaman terlalu banyak untuk disalin dan tidak kelihatan dari jendela.
 		const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(Source);
-		if (!Source->GetStaticMesh() || (Many && !Source->ComponentHasTag(TEXT("Jendela"))))
+		if (!Source->GetStaticMesh() || Source->ComponentHasTag(TEXT("BukanJendela")) || (Many && !Source->ComponentHasTag(TEXT("Jendela"))))
 		{
 			continue;
 		}
@@ -188,7 +188,9 @@ void AOutsideView::Tick(float DeltaTime)
 	}
 	for (USpotLightComponent* Pane : Panes)
 	{
-		Pane->SetVisibility(bShow && House->bNight && !House->bAttic && (House->bGutter || House->Beat == EStoryBeat::Tempuran));
+		// Di Tangga Air rumahnya mengapung rapat di dinding batu. Cahaya sebesar di tebing membuat airnya terang seperti siang.
+		Pane->SetIntensity(House->Beat == EStoryBeat::Bak ? 0.7f : 5.0f);
+		Pane->SetVisibility(bShow && House->bNight && !House->bAttic && (House->bGutter || House->Beat == EStoryBeat::Tempuran || House->Beat == EStoryBeat::Bak));
 	}
 	if (bShow != bShown)
 	{
@@ -226,7 +228,7 @@ void AOutsideView::Tick(float DeltaTime)
 	}
 	for (int32 Index = 0; Index < Copies.Num(); ++Index)
 	{
-		Copies[Index]->SetVisibility(bShow && Originals[Index]->IsVisible() && !Originals[Index]->GetOwner()->IsHidden());
+		Copies[Index]->SetVisibility(bShow && Originals[Index]->IsVisible() && !Originals[Index]->ComponentHasTag(TEXT("TakTampak")) && !Originals[Index]->GetOwner()->IsHidden());
 		if (Originals[Index]->Mobility == EComponentMobility::Movable)
 		{
 			Copies[Index]->SetRelativeTransform(Originals[Index]->GetComponentTransform());

@@ -97,7 +97,7 @@ Diperiksa ulang dari pesan pertama. **Jadi** = ada di game dan lolos uji otomati
 | Target akhir 1,5 sampai 2 jam per bab | Belum | Perlu isi tambahan setelah hasil main berdua |
 | Bos di tiap bab | Jadi | Oyen, tiga babak |
 | Oyen mengancam, Damar benar-benar takut | Jadi, tunggu nilaimu | Oyen tumbuh sampai lebih dari tiga kali lipat saat marah dan menciut tiap ditenangkan. Ia berdiri mengguncang rumah di kepala Damar, meraung, dan menerkam. Damar punya muka takut sendiri: mata membelalak, gemetar, jantungnya terdengar |
-| Lebih menantang | Jadi | Tali 2 kali, jamur 4 nada, balon 18 cincin, bos dengan gerakan tipuan |
+| Lebih menantang | Jadi | Tali 2 kali, jamur 4 nada, balon tiga babak di atas kampung, bos dengan gerakan tipuan |
 | Tidak bisa melompati alur | Jadi | 29 cara menerobos dicoba, 0 lolos |
 | Pemain diarahkan, tidak tersesat | Jadi | Panah waktu pindah tempat, teguran Pak Jago, pagar yang masuk akal |
 | Stik PS dan Xbox | Sebagian | Jalan di stik tiruan. **Stik sungguhan belum dicoba** |
@@ -245,7 +245,7 @@ Belum masuk rilis. Rilis terbaru masih v0.2.1.
 - [x] Engkol sumur setinggi dada, tidak lagi berputar di depan muka
 - [x] Tiang ayunan tidak lagi menutupi Damar
 - [x] Lutut Damar tidak lagi menembus celana saat berjalan
-- [x] Bab 2 sampai 6 di album dicap "Bersambung" dan tidak bisa dibuka
+- [x] Bab 2 sampai 6 di album dicap "Bersambung" dan tidak bisa dibuka (sejak 30 Desember albumnya dibuang)
 - [ ] **Kamu:** dengarkan suara Damar, Kirana, dan Pak Jago. Kalau tetap terasa sintetis, rekam sendiri (lihat "Merekam suara tokoh" di panduan)
 - [ ] **Kamu:** sengaja coba merusak gamenya selama 10 menit, foto layarnya kalau ada yang aneh
 
@@ -263,6 +263,19 @@ Ditemukan dari menonton rekaman seluruh bagian (27 Desember 2026):
 - [x] Kamera Damar masuk ke dalam pos ronda dan warung, layarnya tertutup balok
 - [x] Hitungan cincin wangi bisa tertulis "12/9"
 - [x] Bilah gambang berkedip putih menyilaukan, bahkan sesudah Oyen tidur
+
+## Permintaan 30 Desember 2026, sore
+
+- [x] Tidak ada lagi "Bersambung": album dan daftar bab yang belum jadi dibuang, bagian lama dan baru dijalani sebagai satu cerita
+- [x] Waktu dan cuaca berubah pelan dari jam tiga pagi sampai jam delapan, termasuk hujan yang turun lalu reda
+- [x] Adegan yang membahayakan: Kirana bisa tenggelam di Tangga Air dan gorong-gorong
+- [x] Bangkit 30 detik, dipercepat dengan menekan tombol. Dua-duanya celaka berarti bagian itu diulang dari awal
+- [x] Gagal meninggalkan bekas di rumah, badan, dan obrolan
+- [x] Pinggir jalan Damar diisi tumbuhan, batu, dan hewan kecil yang bereaksi
+- [x] Damar dan Kirana bisa saling menyapa, warga dan hewan di dekatnya ikut menanggapi
+- [x] Damar dan Kirana dihaluskan: kain berserat, kulit berpori, rambut per helai, napas, dan tumpuan kaki
+- [ ] **Kamu:** apakah 30 detik terasa pas atau terlalu lama kalau main berdua
+- [ ] **Kamu:** apakah perubahan langitnya terasa waktu dimainkan dari awal sampai tamat
 
 ## Isi yang masih kurang dibanding It Takes Two
 
@@ -297,3 +310,13 @@ Ditemukan dari menonton rekaman seluruh bagian (27 Desember 2026):
 - [ ] Lamanya minimal 30 menit
 - [ ] Tidak ada yang berhenti karena macet atau bug
 - [ ] Mereka bisa menceritakan ulang tujuannya dengan kata-kata sendiri
+
+## Permintaan 30 Desember 2026, malam
+
+- [x] Pilihan selain Parsec, biaya Steam, dan cara uji coba (`main-online.md`, `panduan-beta.md`)
+- [x] Dua-duanya bisa celaka dan mengulang berdua di gorong-gorong, balai, angkot, dan balon
+- [x] Tulisan di layar dikurangi
+- [x] Rancangan tiga jam (`rancangan-tiga-jam.md`)
+- [ ] Sembilan tambahannya dibuat di game
+- [ ] **Kamu:** main dengan satu teman, lalu kirim `bagian.csv` supaya lamanya terukur
+

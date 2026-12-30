@@ -538,8 +538,7 @@ void FRdtStory::SetStorm(double Amount)
 		return;
 	}
 	StormNow = Amount;
-	static const FRdtAir Rage{17.0, 57.0, 5.4f, 3900.0f, 1.9f, 0.012f, FLinearColor(0.55f, 0.25f, 0.15f), FLinearColor(1.0f, 0.93f, 0.88f), 0.45f};
-	FRdtAir::Mix(GetAir(), Rage, Amount).Apply(*Game.GetWorld());
+	ApplySky();
 }
 
 void FRdtStory::PlayEnding()

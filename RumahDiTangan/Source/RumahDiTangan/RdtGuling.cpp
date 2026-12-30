@@ -81,6 +81,15 @@ bool ADamarCharacter::ShoveCamera(float DeltaTime, FMinimalViewInfo& View)
 	View.Location = ARdtPipe::At(FVector(CrawlEye - 38.0, 0.0, 73.0));
 	View.Rotation = (ARdtPipe::At(FVector(CrawlEye + 56.0, 0.0, -26.0)) - View.Location).Rotation();
 	View.FOV = 88.0f;
+	// Waktu ia celaka, kameranya mundur ke belakang Damar supaya yang kena kelihatan.
+	DownView = FMath::FInterpConstantTo(DownView, IsDown() ? 1.0f : 0.0f, DeltaTime, IsDown() ? 5.0f : 1.6f);
+	if (DownView > 0.0f)
+	{
+		const float Share = FMath::SmoothStep(0.0f, 1.0f, DownView);
+		const FVector Back = ARdtPipe::At(FVector(CrawlEye - Behind - 128.0, 30.0, 44.0)), Look = ARdtPipe::At(FVector(CrawlEye - Behind + 22.0, 0.0, 6.0));
+		View.Location = FMath::Lerp(View.Location, Back, double(Share));
+		View.Rotation = FMath::Lerp(View.Rotation, (Look - Back).Rotation(), Share);
+	}
 	return true;
 }
 

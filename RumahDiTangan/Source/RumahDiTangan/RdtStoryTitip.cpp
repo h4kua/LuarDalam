@@ -164,6 +164,16 @@ void FRdtStory::HearTitip(ETitipEvent Event)
 		}
 		break;
 	case ETitipEvent::Misses:
+		++Dropped;
+		if (Dropped == 3)
+		{
+			// Jatuh berkali-kali ada bekasnya, dan yang punya menyadarinya.
+			Say({TEXT("K~Dam, penyok dikit. Dikit banget."), TEXT("D~Pas dibalikin, kamu yang ngomong.")});
+		}
+		if (Dropped == 6)
+		{
+			Say({TEXT("M?Itu bunyi apa jatuh terus dari tadi?"), TEXT("D+Bukan apa-apa, Bu!"), TEXT("K~Apa-apa, Bu.")});
+		}
 		if (Once(TEXT("meleset")))
 		{
 			Interrupt({TEXT("D?Lho, jatuh kok balik lagi ke papan?"), TEXT("J Belum sampai ke yang punya. Rumahnya belum rela.")});

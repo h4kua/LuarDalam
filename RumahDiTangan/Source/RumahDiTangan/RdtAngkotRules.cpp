@@ -9,10 +9,13 @@ namespace
 		double At;
 		int32 Rope;
 	};
-	constexpr FLoosen Plan[] = {{2200.0, 2}, {7600.0, 0}, {12600.0, 1}, {17200.0, 2}, {19000.0, 0}};
+	constexpr FLoosen Plan[] = {{2200.0, 2}, {6200.0, 0}, {9600.0, 1}, {12600.0, 2}, {14200.0, 0}, {17800.0, 1}, {19000.0, 2}, {22600.0, 0}};
+	/** Di kabut yang melonggar cuma tali belakang, tempat Kirana duduk: ia harus memilih menarik atau menghindar. */
+	constexpr double FogPlan[] = {4600.0, 9900.0, 14600.0, 18200.0, 21800.0, 25000.0, 29500.0};
+	constexpr int32 BackRope = 1;
 
-	constexpr FAngkotSnag Snags[] = {{ESnag::Cable, 3600.0}, {ESnag::Left, 7000.0}, {ESnag::Right, 10000.0}, {ESnag::Cable, 12800.0}, {ESnag::Right, 15400.0}, {ESnag::Left, 17600.0},
-		{ESnag::Cable, 20000.0}, {ESnag::Left, 22100.0}, {ESnag::Right, 24100.0}, {ESnag::Cable, 26000.0}, {ESnag::Right, 27900.0}, {ESnag::Cable, 29700.0}, {ESnag::Left, 31500.0}};
+	constexpr FAngkotSnag Snags[] = {{ESnag::Cable, 3600.0}, {ESnag::Left, 6600.0}, {ESnag::Right, 9200.0}, {ESnag::Cable, 11600.0}, {ESnag::Right, 13700.0}, {ESnag::Left, 15600.0},
+		{ESnag::Cable, 17500.0}, {ESnag::Left, 19300.0}, {ESnag::Right, 21000.0}, {ESnag::Cable, 22700.0}, {ESnag::Right, 24300.0}, {ESnag::Cable, 25900.0}, {ESnag::Left, 27400.0}, {ESnag::Right, 28900.0}, {ESnag::Cable, 30400.0}, {ESnag::Left, 31800.0}, {ESnag::Right, 33100.0}};
 
 	constexpr int32 Slips[FAngkotSim::Chocks] = {1, -1, -1, 1};
 }
@@ -62,6 +65,41 @@ void FAngkotSim::Slipping()
 	Events.Add(EAngkotEvent::Slip);
 }
 
+bool FAngkotSim::RunRopes(double Dt, const FAngkotInput& Now)
+{
+	for (int32 Rope = 0; Rope < Ropes; ++Rope)
+	{
+		if (!bLoose[Rope])
+		{
+			Slack[Rope] = FMath::Max(0.0, Slack[Rope] - Dt);
+			continue;
+		}
+		// Damar menahan dengan beratnya: berdiri di sisi yang berlawanan, talinya melonggar separuh lebih pelan.
+		const double Away = Rope == 0 ? Now.Damar : Rope == 2 ? -Now.Damar : 0.0;
+		Slack[Rope] += Dt / SlackLong * (1.0 - 0.55 * FMath::Clamp(Away, 0.0, 1.0));
+		if (Now.bPull && Now.Rope == Rope)
+		{
+			Slack[Rope] -= Dt / PullLong;
+		}
+		if (Slack[Rope] <= 0.0)
+		{
+			Slack[Rope] = 0.0;
+			bLoose[Rope] = false;
+			Events.Add(EAngkotEvent::Tight);
+		}
+		else if (Slack[Rope] >= 1.0)
+		{
+			// Angkotnya mengerem, rumahnya didorong balik, dan talinya diikat seadanya.
+			Slack[Rope] = 0.35;
+			Struck = 0.0;
+			++Falls;
+			Events.Add(EAngkotEvent::Lurch);
+			return true;
+		}
+	}
+	return false;
+}
+
 void FAngkotSim::Advance(double Dt, const FAngkotInput& Now)
 {
 	if (Stage == EAngkotStage::Done)
@@ -101,7 +139,11 @@ void FAngkotSim::Advance(double Dt, const FAngkotInput& Now)
 		{
 			V = FMath::Max(0.0, V - 1500.0 * Dt);
 		}
-		if (Struck >= StruckLong && Retreat <= 0.0)
+		if (Now.bWaits && Stage == EAngkotStage::Fog && RunRopes(Dt, Now))
+		{
+			return;
+		}
+		if (Struck >= StruckLong && Retreat <= 0.0 && !Now.bWaits)
 		{
 			Struck = -1.0;
 			V = FMath::Max(0.0, V);
@@ -116,43 +158,15 @@ void FAngkotSim::Advance(double Dt, const FAngkotInput& Now)
 		if (Next < UE_ARRAY_COUNT(Plan) && S >= Plan[Next].At)
 		{
 			bLoose[Plan[Next].Rope] = true;
-			Slack[Plan[Next].Rope] = FMath::Max(Slack[Plan[Next].Rope], 0.12);
+			Slack[Plan[Next].Rope] = FMath::Max(Slack[Plan[Next].Rope], Next == 0 ? 0.15 : 0.36);
 			++Next;
 			Events.Add(EAngkotEvent::Loose);
 		}
-		bool bAny = false;
-		for (int32 Rope = 0; Rope < Ropes; ++Rope)
+		if (RunRopes(Dt, Now))
 		{
-			if (!bLoose[Rope])
-			{
-				Slack[Rope] = FMath::Max(0.0, Slack[Rope] - Dt);
-				continue;
-			}
-			// Damar menahan dengan beratnya: berdiri di sisi yang berlawanan, talinya melonggar separuh lebih pelan.
-			const double Away = Rope == 0 ? Now.Damar : Rope == 2 ? -Now.Damar : 0.0;
-			Slack[Rope] += Dt / SlackLong * (1.0 - 0.55 * FMath::Clamp(Away, 0.0, 1.0));
-			if (Now.bPull && Now.Rope == Rope)
-			{
-				Slack[Rope] -= Dt / PullLong;
-			}
-			if (Slack[Rope] <= 0.0)
-			{
-				Slack[Rope] = 0.0;
-				bLoose[Rope] = false;
-				Events.Add(EAngkotEvent::Tight);
-			}
-			else if (Slack[Rope] >= 1.0)
-			{
-				// Angkotnya mengerem, rumahnya didorong balik, dan talinya diikat seadanya.
-				Slack[Rope] = 0.35;
-				Struck = 0.0;
-				++Falls;
-				Events.Add(EAngkotEvent::Lurch);
-				return;
-			}
-			bAny |= bLoose[Rope];
+			return;
 		}
-		if (S >= RopeRoad && !bAny)
+		if (S >= RopeRoad && !bLoose[0] && !bLoose[1] && !bLoose[2])
 		{
 			Enter(EAngkotStage::Fog);
 		}
@@ -163,6 +177,17 @@ void FAngkotSim::Advance(double Dt, const FAngkotInput& Now)
 	{
 		V += (FogSpeed - V) * FMath::Min(1.0, Dt * 1.6);
 		S += V * Dt;
+		if (Next < UE_ARRAY_COUNT(FogPlan) && S >= FogPlan[Next])
+		{
+			++Next;
+			bLoose[BackRope] = true;
+			Slack[BackRope] = FMath::Max(Slack[BackRope], 0.34);
+			Events.Add(EAngkotEvent::Loose);
+		}
+		if (RunRopes(Dt, Now))
+		{
+			return;
+		}
 		if (Snag < UE_ARRAY_COUNT(Snags))
 		{
 			const FAngkotSnag& Ahead = Snags[Snag];
@@ -284,6 +309,11 @@ FAngkotInput FAngkotSim::GetWish() const
 		Wish.Aim = SideOf(Ahead.Kind);
 		Wish.bDuck = Ahead.Kind == ESnag::Cable && Eta < 0.6;
 		Wish.Lean = Ahead.Kind == ESnag::Cable || Eta > 0.9 ? 0.0 : Ahead.Kind == ESnag::Left ? 1.0 : -1.0;
+		if (bLoose[BackRope] && Eta > 1.1)
+		{
+			Wish.Rope = BackRope;
+			Wish.bPull = true;
+		}
 	}
 	else if (Stage == EAngkotStage::Climb && Side != 0)
 	{

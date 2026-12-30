@@ -64,7 +64,7 @@ void FRdtStory::SitOnRoof(const FVector& Spot, double Yaw) const
 
 void FRdtStory::EnterRide()
 {
-	GetAir().Apply(*Game.GetWorld());
+	ApplySky();
 	SetMist(House.Angkot.Stage == EAngkotStage::Fog ? 0.55 : 0.04);
 	RideWait = 0.0;
 }
@@ -98,6 +98,10 @@ void FRdtStory::TickRide(float DeltaTime)
 	if (Sim.Stage == EAngkotStage::Ropes && Sim.S > 5200.0 && Once(TEXT("rasanya di dalam")))
 	{
 		Say({TEXT("D?Kir, kamu semalaman begini? Semuanya geser."), TEXT("K+Baru tahu, kan?"), TEXT("D Pantesan kamu teriak-teriak.")});
+	}
+	else if (Sim.Stage == EAngkotStage::Ropes && Sim.S > 8300.0 && Once(TEXT("satu keluar satu masuk")))
+	{
+		Say({TEXT("K?Dam. Tiap aku keluar, kamu yang ketarik masuk. Nggak bisa dua-duanya?"), TEXT("D Kayaknya rumahnya nggak mau kosong."), TEXT("K~Berarti tetap harus pakai kunci.")});
 	}
 	else if (Sim.Stage == EAngkotStage::Ropes && Sim.S > 11500.0 && Once(TEXT("amplop togar")))
 	{
@@ -136,6 +140,10 @@ void FRdtStory::HearRide(EAngkotEvent Event)
 		{
 			Interrupt({TEXT("D!Miring! Rumahnya miring!"), TEXT("K?Talinya kendor. Yang sebelah mana?"), TEXT("D Aku berdiri di sisi satunya. Kamu tarik talinya!")});
 		}
+		else if (Sim.Stage == EAngkotStage::Fog && Once(TEXT("tali di kabut")))
+		{
+			Interrupt({TEXT("K!Tali belakang kendor lagi! Harus kutarik!"), TEXT("D Tarik aja. Nanti aku teriak kalau ada apa-apa.")});
+		}
 		break;
 	case EAngkotEvent::Tight:
 		RdtAsset::Play(World, TEXT("jepret"), 0.5f, 0.8f);
@@ -148,6 +156,8 @@ void FRdtStory::HearRide(EAngkotEvent Event)
 	case EAngkotEvent::Lurch:
 		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.8f, 0.0f, 0.7f);
 		RdtAsset::Play(World, TEXT("klakson"), 0.3f, 0.95f);
+		// Rumahnya terguling dan ditahan warga: yang di dalam terbanting ke dinding.
+		Game.Harm(true, EHurt::Thrown);
 		RdtPad::Rumble(Damar, 0.8f, 0.4f);
 		RdtPad::Rumble(Kirana, 0.8f, 0.4f);
 		House.Quake = FMath::Max(House.Quake, 0.8);
@@ -181,7 +191,13 @@ void FRdtStory::HearRide(EAngkotEvent Event)
 		}
 		break;
 	case EAngkotEvent::Struck:
-		RdtAsset::Play(World, TEXT("kaget_kirana"), 0.7f);
+		if (Sim.Falls == 3)
+		{
+			// Rumahnya tertinggal helaian di dahan: tiap tiga kali jatuh, gentengnya lepas satu.
+			Say({TEXT("D!Genteng kita copot satu! Nyangkut di dahan!"), TEXT("K!Ya makanya bilang lebih cepat!")});
+			Game.NoteScar(1);
+		}
+		Game.Harm(false);
 		RdtAsset::Vary(World, TEXT("bentur_lunak"), 3, 0.8f, 0.0f, 0.9f);
 		RdtPad::Rumble(Kirana, 0.9f, 0.4f);
 		House.Quake = FMath::Max(House.Quake, 0.5);

@@ -30,7 +30,7 @@ public:
 	TArray<TObjectPtr<UStaticMeshComponent>> Beacons;
 
 	/** Menyembunyikan seluruh tempatnya sesudah ditinggalkan. Salinannya di jendela ikut hilang. */
-	void Leave();
+	virtual void Leave();
 
 protected:
 	/** Titik nol tempat ini di dunia. */

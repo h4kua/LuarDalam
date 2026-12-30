@@ -28,6 +28,10 @@ struct FPipeGate
 
 enum class EPipeEvent : uint8
 {
+	/** Amblas di lumpur, terjungkit oleh lompatan Kirana, lalu lepas. */
+	Sunk,
+	Heave,
+	Free,
 	/** Rumahnya tersangkut di celah. */
 	Stuck,
 	Roll,
@@ -74,6 +78,15 @@ struct FPipeSim
 	/** Satu-satunya jendela yang bisa dibuka waktu rumahnya terjepit di sumbat. */
 	static constexpr int32 OpenPane = 1;
 
+	/** Lumpur yang menyedot rumahnya. Kirana melompat di ujung depan waktu Damar mendorong, supaya belakangnya terjungkit, dan bergantian di sisi yang terangkat. */
+	static constexpr double Muds[] = {250.0, 620.0, 1000.0, 1390.0, 1780.0, 2170.0};
+	static constexpr double FrontFrom = 30.0, SideFrom = 40.0, HeaveBy = 0.28;
+	int32 Mud = 0;
+	bool bSunk = false;
+	double Loosen = 0.0;
+	/** Sisi yang amblas: -1 kiri, 1 kanan. Berganti tiap kali terjungkit. */
+	int32 Deep = 1;
+
 	EPipeStage Stage = EPipeStage::Crawl;
 	double X = Start;
 	/** Seperempat putaran ke kanan sejak awal. Bisa kurang dari nol. */
@@ -109,6 +122,8 @@ struct FPipeSim
 	void StartAt(int32 Rest);
 	void Advance(double Dt, const FPipeInput& Now);
 	bool Take(EPipeEvent& Event);
+	/** Hanya untuk uji: kejadian ini terjadi sekarang. */
+	void Rehearse(EPipeEvent Event) { Events.Add(Event); }
 
 	/** Putaran rumahnya sekarang, derajat ke kanan. */
 	double GetAngle() const;
@@ -133,6 +148,7 @@ struct FPipeSim
 	FPipeInput GetWish() const;
 
 private:
+	bool bStomp = false;
 	TArray<EPipeEvent> Events;
 	void Walk(double Dt, const FPipeInput& Now);
 	void Land();

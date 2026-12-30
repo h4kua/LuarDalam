@@ -89,7 +89,7 @@ void FRdtStory::TickPipe(float DeltaTime)
 	}
 	else if (Sim.Gate == 4 && !Sim.bStuck && Once(TEXT("hujan berhenti")))
 	{
-		Say({TEXT("D?Hujannya kok nggak kedengeran?"), TEXT("K?Udah berhenti, kali?"), TEXT("D~Dari kapan, ya. Aku nggak merhatiin.")});
+		Say({TEXT("D?Di atas udah terang belum, ya?"), TEXT("K Dari sini mana kelihatan."), TEXT("D~Rasanya udah seminggu kita di bawah.")});
 	}
 }
 
@@ -103,6 +103,32 @@ void FRdtStory::HearPipe(EPipeEvent Event)
 	const FVector Here = Pipe ? Pipe->GetHouse().GetLocation() : FVector::ZeroVector;
 	switch (Event)
 	{
+	case EPipeEvent::Sunk:
+		RdtAsset::Vary(World, TEXT("bentur_lunak"), 3, 0.9f, 0.0f, 0.6f);
+		RdtPad::Rumble(Damar, 0.6f, 0.25f);
+		House.Quake = FMath::Max(House.Quake, 0.2);
+		ARdtPuffs::Splash(World, Here - FVector(0.0, 0.0, 14.0), 20.0f, 10, 6.0f, 60.0f);
+		PipeWait = 0.0;
+		if (Once(TEXT("amblas pertama")))
+		{
+			Interrupt({TEXT("D!Amblas! Lumpurnya nyedot."), TEXT("K?Terus aku ngapain?"), TEXT("D Lompat di depan, di sisi yang naik. Pas aku dorong!")});
+		}
+		break;
+	case EPipeEvent::Heave:
+		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.7f, 0.0f, 0.75f);
+		RdtPad::Rumble(Damar, 0.5f, 0.15f);
+		RdtPad::Rumble(Kirana, 0.4f, 0.12f);
+		House.Quake = FMath::Max(House.Quake, 0.3);
+		ARdtPuffs::Splash(World, Here + FVector(-24.0, 0.0, -14.0), 14.0f, 8, 5.0f, 110.0f);
+		break;
+	case EPipeEvent::Free:
+		RdtAsset::Play(World, TEXT("cebur"), 0.4f, 1.5f);
+		PipeWait = 0.0;
+		if (Once(TEXT("lepas lumpur")))
+		{
+			Interrupt({TEXT("K+Jalan lagi!"), TEXT("D+Berat juga kamu, ya."), TEXT("K!Heh!")});
+		}
+		break;
 	case EPipeEvent::Stuck:
 		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.7f, 0.0f, 0.8f);
 		RdtPad::Rumble(Damar, 0.5f, 0.15f);
@@ -158,6 +184,14 @@ void FRdtStory::HearPipe(EPipeEvent Event)
 		{
 			Interrupt({TEXT("D!Aduh, ada pipa besi. Nggak bisa ke situ."), TEXT("K?Terus?"), TEXT("D Muter jauh. Siap-siap lari.")});
 		}
+		else
+		{
+			// Sekali tanda bahaya, sesudahnya batu lapuk di langit-langitnya rontok ke kepala Damar.
+			RdtAsset::Vary(World, TEXT("bentur_keramik"), 3, 0.7f, 0.0f, 0.7f);
+			ARdtPuffs::Dust(World, Damar->GetActorLocation() + FVector(0.0, 0.0, 30.0), FVector(20.0, 24.0, 10.0), 16, 9.0f, 60.0f);
+			ARdtPuffs::Stones(World, FVector(FVector2D(Damar->GetActorLocation()) + FVector2D(34.0, 0.0), ARdtPipe::At(FVector::ZeroVector).Z + 38.0), ARdtPipe::At(FVector::ZeroVector).Z + 80.0, ARdtPipe::At(FVector::ZeroVector).Z + ARdtPipe::Mud + 3.0, 9);
+			Game.Harm(true);
+		}
 		break;
 	case EPipeEvent::BarOff:
 		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.4f, 0.0f, 1.4f);
@@ -176,6 +210,7 @@ void FRdtStory::HearPipe(EPipeEvent Event)
 		RdtAsset::Play(World, TEXT("cebur"), 0.8f, 0.8f);
 		RdtPad::Rumble(Damar, 0.6f, 0.5f);
 		RdtPad::Rumble(Kirana, 0.8f, 0.5f);
+		House.Kirana->GoOut(EOut::Drown);
 		if (Once(TEXT("kebanjiran")))
 		{
 			Interrupt({TEXT("K!Kelelep! Angkat, Dam, angkat!"), TEXT("D Udah, airnya kubuang. Ulang dari sini, pelan-pelan.")});
@@ -321,6 +356,10 @@ FString FRdtStory::GetPipeObjective(bool bDamar) const
 	{
 		return bDamar ? FString(TEXT("Putar sumbatnya ke arah yang disebut Kirana, lalu tahan")) : FString::Printf(TEXT("Tarik simpul akar dari jendela yang pecah, tinggal %d"), FPipeSim::Knots - Sim.Knot);
 	}
+	if (Sim.bSunk)
+	{
+		return bDamar ? TEXT("Dorong terus, bilang sisi mana yang amblas") : TEXT("Lompat di ujung depan, di sisi yang terangkat");
+	}
 	return bDamar ? (Sim.bStuck ? TEXT("Gulingkan rumahnya sampai atapnya pas di celah") : TEXT("Dorong rumahnya sampai ujung gorong-gorong")) : Sim.bStuck ? TEXT("Palang jendela di sisi yang disebut Damar") : TEXT("Jaga jendela bawah tetap dipalang");
 }
 
@@ -331,6 +370,10 @@ TPair<FString, FString> FRdtStory::GetPipeHow(bool bDamar) const
 	if (Sim.Stage != EPipeStage::Crawl)
 	{
 		return bDamar ? FHow(TEXT("{Jalan}"), TEXT("kiri kanan buat memutar, maju buat menahan")) : FHow(TEXT("{E}"), TEXT("bawa jendela yang pecah ke simpulnya, lalu tarik"));
+	}
+	if (Sim.bSunk && !bDamar)
+	{
+		return FHow(TEXT("{Spasi}"), TEXT("lompat di sisi yang terangkat waktu Damar mendorong"));
 	}
 	return bDamar ? (Sim.bStuck ? FHow(TEXT("{Jalan}"), TEXT("kasih tahu Kirana arahnya, lalu tahan ke situ")) : FHow(TEXT("{Jalan}"), TEXT("maju buat mendorong"))) : FHow(TEXT("{E}"), TEXT("cabut palang, bawa lari, lalu pasang"));
 }

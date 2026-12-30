@@ -281,10 +281,18 @@ void ARdtCharacter::TickActing(const FRdtLine* Line, bool bMine, float DeltaTime
 	// Berdiri pun tidak pernah diam: berat badan pindah kaki, napas, dan mata yang melirik ke sana kemari.
 	const double Still = bFalling ? 0.0 : FMath::Clamp(1.0 - Pace * 5.0, 0.0, 1.0);
 	StillTime += DeltaTime;
-	const double Sway = FMath::Sin(StillTime * 1.05) + 0.4 * FMath::Sin(StillTime * 2.3);
-	Acting.Lean.Y += 2.4 * Sway * Still;
-	Acting.Lean.X += 1.1 * FMath::Sin(StillTime * 1.7) * Still;
-	Acting.Crouch += float((0.9 + 0.9 * FMath::Sin(StillTime * 2.1) + 0.8 * FMath::Abs(Sway)) * Still);
+	if (StillTime > NextStance)
+	{
+		// Tumpuannya pindah kaki, lalu betah di situ beberapa detik. Bukan berayun seperti bandul.
+		NextStance = StillTime + FMath::FRandRange(2.6, 7.0);
+		Stance = (Stance > 0.0 ? -1.0 : 1.0) * FMath::FRandRange(0.45, 1.0);
+	}
+	const double Drift = FMath::PerlinNoise1D(float(StillTime * 0.55)), Tilt = FMath::PerlinNoise1D(float(StillTime * 0.4 + 40.0));
+	Acting.Shift = float(4.2 * Stance * Still);
+	Acting.Lean.Y += (1.6 * Drift - 0.5 * Stance) * Still;
+	Acting.Lean.X += 1.7 * Tilt * Still;
+	Acting.Crouch += float((0.7 + 0.5 * FMath::Abs(Stance)) * Still);
+	Acting.Effort = float(FMath::Clamp(Pace * 0.75 + (bFalling ? 0.3 : 0.0) + (Wet > 0.0 ? 0.25 : 0.0), 0.0, 1.0));
 	if (StillTime > NextGlance)
 	{
 		NextGlance = StillTime + FMath::FRandRange(0.9, 2.6);
@@ -306,6 +314,13 @@ void ARdtCharacter::TickActing(const FRdtLine* Line, bool bMine, float DeltaTime
 		ActOut(Acting);
 		Body->TickActing(DeltaTime);
 		return;
+	}
+	if (Wet > 0.0 && Pace < 0.25)
+	{
+		// Menggigil kalau berhenti: badannya bergetar halus datang dan pergi, bahunya menguncup.
+		const double Cold = FMath::Min(1.0, Wet / 12.0) * FMath::Square(FMath::Sin(Wet * 0.9));
+		Acting.Lean += FVector2D(3.0 + 0.9 * FMath::Sin(Wet * 71.0), 0.9 * FMath::Sin(Wet * 83.0)) * Cold;
+		Acting.Crouch += float(2.2 * Cold);
 	}
 	if (Watch.IsSet())
 	{
@@ -748,7 +763,7 @@ void ADamarCharacter::Act(FRdtActing& Acting, float DeltaTime)
 		Acting.Gaze = GetActorLocation() + (GetActorForwardVector() + FVector(0.0, 0.0, State->Balloon.Crow == FBalloonSim::ECrow::Away ? -0.25 : 0.9)) * 300.0;
 		return;
 	}
-	if (ActShove(Acting) || ActSwapped(Acting, DeltaTime) || ActInConfluence(Acting, DeltaTime) || ActInGutter(Acting, DeltaTime) || ActInCave(Acting, DeltaTime) || ActInTitip(Acting, DeltaTime))
+	if (ActShove(Acting) || ActHaul(Acting) || ActSwapped(Acting, DeltaTime) || ActInConfluence(Acting, DeltaTime) || ActInGutter(Acting, DeltaTime) || ActInCave(Acting, DeltaTime) || ActInTitip(Acting, DeltaTime))
 	{
 		return;
 	}
@@ -777,6 +792,18 @@ void ADamarCharacter::Act(FRdtActing& Acting, float DeltaTime)
 			Acting.Lean.X += 7.0;
 			Acting.Straddle += 7.0f + 5.0f * float(FMath::Abs(Lean));
 			Acting.Crouch += 5.0f + 6.0f * float(FMath::Abs(Lean));
+		}
+		if (FMath::Abs(Burden) > 0.02)
+		{
+			// Ditindih berat sebelah: lutut menekuk dalam, pinggul masuk ke bawah sisi yang berat, badan condong ke sisi lain sebagai imbangan, dan seluruhnya gemetar menahan.
+			const double Age = GetWorld()->GetTimeSeconds(), Strain = FMath::Max(0.0, Burden);
+			const bool bDragged = Toys.Oyen.Mood == EOyen::Hooked;
+			Acting.Crouch += float((bDragged ? 11.0 : 17.0) * Burden + 0.8 * Strain * FMath::Sin(Age * 41.0));
+			Acting.Lean.X += (bDragged ? 20.0 : 9.0) * Burden;
+			Acting.Lean.Y += 11.0 * BurdenSide * Burden + 0.9 * Strain * FMath::Sin(Age * 36.0);
+			Acting.Shift = float(-9.0 * BurdenSide * Burden);
+			Acting.Straddle += 5.0f * float(Strain);
+			Acting.Effort = FMath::Max(Acting.Effort, float(0.95 * FMath::Min(1.0, Strain * 1.6)));
 		}
 		if (Fear > 0.02)
 		{
@@ -810,6 +837,37 @@ void ADamarCharacter::Act(FRdtActing& Acting, float DeltaTime)
 		// Bicara dengan adiknya di balik jendela, lalu mengikuti rumah yang mengecil.
 		Acting.Gaze = Home + FVector(0.0, 0.0, 150.0 * State->HouseSize);
 	}
+}
+
+void ADamarCharacter::BearCat(double Dt)
+{
+	UHouseStateSubsystem* State = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FOyenSim& Cat = State->Memories.Oyen;
+	const bool bMine = State->Beat == EStoryBeat::Bos && State->bCarried && Out == EOut::None;
+	double Want = 0.0;
+	if (bMine && Cat.Mood == EOyen::Hooked)
+	{
+		Want = 0.55;
+	}
+	else if (bMine && Cat.IsClinging())
+	{
+		// Tersangkut: sentakannya menarik turun berulang-ulang. Merogoh: bobotnya menggantung di ambang jendela.
+		Want = Cat.Mood == EOyen::Stuck ? 0.62 + 0.30 * FMath::Abs(FMath::Sin(GetWorld()->GetTimeSeconds() * 4.5)) : 0.58;
+	}
+	else if (bMine && Cat.Mood == EOyen::Ticklish)
+	{
+		Want = 0.25;
+	}
+	if (bMine && Cat.Mood != BurdenMood && BurdenMood == EOyen::Slamming)
+	{
+		// Cakarnya menghantam lantai di dalam. Hantaman itu sampai ke lutut Damar.
+		BurdenSpeed += 7.0;
+		ARdtPuffs::Dust(GetWorld(), GetActorLocation() - FVector(0.0, 0.0, 86.0), FVector(26.0, 26.0, 3.0), 8, 11.0f, 130.0f);
+	}
+	BurdenMood = Cat.Mood;
+	RdtMath::Spring(Burden, BurdenSpeed, Want, 95.0, 10.0, FMath::Clamp(Dt, 0.001, 0.1));
+	Burden = FMath::Clamp(Burden, -0.15, 1.35);
+	BurdenSide = RdtMath::Ease(BurdenSide, FMath::Clamp(RdtGiant::WindowX[Cat.Window] / 330.0, -1.0, 1.0), Dt, 5.0);
 }
 
 void ADamarCharacter::Fidget(FRdtActing& Acting, int32 Kind, double Time)
@@ -1056,6 +1114,10 @@ void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 		Shove(Input, DeltaTime);
 		return;
 	}
+	if (State->Beat == EStoryBeat::Bak && !State->bTrail && Haul(Input, DeltaTime))
+	{
+		return;
+	}
 	if (State->Beat == EStoryBeat::Balai && Brace(Input, DeltaTime))
 	{
 		return;
@@ -1098,14 +1160,22 @@ void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 		FaceLeft = FMath::Max(FaceLeft, 0.2);
 	}
 	TurnToFlight(Input.Look, DeltaTime);
+	BearCat(DeltaTime);
 	if (bClung)
 	{
+		if (Cat.Mood == EOyen::Stuck)
+		{
+			// Ditarik maju tiap Oyen menyentak, lalu Damar menggeser kakinya mundur lagi.
+			AddMovementInput((FVector(Cat.Pos, 0.0) - FVector(FVector2D(GetActorLocation()), 0.0)).GetSafeNormal(), 0.5 * FMath::Sin(GetWorld()->GetTimeSeconds() * 4.5));
+		}
 		// Rumahnya terseret Oyen, dan Damar ikut terhuyung ke sisi olengnya. Menahan berarti benar-benar melangkah melawannya.
 		AddMovementInput(GetActorRightVector(), FMath::Clamp(Cat.Lean * 0.9, -0.9, 0.9));
 	}
 	// Selama layangannya di langit, rumahnya duduk tegak di kepala dan ditarik angin. Di lumpur, kakinya tidak bisa melangkah.
 	const bool bKite = State->Beat == EStoryBeat::Titipan && State->Titip.Where == ETitip::Sky, bMired = State->Beat == EStoryBeat::Titipan && State->Titip.Mud >= 0.0;
-	const FVector2D Target = bKite || bMired ? FVector2D::ZeroVector : bLeans ? FVector2D(LeanTilt, 0.0) : bClung ? FVector2D(Cat.Lean * 8.5, 0.0) : bCarrying ? Input.Tilt.GetClampedToMaxSize(1.0) * (State->Soup.IsCooking() ? StirTilt : State->bStairs ? FStairSim::MaxTilt : RdtTilt::MaxTiltDeg) : FVector2D::ZeroVector;
+	// Sisi rumah yang ditindih Oyen turun, dan lantai Kirana ikut miring ke situ.
+	const FVector2D Pressed = FVector2D(9.0 * BurdenSide, 5.0) * (bCarrying && State->Beat == EStoryBeat::Bos ? FMath::Max(0.0, Burden) : 0.0);
+	const FVector2D Target = bKite || bMired ? FVector2D::ZeroVector : bLeans ? FVector2D(LeanTilt, 0.0) : bClung ? FVector2D(Cat.Lean * 8.5, 0.0) + Pressed : bCarrying && Cat.Mood == EOyen::Hooked && State->Beat == EStoryBeat::Bos ? Pressed : bCarrying ? Input.Tilt.GetClampedToMaxSize(1.0) * (State->Soup.IsCooking() ? StirTilt : State->bStairs ? FStairSim::MaxTilt : RdtTilt::MaxTiltDeg) : FVector2D::ZeroVector;
 	State->Tilt = RdtTilt::StepTilt(State->Tilt, Target, DeltaTime);
 	State->Soup.Stick = bCarrying && State->Soup.IsCooking() ? Input.Tilt : FVector2D::ZeroVector;
 
@@ -1126,7 +1196,7 @@ void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 
 	GetCharacterMovement()->JumpZVelocity = 330.0f;
 	GetCharacterMovement()->AirControl = 0.35f;
-	GetCharacterMovement()->MaxWalkSpeed = bClung ? 170.0f : bMired ? 10.0f : bPeek ? PeekWalkSpeed : IsFleeing() ? float(FOyenSim::Flee) : WalkSpeed;
+	GetCharacterMovement()->MaxWalkSpeed = bClung ? 170.0f : bMired ? 10.0f : bPeek ? PeekWalkSpeed : IsFleeing() ? float(FOyenSim::Flee) : WalkSpeed * (Wet > 0.0 ? 0.88f : 1.0f);
 	GetCharacterMovement()->bOrientRotationToMovement = !bPeek && !bClung;
 	if (bPeek)
 	{
@@ -1463,7 +1533,7 @@ void ADamarCharacter::KnockBack(const FVector& From)
 	State->Jolt += Away * 7.0;
 	RdtPad::Rumble(this, 0.8f, 0.3f);
 	RdtPad::Rumble(State->Kirana.Get(), 0.55f, 0.3f);
-	GoOut(EOut::Dizzy);
+	GoOut(EOut::Dizzy, EHurt::Claw);
 }
 
 bool ARdtCharacter::WatchHands(FMinimalViewInfo& View) const
@@ -1493,6 +1563,28 @@ bool ARdtCharacter::WatchHands(FMinimalViewInfo& View) const
 
 void ADamarCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
+	// Untuk memeriksa sebuah tempat selama uji: -RdtLihat=X,Y,Z,TX,TY,TZ memaku kamera Damar di situ.
+	static const TArray<double> Pinned = []
+	{
+		FString Text;
+		TArray<FString> Parts;
+		TArray<double> Values;
+		if (FParse::Value(FCommandLine::Get(), TEXT("RdtLihat="), Text, false))
+		{
+			Text.ParseIntoArray(Parts, TEXT(","));
+			for (const FString& Part : Parts)
+			{
+				Values.Add(FCString::Atod(*Part));
+			}
+		}
+		return Values;
+	}();
+	if (Pinned.Num() == 6)
+	{
+		OutResult.Location = FVector(Pinned[0], Pinned[1], Pinned[2]);
+		OutResult.Rotation = (FVector(Pinned[3], Pinned[4], Pinned[5]) - OutResult.Location).Rotation();
+		return;
+	}
 	if (WatchHands(OutResult) || ShoveCamera(DeltaTime, OutResult) || FerryCamera(DeltaTime, OutResult))
 	{
 		return;
@@ -1564,8 +1656,10 @@ void ADamarCharacter::BossCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 		const FVector Here = GetSmoothLocation();
 		const FVector Toward = (FVector(Cat.Pos, Here.Z) - Here).GetSafeNormal2D();
 		const FVector Across = FVector::UpVector ^ Toward;
-		const FVector Aim = Here + Toward * 85.0 + FVector(0.0, 0.0, 82.0);
-		const FVector From = PullIn(Here + FVector(0.0, 0.0, 20.0), Here - Toward * 265.0 + Across * 345.0 + FVector(0.0, 0.0, -30.0), DeltaTime, true);
+		// Begitu cakarnya nyangkut, kameranya naik dan merapat: dari atap yang terbuka terlihat cakar itu di dalam, dan Kirana di sebelahnya.
+		BossNear = RdtMath::Ease(BossNear, Cat.Mood == EOyen::Stuck ? 1.0f : 0.0f, DeltaTime, 4.0f);
+		const FVector Aim = Here + FMath::Lerp(Toward * 85.0 + FVector(0.0, 0.0, 82.0), Toward * 45.0 + FVector(0.0, 0.0, 98.0), BossNear);
+		const FVector From = PullIn(Here + FVector(0.0, 0.0, 20.0), Here + FMath::Lerp(Across * 345.0 - Toward * 265.0 + FVector(0.0, 0.0, -30.0), Across * 120.0 - Toward * 215.0 + FVector(0.0, 0.0, 165.0), BossNear), DeltaTime, true);
 		const double Blend = FMath::SmoothStep(0.0f, 1.0f, BossView);
 		OutResult.Location = FMath::Lerp(OutResult.Location, From, Blend);
 		OutResult.Rotation = FQuat::Slerp(OutResult.Rotation.Quaternion(), (Aim - From).Rotation().Quaternion(), Blend).Rotator();
@@ -1686,7 +1780,11 @@ void AKiranaCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 	// Mengarungi air lebih lambat.
 	const double Wade = House->bTiny || House->IsAway() ? 0.0 : FMath::Clamp((House->Water.Level - (GetActorLocation().Z - 96.0 - UHouseStateSubsystem::InteriorOrigin.Z)) / 60.0, 0.0, 1.0);
 	const bool bCarries = House->Beat == EStoryBeat::Titipan && House->Titip.Where == ETitip::Arms;
-	GetCharacterMovement()->MaxWalkSpeed = (House->bTiny ? TinySpeed : WalkSpeed) * (1.0 - 0.45 * Wade) * (bCarries ? 0.66 : 1.0);
+	GetCharacterMovement()->MaxWalkSpeed = (House->bTiny ? TinySpeed : WalkSpeed) * (1.0 - 0.45 * Wade) * (Wet > 0.0 ? 0.88 : 1.0) * (bCarries ? 0.66 : 1.0);
+	if (House->Beat == EStoryBeat::Bak)
+	{
+		Bail();
+	}
 	if (Scurry(Input, DeltaTime) || WorkTitip(Input, DeltaTime) || Guard(Input, DeltaTime))
 	{
 		return;
@@ -1781,7 +1879,12 @@ void AKiranaCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 	{
 		if (ARdtGameMode* Game = GetWorld()->GetAuthGameMode<ARdtGameMode>())
 		{
-			if (const TOptional<FVector> Spot = Game->TryInteract(GetActorLocation()))
+			TOptional<FVector> Spot = Game->TryInteract(GetActorLocation());
+			if (!Spot && Game->GetPrompt(false).Key.IsEmpty())
+			{
+				Spot = Game->Greet(false);
+			}
+			if (Spot)
 			{
 				TouchTime = 0.0;
 				TouchSpot = *Spot;
@@ -2106,7 +2209,7 @@ void AKiranaCharacter::Act(FRdtActing& Acting, float DeltaTime)
 		Acting.Crouch += float(Duck);
 		Acting.Lean.X += Duck * 0.4;
 	}
-	if (ActInTitip(Acting, DeltaTime))
+	if (ActInTitip(Acting, DeltaTime) || ActBail(Acting))
 	{
 		return;
 	}

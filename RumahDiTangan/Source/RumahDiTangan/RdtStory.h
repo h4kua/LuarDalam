@@ -47,9 +47,15 @@ struct FRdtLine
 class FRdtStory
 {
 public:
+	/** Langit pada jam ini, dan jam mulai sebuah bagian. Lihat RdtStoryLangit.cpp. */
+	static struct FRdtAir AirAt(double Hour);
+	static double StartHour(EStoryBeat Beat);
+
 	/** Berapa kali pemain bertanya ke Pak Jago. */
 	int32 GetAsks() const { return JagoAsks; }
 	ETrail GetTrail() const { return Trail; }
+	/** Tangga Air: rumahnya diangkat lagi dari rakit di ujung saluran. */
+	void LiftFromRaft();
 	/** Balai: rumahnya ditaruh di meja depan proyektor, dan Kirana jadi bayangan. */
 	void SeatHouse();
 	FRdtStory(ARdtGameMode& InGame, EStoryBeat InStart);
@@ -123,6 +129,8 @@ public:
 
 	/** Sedang ada adegan yang tidak boleh disela, misalnya Kirana mengecil. */
 	bool IsStaging() const { return bStaging; }
+	/** Memanggil pasangannya yang baru pingsan. */
+	void CallOut(bool bDamar);
 
 	/** Detik sejak bagian cerita ini mulai. */
 	double GetBeatTime() const { return BeatTime; }
@@ -133,6 +141,11 @@ public:
 
 	/** Layarnya sedang dipakai satu hal penting: nama tokoh, tujuan bab, atau obrolan pembuka. Petunjuk lain menunggu giliran. */
 	bool IsQuiet() const;
+	/** Obrolan pendek waktu yang satu mengetuk rumahnya tanpa ada perlu. Gagal kalau sedang ada yang bicara. */
+	bool ChatGreeting(bool bFromDamar);
+	int32 Greeted[2] = {0, 0};
+	/** Barang titipan yang meleset dari tangan pemiliknya. */
+	int32 Dropped = 0;
 	/** Mulai dari gua, bagian atas layar dipakai meteran, jadi kartu tutorialnya di bawah dan bergantian dengan percakapan. */
 	bool TeachesLow() const;
 	/** Kartu tutorialnya boleh tampil sekarang. Yang tidak kelihatan tidak dihitung sudah dibaca. */
@@ -255,6 +268,11 @@ private:
 	bool Prepare();
 	void Enter(EStoryBeat Beat);
 	void Interrupt(const TArray<const TCHAR*>& Texts);
+	double CalledAt = -100.0;
+	/** Obrolan santai yang ditunda selama salah satu dari mereka celaka. */
+	TArray<const TCHAR*> Later;
+	bool bUrgent = false;
+	bool IsAnyDown() const;
 	/** Percakapan yang membawa cerita: boleh disela, tetapi sisanya disambung lagi. Count = hanya sekian kalimat pertama, 0 = semuanya. */
 	void InterruptKeep(const TArray<const TCHAR*>& Texts, int32 Count = 0);
 	void SayKeep(const TArray<const TCHAR*>& Texts, int32 Count = 0);
@@ -323,11 +341,18 @@ private:
 	TArray<const TCHAR*> Tonight(const TCHAR* Old);
 	void MarkKept(const TArray<const TCHAR*>& Old, int32 Count);
 	/** Cahaya untuk jam di babak ini. */
-	const struct FRdtAir& GetAir() const;
+	struct FRdtAir GetAir() const;
+	/** Jam cerita dan langitnya, lihat RdtStoryLangit.cpp. */
+	void ApplySky();
+	void TickSky(float DeltaTime);
+	bool bClock = false, bUnder = false;
+	double SkyWait = 0.0, SkyHour = 0.0;
 	void MendFloor();
 	void PrepareLate(EStoryBeat Beat);
 	void ShowYard(bool bShow);
 	void ShowVillage(bool bShow);
+	/** Memunculkan lagi kampung yang disembunyikan ShowVillage, tanpa lampu dan banjirnya. */
+	void UnveilVillage();
 	void Flood(double Amount);
 	void HoldVillage();
 	void ReachVillage();
@@ -368,6 +393,18 @@ private:
 	TPair<FString, FString> GetConfluenceHow(bool bDamar) const;
 	TPair<const TCHAR*, const TCHAR*> GetConfluenceHint() const;
 	double ConfluenceWait = 0.0;
+	/** Tangga Air, di RdtStoryBak.cpp. Rest = bak yang sudah dimasuki, 0 berarti dari kolam bawah. */
+	void PrepareBak(int32 Rest);
+	void EnterBak();
+	void TickBak(float DeltaTime);
+	void HearBak(EBakEvent Event);
+	void PlayBak();
+	void PlayBakDone();
+	FString GetBakObjective(bool bDamar) const;
+	TOptional<FVector> GetBakGoal(bool bDamar) const;
+	TPair<FString, FString> GetBakHow(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetBakHint() const;
+	double BakWait = 0.0;
 	/** Gorong-gorong, di RdtStoryGorong.cpp. Rest = celah yang sudah lewat. */
 	void PreparePipe(int32 Rest);
 	void EnterPipe();

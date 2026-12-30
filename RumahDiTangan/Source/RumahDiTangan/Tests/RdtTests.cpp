@@ -273,7 +273,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtProgressTest, "Rdt.Bab.Kemajuan", Flags)
 bool FRdtProgressTest::RunTest(const FString&)
 {
 	const TArray<FRdtChapter>& Pages = FRdtChapter::All();
-	TestTrue(TEXT("banyak bab"), Pages.Num() >= 7);
+	TestTrue(TEXT("banyak bab"), Pages.Num() == 2);
 	for (int32 A = 0; A < Pages.Num(); ++A)
 	{
 		for (int32 B = A + 1; B < Pages.Num(); ++B)
@@ -291,7 +291,7 @@ bool FRdtProgressTest::RunTest(const FString&)
 	TestFalse(TEXT("waktu lebih lambat tidak dicatat"), Progress->Finish(0, 70.0f));
 	TestEqual(TEXT("waktu terbaik tetap"), Progress->GetBest(0), 50.0f);
 	Progress->Finish(1, 60.0f);
-	TestFalse(TEXT("bab yang belum jadi tidak bisa dimainkan"), Progress->CanPlay(2));
+	TestFalse(TEXT("tidak ada bab yang bersambung"), Progress->CanPlay(2));
 	TestFalse(TEXT("nomor di luar album"), Progress->Finish(Pages.Num(), 1.0f) || Progress->CanPlay(-1));
 
 	const TCHAR* Slot = TEXT("RumahDiTanganUnit");

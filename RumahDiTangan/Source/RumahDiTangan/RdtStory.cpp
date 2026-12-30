@@ -60,8 +60,18 @@ bool FRdtStory::Once(const TCHAR* Name)
 	return !bKnown;
 }
 
+bool FRdtStory::IsAnyDown() const
+{
+	return (House.Damar.IsValid() && House.Damar->IsDown()) || (House.Kirana.IsValid() && House.Kirana->IsDown());
+}
+
 void FRdtStory::Say(const TArray<const TCHAR*>& Texts)
 {
+	if (!bUrgent && !bStaging && !Game.GetScene() && Texts.Num() > 0 && Texts[0][1] != TEXT('!') && IsAnyDown())
+	{
+		Later.Append(Texts);
+		return;
+	}
 	TArray<const TCHAR*> Said;
 	for (const TCHAR* Text : Texts)
 	{
@@ -123,8 +133,27 @@ static bool IsShout(const TCHAR* Text)
 	return Text[1] == TEXT('!') || IsScream(Text);
 }
 
+void FRdtStory::CallOut(bool bDamar)
+{
+	const double Now = Game.GetWorld()->GetTimeSeconds();
+	if (Now - CalledAt < 10.0)
+	{
+		return;
+	}
+	CalledAt = Now;
+	if (bDamar)
+	{
+		Interrupt({TEXT("K!Dam! Damar! Bangun, Dam!")});
+	}
+	else
+	{
+		Interrupt({TEXT("D!Kir! Kirana! Bangun, Kir!")});
+	}
+}
+
 void FRdtStory::Interrupt(const TArray<const TCHAR*>& Texts)
 {
+	const TGuardValue<bool> Now(bUrgent, true);
 	// Dua teriakan tidak saling memotong, dan kalimat yang tinggal ujungnya dihabiskan dulu. Tanpa ini keduanya tidak terdengar utuh.
 	const bool bMid = IsMidWord();
 	if (!bMid || Texts.Num() == 0 || IsScream(Texts[0]) || (IsShout(Texts[0]) && !IsShout(*Lines[0].Raw) && !Lines[0].bKeep && VoiceLong - LineHold > 1.2))
@@ -395,6 +424,7 @@ bool FRdtStory::Prepare()
 
 void FRdtStory::Enter(EStoryBeat Beat)
 {
+	Later.Reset();
 	if (BeatTime > 3.0 && House.Beat >= EStoryBeat::Jembatan && Beat != EStoryBeat::Bos)
 	{
 		// Satu bagian terpecahkan: ujung lagu Nenek, bukan sekadar bunyi dapat barang.
@@ -405,9 +435,9 @@ void FRdtStory::Enter(EStoryBeat Beat)
 	BeatTime = 0.0;
 	Game.ReachPart(Beat);
 	LightHill();
-	if (House.bNight && Beat >= EStoryBeat::Sumber)
+	if (House.bNight && bClock)
 	{
-		GetAir().Apply(*Game.GetWorld());
+		ApplySky();
 	}
 	switch (Beat)
 	{
@@ -464,6 +494,9 @@ void FRdtStory::Enter(EStoryBeat Beat)
 		break;
 	case EStoryBeat::Tempuran:
 		EnterConfluence();
+		break;
+	case EStoryBeat::Bak:
+		EnterBak();
 		break;
 	case EStoryBeat::Gorong:
 		EnterPipe();
@@ -548,6 +581,13 @@ void FRdtStory::Tick(float DeltaTime)
 		return;
 	}
 	BeatTime += DeltaTime;
+	if (Later.Num() > 0 && Lines.Num() == 0 && !IsAnyDown())
+	{
+		const TArray<const TCHAR*> Kept = MoveTemp(Later);
+		Later.Reset();
+		Say(Kept);
+	}
+	TickSky(DeltaTime);
 	PlayTime += DeltaTime;
 	// Kartu tujuan menunggu nama tokoh dan obrolannya selesai, supaya tidak ada dua hal yang harus dibaca bersamaan.
 	const bool bGoalFree = PlayTime > NameLong + 0.6 && (Lines.Num() == 0 || BeatTime > 40.0 || GoalAge > 0.0);
@@ -567,6 +607,26 @@ void FRdtStory::Tick(float DeltaTime)
 	TickGuide(DeltaTime);
 	TickTalk(DeltaTime);
 	TickLook(DeltaTime);
+}
+
+bool FRdtStory::ChatGreeting(bool bFromDamar)
+{
+	if (Lines.Num() > 0 || bStaging)
+	{
+		return false;
+	}
+	static const TArray<const TCHAR*> His[] = {{TEXT("K?Apa?"), TEXT("D Ngetes doang. Masih di situ, kan?")}, {TEXT("K!Dam, lampunya goyang semua!"), TEXT("D+Biar kamu nggak ketiduran.")}, {TEXT("K Nggak ada orang di rumah."), TEXT("D Yang jawab siapa?")},
+		{TEXT("D Pegel. Ngobrol, dong."), TEXT("K Kamu masih suka tidur sambil ngorok, nggak?"), TEXT("D Nggak jadi ngobrol.")}};
+	static const TArray<const TCHAR*> Hers[] = {{TEXT("K Dok dok dok."), TEXT("D Iya, Bu RT?")}, {TEXT("D?Kenapa, Kir?"), TEXT("K Mau tahu aja kamu di mana."), TEXT("D Ya di bawah kamu.")}, {TEXT("D!Jangan loncat-loncat. Kepalaku, nih."), TEXT("K+Itu bukan loncat. Itu nyapa.")},
+		{TEXT("K?Berat, ya?"), TEXT("D Rumahnya nggak."), TEXT("K!Heh, maksudnya apa?")}};
+	const int32 Which = bFromDamar ? 0 : 1;
+	const TArray<const TCHAR*>* Bank = bFromDamar ? His : Hers;
+	if (Greeted[Which] >= UE_ARRAY_COUNT(His))
+	{
+		return false;
+	}
+	Say(Bank[Greeted[Which]++]);
+	return true;
 }
 
 bool FRdtStory::IsQuiet() const
@@ -732,6 +792,10 @@ void FRdtStory::TickBeat(float DeltaTime)
 
 	case EStoryBeat::Tempuran:
 		TickConfluence(DeltaTime);
+		break;
+
+	case EStoryBeat::Bak:
+		TickBak(DeltaTime);
 		break;
 
 	case EStoryBeat::Gorong:
@@ -1069,6 +1133,11 @@ void FRdtStory::SkipTo(EStoryBeat Beat)
 	if (Beat == EStoryBeat::Tempuran)
 	{
 		PrepareConfluence(Game.GetRestAsked());
+		return;
+	}
+	if (Beat == EStoryBeat::Bak)
+	{
+		PrepareBak(Game.GetRestAsked());
 		return;
 	}
 	if (Beat == EStoryBeat::Kincir)
@@ -1483,6 +1552,10 @@ void FRdtStory::TickBoss()
 	Oyen.Events.Reset();
 	const FVector PawSpot = House.GetRoomSpace().TransformPosition(Oyen.Paw);
 	const FVector CatSpot(Oyen.Pos, 60.0);
+	if (Oyen.Phase == FOyenSim::Cling && Oyen.Hits > 0 && Lines.Num() == 0 && Once(TEXT("penonton bos")))
+	{
+		Say({TEXT("U!Itu mereka! Yang tadi terbang!"), TEXT("M!Waduh, kucingnya segede truk!")});
+	}
 	SetStorm(FMath::FInterpConstantTo(StormNow, Oyen.Phase == FOyenSim::Hunt ? 1.0 : Oyen.Phase == FOyenSim::Home ? 0.0 : 0.75, double(Game.GetWorld()->GetDeltaSeconds()), 0.35));
 	for (const EOyenEvent Event : Events)
 	{
@@ -1849,6 +1922,8 @@ FString FRdtStory::GetObjective(bool bDamar) const
 		return GetGutterObjective(bDamar);
 	case EStoryBeat::Tempuran:
 		return GetConfluenceObjective(bDamar);
+	case EStoryBeat::Bak:
+		return GetBakObjective(bDamar);
 	case EStoryBeat::Gorong:
 		return GetPipeObjective(bDamar);
 	case EStoryBeat::Balai:

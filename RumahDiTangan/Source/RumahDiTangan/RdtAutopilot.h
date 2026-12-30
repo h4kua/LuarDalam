@@ -54,11 +54,13 @@ public:
 	/** Langsung ke album tanpa menu awal. */
 	bool SkipsTitle() const { return Scenario == TEXT("album"); }
 	/** Hanya dua skenario yang menonton adegannya sampai habis. */
+	/** Hanya uji sapaan yang boleh mengetuk rumahnya tanpa perlu. */
+	bool Greets() const { return Scenario.EndsWith(TEXT("sapa")); }
 	bool SkipsScenes() const { return Scenario != TEXT("selesai") && !Scenario.EndsWith(TEXT("adegan")); }
 	bool PlaysIntro() const { return Scenario == TEXT("selesai") || Scenario == TEXT("adegan") || (PressesKeys() && GetStart().IsEmpty() && !Scenario.StartsWith(TEXT("foto"))); }
 
 	/** Bagian bab tempat skenario ini mulai. Kosong berarti dari awal. */
-	FString GetStart() const { return Scenario.StartsWith(TEXT("tamat")) ? FString(TEXT("titipan")) : Scenario.StartsWith(TEXT("utuh")) ? FString(TEXT("genteng")) : Scenario.StartsWith(TEXT("malam")) ? FString(TEXT("genteng")) : Scenario.StartsWith(TEXT("talang")) ? FString(TEXT("talang")) : Scenario.StartsWith(TEXT("tempuran")) ? FString(TEXT("tempuran")) : Scenario.StartsWith(TEXT("gorong")) ? FString(TEXT("gorong")) : Scenario.StartsWith(TEXT("balai")) ? FString(TEXT("balai")) : Scenario.StartsWith(TEXT("angkot")) ? FString(TEXT("angkot")) : Scenario.StartsWith(TEXT("tangga")) ? FString(TEXT("tangga")) : Scenario.StartsWith(TEXT("sumber")) ? FString(TEXT("sumber")) : Scenario.StartsWith(TEXT("titipan")) ? FString(TEXT("titipan")) : Scenario.StartsWith(TEXT("kincir")) || Scenario == TEXT("terobos") ? FString(TEXT("kincir")) : Scenario.StartsWith(TEXT("kecil")) ? FString(TEXT("kecil")) : Scenario.StartsWith(TEXT("sup")) ? FString(TEXT("sup")) : Scenario.StartsWith(TEXT("balon")) ? FString(TEXT("balon")) : Scenario.StartsWith(TEXT("bos")) ? FString(TEXT("bos")) : Scenario == TEXT("air") || Scenario == TEXT("air_iseng") || Scenario.StartsWith(TEXT("air_")) ? FString(TEXT("air")) : FString(); }
+	FString GetStart() const { return Scenario.StartsWith(TEXT("tamat")) ? FString(TEXT("titipan")) : Scenario.StartsWith(TEXT("utuh")) ? FString(TEXT("genteng")) : Scenario.StartsWith(TEXT("malam")) ? FString(TEXT("genteng")) : Scenario.StartsWith(TEXT("talang")) ? FString(TEXT("talang")) : Scenario.StartsWith(TEXT("bak")) ? FString(TEXT("bak")) : Scenario.StartsWith(TEXT("tempuran")) ? FString(TEXT("tempuran")) : Scenario.StartsWith(TEXT("gorong")) ? FString(TEXT("gorong")) : Scenario.StartsWith(TEXT("balai")) ? FString(TEXT("balai")) : Scenario.StartsWith(TEXT("angkot")) ? FString(TEXT("angkot")) : Scenario.StartsWith(TEXT("tangga")) ? FString(TEXT("tangga")) : Scenario.StartsWith(TEXT("sumber")) ? FString(TEXT("sumber")) : Scenario.StartsWith(TEXT("titipan")) ? FString(TEXT("titipan")) : Scenario.StartsWith(TEXT("kincir")) || Scenario == TEXT("terobos") ? FString(TEXT("kincir")) : Scenario.StartsWith(TEXT("kecil")) ? FString(TEXT("kecil")) : Scenario.StartsWith(TEXT("sup")) ? FString(TEXT("sup")) : Scenario.StartsWith(TEXT("balon")) ? FString(TEXT("balon")) : Scenario.StartsWith(TEXT("bos")) ? FString(TEXT("bos")) : Scenario == TEXT("air") || Scenario == TEXT("air_iseng") || Scenario.StartsWith(TEXT("air_")) ? FString(TEXT("air")) : FString(); }
 	/** Skenario pendek berhenti begitu gerbang kebun terlewati. */
 	bool PlaysWholeChapter() const { return PlaysIntro() || Scenario.StartsWith(TEXT("kecil")) || Scenario.StartsWith(TEXT("bos")) || Scenario == TEXT("balon_lanjut") || PlaysNight(); }
 	/** Cerita malam sampai tamat: "tamat" dari kampung, "utuh" dari menit pertama. */
@@ -77,6 +79,7 @@ private:
 	/** Kartu siapa pegang apa sudah dilewati. */
 	bool bReadySeen = false;
 	double Total = 0.0;
+	double SunkFor = 0.0;
 	double SnapTime = 0.0, RecordTime = 0.0;
 	double PauseTime = 0.0, IdleTime = 0.0;
 	/** Skenario yang berakhiran "acak": tombol ditekan sembarangan dulu, baru bagiannya diselesaikan. */
@@ -103,6 +106,7 @@ private:
 	/** Pijakan terakhir sebelum jatuh, untuk mencari penyebabnya. */
 	FVector LastStand = FVector::ZeroVector;
 	int32 SeenFalls = 0;
+	FVector LastTrack[2] = {FVector::ZeroVector, FVector::ZeroVector};
 	TArray<FVector> Trail;
 	bool bWasWashed = false;
 	int32 Leg = 0;
@@ -209,6 +213,10 @@ private:
 	void SolveHall(const AKiranaCharacter& Person);
 	void SolveRide(const AKiranaCharacter& Person);
 	void SolvePipe(const AKiranaCharacter& Person);
+	/** Tangga Air, di RdtAutopilotBak.cpp. WalkBak memanjat undakan dan menyeberang lewat atas pintu sendiri. */
+	void SolveBak(const AKiranaCharacter& Person);
+	bool WalkBak(double GoalX, double GoalY);
+	bool bRounds = false;
 	int32 HallPole = -1;
 	void SolveLamps(const AKiranaCharacter& Person);
 	/** Skenario sumber_goyang: rakitnya digoyang keras sampai ke bibir sumur. */

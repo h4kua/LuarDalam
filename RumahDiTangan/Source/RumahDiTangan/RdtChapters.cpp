@@ -16,24 +16,9 @@ const TArray<FRdtChapter>& FRdtChapter::All()
 	// Bab yang sudah jadi memakai cahaya bawaan level, yaitu nilai awal FRdtAir. Samakan dengan light() di Tools/unreal/level.py.
 	static const TArray<FRdtChapter> Pages = {
 		{TEXT("Rumah yang Ngambek"), TEXT("Ruang tamu"), TEXT("Halaman Nenek"),
-			TEXT("Rumahnya mengecil dan bisa dimiringkan"), TEXT("Kuncinya patah, Kirana terkurung di dalam"), TEXT("Angkat rumahnya, cari cara mengeluarkan Kirana"), true, FRdtAir()},
+			TEXT("Rumahnya mengecil dan bisa dimiringkan"), TEXT("Kuncinya patah, Kirana terkurung di dalam"), TEXT("Angkat rumahnya, cari cara mengeluarkan Kirana"), FRdtAir()},
 		{TEXT("Kaleng Biskuit"), TEXT("Dapur"), TEXT("Kebun dan kincir air"),
-			TEXT("Miring, air, lalu Kirana sekecil kancing"), TEXT("Kunci cadangannya di pohon baikan, di atas bukit"), TEXT("Betulkan kincir, buka gerbang, bawa rumah keluar dari halaman"), true, FRdtAir()},
-		{TEXT("Kapal Selam Selokan"), TEXT("Kamar mandi"), TEXT("Selokan saat hujan besar"),
-			TEXT("Rumahnya menyelam, jangan sampai kehabisan udara"), TEXT("Kenapa Kirana tidak pernah tahu Nenek sakit?"), TEXT("Seberangi selokan yang banjir"), false,
-			{42.0, 40.0, 3.4f, 8200.0f, 3.4f, 0.030f, FLinearColor(0.25f, 0.32f, 0.40f), FLinearColor(0.90f, 0.99f, 1.08f), 0.55f}},
-		{TEXT("Pasar Malam Kertas"), TEXT("Kamar mainan"), TEXT("Pasar malam"),
-			TEXT("Gambar di kertas jadi benda sungguhan"), TEXT("Main lagi seperti waktu kecil, lalu tempatnya ketukar"), TEXT("Lewati pasar malam tanpa ketinggalan satu sama lain"), false,
-			{34.0, 24.0, 0.75f, 11500.0f, 6.0f, 0.010f, FLinearColor(0.30f, 0.12f, 0.42f), FLinearColor(1.02f, 0.88f, 1.20f), 1.70f}},
-		{TEXT("Angkot Keroncong"), TEXT("Ruang musik"), TEXT("Jalan kota dan angkot"),
-			TEXT("Ketuk dinding dari luar, jadi musik di dalam"), TEXT("Sekarang gantian Kirana yang gendong rumahnya"), TEXT("Naik angkot sampai ke kaki bukit"), false,
-			{66.0, 30.0, 11.0f, 5900.0f, 1.9f, 0.012f, FLinearColor(0.90f, 0.75f, 0.50f), FLinearColor(1.06f, 1.02f, 0.92f), 0.30f}},
-		{TEXT("Layangan Badai"), TEXT("Loteng"), TEXT("Lereng gunung berangin"),
-			TEXT("Rumahnya terbang ditarik layangan, cahaya jadi jalan"), TEXT("Dua rahasia yang Nenek titipkan ke mereka"), TEXT("Panjat lereng sebelum badainya datang"), false,
-			{13.0, 96.0, 7.5f, 4300.0f, 3.2f, 0.030f, FLinearColor(0.75f, 0.50f, 0.75f), FLinearColor(1.00f, 0.95f, 1.08f), 0.60f}},
-		{TEXT("Rumah Boneka"), TEXT("Kamar Nenek"), TEXT("Puncak bukit"),
-			TEXT("Dua-duanya memegang rumah satu sama lain"), TEXT("Dijual atau dijaga? Diputuskan berdua"), TEXT("Sampai ke pohon oranye sebelum matahari terbit"), false,
-			{11.0, 48.0, 11.0f, 3900.0f, 2.8f, 0.014f, FLinearColor(1.20f, 0.55f, 0.18f), FLinearColor(1.05f, 1.00f, 0.92f), 0.35f}},
+			TEXT("Miring, air, lalu Kirana sekecil kancing"), TEXT("Kunci cadangannya di pohon baikan, di atas bukit"), TEXT("Betulkan kincir, buka gerbang, bawa rumah keluar dari halaman"), FRdtAir()},
 	};
 	return Pages;
 }
@@ -55,6 +40,7 @@ const TArray<FRdtPart>& FRdtPart::All()
 		{EStoryBeat::Genteng, TEXT("genteng"), TEXT("Genteng Bocor"), 1},
 		{EStoryBeat::Talang, TEXT("talang"), TEXT("Talang Kakek"), 1},
 		{EStoryBeat::Tempuran, TEXT("tempuran"), TEXT("Tempuran"), 1},
+		{EStoryBeat::Bak, TEXT("bak"), TEXT("Tangga Air"), 1},
 		{EStoryBeat::Gorong, TEXT("gorong"), TEXT("Rumah Terguling"), 1},
 		{EStoryBeat::Balai, TEXT("balai"), TEXT("Raksasa di Layar"), 1},
 		{EStoryBeat::Angkot, TEXT("angkot"), TEXT("Numpang Angkot"), 1},
@@ -125,7 +111,7 @@ URdtProgress* URdtProgress::Load(const FString& Slot)
 
 bool URdtProgress::CanPlay(int32 Chapter) const
 {
-	return FRdtChapter::All().IsValidIndex(Chapter) && FRdtChapter::All()[Chapter].bBuilt && Chapter <= Open;
+	return FRdtChapter::All().IsValidIndex(Chapter) && Chapter <= Open;
 }
 
 float URdtProgress::GetBest(int32 Chapter) const

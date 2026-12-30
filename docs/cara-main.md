@@ -35,9 +35,27 @@ Kunci di kolom pertama dipakai untuk uji otomatis: `bash uji.sh <kunci>`.
 | `air` | Keran dan Kincir | Menuang air dapur ke kincir | Mencari gagang keran, membuka keran, naik supaya tidak hanyut | Airnya di dalam, kincirnya di luar |
 | `titipan` | Titipan Tetangga | Berjalan ke tiga rumah, menyandarkan rumah di depan bangkunya lalu mengatur miringnya, menyeberangi sawah | Mengeluarkan barang lewat papan jemuran, menerbangkan layangan | Barangnya hanya Kirana yang bisa keluarkan, tempatnya hanya Damar yang bisa datangi |
 | `sup` | Sup Wangi | Memutar badan untuk memindahkan cahaya, memukul kentongan sesuai lagu, menangkap daun dengan cerobong, mengaduk | Melayang dengan payung, menyebutkan warna lagu jamur, menangkap daun, mengipasi api | Lagunya hanya terdengar dan terlihat oleh Kirana, kentongannya hanya ada di tempat Damar |
-| `balon` | Balon Kompor | Berayun lewat 18 cincin, melempar jeruk ke 6 gagak | Mengipasi api, menutup jendela | Tinggi dari api, arah dari ayunan |
+| `balon` | Balon Kompor | Berayun ke daun, asap dapur, dan burung yang menumpang angin naik, menghindari awan, melempar jeruk ke 6 gagak, memberi tahu ada bangau | Mengatur tinggi lewat api: naik atau turun menghindari bangau, menutup jendela, melawan dinginnya awan | Damar melihat yang datang tetapi tidak bisa mengatur tinggi, Kirana sebaliknya. Balon yang apinya hampir padam tidak ikut terangkat |
 | `kecil` | Kecil Hati | Lari dari Oyen dan membuka gembok kebun. Lalu mendorong ayunan, memutar engkol sumur, menggowes sepeda, menuntun ayam | Mencari kunci kebun di dapur sambil melempari Oyen dengan panci. Lalu empat kancing di ruang raksasa | Damar tidak bisa berhenti lari untuk mencari kunci. Rumah yang duduk di mainan kebun menggerakkan benda di ruang raksasa |
 | `bos` | Raja Kardus | Lari dan berbelok, menahan guncangan, mengelus, menghindari terkaman, memiringkan bola benang, menuntun Oyen | Melompati sapuan cakar, mencubit, mengelitik terus-menerus, menghindari barang jatuh, menendang bola benang, memainkan lagu | Keduanya bekerja pada saat yang sama, dan kerja yang satu menentukan nasib yang lain |
+
+### Gorong-gorong, balai, dan angkot
+
+- **Lumpur gorong-gorong.** Enam kali rumahnya amblas miring. Damar mendorong dan menyebut sisi yang tenggelam, Kirana lari ke ujung depan dan melompat di sisi yang terangkat. Sisinya berganti tiap lompatan, dan butuh empat kali. Salah satu berhenti, lumpurnya menyedot lagi.
+- **Tiang balai.** Anginnya kuat, jadi Damar terus menegakkan tiangnya. Terlalu oleng berarti tiangnya roboh.
+- **Tali angkot.** Delapan kali kendor di jalan terang. Di kabut, tali belakang kendor lagi tujuh kali: tangan Kirana cuma cukup untuk menarik atau menghindar.
+
+### Balon: ke barat dulu, baru ke timur
+
+Angin bawah membawa mereka menyeberangi jurang balik ke atas kampung, menjauh dari pohonnya. Angin yang ke timur ada di atas, jadi tingginya dikumpulkan dari udara yang naik. Tiga babak: lembah dan sawah (butuh 3), atap kampung (butuh 4), angin atas (butuh 4). Panjang jalurnya 27.000 cm, sekitar 105 detik kalau berdua lancar.
+
+- **Udara naik selalu ada sebabnya**: daun dari pucuk pohon, jerami yang dibakar, cerobong rumah warga yang sama dengan yang ada di level, lalu elang di atas lereng hangat.
+- **Asap dihitung dari sampingnya saja**, karena tiangnya tegak. Daun dan burung dihitung samping dan tingginya.
+- **Kurang tinggi di ujung babak** berarti balonnya berputar satu lingkaran di tempat, dan muncul tiga angin naik lagi. Tidak ada yang bisa dilewati sendirian: dalam uji hitungan, Damar tanpa api tidak pernah sampai, dan Kirana tanpa ayunan perlu 13 putaran.
+- **Api padam 3,5 detik** berarti kaki Damar menyapu pucuk pohon dan satu angin naik hilang.
+- Warga yang melihatnya terbang mengejar, dan itulah kenapa mereka ada di pagar waktu melawan Oyen.
+
+Waktu turun menjemput Oyen, anak-anak meninggalkan layangan terikat semalaman. Empat pasang tali berjejer dengan celah yang berpindah sisi, dan angin samping terus mendorong balonnya. Tersangkut berarti balonnya terpental dan panasnya tumpah.
 
 ### Dikejar di halaman (awal `kecil`)
 
@@ -68,7 +86,23 @@ Tiap kali kena, bekas cakar muncul di tepi layar dan pulih sesudah sekitar sembi
 
 ## Gagal
 
-Gagal tidak pernah mengulang lebih dari beberapa detik. Tokohnya jatuh atau penyok sekitar dua detik dengan bintang berputar, lalu kembali ke pijakan terakhir. Damar yang jatuh ke sungai hanyut, berenang gaya anjing, dan dilempar ikan mas raksasa ke darat.
+Yang celaka bangkit sendiri dalam 30 detik, atau sekitar enam detik kalau tombol lompatnya dipencet cepat. Selama itu pasangannya sendirian. Kalau ia ikut celaka, bagian itu diulang dari awal. Kesalahan kecil, seperti terbentur dan pusing, cuma sekitar dua detik.
+
+Siapa bisa celaka di mana:
+
+| Bagian | Damar | Kirana | Kalau berdua |
+|---|---|---|---|
+| Jembatan, tangga | - | Jatuh ke lubang | - |
+| Talang | Jatuh bersama rumahnya | Ikut jatuh | Selalu berdua, mulai dari dudukan terakhir |
+| Tempuran | Hanyut | Terbanting waktu jembatan timbang tercelup | Bagiannya diulang |
+| Kincir, mata air | Hanyut | - | - |
+| Tangga Air | Hanyut | Tenggelam | Bagiannya diulang |
+| Gorong-gorong | Batu langit-langit rontok kalau berkali-kali membentur pipa | Tenggelam | Bagiannya diulang |
+| Balai | Ditimpa tiang yang dibiarkan oleng | Kepanasan lampu kalau menempel lebih dari satu detik | Bagiannya diulang |
+| Angkot | Terbanting waktu tali lepas | Kena dahan atau kabel | Bagiannya diulang |
+| Balon | Ditabrak bangau, atau kakinya menyapu pucuk pohon | Pancinya meluap karena api terlalu besar | Bagiannya diulang |
+| Kecil, bos | Pusing kena terjang | Gepeng kena cakar, jatuh | Rumahnya direbut Oyen |
+| Titipan, sup | - | - | Sengaja tenang |
 
 ## Foto berdua
 

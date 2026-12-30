@@ -351,6 +351,7 @@ namespace
 		case EStoryBeat::Titipan: return TEXT("Pohon baikan ada di seberang kampung. Sambil lewat, pulangkan barang tetangga yang masih di rumah.");
 		case EStoryBeat::Sumber:
 		case EStoryBeat::Air: return TEXT("Kampungnya kebanjiran gara-gara kincir kita. Buka pintu airnya di bawah tanah.");
+		case EStoryBeat::Bak: return TEXT("Naikkan rumahnya lewat tangga air Kakek, sampai ke jalan kampung.");
 		case EStoryBeat::Gorong: return TEXT("Airnya mampet di gorong-gorong. Tembus sampai ke belakang balai.");
 		case EStoryBeat::Balai: return TEXT("Anak-anak masih di bawah tratag yang mau ambruk. Bawa mereka keluar.");
 		case EStoryBeat::Angkot: return TEXT("Bang Togar mau lewat dekat pohon baikan. Numpang sampai sana.");
@@ -586,21 +587,10 @@ void ARdtHUD::DrawAlbum()
 		Quilt(TEXT("Lembar"), Left, Top, Width, Height, 1.0f);
 		const float From = Left + 76.0f, Room = Width - 152.0f;
 		Write(Page == 0 ? FString(TEXT("Pembuka")) : FString::Printf(TEXT("Bab %d"), Page), From, Top + 70.0f - 28.0f * 0.68f, Bold, 28.0f, Brick);
-		const FString State = !bPlayable ? (Chapter.bBuilt ? TEXT("tamatkan pembukanya dulu") : TEXT("masih dibuat")) : Progress->GetBest(Page) > 0.0f ? FString::Printf(TEXT("waktu terbaik %.0f menit"), FMath::Max(1.0f, Progress->GetBest(Page) / 60.0f)) : FString();
+		const FString State = !bPlayable ? TEXT("tamatkan pembukanya dulu") : Progress->GetBest(Page) > 0.0f ? FString::Printf(TEXT("waktu terbaik %.0f menit"), FMath::Max(1.0f, Progress->GetBest(Page) / 60.0f)) : FString();
 		Write(State, From + Room - Measure(State, Plain, 26.0f), Top + 70.0f - 26.0f * 0.68f, Plain, 26.0f, Faded(Ink, 0.7f));
 		const float Next = Flow(Chapter.Title, From, Top + 136.0f, Room, Bold, 62.0f, Faded(Ink, bPlayable ? 1.0f : 0.6f));
-		if (Chapter.bBuilt)
-		{
-			Flow(Chapter.Goal, From, Next + 4.0f, Room, Plain, 30.0f, Faded(Ink, bPlayable ? 0.85f : 0.55f));
-		}
-		else
-		{
-			// Belum ada isinya, jadi cukup dicap. Yang ditekan padahal belum bisa ikut bergoyang sebentar.
-			const double Knock = Now - Game->GetRefuseTime();
-			const float Mid = From + Measure(TEXT("Bersambung"), Bold, 64.0f) * 0.5f + 6.0f;
-			const FTwist Stamp(Canvas, FVector2D(Mid, Next + 30.0f) * Unit, -5.0f + (Knock < 0.6 ? 5.0f * float(FMath::Sin(Knock * 32.0) * FMath::Exp(-6.0 * Knock)) : 0.0f), 1.0f);
-			Felt(TEXT("Bersambung"), Mid, Next + 30.0f, 64.0f, Brick, 9.0);
-		}
+		Flow(Chapter.Goal, From, Next + 4.0f, Room, Plain, 30.0f, Faded(Ink, bPlayable ? 0.85f : 0.55f));
 	}
 	// Satu kancing untuk tiap bab, dan jarum di bawah yang sedang dibuka.
 	constexpr float Step = 82.0f;
@@ -608,7 +598,7 @@ void ARdtHUD::DrawAlbum()
 	{
 		const bool bHere = Index == Page;
 		const float Knob = bHere ? 62.0f : 48.0f, X = Middle + (Index - (Count - 1) * 0.5f) * Step;
-		DrawGlyphs({{FGlyph::Text, Index == 0 ? FString(TEXT("P")) : FString::FromInt(Index)}}, X - Knob * 0.5f, Tall - 142.0f, Knob, bHere ? 1.0f : FRdtChapter::All()[Index].bBuilt ? 0.85f : 0.3f);
+		DrawGlyphs({{FGlyph::Text, Index == 0 ? FString(TEXT("P")) : FString::FromInt(Index)}}, X - Knob * 0.5f, Tall - 142.0f, Knob, bHere ? 1.0f : 0.85f);
 	}
 	TArray<TPair<FString, FString>> Keys = {{TEXT("Kiri Kanan"), TEXT("ganti bab")}};
 	if (bPlayable)

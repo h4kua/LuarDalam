@@ -155,47 +155,101 @@ bool FRdtSoupCook::RunTest(const FString&)
 	return true;
 }
 
+RDT_TEST(FRdtBalloonBoils, "BalonMeluap")
+bool FRdtBalloonBoils::RunTest(const FString&)
+{
+	FBalloonSim Sky;
+	Sky.Begin(FVector(1800.0, 100.0, 98.0));
+	int32 Boils = 0;
+	for (int32 Index = 0; Index < 60 * 8; ++Index)
+	{
+		Sky.Fan();
+		Sky.Advance(1.0 / 60.0, 0.0);
+		Boils += Sky.Events.Contains(FBalloonSim::EEvent::Boils);
+		Sky.Events.Reset();
+	}
+	TestTrue(TEXT("mengipas terus membuat pancinya meluap"), Boils > 0);
+	return true;
+}
+
 RDT_TEST(FRdtBalloonFlight, "BalonPerca")
 bool FRdtBalloonFlight::RunTest(const FString&)
 {
+	enum { Pair, OnlyDamar, OnlyKirana, Kinds };
 	for (const double Step : {1.0 / 30.0, 1.0 / 120.0})
-	for (const bool bChase : {true, false})
+	for (int32 Kind = 0; Kind < Kinds; ++Kind)
 	{
+		const TCHAR* const Names[] = {TEXT("berdua"), TEXT("Damar saja"), TEXT("Kirana saja")};
 		FBalloonSim Sky;
 		const FVector From(1800.0, 100.0, 98.0);
 		Sky.Begin(From);
+		for (const FBalloonSim::FRing& Ring : Sky.Rings)
+		{
+			TestTrue(FString::Printf(TEXT("angin naik di %.0f terjangkau dari jalurnya (%.0f)"), Ring.Along, Ring.Side), FMath::Abs(Ring.Side) < 235.0);
+		}
 		FVector Last = From;
 		double Jump = 0.0, Low = 1.0e6, Time = 0.0;
+		int32 Turns = 0, Bumps = 0, Chills = 0;
 		while (Sky.bFlying && Time < 300.0)
 		{
 			Time += Step;
-			// Yang satu mengejar cincin, yang lain hanya menjaga api tanpa berayun.
 			const FBalloonSim::FRing* Next = Sky.Rings.FindByPredicate([](const FBalloonSim::FRing& Ring) { return !Ring.bPassed; });
-			if (Sky.Heat < (bChase && Next ? 0.5 + 0.5 * Next->Up / FBalloonSim::UpReach : 0.5))
+			const FBalloonSim::FFlock* Flock = Sky.Flocks.FindByPredicate([](const FBalloonSim::FFlock& One) { return One.bTold && !One.bPassed; });
+			const double Warm = Flock ? (Flock->Up > 0.0 ? 0.26 : 0.86) : Next && Next->Kind != ELift::Smoke ? 0.5 + 0.5 * Next->Up / FBalloonSim::UpReach : 0.5;
+			if (Kind != OnlyDamar && Sky.Heat < Warm)
 			{
 				Sky.Fan();
 			}
-			for (int32 Index = 0; Index < 2; ++Index)
+			for (int32 Index = 0; Index < 2 && Kind != OnlyDamar; ++Index)
 			{
 				Sky.Shut(Index);
 			}
-			Sky.Advance(Step, bChase && Next ? FMath::Clamp((Next->Side - Sky.Side - Sky.SideSpeed * 0.4) / 50.0, -1.0, 1.0) : 0.0);
+			// Sesudah angin naik yang terakhir, sasarannya celah di antara dua tali layangan.
+			const int32 Kite = Sky.IsClimbing() ? INDEX_NONE : Sky.Kites.IndexOfByPredicate([](const FBalloonSim::FKite& One) { return !One.bPassed; });
+			const double Goal = Kite != INDEX_NONE ? 0.5 * (Sky.Kites[Kite / 2 * 2].Side + Sky.Kites[Kite / 2 * 2 + 1].Side) : Next ? Next->Side : 0.0;
+			Sky.Advance(Step, Kind != OnlyKirana ? FMath::Clamp((Goal - Sky.Side - Sky.SideSpeed * 0.4) / 50.0, -1.0, 1.0) : 0.0);
+			for (const FBalloonSim::EEvent Event : Sky.Events)
+			{
+				Turns += Event == FBalloonSim::EEvent::Again;
+				Bumps += Event == FBalloonSim::EEvent::FlockHits;
+				Chills += Event == FBalloonSim::EEvent::Chills;
+			}
+			Sky.Events.Reset();
 			Jump = FMath::Max(Jump, FVector::Dist(Last, Sky.Spot) / Step);
 			Last = Sky.Spot;
-			if (Sky.Along > 900.0 && Sky.Along < Sky.GetLength() - 1200.0)
+			if (Sky.Along > 1200.0 && Sky.Along < Sky.GetLength() - 1800.0)
 			{
 				Low = FMath::Min(Low, Sky.Spot.Z);
 			}
 		}
-		TestTrue(TEXT("mendarat"), Sky.bLanded);
-		TestTrue(TEXT("mendarat di halaman"), FVector::Dist(Sky.Spot, FVector(1250.0, 130.0, 98.0)) < 30.0);
-		AddInfo(FString::Printf(TEXT("balon %s: %.0f detik, cincin %d, putaran %d, sentakan %.0f"), bChase ? TEXT("mengejar") : TEXT("diam"), Time, Sky.Taken, Sky.Lap, Jump));
-		TestTrue(TEXT("lamanya wajar"), Time > 40.0 && Time < (bChase ? 80.0 : 230.0));
-		TestTrue(TEXT("yang mengejar cukup sekali jalan"), !bChase || Sky.Lap == 0);
-		TestTrue(TEXT("paling banyak dua putaran tambahan"), Sky.Lap <= FBalloonSim::LastLap);
-		TestTrue(TEXT("tidak menyentak"), Jump < 700.0);
+		if (Kind == Pair)
+		{
+			for (const FBalloonSim::FRing& Ring : Sky.Rings)
+			{
+				AddInfo(FString::Printf(TEXT("angin naik jenis %d di %.0f samping %.0f naik %.0f kena %d"), int32(Ring.Kind), Ring.Along, Ring.Side, Ring.Up, Ring.bTaken));
+			}
+		}
+		AddInfo(FString::Printf(TEXT("balon %s: %.0f detik, panjang %.0f, angin naik %d, putaran %d, tertabrak bangau %d, kena tali %d, masuk awan %d, padam %d, sentakan %.0f, terendah %.0f"), Names[Kind], Time, Sky.GetLength(), Sky.Taken, Turns, Bumps, Sky.Snags, Chills, Sky.Scrapes, Jump, Low));
+		if (Kind != OnlyDamar)
+		{
+			TestTrue(TEXT("mendarat"), Sky.bLanded);
+			TestTrue(TEXT("mendarat di halaman"), FVector::Dist(Sky.Spot, FVector(1250.0, 130.0, 98.0)) < 30.0);
+			TestEqual(TEXT("semua gagak datang"), Sky.CrowsDone, Sky.CrowAt.Num());
+		}
+		if (Kind == Pair)
+		{
+			TestTrue(TEXT("lamanya wajar"), Time > 85.0 && Time < 140.0);
+			TestEqual(TEXT("yang bekerja berdua cukup sekali jalan"), Turns, 0);
+			TestEqual(TEXT("bangaunya bisa dihindari"), Bumps, 0);
+			TestEqual(TEXT("tali layangannya bisa diselipi"), Sky.Snags, 0);
+		}
+		else
+		{
+			TestTrue(TEXT("yang sendirian harus berputar lagi"), Turns > 1);
+			TestTrue(TEXT("tanpa api tidak akan sampai"), Kind != OnlyDamar || Sky.bFlying);
+		}
+		TestTrue(TEXT("tidak menyentak"), Jump < 900.0);
 		TestTrue(TEXT("tidak menyentuh tanah di tengah jalan"), Low > 220.0);
-		TestEqual(TEXT("semua gagak datang"), Sky.CrowsDone, FBalloonSim::Crows);
 	}
 	return true;
 }

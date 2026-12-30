@@ -26,10 +26,7 @@ void FRdtStory::SetMist(double Amount)
 		return;
 	}
 	MistNow = Amount;
-	// Mataharinya hanya meredup sedikit: halaman masih harus terbaca.
-	// Layar yang serba putih membuat mata kamera menyipit, jadi pencahayaannya dinaikkan supaya tokohnya tidak jadi bayangan.
-	static const FRdtAir White{25.0, 57.0, 6.0f, 5400.0f, 2.6f, 0.006f, FLinearColor(0.9f, 0.62f, 0.40f), FLinearColor(1.0f, 0.99f, 0.96f), 1.35f};
-	FRdtAir::Mix(GetAir(), White, Amount).Apply(*Game.GetWorld());
+	ApplySky();
 	if (!MistShade.IsValid())
 	{
 		if (UMaterialInterface* Shade = RdtAsset::Material(TEXT("M_Kabut")))
@@ -61,7 +58,7 @@ void FRdtStory::EnterSoup()
 		return;
 	}
 	Say({TEXT("D?Lah, jalannya ke mana?"),
-		TEXT("K Airnya dingin, tanahnya masih panas. Ya jadi kabut."),
+		TEXT("K Habis hujan semalam, kena matahari. Ya jadi kabut."),
 		TEXT("D Halah, lurus doang. Trabas."),
 		TEXT("K!Pelan-pelan, Daaam!")});
 }
@@ -349,6 +346,11 @@ void FRdtStory::TickBalloon(float DeltaTime)
 	if (BeatTime > 4.4 && !Sky.bFlying && !Sky.bLanded && House.bCarried)
 	{
 		Sky.Begin(House.Damar->GetActorLocation());
+		if (House.bNight)
+		{
+			// Angin bawah membawa mereka menyeberangi jurang, balik ke atas kampung.
+			UnveilVillage();
+		}
 		RdtAsset::Play(World, TEXT("menyusut"), 0.5f, 1.5f);
 		ARdtPuffs::Dust(World, House.Damar->GetActorLocation() - FVector(0.0, 0.0, 90.0), FVector(50.0, 50.0, 6.0), 12, 16.0f, 90.0f);
 	}
@@ -369,7 +371,11 @@ void FRdtStory::TickBalloon(float DeltaTime)
 			ARdtPuffs::Splash(World, Sky.GetSpot() + FVector(0.0, 0.0, 60.0), 40.0f, 10, 6.0f, 190.0f);
 			if (Sky.Taken == 1 && Lines.Num() == 0)
 			{
-				Say({TEXT("D+Kir, daunnya muter ke atas! Kita keangkat!"), TEXT("J Itu angin naik. Cari yang daunnya muter. Sembilan kali, baru cukup tinggi.")});
+				Say({TEXT("D+Kir, daunnya muter ke atas! Kita keangkat!"), TEXT("J Itu angin naik. Tandanya macam-macam: daun, asap, burung yang muter.")});
+			}
+			else if (Sky.Rings.ContainsByPredicate([&Sky](const FBalloonSim::FRing& One) { return One.bTaken && One.Kind == ELift::Smoke; }) && Lines.Num() == 0 && Once(TEXT("asap balon")))
+			{
+				Say({TEXT("D+Asap juga ngangkat, Kir! Perih di mata, tapi naik!")});
 			}
 			break;
 		case FBalloonSim::EEvent::CrowComes:
@@ -403,13 +409,89 @@ void FRdtStory::TickBalloon(float DeltaTime)
 		case FBalloonSim::EEvent::Again:
 			RdtAsset::Play(World, TEXT("kibas"), 0.9f, 0.6f);
 			RdtAsset::Play(World, TEXT("derit"), 0.6f, 1.1f);
-			if (Sky.Lap == 1)
+			if (Once(TEXT("muter balon")))
 			{
-				Interrupt({TEXT("J?Kurang tinggi! Muter sekali lagi!"), TEXT("D Oke. Daun muter jangan sampai lewat."), TEXT("K Naik turunnya aku. Bilang aja, Dam!")});
+				Interrupt({TEXT("J?Kurang tinggi! Muter sekali lagi!"), TEXT("D Oke. Yang naik-naik jangan sampai lewat."), TEXT("K Naik turunnya aku. Bilang aja, Dam!")});
 			}
 			else
 			{
 				Interrupt({TEXT("J Muter lagi. Sedikit lagi!"), TEXT("K!Fokus, Dam, fokus!")});
+			}
+			break;
+		case FBalloonSim::EEvent::Climbed:
+			RdtAsset::Play(World, TEXT("tuntas"), 0.35f, 1.1f);
+			if (Sky.Leg == 1)
+			{
+				SayKeep({TEXT("D?Kir... itu kampung. Semalaman jalan, balik lagi ke sini."), TEXT("K+Dari atas kecil banget, ya. Lebih kecil dari kita."),
+					TEXT("U!Mbak Kirana! Rumahnya terbang!"), TEXT("M!Pak Darto, kejar! Nanti jatuh!")});
+			}
+			else if (Sky.Leg == 2)
+			{
+				SayKeep({TEXT("D+Nah! Belok, Kir! Kita belok ke timur!"), TEXT("J Itu angin atas. Sekarang jangan sampai turun.")});
+			}
+			break;
+		case FBalloonSim::EEvent::FlockComes:
+		{
+			RdtAsset::Play(World, TEXT("kibas"), 0.4f, 1.3f);
+			// Kirana tidak bisa melihatnya. Damar memberi tahu di dua barisan pertama, sesudah itu urusan pemainnya.
+			const FBalloonSim::FFlock* Next = Sky.Flocks.FindByPredicate([](const FBalloonSim::FFlock& One) { return One.bTold && !One.bPassed; });
+			if (Next && Next->Up > 0.0 && Once(TEXT("bangau atas")))
+			{
+				Interrupt({TEXT("D!Bangau di atas kita! Turunin, Kir!")});
+			}
+			else if (Next && Next->Up < 0.0 && Once(TEXT("bangau bawah")))
+			{
+				Interrupt({TEXT("D!Bangau lewat di bawah! Naikin, Kir!")});
+			}
+			break;
+		}
+		case FBalloonSim::EEvent::FlockHits:
+			RdtAsset::Play(World, TEXT("kibas"), 0.9f, 0.9f);
+			Game.Harm(true);
+			House.Jolt += FVector(4.0, 4.0, 0.0);
+			RdtPad::Rumble(House.Damar.Get(), 0.7f, 0.35f);
+			RdtPad::Rumble(House.Kirana.Get(), 0.5f, 0.25f);
+			break;
+		case FBalloonSim::EEvent::Chills:
+			RdtAsset::Play(World, TEXT("menyusut"), 0.4f, 0.7f);
+			if (Once(TEXT("awan balon")))
+			{
+				Interrupt({TEXT("K?Kok dingin? Apinya ngecil sendiri!"), TEXT("D Kita masuk awan. Kuhindari, kamu kipasin!")});
+			}
+			break;
+		case FBalloonSim::EEvent::Scrapes:
+			RdtAsset::Play(World, TEXT("brak"), 0.6f, 0.9f);
+			Game.Harm(true);
+			House.Jolt += FVector(6.0, 5.0, 0.0);
+			RdtPad::Rumble(House.Damar.Get(), 0.9f, 0.4f);
+			RdtPad::Rumble(House.Kirana.Get(), 0.7f, 0.3f);
+			ARdtPuffs::Dust(World, Sky.GetSpot() - FVector(0.0, 0.0, 80.0), FVector(60.0, 60.0, 20.0), 14, 12.0f, 150.0f);
+			if (Sky.Scrapes % 3 == 1)
+			{
+				Interrupt({TEXT("K!Apinya mati!"), TEXT("D!Kakiku nyangkut pucuk pohon! Nyalain, Kir!")});
+			}
+			break;
+		case FBalloonSim::EEvent::Boils:
+			RdtAsset::Play(World, TEXT("menyusut"), 0.7f, 0.8f);
+			House.Quake = FMath::Max(House.Quake, 0.4);
+			// Tutup pancinya terangkat: uap menyembur dan kuahnya tumpah ke arah Kirana.
+			ARdtPuffs::Steam(World, House.Kirana->GetActorLocation() + House.Kirana->GetActorForwardVector() * 55.0 + FVector(0.0, 0.0, 20.0), 26, 34.0f);
+			ARdtPuffs::Splash(World, House.Kirana->GetActorLocation() + House.Kirana->GetActorForwardVector() * 60.0, 22.0f, 14, 9.0f, 170.0f);
+			Game.Harm(false, EHurt::Heat);
+			if (Once(TEXT("panci meluap")))
+			{
+				Interrupt({TEXT("K!Pancinya meluap! Panas!"), TEXT("D!Apinya kegedean! Pelan-pelan, Kir!")});
+			}
+			break;
+		case FBalloonSim::EEvent::Tangles:
+			RdtAsset::Play(World, TEXT("jepret"), 0.8f, 1.3f);
+			RdtAsset::Play(World, TEXT("kaget_damar"), 0.6f);
+			House.Jolt += FVector(4.0, 5.0, 0.0);
+			RdtPad::Rumble(House.Damar.Get(), 0.7f, 0.3f);
+			RdtPad::Rumble(House.Kirana.Get(), 0.6f, 0.25f);
+			if (Once(TEXT("nyangkut layangan")))
+			{
+				Interrupt({TEXT("D!Kakiku kejerat tali! Putus!"), TEXT("K!Besok kita ganti layangannya!")});
 			}
 			break;
 		case FBalloonSim::EEvent::Lands:
@@ -420,17 +502,21 @@ void FRdtStory::TickBalloon(float DeltaTime)
 			break;
 		}
 	}
-	if (Sky.bFlying && Sky.Along > Length * 0.40 && Lines.Num() == 0 && Once(TEXT("ngobrol di atas")))
+	if (Sky.bFlying && Sky.Along > 3000.0 && Sky.Leg == 0 && Lines.Num() == 0 && Once(TEXT("arah balon")))
+	{
+		SayKeep({TEXT("K?Kok malah ke barat? Pohonnya kan di timur!"), TEXT("J Angin bawah maunya ke situ. Yang ke timur ada di atas. Naik dulu.")});
+	}
+	if (Sky.bFlying && Sky.Leg == 2 && Sky.Along > Sky.Legs[2].Start + 1900.0 && Lines.Num() == 0 && Once(TEXT("ngobrol di atas")))
 	{
 		SayKeep({TEXT("D~Kir. Waktu di rumah sakit, Nenek minta sup ini."), TEXT("D~Besok kubikinin, kubilang."),
 			TEXT("K~...Nanti kita taruh semangkuk di teras, ya. Buat dia."), TEXT("D~Iya. Yang nggak asin.")});
 	}
-	if (Sky.bFlying && Sky.Along > Length - 1300.0 && Once(TEXT("turun")))
+	if (Sky.bFlying && !Sky.IsClimbing() && Once(TEXT("turun")))
 	{
 		Interrupt({TEXT("D?Kir, lihat bawah! Itu Oyen! Di gerbang, sendirian!"),
 			TEXT("K?Ya ampun, nomor empat! Kita ninggalin dia!"),
 			TEXT("D Belok, Kir, belok! Jemput dulu!"),
-			TEXT("J Siap-siap turun! Pelan... pelan... pelaaan!")});
+			TEXT("J Awas tali layangan! Anak-anak ngiketnya semalaman!")});
 	}
 	if (Sky.bLanded)
 	{
@@ -453,7 +539,12 @@ FString FRdtStory::GetBalloonObjective(bool bDamar) const
 	}
 	if (bDamar)
 	{
-		return Sky.CanKick() ? FString(TEXT("Usir gagaknya!")) : FString::Printf(TEXT("Masuk ke angin yang memutar daun (%d/%d)"), FMath::Min(Sky.Taken, FBalloonSim::RingsNeeded), FBalloonSim::RingsNeeded);
+		if (Sky.CanKick() || !Sky.IsClimbing())
+		{
+			return Sky.CanKick() ? TEXT("Usir gagaknya!") : Sky.IsKiteNear() ? TEXT("Selip di antara tali layangan") : TEXT("Jemput Oyen");
+		}
+		const FBalloonSim::FLeg& Leg = Sky.Legs[Sky.Leg];
+		return Sky.IsFlockNear() ? FString(TEXT("Bangau lewat! Kasih tahu Kirana")) : FString::Printf(TEXT("Cari angin naik (%d/%d)"), FMath::Min(Leg.Taken, Leg.Need), Leg.Need);
 	}
-	return Sky.bOpen[0] || Sky.bOpen[1] ? TEXT("Panasnya bocor!") : Sky.Heat > 0.85 ? TEXT("Awas, kepanasan!") : TEXT("Jaga rumahnya tetap terbang");
+	return Sky.bOpen[0] || Sky.bOpen[1] ? TEXT("Panasnya bocor!") : Sky.bCold || Sky.Heat < 0.12 ? TEXT("Apinya hampir padam!") : Sky.Heat > 0.85 ? TEXT("Awas, kepanasan!") : TEXT("Jaga rumahnya tetap terbang");
 }

@@ -156,7 +156,14 @@ struct RUMAHDITANGAN_API FSoupSim
 	TArray<ESoupEvent> Events;
 };
 
-/** Rumah yang diterbangkan selimut perca: jalurnya, pusaran angin, dan gagak yang hinggap di balon. */
+/** Udara yang naik selalu ada sebabnya: daun dari pucuk pohon yang kena matahari, asap dapur atau jerami yang dibakar, dan burung yang menumpang di atas lereng hangat. */
+enum class ELift : uint8 { Leaf, Smoke, Bird };
+
+/**
+ * Rumah yang diterbangkan selimut perca, di RdtBalloon.cpp.
+ * Angin bawah membawa mereka ke barat, balik ke atas kampung. Angin yang ke timur, ke arah pohon, ada di atas, jadi tingginya dikumpulkan dulu dari udara yang naik.
+ * Damar melihat yang datang dan mengayun ke samping. Kirana tidak melihat keluar, tetapi apinya yang menentukan naik turunnya.
+ */
 struct RUMAHDITANGAN_API FBalloonSim
 {
 	/** Titik-titik jalur, cm dunia. Titik pertama diganti tempat Damar berangkat. */
@@ -175,38 +182,87 @@ struct RUMAHDITANGAN_API FBalloonSim
 	double Gust = 0.0;
 	/** Ayunan yang diminta pemain: -1 kiri sampai 1 kanan. */
 	double Steer = 0.0;
-	static constexpr double Speed = 245.0;
+	static constexpr double Speed = 270.0;
 	static constexpr double SideReach = 270.0;
 	static constexpr double UpReach = 165.0;
 	void Fan() { Heat = FMath::Min(1.0, Heat + 0.15); }
 	/** Tengah badan Damar. */
 	FVector GetSpot() const { return Spot; }
 	FVector Spot = FVector::ZeroVector;
+	/** Arah terbangnya, sudah dihaluskan. */
+	FVector Heading = FVector::ZeroVector;
 
 	struct FRing
 	{
 		double Along = 0.0, Side = 0.0, Up = 0.0;
+		ELift Kind = ELift::Leaf;
+		/** Mulut cerobong atau tumpukan jerami tempat asapnya keluar. */
+		FVector Base = FVector::ZeroVector;
 		bool bTaken = false, bPassed = false;
 	};
 	TArray<FRing> Rings;
 	int32 Taken = 0;
-	static constexpr double RingReach = 120.0;
-	static constexpr int32 Hoops = 18;
-	/** Kurang dari ini berarti selimutnya terbang memutar sekali lagi. Paling banyak dua kali, dan pusarannya makin mudah diraih. */
-	static constexpr int32 RingsNeeded = 9;
-	static constexpr int32 LastLap = 2;
-	int32 Lap = 0;
-	double LapAge = 100.0;
-	FVector LapShift = FVector::ZeroVector;
-	static constexpr double LapBlend = 4.5;
+	static constexpr double RingReach = 96.0;
 	FVector GetRing(const FRing& Ring) const;
+	/** Tiang asap tegak dari bawah sampai ke atas, jadi yang dihitung cuma sampingnya. */
+	bool IsInside(const FRing& Ring) const;
+
+	/** Perjalanannya tiga babak: sawah, kampung, lalu angin atas. Kurang tinggi di ujung babak berarti balonnya berputar di tempat sambil mencari angin naik lagi. */
+	struct FLeg
+	{
+		double Start = 0.0, End = 0.0;
+		int32 Need = 0, Taken = 0, Turns = 0;
+	};
+	TArray<FLeg> Legs;
+	int32 Leg = 0;
+	bool IsClimbing() const { return Legs.IsValidIndex(Leg); }
+	/** Tiap putaran tambahan, angin naiknya makin mudah diraih. */
+	double GetReach() const { return RingReach * (1.0 + 0.2 * (IsClimbing() ? Legs[Leg].Turns : 0)); }
+
+	/** Barisan bangau yang menyeberang di satu ketinggian: lewat di atas atau di bawahnya. */
+	struct FFlock
+	{
+		double Along = 0.0, Up = 0.0, From = 1.0;
+		bool bTold = false, bPassed = false;
+	};
+	TArray<FFlock> Flocks;
+	static constexpr double FlockReach = 100.0;
+	/** Barisan berikutnya sudah dekat. */
+	bool IsFlockNear() const;
+
+	/** Sisa awan hujan semalam: basah dan dingin. */
+	struct FCloud
+	{
+		double Along = 0.0, Side = 0.0, Up = 0.0;
+		bool bTold = false;
+	};
+	TArray<FCloud> Clouds;
+	bool bCold = false;
+	/** Berapa lama apinya sudah padam. Terlalu lama berarti balonnya menyapu pucuk pohon. */
+	double Out = 0.0;
+	/** Lamanya apinya terlalu besar. Kelamaan berarti pancinya meluap. */
+	double Hot = 0.0;
+	int32 Scrapes = 0;
+
+	/** Layangan anak kampung yang ditinggal terikat semalaman, berjejer di jalan turunnya. Talinya sampai ke tanah: lewat sampingnya, atau di atas layangannya. */
+	struct FKite
+	{
+		double Along = 0.0, Side = 0.0, Up = 0.0;
+		bool bPassed = false, bSnagged = false;
+	};
+	TArray<FKite> Kites;
+	int32 Snags = 0;
+	static constexpr double KiteReach = 64.0;
+	bool IsKiteNear() const { return Kites.ContainsByPredicate([this](const FKite& One) { return !One.bPassed && One.Along < Along + 1600.0; }); }
+	/** Angin samping yang menggeser balonnya, cm per detik. */
+	double GetCross() const { return 58.0 * FMath::Sin(Time * 0.62) + 40.0 * FMath::Sin(Time * 1.17 + 1.0); }
 
 	/** Gagak: datang, mematuk balon, lalu ditendang atau pergi. */
 	enum class ECrow : uint8 { Away, Coming, Pecking, Kicked };
 	ECrow Crow = ECrow::Away;
 	double CrowTime = 0.0;
 	int32 CrowsDone = 0, Kicks = 0;
-	static constexpr int32 Crows = 6;
+	TArray<double> CrowAt;
 	static constexpr double ComeTime = 2.6;
 	static constexpr double PeckTime = 4.5;
 	bool CanKick() const { return Crow == ECrow::Coming ? CrowTime > 1.2 : Crow == ECrow::Pecking; }
@@ -219,6 +275,12 @@ struct RUMAHDITANGAN_API FBalloonSim
 	/** Move = -1 kiri sampai 1 kanan. */
 	void Advance(double Dt, double Move);
 
-	enum class EEvent : uint8 { Ring, CrowComes, CrowPecks, CrowLeaves, WindowOpens, Again, Lands };
+	enum class EEvent : uint8 { Ring, CrowComes, CrowPecks, CrowLeaves, WindowOpens, Again, Climbed, FlockComes, FlockHits, Chills, Scrapes, Tangles, Boils, Lands };
 	TArray<EEvent> Events;
+
+private:
+	void Measure();
+	/** Menyisipkan satu putaran penuh di ujung babak ini, lengkap dengan tiga angin naik di sekelilingnya. */
+	void Circle();
+	void RunCrow(double Dt);
 };

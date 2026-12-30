@@ -3529,3 +3529,349 @@ J Damar sandarkan rumahnya di depan bangku, miringkan pelan. Kirana tahan {Shift
 = Damar rests the house by the bench and tilts it slowly. Kirana holds {Shift}, then lets go on green.
 J Damar sandarkan rumahnya di depan tikar, miringkan. Tunggu hijau, baru Kirana lepas {Shift}.
 = Damar rests the house by the mat and tilts it. Wait for green, then Kirana lets go of {Shift}.
+K!Eh, eh. Goyang.
+= Whoa, whoa. It's wobbling.
+D Namanya juga ngambang. Kamu jangan lari-lari dulu.
+= Well, it floats. Don't go running around just yet.
+D Talinya kuambil, ya. Kutarik dari darat.
+= I'll grab the rope, okay? I'll pull you from the bank.
+K!Airnya numpahin rumah sebelah kanan!
+= The water's pouring on the right side of the house!
+D Pindah ke kiri, Kir. Biar rata.
+= Move to the left, Kir. Level it out.
+K Lantainya basah semua. Ada gayung, nih, dekat pintu kucing.
+= The floor's all wet. There's a scoop here, by the cat flap.
+D Timba, Kir. Makin penuh makin berat nariknya.
+= Bail, Kir. The fuller it gets, the harder it is to pull.
+K!Sekarang pindah ke kiri! Airnya plin-plan!
+= Now it's going left! Make up your mind, water!
+D Papannya emang melenceng dari dulu.
+= That plank's always been crooked.
+K!Dam, airnya masuk sendiri sekarang! Lantainya udah di bawah!
+= Dam, it's coming in by itself now! The floor's already under!
+D!Cukup, cukup! Pegangan, kutarik sekarang!
+= Enough, enough! Hold on, I'm pulling now!
+K Tadi waktu airnya banyak, rumahnya turun, kan?
+= Before, when there was lots of water, the house sat lower, right?
+D~Kir. Jangan bilang...
+= Kir. Don't tell me...
+K+Diisi lagi! Dari pintu kucing!
+= Fill it back up! Through the cat flap!
+D Baru aja kamu keringin.
+= You only just got it dry.
+D Kebuka. Yang ini seret banget, gigi engkolnya tinggal separuh.
+= It's open. This one's really stiff, half the teeth on the crank are gone.
+D Engkol berikutnya di seberang.
+= The next crank's on the other side.
+K?Kamu nyeberangnya gimana?
+= How are you getting across?
+D Lewat atas pintunya. Kan udah ketutup.
+= Over the top of the gate. It's closed now, right?
+D?Kok airnya lewat doang? Baknya nggak penuh-penuh.
+= Why's the water just running through? It's not filling up.
+K?Pintu yang di belakangku udah ditutup belum?
+= Did you close the gate behind me yet?
+K+Dindingnya turun! Eh, bukan. Aku yang naik!
+= The wall's going down! Oh, no. I'm going up!
+D+Sejajar! Gini doang ternyata cara Kakek.
+= Level! So that's all there was to Grandpa's trick.
+D Masuk. Tutup yang belakang dulu, baru buka yang depan.
+= You're in. Close the back one first, then open the front.
+K?Hafal banget.
+= You know it by heart.
+D Dulu tugasku duduk di karung, teriak "tutup".
+= My job was to sit on the sacks and yell "close".
+K+Udah di atas! Sampai!
+= We're at the top! We made it!
+D Belum. Arusnya ngelawan. Jangan kulepas talinya.
+= Not yet. The current's against us. I can't let go of the rope.
+D Kandas. Berat banget, Kir.
+= Stuck. So heavy, Kir.
+K!Heh.
+= Hey.
+D Airnya, maksudku.
+= The water, I mean.
+D!Lah, turun lagi! Kalau engkolnya kulepas, pintunya merosot.
+= Hey, it's dropping again! If I let go of the crank, the gate slides down.
+K?Terus yang narik rakit siapa?
+= Then who's pulling the raft?
+D Tanganku cuma dua. Nih, tali tambatnya kulempar ke pintu kucing.
+= I've only got two hands. Here, I'm throwing the mooring rope to the cat flap.
+K!Duk! Atapnya kejedot!
+= Bonk! The roof hit something!
+D Jembatannya kerendahan.
+= The bridge is too low.
+K?Atau rumahnya yang ketinggian?
+= Or is the house too tall?
+K+Lolos! Tipis banget!
+= We made it! That was so close!
+D Tahan dulu sampai lewat. Habis itu timba, di depan dangkal.
+= Hold on till you're through. Then bail, it's shallow up ahead.
+K!Masuk dari jendela! Rumahnya miring!
+= It's coming in the window! The house is tipping!
+D Lari ke sisi yang naik, Kir!
+= Run to the side that's going up, Kir!
+K+Rumahnya maju! Aku narik rumah!
+= The house is moving! I'm pulling a house!
+D Iya, tapi cepetan. Tanganku gemetar.
+= Yeah, but hurry. My hands are shaking.
+K!Dam! Airnya nggak berhenti!
+= Dam! The water won't stop!
+D!Kirana! Tahan napas! Airnya kubuang!
+= Kirana! Hold your breath! I'm letting the water out!
+D Mentok. Turun sini aja, jalannya udah kelihatan.
+= End of the line. Get off here, I can see the road.
+D Kampungnya di atas situ. Jalannya undakan batu.
+= The village is up there. The road's all stone steps.
+K?Setinggi dada kamu. Bisa sambil bawa rumah?
+= They're up to your chest. Can you do that with a house?
+D Nggak.
+= Nope.
+D Kakek dulu naikin karung padi lewat air. Bak satu, bak dua, terus sampai atas.
+= Grandpa used to lift rice sacks by water. One chamber, two chambers, all the way up.
+K?Air bisa naik tangga?
+= Water can climb stairs?
+D Kalau pintunya ditutup satu-satu, bisa.
+= If you close the gates one by one, it can.
+D Rakitnya masih ada. Gedebok pisang.
+= The raft's still here. Banana trunks.
+K?Rumahnya muat?
+= Will the house fit?
+D~...Muat. Dipas-pasin.
+= ...It'll fit. We'll make it fit.
+K+Kita naik tangga pakai rumah.
+= We just climbed the stairs with a house.
+D Pintu airnya udah kututup semua. Rapi.
+= I closed all the gates. Nice and tidy.
+K?Terus airnya ke mana, kalau semua ditutup?
+= So where does the water go, if they're all closed?
+D~Ke... parit, kali.
+= To... the ditch, I guess.
+K?Kali?
+= You guess?
+D Kali.
+= I guess.
+J Undakannya nggak bisa dipanjat sambil nggendong rumah, Dam.
+= You can't climb those steps carrying a house, Dam.
+J Rakitnya di pinggir kolam. Rumahnya taruh di situ.
+= The raft's at the edge of the pond. Put the house on it.
+J Rumah yang ringan ngambangnya tinggi. Yang berat?
+= A light house floats high. What about a heavy one?
+J Kir, lewat pintu kucing kamu bisa ngambil air dari luar.
+= Kir, you can reach the water outside through the cat flap.
+J Yang satu menahan pintu, yang satu menarik.
+= One of you holds the gate, the other one pulls.
+J Talinya masuk lewat pintu kucing, Kir. Tarik dari situ.
+= The rope comes in through the cat flap, Kir. Pull it from there.
+J Bak bocor nggak bakal penuh. Lihat pintu belakangnya.
+= A leaky chamber never fills. Check the gate behind you.
+J Tutup belakang, buka depan, tunggu sejajar, baru ditarik.
+= Close the back, open the front, wait till it's level, then pull.
+K?Apa?
+= What?
+D Ngetes doang. Masih di situ, kan?
+= Just testing. You still up there?
+K!Dam, lampunya goyang semua!
+= Dam, all the lamps are swinging!
+D+Biar kamu nggak ketiduran.
+= Keeps you from dozing off.
+K Nggak ada orang di rumah.
+= Nobody's home.
+D Yang jawab siapa?
+= Then who's answering?
+D Pegel. Ngobrol, dong.
+= My arms are killing me. Talk to me.
+K Kamu masih suka tidur sambil ngorok, nggak?
+= Do you still snore in your sleep?
+D Nggak jadi ngobrol.
+= Never mind the talking.
+K Dok dok dok.
+= Knock knock knock.
+D Iya, Bu RT?
+= Yes, ma'am?
+D?Kenapa, Kir?
+= What is it, Kir?
+K Mau tahu aja kamu di mana.
+= Just wanted to know where you are.
+D Ya di bawah kamu.
+= Right underneath you.
+D!Jangan loncat-loncat. Kepalaku, nih.
+= Quit jumping. That's my head.
+K+Itu bukan loncat. Itu nyapa.
+= That's not jumping. That's saying hi.
+K?Berat, ya?
+= Is it heavy?
+D Rumahnya nggak.
+= The house isn't.
+K!Heh, maksudnya apa?
+= Hey, what's that supposed to mean?
+D!Genteng kita copot satu! Nyangkut di dahan!
+= We just lost a roof tile! It's stuck on a branch!
+K!Ya makanya bilang lebih cepat!
+= Then tell me sooner next time!
+K+Rumahnya masih utuh, Dam. Kita bawa keliling semalaman.
+= The house made it, Dam. We carried it around all night.
+D+Jangan bilang-bilang. Nanti jatuh gentengnya.
+= Don't say that out loud. A tile will fall off.
+D~Nambah tambalan, deh. Yang itu waktu aku kecebur.
+= More patches, huh. That one's from when I fell in the water.
+K Yang sebelahnya waktu aku. Impas.
+= The one next to it is from when I did. We're even.
+K~Gentengnya habis, Dam. Isinya tambalan semua.
+= We're out of tiles, Dam. It's all patches now.
+D~Pak Surya nawar turun, nih, kayaknya.
+= Pak Surya's going to offer less, I bet.
+K+Bagus. Biar nggak jadi beli.
+= Good. Then he won't buy it.
+K~Dam, penyok dikit. Dikit banget.
+= Dam, there's a dent. A tiny one.
+D~Pas dibalikin, kamu yang ngomong.
+= When we give it back, you do the talking.
+M?Itu bunyi apa jatuh terus dari tadi?
+= What is that I keep hearing hit the ground?
+D+Bukan apa-apa, Bu!
+= It's nothing, ma'am!
+K~Apa-apa, Bu.
+= It's something, ma'am.
+K?Dam. Tiap aku keluar, kamu yang ketarik masuk. Nggak bisa dua-duanya?
+= Dam. Every time I get out, you get pulled in. It can't be both of us outside?
+D Kayaknya rumahnya nggak mau kosong.
+= I don't think the house likes being empty.
+K~Berarti tetap harus pakai kunci.
+= So we still need that key.
+K!Dam, hujan! Deras banget!
+= Dam, it's raining! It's pouring!
+D Tenang. Gentengnya kan udah kutambal.
+= Relax. I already patched the roof.
+K ...Netes, Dam.
+= ...It's dripping, Dam.
+D~Pindah lagi dia.
+= It moved again.
+K Tratagnya ambruk. Kena luapan parit tadi.
+= The tent's down. The ditch flooded it.
+D?Di atas udah terang belum, ya?
+= Think it's light out up there yet?
+K Dari sini mana kelihatan.
+= How would I see that from here?
+D~Rasanya udah seminggu kita di bawah.
+= Feels like we've been down here a week.
+K Ada, nih. Tapi ikut ciut. Nggak ada sinyalnya.
+= Got it. But it shrank too. No signal.
+D?Punyamu?
+= What about yours?
+K Mati dari di bus.
+= Died on the bus.
+K?Keranjang gantung Kakek?
+= What about Grandpa's cable basket?
+D Barusan kucoba. Kurang berat, nggak mau jalan dia.
+= Just tried it. Not enough weight. It won't budge.
+D?Kir. Kok tumben pulang?
+= Kir. How come you came home?
+K~Dapat cuti.
+= Got some time off.
+D?Tiga tahun baru dapat?
+= Took them three years?
+K~...Awas, Dam. Di depan becek.
+= ...Careful, Dam. Muddy up ahead.
+K Udah terang. Sejam setengah lagi jam delapan.
+= It's light out. An hour and a half till eight.
+K Habis hujan semalam, kena matahari. Ya jadi kabut.
+= Rain all night, now the sun's on it. So, fog.
+D Coba kamu baru mau tidur terus disorot senter.
+= You try falling asleep with a flashlight in your face.
+D Itu anaknya, di sawah. Katanya habis hujan anginnya bagus. Lewat jalan kiri.
+= That's their kid, in the rice field. Says the wind's good after rain. Take the left path.
+K+Nanti sore kuajarin belok kanan.
+= I'll teach you to turn right this afternoon.
+D?Eh, ada kertas terbang dari jendelamu. Tiket bus. Nanti sore, jam empat?
+= Hey, some paper flew out your window. A bus ticket. Today, four o'clock?
+K~Buat jaga-jaga. Siapa tahu kamu nggak mau bukain pintu.
+= Just in case. In case you wouldn't open the door.
+D Ya kubukain, lah.
+= Of course I'd open it.
+K~Tiap bulan aku beli tiketnya, Dam. Baru yang ini jadi naik.
+= I buy one every month, Dam. This is the first one I used.
+D Pagi ini pesta. Dapurnya jalan semalaman.
+= The festival's this morning. They've been cooking all night.
+D Kuncinya patah, Bu. Cadangannya di pohon baikan, jembatannya putus. Ada jalan lain?
+= The key snapped, ma'am. The spare's at the making-up tree, and the bridge is out. Is there another way?
+M?Putus?! Lha, tukang kuncinya kan di seberang juga! Pak Surya nanti lewat mana?
+= It's out?! But the locksmith's over there too! And how's Pak Surya getting across?
+K+Iya, Cup! Busnya biar jalan sendiri.
+= I will, Cup! The bus can leave without me.
+D Kebawa banjir minggu lalu. Paling nyangkut di sekitar sini.
+= Last week's flood took them. They're probably snagged around here.
+U!Itu mereka! Yang tadi terbang!
+= That's them! The ones who flew by!
+M!Waduh, kucingnya segede truk!
+= Good grief, that cat's as big as a truck!
+J Itu angin naik. Tandanya macam-macam: daun, asap, burung yang muter.
+= That's rising air. You can spot it by leaves, smoke, birds going round.
+D+Asap juga ngangkat, Kir! Perih di mata, tapi naik!
+= Smoke lifts us too, Kir! Stings my eyes, but up we go!
+D Oke. Yang naik-naik jangan sampai lewat.
+= Okay. Don't miss anything that's going up.
+D?Kir... itu kampung. Semalaman jalan, balik lagi ke sini.
+= Kir... that's the village. We walked all night, and we're right back here.
+K+Dari atas kecil banget, ya. Lebih kecil dari kita.
+= It's so tiny from up here. Smaller than us.
+U!Mbak Kirana! Rumahnya terbang!
+= Kirana! Your house is flying!
+M!Pak Darto, kejar! Nanti jatuh!
+= Pak Darto, after them! They'll fall!
+J Jam segini dapur ngebul semua. Lewat asapnya, Dam.
+= Every kitchen's smoking at this hour. Fly through the smoke, Dam.
+D+Nah! Belok, Kir! Kita belok ke timur!
+= There! We're turning, Kir! We're heading east!
+J Itu angin atas. Sekarang jangan sampai turun.
+= That's the high wind. Now don't let us sink.
+D!Bangau di atas kita! Turunin, Kir!
+= Herons above us! Take us down, Kir!
+D!Bangau lewat di bawah! Naikin, Kir!
+= Herons below us! Take us up, Kir!
+K?Kok dingin? Apinya ngecil sendiri!
+= Why is it cold? The fire's shrinking by itself!
+D Kita masuk awan. Kuhindari, kamu kipasin!
+= We're in a cloud. I'll dodge, you fan!
+K!Apinya mati!
+= The fire's out!
+D!Kakiku nyangkut pucuk pohon! Nyalain, Kir!
+= My feet are caught in a treetop! Light it, Kir!
+K?Kok malah ke barat? Pohonnya kan di timur!
+= Why are we going west? The tree's in the east!
+J Angin bawah maunya ke situ. Yang ke timur ada di atas. Naik dulu.
+= The low wind wants to go that way. The one going east is higher up. Climb first.
+K!Tali belakang kendor lagi! Harus kutarik!
+= The back rope's loose again! I have to pull it!
+D Tarik aja. Nanti aku teriak kalau ada apa-apa.
+= Go ahead. I'll shout if something's coming.
+D!Amblas! Lumpurnya nyedot.
+= We're sinking! The mud's got us.
+K?Terus aku ngapain?
+= So what do I do?
+D Lompat di depan, di sisi yang naik. Pas aku dorong!
+= Jump up front, on the high side. While I push!
+K+Jalan lagi!
+= We're moving again!
+D+Berat juga kamu, ya.
+= You're heavier than I thought.
+K!Heh!
+= Hey!
+D!Kakiku kejerat tali! Putus!
+= My foot caught a string! It snapped!
+K!Besok kita ganti layangannya!
+= We'll buy them a new kite tomorrow!
+J Awas tali layangan! Anak-anak ngiketnya semalaman!
+= Watch the kite strings! The kids left them tied up all night!
+K!Dam! Damar! Bangun, Dam!
+= Dam! Damar! Wake up, Dam!
+D!Kir! Kirana! Bangun, Kir!
+= Kir! Kirana! Wake up, Kir!
+K!Panas! Lampunya panas banget!
+= Hot! That lamp is so hot!
+D Jangan nempel ke lampu, Kir!
+= Don't stand right against the lamp, Kir!
+K!Pancinya meluap! Panas!
+= The pot's boiling over! Hot!
+D!Apinya kegedean! Pelan-pelan, Kir!
+= The fire's too big! Easy, Kir!

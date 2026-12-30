@@ -9,7 +9,7 @@ class UHouseStateSubsystem;
 class USpotLightComponent;
 class UStaticMeshComponent;
 
-/** Semua yang bergerak di bagian Sup dan Balon: gudang bawah, tungku, pohon jeruk, balon, pusaran angin, dan gagaknya. */
+/** Semua yang bergerak di bagian Sup dan Balon: gudang bawah, tungku, pohon jeruk, balon, dan gagaknya. */
 UCLASS()
 class RUMAHDITANGAN_API ARdtCellar : public AActor
 {
@@ -120,8 +120,6 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Balloon;
 	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Hoops[FBalloonSim::Hoops];
-	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Crow;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Wings[2];
@@ -137,8 +135,13 @@ private:
 	double Open = 0.0;
 	double Swell = 0.0, Drape = 0.0;
 	double WindWait[2] = {};
+	/** Daun jendela, berpasangan: empat jendela di dinding belakang, lalu satu di dinding kanan. Terbuka keluar kalau ditiup kepak gagak atau didobrak Oyen. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Leaves[10];
+	double Ajar[5] = {};
+	bool bTwinned = false;
+	void SwingLeaves(double Dt);
 	double PuffWait = 0.0;
-	double HoopTime[FBalloonSim::Hoops] = {};
 	double TossTime = -1.0;
 	FVector TossFrom = FVector::ZeroVector, CrowSpot = FVector::ZeroVector;
 	double CrowYaw = 0.0;

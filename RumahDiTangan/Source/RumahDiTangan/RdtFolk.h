@@ -44,6 +44,9 @@ public:
 	/** Diisi adegan. Dibuang sendiri begitu adegannya selesai. */
 	TOptional<FFolkWish> Stage;
 
+	/** Disapa dengan ketukan rumah: menoleh ke yang menyapa, melonjak kecil, lalu melambai. */
+	void Hail(const FVector& From);
+
 	TCHAR GetWho() const { return Who; }
 	FVector GetFace() const;
 	/** Ujung gulungan benang di tangan kirinya. */
@@ -68,4 +71,6 @@ private:
 	double Mouth = 0.0, Blink = 2.0, Mood = 0.0, Said = 0.0;
 	int32 Feeling = 0, SeenLine = -1;
 	bool bPlaced = false;
+	double Hailed = 0.0;
+	FVector HailFrom = FVector::ZeroVector;
 };

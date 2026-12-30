@@ -132,6 +132,8 @@ Kalau jawaban hanya “karena butuh level baru”, “biar ada puzzle”, atau �
 
 ## Batas waktu dan pengujian
 
+Rancangan tambahan supaya build sekarang sampai tiga jam ada di `rancangan-tiga-jam.md`.
+
 Perkiraan alur utama 237 menit: rumah dan talang 31, Tempuran 34, Tangga Air dan kampung 27, bawah tanah 33, balai 30, angkot 25, lereng 27, pohon sampai sarapan 30. Pasangan yang 25 persen lebih lambat butuh 296 menit. Ini perkiraan rancangan, bukan hasil uji. Sasaran nyata 3½–4 jam; batas lima jam.
 
 Uji dengan pasangan manusia dan catat: waktu, apakah tahu arah, berapa lama satu pemain menunggu, apakah mekanik tiap tempat bisa dibedakan, apakah alasan perjalanan dipercaya, dan bagian yang membuat mereka mengulang tanpa paham sebab. Jangan memperpanjang dari statistik pemain otomatis.

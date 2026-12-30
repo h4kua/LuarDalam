@@ -39,6 +39,10 @@ struct FRdtActing
 {
 	/** Derajat condong badan: X ke depan, Y ke kiri tokoh. */
 	FVector2D Lean = FVector2D::ZeroVector;
+	/** Pinggul bergeser ke kiri tokoh sekian cm karena tumpuannya pindah kaki. Telapaknya tetap di tempat. */
+	float Shift = 0.0f;
+	/** 0 = napas tenang, 1 = terengah-engah. */
+	float Effort = 0.0f;
 	/** Badan turun sekian cm sementara telapak kaki tetap di tempat. */
 	float Crouch = 0.0f;
 	/** Kaki melebar sekian cm ke tiap sisi. */
@@ -216,6 +220,13 @@ private:
 
 	FVector2D Lean = FVector2D::ZeroVector, LeanSpeed = FVector2D::ZeroVector;
 	float Crouch = 0.0f, CrouchSpeed = 0.0f;
+	/** Geseran pinggul, tarikan napas, dan perut yang memantul: semuanya punya bobot, jadi menyusul pelan. */
+	float Shift = 0.0f, ShiftSpeed = 0.0f;
+	float Effort = 0.0f, Jelly = 0.0f, JellySpeed = 0.0f;
+	double BreathPhase = 0.0, TurnRate = 0.0, LastYaw = 0.0, LastFall = 0.0;
+	/** -1 habis dihembuskan, 1 penuh. */
+	double GetBreath() const;
+	void Breathe(TArray<FTransform>& Bones) const;
 	float Straddle = 0.0f, Flail = 0.0f, Kick = 0.0f, Sit = 0.0f, Afloat = 0.0f;
 	/** Derajat menoleh ke kiri dan mendongak. */
 	FVector2D Look = FVector2D::ZeroVector;

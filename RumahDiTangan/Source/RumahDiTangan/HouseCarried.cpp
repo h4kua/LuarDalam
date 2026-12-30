@@ -1,7 +1,9 @@
 #include "HouseCarried.h"
 #include "RdtMath.h"
+#include "RdtNightRules.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -65,6 +67,16 @@ AHouseCarried::AHouseCarried()
 	MiniWater->SetupAttachment(Tilted);
 	MiniWater->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	MiniWater->SetCastShadow(false);
+
+	Inside = CreateDefaultSubobject<UPointLightComponent>(TEXT("Inside"));
+	Inside->SetupAttachment(Tilted);
+	Inside->SetRelativeLocation(FVector(-60.0, 40.0, 330.0));
+	Inside->SetCastShadows(false);
+	Inside->bUseInverseSquaredFalloff = false;
+	Inside->SetLightColor(FLinearColor(1.0f, 0.74f, 0.46f));
+	Inside->SetAttenuationRadius(34.0f);
+	Inside->SetIntensity(6.0f);
+	Inside->SetVisibility(false);
 
 	Blocker = CreateDefaultSubobject<UBoxComponent>(TEXT("Blocker"));
 	Blocker->SetupAttachment(Tilted);
@@ -205,6 +217,33 @@ void AHouseCarried::AttachToCarrier(AActor* Carrier, bool bInstant)
 	Place(0.0f);
 }
 
+void AHouseCarried::ShowScars(int32 Count)
+{
+	// Letak di atap: sepanjang bubungan, jarak dari bubungan, putaran, besar. Bidangnya sama dengan FRoofSim.
+	struct FPatch
+	{
+		int32 From;
+		double Along, Off, Turn, Size;
+		const TCHAR* Mesh;
+	};
+	static const FPatch All[] = {{1, 210.0, -165.0, 8.0, 1.0, TEXT("SM_TambalanAtap_A")}, {3, -300.0, -190.0, -14.0, 0.9, TEXT("SM_TambalanAtap_B")}, {6, -60.0, 175.0, 5.0, 1.1, TEXT("SM_TambalanAtap_A")},
+		{10, 440.0, 150.0, 17.0, 0.95, TEXT("SM_TambalanAtap_B")}, {15, -480.0, 130.0, -9.0, 1.05, TEXT("SM_TambalanAtap_A")}, {21, 20.0, -120.0, 22.0, 1.15, TEXT("SM_TambalanAtap_B")}};
+	for (int32 Index = Patches.Num(); Index < UE_ARRAY_COUNT(All) && Count >= All[Index].From; ++Index)
+	{
+		const FPatch& One = All[Index];
+		const double Slope = (FRoofSim::Ridge - FRoofSim::Eave) / FRoofSim::HalfX, Side = One.Off > 0.0 ? 1.0 : -1.0;
+		UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
+		Part->SetStaticMesh(RdtAsset::Mesh(One.Mesh));
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Part->SetupAttachment(Cover);
+		Part->RegisterComponent();
+		const FQuat Lie = FQuat(FVector::ForwardVector, FMath::Atan(Slope) * Side) ;
+		Part->SetRelativeTransform(FTransform(Lie * FQuat(FVector::UpVector, FMath::DegreesToRadians(One.Turn)), FVector(One.Along, One.Off, FRoofSim::Ridge - Slope * FMath::Abs(One.Off) + 13.0), FVector(One.Size)));
+		Part->SetVisibility(Cover->IsVisible());
+		Patches.Add(Part);
+	}
+}
+
 void AHouseCarried::OpenRoof(bool bOpen)
 {
 	Blocker->SetBoxExtent(FVector(615.0, bOpen ? 255.0 : 265.0, bOpen ? 204.0 : 300.0));
@@ -265,8 +304,13 @@ void AHouseCarried::Place(float DeltaTime)
 	const FVector Arc(FMath::Sin(Rise * UE_DOUBLE_PI) * 22.0, 0.0, FMath::Sin(Over * UE_DOUBLE_PI) * 9.0);
 	// Selama layangan di langit, rumahnya berputar di gelungan batik seperti penunjuk angin: jendela dapurnya selalu ke arah layangan.
 	const bool bVane = House->Beat == EStoryBeat::Titipan && House->Titip.Where == ETitip::Sky;
-	const float Aim = bVane ? float(FTitipSim::WindYaw) - float(Carrier->GetActorRotation().Yaw) : 90.0f;
-	Facing = RdtMath::Ease(Facing, Facing + FRotator::NormalizeAxis(Aim - Facing), DeltaTime, bVane ? 5.0f : 7.0f);
+	// Kuku Oyen yang tersangkut di jendela menarik rumahnya berputar sampai jendela itu menghadap Oyen.
+	const FOyenSim& Cat = House->Memories.Oyen;
+	const bool bHooked = House->Beat == EStoryBeat::Bos && Cat.IsReaching();
+	const FVector2D ToCat = Cat.Pos - FVector2D(Carrier->GetActorLocation());
+	const float Pull = FRotator::NormalizeAxis(float(FMath::RadiansToDegrees(FMath::Atan2(ToCat.Y, ToCat.X))) - float(Carrier->GetActorRotation().Yaw));
+	const float Aim = bVane ? float(FTitipSim::WindYaw) - float(Carrier->GetActorRotation().Yaw) : bHooked ? 90.0f + (Cat.Mood == EOyen::Hooked ? Pull : FMath::Clamp(Pull, -55.0f, 55.0f)) : 90.0f;
+	Facing = RdtMath::Ease(Facing, Facing + FRotator::NormalizeAxis(Aim - Facing), DeltaTime, bVane ? 5.0f : bHooked ? 12.0f : 7.0f);
 	const FQuat Stand = Sway * FRotator(0.0, Facing, 0.0).Quaternion();
 	const FQuat Slant(RdtTilt::HouseRotation(House->Tilt));
 	// Di atas kepala, rumah yang miring bertumpu pada gelungannya dan terangkat di sisi yang rendah. Kalau berputar di lantainya, dasarnya mengiris rambut.
@@ -321,8 +365,13 @@ void AHouseCarried::Tick(float DeltaTime)
 	House->AskAge += DeltaTime;
 	House->CarryAge += House->bCarried && !House->bScene ? DeltaTime : 0.0;
 	Place(DeltaTime);
-	Cover->SetVisibility(!House->bPeeking);
-	FrontWindows->SetVisibility(!House->bPeeking && !bAiring);
+	Cover->SetVisibility(!House->IsOpened());
+	Inside->SetVisibility(House->IsOpened() && !House->bPeeking);
+	for (UStaticMeshComponent* Patch : Patches)
+	{
+		Patch->SetVisibility(!House->IsOpened());
+	}
+	FrontWindows->SetVisibility(!House->IsOpened() && !bAiring);
 
 	if (const ASlidingCabinet* Cabinet = House->Cabinet.Get())
 	{

@@ -16,6 +16,10 @@ enum class EBalaiEvent : uint8
 	Duck,
 	/** Lengan Damar tidak kuat lagi. */
 	Tired,
+	/** Tiangnya oleng terlalu jauh dan menimpa Damar. */
+	Topple,
+	/** Kirana kelamaan di depan lampu petromaks. */
+	Burnt,
 	Out,
 	Cat,
 	CatGone,
@@ -54,9 +58,10 @@ struct FBalaiSim
 	static constexpr double Small = 0.34, Huge = 0.74;
 	/** Sejauh ini anak-anak masih melihat bayangannya, dan sedekat ini mereka menoleh lagi. */
 	static constexpr double Sees = 270.0, Calls = 110.0, Beside = 26.0;
+	static constexpr double Hot = 0.93, HotLong = 1.3;
 	static constexpr double Open = 0.62, Shut = 0.34;
 	/** Terpal yang dilepas turun pelan, cukup lama untuk lari ke tiang sebelahnya. */
-	static constexpr double Rise = 1.7, Sag = 0.17;
+	static constexpr double Rise = 1.7, Sag = 0.22;
 	static constexpr double ArmLong = 8.0, RestLong = 2.6, ArmBack = 0.35;
 	static constexpr double CatAt = 430.0, CatLong = 4.2;
 
@@ -75,12 +80,16 @@ struct FBalaiSim
 	/** Bayangan kucing sebesar rumah. Kurang dari nol = tidak ada. */
 	double Cat = -1.0;
 	bool bCatCame = false;
+	/** Lamanya Kirana menempel di lampunya, dan sisa waktu ia terjengkang menjauh. */
+	double Near = 0.0, Recoil = 0.0;
 	double Time = 0.0;
 	int32 Scares = 0, Ducks = 0, Drops = 0;
 
 	void Start(int32 AtRound);
 	void Advance(double Dt, const FBalaiInput& Now);
 	bool Take(EBalaiEvent& Event);
+	/** Hanya untuk uji: kejadian ini terjadi sekarang. */
+	void Rehearse(EBalaiEvent Event) { Events.Add(Event); }
 
 	bool IsSeen() const { return Size >= Small && Size <= Huge; }
 	static int32 BayAt(double X) { return X < 0.0 || X >= Long ? -1 : FMath::Min(Poles - 1, int32(X / Bay)); }

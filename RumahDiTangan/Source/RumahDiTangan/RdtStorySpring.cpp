@@ -38,7 +38,8 @@ void FRdtStory::SetCave(bool bIn)
 {
 	// Di bawah tanah tidak ada matahari. Yang menerangi hanya lentera, jamur, dan jendela rumah.
 	static const FRdtAir Under{25.0, 57.0, 0.0f, 4900.0f, 0.06f, 0.0f, FLinearColor(0.10f, 0.16f, 0.20f), FLinearColor::White, 0.15f};
-	(bIn ? Under : GetAir()).Apply(*Game.GetWorld());
+	bUnder = bIn;
+	bIn ? Under.Apply(*Game.GetWorld()) : ApplySky();
 }
 
 void FRdtStory::TickSpring(float DeltaTime)
@@ -192,7 +193,7 @@ void FRdtStory::HearSpring(ESpringEvent Event)
 	case ESpringEvent::Swarm:
 		if (Once(TEXT("digotong")))
 		{
-			InterruptKeep({TEXT("D!Aduh, aduh! Kita didorong balik!"), TEXT("K?Mereka benci lampuku, ya?"), TEXT("D Coba kamu tidur jam segini terus disorot senter.")});
+			InterruptKeep({TEXT("D!Aduh, aduh! Kita didorong balik!"), TEXT("K?Mereka benci lampuku, ya?"), TEXT("D Coba kamu baru mau tidur terus disorot senter.")});
 		}
 		break;
 	case ESpringEvent::LampOut:

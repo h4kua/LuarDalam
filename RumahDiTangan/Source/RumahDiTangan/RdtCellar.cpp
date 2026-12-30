@@ -9,6 +9,7 @@
 #include "RdtCharacters.h"
 #include "RdtGameMode.h"
 #include "RdtPuffs.h"
+#include "RdtSky.h"
 #include "RdtSound.h"
 
 namespace
@@ -87,6 +88,10 @@ ARdtCellar::ARdtCellar()
 	Slices = Add(TEXT("SM_SerehIris"));
 	Knife = Add(TEXT("SM_Pisau"));
 	Fan = Add(TEXT("SM_KipasAnyam"));
+	for (TObjectPtr<UStaticMeshComponent>& Leaf : Leaves)
+	{
+		Leaf = Add(TEXT("SM_DaunJendela"));
+	}
 	LeafIn = Add(TEXT("SM_DaunJeruk"));
 	MarkIn = Add(TEXT("SM_SinarAlas"));
 	for (TObjectPtr<UStaticMeshComponent>& Puff : Steam)
@@ -101,10 +106,6 @@ ARdtCellar::ARdtCellar()
 	UmbrellaShut = Add(TEXT("SM_PayungTutup"));
 
 	Balloon = Add(TEXT("SM_BalonPerca"));
-	for (TObjectPtr<UStaticMeshComponent>& Hoop : Hoops)
-	{
-		Hoop = Add(TEXT("SM_PusaranDaun"));
-	}
 	Crow = Add(TEXT("SM_Gagak"));
 	for (TObjectPtr<UStaticMeshComponent>& Wing : Wings)
 	{
@@ -120,6 +121,7 @@ void ARdtCellar::BeginPlay()
 		Part.Key->SetStaticMesh(RdtAsset::Mesh(*Part.Value));
 	}
 	Super::BeginPlay();
+	GetWorld()->SpawnActor<ARdtSky>();
 	const FVector Below = UHouseStateSubsystem::CellarOrigin, Kitchen = UHouseStateSubsystem::InteriorOrigin;
 	Crates->SetWorldLocation(Below + FVector(RdtCellar::Stack, RdtCellar::Lane, 0.0));
 	Chest->SetWorldLocation(Below + FVector(950.0, -520.0, 270.0));
@@ -140,11 +142,6 @@ void ARdtCellar::BeginPlay()
 	for (UStaticMeshComponent* Soft : Steam)
 	{
 		Soft->SetCastShadow(false);
-	}
-	for (UStaticMeshComponent* Soft : Hoops)
-	{
-		Soft->SetCastShadow(false);
-		Soft->SetVisibility(false);
 	}
 }
 
@@ -372,6 +369,7 @@ void ARdtCellar::ShowKitchen(float DeltaTime)
 		MarkIn->SetWorldTransform(FTransform(FQuat::Identity, Kitchen + FVector(Soup.Land, 3.0), FVector(0.9 + 0.08 * FMath::Sin(Time * 6.0))));
 	}
 
+	SwingLeaves(DeltaTime);
 	if (House->Beat != EStoryBeat::Balon)
 	{
 		return;
@@ -385,7 +383,45 @@ void ARdtCellar::ShowKitchen(float DeltaTime)
 			WindWait[Index] = 0.14;
 			const FVector In = Index == 0 ? FVector(0.0, 60.0, 0.0) : FVector(-60.0, 0.0, 0.0);
 			ARdtPuffs::Dust(GetWorld(), Kitchen + Windows[Index] + In * FMath::FRandRange(0.2, 1.6), FVector(30.0, 30.0, 26.0), 2, 15.0f, 130.0f);
+			if (const AHouseCarried* Carried = House->House.Get())
+			{
+				// Dari luar terlihat hawa panasnya menyembur keluar dari jendela itu.
+				const FTransform Small = Carried->Tilted->GetComponentTransform();
+				ARdtPuffs::Dust(GetWorld(), Small.TransformPosition(Windows[Index] - In * FMath::FRandRange(1.0, 3.2) + FVector(0.0, 0.0, 30.0)), FVector(2.0), 2, 2.6f, 26.0f);
+			}
 			House->Jolt += FVector(FMath::FRandRange(-0.6, 0.6), FMath::FRandRange(-0.6, 0.6), 0.0);
+		}
+	}
+}
+
+void ARdtCellar::SwingLeaves(double Dt)
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FVector Kitchen = UHouseStateSubsystem::InteriorOrigin;
+	const FOyenSim& Cat = House->Memories.Oyen;
+	for (int32 Index = 0; Index < 5; ++Index)
+	{
+		const bool bBack = Index < 4, bKitchen = Index >= 3;
+		const bool bBlown = bKitchen && House->Beat == EStoryBeat::Balon && House->Balloon.bOpen[Index - 3];
+		const bool bForced = bBack && House->Beat == EStoryBeat::Bos && Cat.IsReaching() && Cat.Window == Index;
+		Ajar[Index] = RdtMath::Ease(Ajar[Index], bBlown || bForced ? 1.0 : 0.0, Dt, bForced ? 26.0 : bBlown ? 9.0 : 14.0);
+		const double Turn = Ajar[Index] * (bForced ? 84.0 : 74.0 + 6.0 * FMath::Sin(Time * 7.0 + Index));
+		// Dinding belakang lebar 124, dinding kanan 160.
+		const double X = bBack ? RdtGiant::WindowX[Index] : 0.0;
+		const FVector Wide(80.0 / 62.0, 1.0, 1.0);
+		const FTransform First = bBack ? FTransform(FRotator(0.0, -Turn, 0.0), FVector(X - 62.0, -250.0, 113.0)) : FTransform(FRotator(0.0, 90.0 - Turn, 0.0), FVector(602.0, -80.0, 113.0), Wide);
+		const FTransform Second = bBack ? FTransform(FRotator(0.0, 180.0 + Turn, 0.0), FVector(X + 62.0, -250.0, 113.0)) : FTransform(FRotator(0.0, Turn - 90.0, 0.0), FVector(602.0, 80.0, 113.0), Wide);
+		Leaves[Index * 2]->SetWorldTransform(First * FTransform(Kitchen));
+		Leaves[Index * 2 + 1]->SetWorldTransform(Second * FTransform(Kitchen));
+	}
+	AHouseCarried* Carried = House->House.Get();
+	if (!bTwinned && Carried)
+	{
+		// Rumah kecil di kepala Damar ikut membuka jendela yang sama.
+		bTwinned = true;
+		for (UStaticMeshComponent* Leaf : Leaves)
+		{
+			Carried->AddTwin(Leaf);
 		}
 	}
 }
@@ -475,24 +511,6 @@ void ARdtCellar::ShowBalloon(float DeltaTime)
 		Balloon->SetWorldTransform(FTransform(FRotator(-5.0 + Peck, Yaw, Drape + 2.0 * FMath::Sin(Time * 1.1)), Roof.TransformPosition(Mouth), FVector(Fat, Fat, FMath::Lerp(0.35, 1.0, Beat) * 1.25)));
 	}
 
-	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Hoops); ++Index)
-	{
-		const bool bHas = House->Beat == EStoryBeat::Balon && Sky.Rings.IsValidIndex(Index);
-		if (!bHas)
-		{
-			HoopTime[Index] = 0.0;
-			Hoops[Index]->SetVisibility(false);
-			continue;
-		}
-		const FBalloonSim::FRing& Ring = Sky.Rings[Index];
-		HoopTime[Index] = Ring.bPassed ? HoopTime[Index] + DeltaTime : 0.0;
-		const double Gone = FMath::Clamp(HoopTime[Index] / 0.45, 0.0, 1.0);
-		Hoops[Index]->SetVisibility(Gone < 1.0 && Sky.bFlying && Ring.Along < Sky.Along + 4200.0);
-		// Yang dilewati terhambur ke atas bersama balonnya, yang terlewat reda sendiri.
-		const double Size = 1.35 * (Ring.bTaken ? 1.0 + 0.8 * Gone : 1.0 - Gone) * (1.0 + 0.04 * FMath::Sin(Time * 4.0 + Index));
-		// Daunnya berputar dan naik turun pelan, seperti angin di lereng.
-		Hoops[Index]->SetWorldTransform(FTransform(FRotator(0.0, Time * 150.0 + Index * 47.0, 0.0), Sky.GetRing(Ring) + FVector(0.0, 0.0, 60.0 + 14.0 * FMath::Sin(Time * 1.3 + Index) + 120.0 * Gone), FVector(FMath::Max(0.02, Size))));
-	}
 	MoveCrow(DeltaTime);
 }
 

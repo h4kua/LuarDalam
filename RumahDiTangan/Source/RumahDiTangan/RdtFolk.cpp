@@ -75,6 +75,12 @@ ARdtFolk* ARdtFolk::Add(UWorld* World, TCHAR Who, const FFolkWish& First)
 FVector ARdtFolk::GetFace() const { return Part[EyePair]->GetComponentLocation(); }
 FVector ARdtFolk::GetSpool() const { return Part[ArmL]->GetComponentTransform().TransformPosition(SpoolAt); }
 
+void ARdtFolk::Hail(const FVector& From)
+{
+	Hailed = 2.6;
+	HailFrom = From;
+}
+
 void ARdtFolk::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -85,7 +91,17 @@ void ARdtFolk::Tick(float DeltaTime)
 	{
 		Stage.Reset();
 	}
-	const FFolkWish& Now = Stage ? *Stage : Wish;
+	FFolkWish Now = Stage ? *Stage : Wish;
+	Hailed = FMath::Max(0.0, Hailed - Dt);
+	if (!Stage && Hailed > 0.0)
+	{
+		Now.Look = HailFrom;
+		Now.Hop = FMath::Max(Now.Hop, Hailed > 2.2 ? 7.0 : 0.0);
+		if (Now.Pose == EFolkPose::Rest || Now.Pose == EFolkPose::Stir || Now.Pose == EFolkPose::Write)
+		{
+			Now.Pose = EFolkPose::Wave;
+		}
+	}
 	const double T = Time + Seed;
 
 	// Sedang bicara: bibirnya dari suaranya sendiri, rautnya dari naskah, dan tetap sebentar sesudahnya.

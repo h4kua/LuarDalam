@@ -360,6 +360,7 @@ bool FRdtStory::IsTravel(bool bDamar) const
 	case EStoryBeat::Talang:
 		return bDamar;
 	case EStoryBeat::Tempuran:
+	case EStoryBeat::Bak:
 	case EStoryBeat::Gorong:
 	case EStoryBeat::Balai:
 	case EStoryBeat::Angkot:

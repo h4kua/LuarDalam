@@ -76,7 +76,8 @@ void ARdtValley::MoveJago(const UHouseStateSubsystem& House, const TOptional<FTr
 	if (const ADamarCharacter* Damar = House.Damar.Get(); HisJago && Watch(Damar))
 	{
 		Wish.Nest = Nest;
-		Wish.bFree = bSmall && !bScene && !Damar->IsAiming() && !Damar->IsHanging() && Damar->GetOut() == EOut::None;
+		Wish.bRoofless = House.IsOpened();
+		Wish.bFree = bSmall && !bScene && !House.Balloon.bFlying && !Damar->IsAiming() && !Damar->IsHanging() && Damar->GetOut() == EOut::None;
 		HisJago->Move(Wish, Dt);
 	}
 	if (const AKiranaCharacter* Kirana = House.Kirana.Get(); HerJago && Watch(Kirana))
@@ -84,6 +85,7 @@ void ARdtValley::MoveJago(const UHouseStateSubsystem& House, const TOptional<FTr
 		const FVector Origin = House.bTiny ? UHouseStateSubsystem::GiantOrigin : House.bAttic ? UHouseStateSubsystem::AtticOrigin : House.bCellar ? UHouseStateSubsystem::CellarOrigin : House.bStairs ? UHouseStateSubsystem::StairsOrigin : UHouseStateSubsystem::InteriorOrigin;
 		const FVector Local = Kirana->GetActorLocation() - Origin;
 		Wish.Nest.Reset();
+		Wish.bRoofless = false;
 		Wish.bFree = bSmall && !bScene && !House.Mend.bScope && Kirana->GetOut() == EOut::None;
 		Wish.Ceiling = (House.bAttic ? 470.0 : House.bCellar ? 620.0 : House.bStairs ? RdtStairs::High : 318.0) - (Local.Z - 96.0);
 		if (House.bTiny)
@@ -589,7 +591,7 @@ void ARdtValley::Tick(float DeltaTime)
 	ShowHandles(DeltaTime);
 
 	TOptional<FTransform> Nest;
-	Vane->SetVisibility(House->House.IsValid());
+	Vane->SetVisibility(House->House.IsValid() && !House->IsOpened());
 	if (const AHouseCarried* Carried = House->House.Get())
 	{
 		const double Spin = M.VaneTime >= 0.0 ? 1400.0 * (1.0 - FMath::Exp(-1.1 * M.VaneTime)) : 0.0;

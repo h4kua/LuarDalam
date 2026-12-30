@@ -7,6 +7,7 @@
 #include "EngineUtils.h"
 #include "HouseCarried.h"
 #include "HouseStateSubsystem.h"
+#include "RdtCharacters.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "OutsideView.h"
 #include "RdtMath.h"
@@ -77,7 +78,8 @@ void ARdtAngkot::BeginPlay()
 		Wheels.Add(Loose(TEXT("SM_RodaAngkot")));
 	}
 	FRandomStream Dice(41);
-	const TCHAR* const Kinds[] = {TEXT("SM_Pohon_A"), TEXT("SM_Pohon_B"), TEXT("SM_Semak_A"), TEXT("SM_Semak_B"), TEXT("SM_Rumput_A")};
+	const TCHAR* const Kinds[] = {TEXT("SM_Pohon_A"), TEXT("SM_Pohon_B"), TEXT("SM_Semak_A"), TEXT("SM_Semak_B"), TEXT("SM_Ilalang"), TEXT("SM_Pakis"), TEXT("SM_Rumput_A")};
+	const int32 Grass = UE_ARRAY_COUNT(Kinds) - 1;
 	for (int32 Index = 0; Index < BendCount; ++Index)
 	{
 		UStaticMeshComponent* Ground = Loose(TEXT("SM_JalanAtas"));
@@ -88,14 +90,14 @@ void ARdtAngkot::BeginPlay()
 		Root->SetAbsolute(true, true, true);
 		Root->RegisterComponent();
 		Bends.Add(Root);
-		for (int32 Kind = 0; Kind < 5; ++Kind)
+		for (int32 Kind = 0; Kind <= Grass; ++Kind)
 		{
 			TArray<FTransform> Spots;
-			const int32 Count = Kind < 2 ? 9 : Kind < 4 ? 12 : 90;
+			const int32 Count = Kind < 2 ? 14 : Kind < 4 ? 22 : Kind < Grass ? 46 : 150;
 			for (int32 Plant = 0; Plant < Count; ++Plant)
 			{
 				const bool bLeft = Dice.FRand() < 0.55;
-				const double Off = Kind < 2 ? Dice.FRandRange(560.0, 2600.0) : Kind < 4 ? Dice.FRandRange(420.0, 1500.0) : Dice.FRandRange(310.0, 900.0), Y = bLeft ? -Off : Off;
+				const double Off = Kind < 2 ? Dice.FRandRange(560.0, 2600.0) : Kind < 4 ? Dice.FRandRange(420.0, 1500.0) : Kind < Grass ? Dice.FRandRange(330.0, 760.0) : Dice.FRandRange(310.0, 900.0), Y = bLeft ? -Off : Off;
 				const double Out = FMath::Max(0.0, Off - 420.0);
 				// Sama dengan rumus lereng di jalan(), Tools/buat_balai.py, tanpa gelombang kecilnya.
 				const double Z = bLeft ? 900.0 * (1.0 - FMath::Exp(-Out / 900.0)) + 0.16 * Out : -1500.0 * (1.0 - FMath::Exp(-FMath::Pow(Out / 1300.0, 1.2))) + 0.10 * Out;
@@ -118,7 +120,7 @@ void ARdtAngkot::BeginPlay()
 		struct FSide { const TCHAR* Mesh; double X, Y, Yaw, Size; };
 		static const TArray<FSide> Sides[BendCount] = {
 			{{TEXT("SM_Warung"), 900.0, -500.0, 90.0, 1.0}, {TEXT("SM_WargaA"), 1130.0, -400.0, 60.0, 1.0}, {TEXT("SM_Sepeda"), 690.0, -390.0, 10.0, 1.0}, {TEXT("SM_Umbul"), 2100.0, 385.0, 0.0, 1.0}, {TEXT("SM_Umbul"), 2500.0, 385.0, 0.0, 1.0}, {TEXT("SM_Umbul"), 2900.0, 385.0, 0.0, 1.0}, {TEXT("SM_RumahWargaA"), 3300.0, -760.0, 90.0, 1.0}},
-			{{TEXT("SM_SawahA"), 900.0, -1050.0, 0.0, 1.0}, {TEXT("SM_SawahB"), 1800.0, -1120.0, 0.0, 1.0}, {TEXT("SM_Orangan"), 1300.0, -640.0, 90.0, 1.1}, {TEXT("SM_WargaC"), 2150.0, -400.0, 80.0, 1.0}, {TEXT("SM_Gerobak"), 2420.0, -430.0, 8.0, 1.0}, {TEXT("SM_TiangListrik"), 3200.0, 400.0, 90.0, 1.0}},
+			{{TEXT("SM_SawahA"), 900.0, -1050.0, 0.0, 1.0}, {TEXT("SM_SawahB"), 1800.0, -1120.0, 0.0, 1.0}, {TEXT("SM_Orangan"), 1300.0, -640.0, 90.0, 1.1}, {TEXT("SM_Kerbau"), 620.0, -560.0, 200.0, 1.0}, {TEXT("SM_KerbauKepala"), 620.0, -560.0, 200.0, 1.0}, {TEXT("SM_WargaC"), 2150.0, -400.0, 80.0, 1.0}, {TEXT("SM_Gerobak"), 2420.0, -430.0, 8.0, 1.0}, {TEXT("SM_TiangListrik"), 3200.0, 400.0, 90.0, 1.0}},
 			{{TEXT("SM_PosRonda"), 700.0, 500.0, -90.0, 1.0}, {TEXT("SM_WargaB"), 930.0, 400.0, -110.0, 1.0}, {TEXT("SM_TiangLampion"), 1500.0, -390.0, 0.0, 1.0}, {TEXT("SM_TiangLampion"), 2000.0, 390.0, 0.0, 1.0}, {TEXT("SM_TiangLampion"), 2500.0, -390.0, 0.0, 1.0}, {TEXT("SM_RumahWargaC"), 3200.0, -760.0, 90.0, 1.0}, {TEXT("SM_Jemuran"), 3620.0, -540.0, 0.0, 1.0}},
 			{{TEXT("SM_RumahWargaB"), 700.0, -780.0, 90.0, 1.0}, {TEXT("SM_Kandang"), 1200.0, -520.0, 90.0, 1.0}, {TEXT("SM_WargaA"), 1420.0, -395.0, 100.0, 0.78}, {TEXT("SM_WargaC"), 1490.0, -400.0, 80.0, 0.74}, {TEXT("SM_SawahC"), 2500.0, -1080.0, 0.0, 1.0}, {TEXT("SM_Orangan"), 2700.0, -640.0, 70.0, 1.1}, {TEXT("SM_TiangListrik"), 3500.0, 400.0, 90.0, 1.0}},
 			{{TEXT("SM_Umbul"), 500.0, -385.0, 180.0, 1.0}, {TEXT("SM_Umbul"), 900.0, -385.0, 180.0, 1.0}, {TEXT("SM_Umbul"), 1300.0, -385.0, 180.0, 1.0}, {TEXT("SM_Gapura"), 2000.0, 0.0, 0.0, 1.0}, {TEXT("SM_WargaB"), 2150.0, -400.0, 120.0, 1.0}, {TEXT("SM_Gerobak"), 2600.0, 440.0, 190.0, 1.0}, {TEXT("SM_RumahWargaA"), 3300.0, -780.0, 90.0, 1.0}}};
@@ -210,6 +212,7 @@ void ARdtAngkot::Tick(float DeltaTime)
 	const EAngkotStage Was = Sim.Stage;
 	if (bPlays)
 	{
+		House->AngkotNow.bWaits = House->Kirana.IsValid() && House->Kirana->IsDown();
 		Sim.Advance(DeltaTime, House->AngkotNow);
 	}
 	const double Time = GetWorld()->GetTimeSeconds(), V = Speed.Get(bPlays ? Sim.V : 0.0);

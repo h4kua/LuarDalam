@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui 30 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai 30 Desember sudah ada di game di komputer ini, tetapi belum dirilis dan belum diunggah.
+Terakhir diperbarui 30 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai 30 Desember sudah ada di repo dan di paket lokal, tetapi belum dirilis.
 
 ## Yang sudah jadi
 
@@ -8,11 +8,11 @@ Terakhir diperbarui 30 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai
 |---|---|
 | Pembuka dan Bab 1 | Bisa ditamatkan. Sebelas titik simpan |
 | Perjalanan malam, cerita baru | Bisa ditamatkan dari "Main Baru". Baru dimainkan pemain otomatis |
-| Bab 2 sampai 6 | Baru rancangan. Di menu tampil "Bersambung" dan tidak bisa dibuka |
-| Suara tokoh | Sekitar 980 kalimat, dibuat VoxCPM2 di komputer sendiri |
+| Bagian yang belum dibuat | Lihat "Yang tetap belum dibuat" di `rancangan-balai-angkot.md`. Di game tidak ada lagi tulisan "Bersambung" |
+| Suara tokoh | Sekitar 1.860 kalimat per bahasa, dibuat VoxCPM2 di komputer sendiri |
 | Bahasa Inggris, tulisan dan suara tokoh | Jadi, belum dirilis. Diganti dari menu judul atau Pengaturan |
-| Menu, ganti tombol, stik, foto berdua, album bab | Jadi |
-| Main jarak jauh | Lewat Parsec. Tidak ada kode jaringan. Lihat `main-online.md` |
+| Menu, ganti tombol, stik, foto berdua, satu cerita tanpa album bab | Jadi |
+| Main jarak jauh | Lewat Parsec. Tidak ada kode jaringan. Lihat `main-online.md`. Panduan untuk penguji: `panduan-beta.md` |
 | GitHub | https://github.com/h4kua/LuarDalam, publik, hak cipta dilindungi |
 | Rilis | v0.2.1 (terbaru), v0.2.0, dan v0.1.0, masing-masing dengan `LuarDalam-Windows.zip` |
 | Prototipe ukuran dunia malam | Jadi, `Tools/prototipe.sh`. Baru dijalani pemain otomatis |
@@ -76,7 +76,25 @@ Pemain otomatis: `tamat` (dari kampung) lulus dalam 681 detik tanpa jatuh, `bos`
 - **Tiang tratag bisa oleng.** Damar dulu cuma menekan sekali lalu diam (sibuk 20 persen, menganggur sampai 11 detik). Sekarang ia menjaga tiangnya tegak; menganggur paling lama 2 detik.
 - **Hasil uji 30 Desember siang:** `utuh` lulus 1.479 detik tanpa jatuh di proyek asli, `selesai` lulus, 80 uji hitungan lulus. fps sendirian: titipan 74, talang 74, angkot 69, gorong-gorong 89; 1 persen paling lambat 63 ke atas. Terpasang di proyek asli dengan suara dua bahasa. Belum dimainkan orang.
 - **Petunjuk mekanik cuma di awal.** Tiap baris cara main tampil paling lama sembilan detik, lalu tidak muncul lagi kecuali pemain bertanya ke Pak Jago (H).
-- Rangkaian 3 (Tangga Air) dan versi panjang rangkaian 7 dan 8 di `rencana-6-bab.md` masih rancangan.
+- Versi panjang rangkaian 7 dan 8 di `rencana-6-bab.md` masih rancangan.
+
+## Celaka, keseimbangan, dan layar yang lebih sepi (30 Desember malam, belum dirilis)
+
+- **Pingsan di tempat** di gorong-gorong, balai, angkot, dan balon, untuk Damar maupun Kirana. Celaka berdua mengulang bagiannya. Tabel siapa bisa celaka di mana ada di `cara-main.md`.
+- **Kerja baru** supaya dua-duanya sibuk. Angkanya kerepotan Kirana dibanding Damar menurut pemain otomatis:
+
+| Bagian | Yang ditambah | Sebelum | Sesudah |
+|---|---|---|---|
+| Gorong-gorong | Enam kubangan lumpur | 0,45 | 0,57 |
+| Balai | Angin lebih kencang | 2,39 | 1,79 |
+| Angkot | Tali kendor delapan kali, tujuh lagi di kabut | 0,54 | 0,77 |
+| Balon | Empat pasang tali layangan, angin samping | di luar batas | 0,62 |
+
+  Yang dicari 0,6 sampai 1,6. Balai dan gorong-gorong masih sedikit di luar batas.
+- **Tulisan di layar dikurangi.** Tugas tampil 8 detik lalu hilang, dan muncul lagi tiap 45 detik atau kalau bertanya ke Pak Jago. Tombol yang sudah sembilan detik terlihat tinggal ikonnya. Selama ada yang celaka, tugas dan petunjuk hilang; yang tampak hati dan tombolnya.
+- **Rombongan pertama di balai untuk belajar,** tidak bisa membuat pingsan. Sebelumnya pemain yang berulah mengulang balai 35 kali dalam 560 detik.
+- **Lama cerita:** perkiraan 2 jam untuk orang. Rancangan supaya 3 jam ada di `rancangan-tiga-jam.md`, belum dibuat.
+- **Hasil uji:** 84 uji hitungan lulus. Gorong-gorong, balai, angkot, dan balon lulus, begitu juga keempat uji pingsannya. fps angkot sendirian 66, 1 persen paling lambat 61. @@UTUH@@
 
 ## Yang belum terbukti
 
@@ -106,14 +124,13 @@ Rangkaian 1 dan 2 dari cerita baru bisa dimainkan tersambung dari "Main Baru", m
 - Audit terakhir mencocokkan `.md` aktif dengan draf tersebut. README, panduan main, checklist, naskah Bab 1, dan arsip tetap menjelaskan build lama; penanda konteksnya dipertahankan agar data lama tidak dibaca sebagai canon cerita baru.
 - Kunci patah karena gembok berkarat; rahasia Pak Jago adalah ia merupakan suara rumah dan ikut diam soal amplop Kirana, bukan bahwa ia menyembunyikan kunci. Album menjadi benda keluarga, bukan daftar collectible.
 - Sasaran alur utama 3½–4 jam; batas desain lima jam. Ini belum diuji manusia.
-- Rilis v0.2.1 masih berisi Bab 1 lama. Rangkaian 4 sampai 6 sudah ada versi mainnya di game yang belum dirilis; rangkaian 3 belum.
+- Rilis v0.2.1 masih berisi Bab 1 lama. Rangkaian 3 sampai 6 sudah ada versi mainnya di game yang belum dirilis.
 
 ## Berikutnya
 
 1. Dua orang memainkan Bab 1 yang sekarang sampai tamat, terutama kebun dan Oyen yang baru dirancang ulang. Catat durasi, tempat macet, dan bagian yang terasa datar; hasil ini jadi pembanding untuk rancangan baru.
 2. Dua orang memainkan Perjalanan malam dari menu judul: apakah miring berdua terasa seru, dan apakah tugasnya terbaca tanpa dijelaskan.
-3. Dua orang menjalani `prototipe.sh`: apakah lembah malamnya terasa luas, dan apakah tujuannya terbaca tanpa petunjuk. Sesudah itu prototipe Tangga Air, urutannya di `rancangan-dunia-dan-traversal.md`.
-4. Lanjutkan membangun: rangkaian 3, Tangga Air dan kampung.
-5. Selaraskan naskah, alur, dan implementasi dengan `cerita-lengkap.md`, lalu ukur waktu dan keseimbangan dengan pasangan manusia.
+3. Dua orang menjalani `prototipe.sh`: apakah lembah malamnya terasa luas, dan apakah tujuannya terbaca tanpa petunjuk.
+4. Selaraskan naskah, alur, dan implementasi dengan `cerita-lengkap.md`, lalu ukur waktu dan keseimbangan dengan pasangan manusia.
 
 Daftar uji versi yang ada masih ada di `checklist-perbaikan.md`.

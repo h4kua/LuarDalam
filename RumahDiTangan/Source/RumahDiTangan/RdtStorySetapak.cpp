@@ -95,7 +95,7 @@ void FRdtStory::TickTrail(float DeltaTime)
 	case ETrail::Village:
 		if (Once(TEXT("setapak kampung")))
 		{
-			Say({TEXT("K Kincirnya masih kedengeran."), TEXT("D Biarin. Jadi tahu pulangnya ke mana.")});
+			Say({TEXT("K Kincirnya masih kedengeran."), TEXT("D Biarin. Jadi tahu pulangnya ke mana."), TEXT("D?Kir. Kok tumben pulang?"), TEXT("K~Dapat cuti."), TEXT("D?Tiga tahun baru dapat?"), TEXT("K~...Awas, Dam. Di depan becek.")});
 		}
 		else if (bCreek && Once(TEXT("setapak kampung parit")))
 		{
@@ -110,7 +110,7 @@ void FRdtStory::TickTrail(float DeltaTime)
 	case ETrail::Home:
 		if (Once(TEXT("setapak pulang")))
 		{
-			Say({TEXT("D Pelan-pelan. Tanahnya masih gembur."), TEXT("K Udah terang. Dua jam lagi jam delapan.")});
+			Say({TEXT("D Pelan-pelan. Tanahnya masih gembur."), TEXT("K Udah terang. Sejam setengah lagi jam delapan.")});
 		}
 		else if (bCreek && Once(TEXT("setapak pulang parit")))
 		{

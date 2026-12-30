@@ -630,35 +630,60 @@ def balon():
     return m.build(0)
 
 
-def pusaran_daun():
-    """Angin naik yang memutar daun kering, 190 lebar dan 300 tinggi. Titik asal di tengah, sumbu putarnya Z."""
-    m = Model("SM_PusaranDaun")
-    for i in range(54):
-        up = i / 53
-        a, r = i * 2.4 + up * 5, (46 + 46 * up) * rng.uniform(0.75, 1.1)
-        at = np.array((r * math.cos(a), r * math.sin(a), -150 + 300 * up))
-        # Daunnya menghadap arah putarannya, miring sembarang.
-        along = np.array((-math.sin(a), math.cos(a), rng.uniform(-0.2, 0.7)))
-        along /= np.linalg.norm(along)
-        side = np.cross(along, (math.cos(a + 0.8), math.sin(a + 0.8), rng.uniform(-0.8, 0.8)))
-        side /= np.linalg.norm(side)
-        up_way = np.cross(side, along)
-        long, wide = rng.uniform(26, 42), rng.uniform(8.5, 13.5)
-        rows = []
-        for t in np.linspace(0, 1, 6):
-            w = wide * math.sin(math.pi * min(1.0, t * 0.94 + 0.06)) ** 0.8
-            mid = at + along * long * (t - 0.5) + up_way * 3.0 * math.sin(math.pi * t)
-            rows.append([tuple(mid - side * w + up_way * w * 0.3), tuple(mid), tuple(mid + side * w + up_way * w * 0.3)])
-        m.sheet(rows, ("Nyala_Wangi", "Jeruk", "Daun_Terang", "Nyala_Wangi")[i % 4])
-    # Garis angin tipis yang ikut naik.
-    for k in range(3):
-        path, thick = [], []
-        for t in np.linspace(0, 1, 26):
-            a, r = k * TAU / 3 + t * 4.4, 40 + 48 * t
-            path.append((r * math.cos(a), r * math.sin(a), -140 + 280 * t))
-            thick.append(0.2 + 2.6 * math.sin(math.pi * t))
-        m.tube(path, thick, "Nyala_Wangi", 6)
+def bangau():
+    """Bangau terbang: lehernya terlipat, kakinya terjulur ke belakang. Badannya di titik asal, menghadap X+. Sayapnya terpisah supaya bisa mengepak."""
+    m = Model("SM_BangauBadan")
+    m.tube([(-17, 0, 0), (-10, 0, 0.6), (0, 0, 0), (9, 0, 0.4), (14, 0, 1.6)], [0.8, 3.2, 4.4, 3.4, 1.7], "Kain_Putih", 14)
+    m.tube([(12, 0, 1.4), (17, 0, -0.6), (20.5, 0, 1.2), (19, 0, 4.6), (21.5, 0, 6.6)], [2.0, 1.5, 1.3, 1.2, 1.2], "Kain_Putih", 10)
+    m.ball((22.6, 0, 6.8), (2.5, 1.7, 1.7), "Kain_Putih", 14, 9)
+    m.tube([(24.4, 0, 6.7), (28, 0, 6.3), (32, 0, 5.8)], [0.8, 0.6, 0.12], "Jeruk", 8)
+    for s in (-1, 1):
+        m.ball((23.6, s * 1.35, 7.3), (0.45, 0.3, 0.45), "Hitam", 8, 6)
+        m.tube([(-9, s * 1.3, -1.4), (-20, s * 1.1, -1.2), (-31, s * 0.9, -1.8), (-35, s * 0.9, -1.4)], [0.75, 0.5, 0.42, 0.2], "Hitam", 7)
+    for i in range(5):
+        y = (i - 2) * 1.3
+        m.sheet([[(-14, y - 0.9, 0.4), (-14, y + 0.9, 0.4)], [(-24 + abs(y), y * 1.6 - 0.7, 0), (-24 + abs(y), y * 1.6 + 0.7, 0)]], "Kain_Putih")
+    m.build(0.15)
+    return sayap("SM_BangauSayap", "Kain_Putih", 45, 15)
+
+
+def sayap(name, mat, long, wide):
+    """Sayap kanan yang merentang ke Y+, dari pundak di titik asal. Tepi belakangnya bergerigi oleh ujung bulunya."""
+    m = Model(name)
+    rows = []
+    for k in range(13):
+        t = k / 12
+        front = 4.5 + 4.0 * math.sin(math.pi * min(1.0, t * 1.25)) - 9.0 * t ** 2.4
+        chord = wide * (1.0 - 0.55 * t ** 1.8)
+        lift = 4.2 * math.sin(math.pi * 0.62 * t)
+        rows.append([(front - chord * u, long * t, lift + 1.5 * math.sin(math.pi * min(1.0, u * 1.3)) * (1 - t * 0.6)) for u in np.linspace(0, 1, 5)])
+    m.sheet(rows, mat)
+    m.tube([rows[k][0] for k in range(13)], [1.3 * (1 - 0.8 * k / 12) for k in range(13)], mat, 8)
+    for i in range(13):
+        t = 0.10 + 0.90 * i / 12
+        k = min(int(t * 12), 11)
+        a = np.array(rows[k][-1]) * (1 - (t * 12 - k)) + np.array(rows[k + 1][-1]) * (t * 12 - k)
+        way = np.array((-1.0, 0.15 + 1.25 * t ** 3, 0.0))
+        way /= np.linalg.norm(way)
+        side = np.array((way[1], -way[0], 0.0))
+        far, w = (6.5 + 8.0 * t) * wide / 15, 1.5 * wide / 15
+        m.sheet([[tuple(a - way * 4 - side * w + (0, 0, 0.3)), tuple(a - way * 4 + side * w + (0, 0, 0.3))], [tuple(a + way * far * 0.6 - side * w), tuple(a + way * far * 0.6 + side * w)], [tuple(a + way * far - side * 0.3), tuple(a + way * far + side * 0.3)]], mat)
     return m.build(0)
+
+
+def elang():
+    """Elang bondol yang menumpang angin naik: kepala putih, badan cokelat. Sayapnya terpisah."""
+    m = Model("SM_ElangBadan")
+    m.tube([(-13, 0, 0), (-6, 0, 0.4), (3, 0, 0), (10, 0, 0.6), (13, 0, 1)], [1.4, 3.6, 4.6, 3.2, 2.2], "Kulit_Kayu", 14)
+    m.ball((14.5, 0, 1.4), (3.6, 2.7, 2.7), "Kain_Putih", 14, 9)
+    m.tube([(17.4, 0, 1.5), (19.6, 0, 1.0), (20.2, 0, -0.8)], [1.1, 0.8, 0.15], "Jeruk", 8)
+    for s in (-1, 1):
+        m.ball((16.2, s * 1.9, 2.1), (0.5, 0.35, 0.5), "Hitam", 8, 6)
+    for i in range(7):
+        y = (i - 3) / 3
+        m.sheet([[(-11, y * 2.2 - 0.9, 0.4), (-11, y * 2.2 + 0.9, 0.4)], [(-25 + 2.5 * abs(y), y * 8 - 1.4, 0), (-25 + 2.5 * abs(y), y * 8 + 1.4, 0)]], "Kulit_Kayu")
+    m.build(0.15)
+    return sayap("SM_ElangSayap", "Kulit_Kayu", 40, 17)
 
 
 def kepul():
@@ -718,7 +743,7 @@ def sereh_iris():
 
 
 MADE = (gudang, kulit_gudang, gudang_isi, tampah_gantung, tali_tampah, peti_bawang, lemari_jamu, laci_jamu, toples_garam, sereh, daun_jeruk, payung, payung_tutup, lubang_gudang, tutup_gudang, tutup_loteng,
-        tungku, kuah, api, kentongan_a, kentongan_b, kentongan_c, pohon_jeruk, balon, pusaran_daun, kepul, pisau, kipas_anyam, sereh_potong, sereh_iris)
+        tungku, kuah, api, kentongan_a, kentongan_b, kentongan_c, pohon_jeruk, balon, bangau, elang, kepul, pisau, kipas_anyam, sereh_potong, sereh_iris)
 if __name__ == "__main__":
     which = sys.argv[-1]
     bentuk.reset()

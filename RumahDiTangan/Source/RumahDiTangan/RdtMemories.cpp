@@ -505,7 +505,7 @@ void FOyenSim::Plan()
 
 void FOyenSim::Begin()
 {
-	Phase = Hits = 0;
+	Phase = Hits = Losses = 0;
 	Pos = FVector2D(RdtGarden::Gate.X, 960.0);
 	bRoused = true;
 	bYard = false;
@@ -566,6 +566,7 @@ bool FOyenSim::Hit(int32 Who, EOyenEvent Event)
 	// Rumahnya sempat terlepas. Babaknya mundur satu langkah, bukan dari awal.
 	Hurt[0] = Hurt[1] = 0;
 	Hits = FMath::Max(0, Hits - 1);
+	++Losses;
 	Plan();
 	Rest = 2.6;
 	for (FDrop& Item : Drops)
@@ -760,7 +761,7 @@ void FOyenSim::Balance(const FOyenInput& Input, double Far, double Dt)
 			ShoveLeft = 1.1 + 0.5 * FMath::Abs(FMath::Sin(Shoves * 2.3));
 			const double Side = Shoves % 5 == 4 ? FMath::Sign(Shove) : Shove > 0.0 ? -1.0 : 1.0;
 			// Dua dorongan pertama ringan, supaya yang baru pertama kali diguncang sempat mengerti.
-			Shove = Side * (Shoves <= 2 ? 0.75 : 1.3 + 0.2 * Hits) * (0.8 + 0.3 * FMath::Abs(FMath::Sin(Shoves * 1.7)));
+			Shove = Side * (Shoves <= 2 ? 0.75 : 1.2 + 0.2 * Hits + 0.2 * GetFierce()) * (0.8 + 0.3 * FMath::Abs(FMath::Sin(Shoves * 1.7)));
 		}
 		// Saat cakarnya tersangkut Oyen menarik-narik lebih pelan.
 		const double Weight = Mood == EOyen::Stuck ? 0.75 : 1.0;
@@ -775,6 +776,24 @@ void FOyenSim::Balance(const FOyenInput& Input, double Far, double Dt)
 		Turn(EOyen::Aiming);
 		Hit(0, EOyenEvent::Topple);
 	}
+}
+
+FTransform FOyenSim::GetPawPose(double Clock) const
+{
+	const FVector Shoulder(RdtGiant::WindowX[Window], RdtGiant::WindowY - 190.0, RdtGiant::WindowZ + 55.0);
+	const double Laugh = Mood == EOyen::Ticklish ? FMath::Sin(Clock * 33.0) : 0.0;
+	const double Tug = Mood == EOyen::Stuck || (Mood == EOyen::Hooked && Time > RakeTime) ? 1.8 * FMath::Abs(FMath::Sin(Clock * 9.0)) : 0.0;
+	FVector Tip = Paw + FVector(2.2 * Laugh, -Tug, Tug * 0.5 + 1.0);
+	if (Mood == EOyen::Swiping)
+	{
+		// Masih mengayun di luar: ujungnya baru sampai di balik jendela.
+		Tip = FMath::Lerp(Shoulder, FVector(RdtGiant::WindowX[Window], RdtGiant::WindowY, RdtGiant::WindowZ - 10.0), 0.72);
+	}
+	else if (Mood == EOyen::Hooked && Time < 0.14)
+	{
+		Tip = FMath::Lerp(FVector(RdtGiant::WindowX[Window], RdtGiant::WindowY, RdtGiant::WindowZ - 10.0), Tip, FMath::SmoothStep(0.0, 0.14, Time));
+	}
+	return FTransform(FRotationMatrix::MakeFromXZ(Tip - Shoulder, FVector::UpVector).ToQuat(), Tip);
 }
 
 bool FOyenSim::CanPoke(const FVector& Feet) const
@@ -1042,9 +1061,9 @@ void FOyenSim::Advance(const FOyenInput& Input, double Dt)
 			Paw = FVector(RdtGiant::WindowX[Window], RdtGiant::WindowY + 10.0, RdtGiant::WindowZ - 25.0);
 		}
 		const FVector2D Way = FVector2D(Goal) - FVector2D(Paw);
-		const FVector2D Step = Way.GetSafeNormal() * FMath::Min(Way.Size(), (62.0 + 14.0 * Hits) * Dt);
+		const FVector2D Step = Way.GetSafeNormal() * FMath::Min(Way.Size(), (58.0 + 16.0 * Hits + 12.0 * GetFierce()) * Dt);
 		// Berhenti mengejar sesaat sebelum menghantam, supaya pemain sempat menghindar.
-		const double Aim = 2.4 - 0.25 * Hits;
+		const double Aim = GetAim();
 		if (Time < Aim - 0.45)
 		{
 			Paw.X += Step.X;
@@ -1086,7 +1105,7 @@ void FOyenSim::Advance(const FOyenInput& Input, double Dt)
 				Events.Add(EOyenEvent::Swat);
 				Turn(EOyen::Aiming);
 				// Langsung mengincar lagi dari tempat yang sama, dengan jeda yang cukup untuk lari.
-				Time = 2.4 - 0.25 * Hits - 1.15;
+				Time = GetAim() - 1.15;
 				break;
 			}
 			Turn(EOyen::Stuck);

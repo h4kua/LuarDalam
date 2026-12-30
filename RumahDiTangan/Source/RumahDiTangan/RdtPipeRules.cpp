@@ -32,6 +32,10 @@ void FPipeSim::StartAt(int32 Rest)
 		Turn = Gates[Gate - 1].Roof;
 		Bar = SideAt(0);
 	}
+	while (Mud < UE_ARRAY_COUNT(Muds) && Muds[Mud] <= X)
+	{
+		++Mud;
+	}
 	if (Gate == Count)
 	{
 		Stage = EPipeStage::Plug;
@@ -217,6 +221,7 @@ void FPipeSim::Walk(double Dt, const FPipeInput& Now)
 		Self.Z += Climb * Dt;
 		if (Self.Z <= Low && Climb <= 0.0)
 		{
+			bStomp = bStomp || Climb < -300.0;
 			Self.Z = Low;
 			Climb = 0.0;
 			bGround = true;
@@ -254,6 +259,7 @@ void FPipeSim::Advance(double Dt, const FPipeInput& Now)
 	{
 		return;
 	}
+	bStomp = false;
 	Walk(Dt, Now);
 	Wait = FMath::Max(0.0, Wait - Dt);
 	Push = Rolling == 0 && Wait <= 0.0 ? FMath::Clamp(Now.Push, 0.0, 1.0) : 0.0;
@@ -355,6 +361,30 @@ void FPipeSim::Advance(double Dt, const FPipeInput& Now)
 	// Jendela bawahnya terbuka: rumahnya berat kemasukan air, jadi tidak bisa didorong.
 	if (Rolling == 0 && !bOpen && BalkAge > 0.9)
 	{
+		if (!bSunk && Mud < UE_ARRAY_COUNT(Muds) && X >= Muds[Mud])
+		{
+			bSunk = true;
+			Deep = Mud % 2 ? -1 : 1;
+			Loosen = 0.0;
+			Events.Add(EPipeEvent::Sunk);
+		}
+		if (bSunk)
+		{
+			Loosen = FMath::Max(0.0, Loosen - 0.07 * Dt);
+			if (bStomp && Push > 0.5 && Self.X > FrontFrom && Self.Y * Deep < -SideFrom)
+			{
+				Loosen += HeaveBy;
+				Deep = -Deep;
+				Events.Add(EPipeEvent::Heave);
+				if (Loosen >= 1.0)
+				{
+					bSunk = false;
+					++Mud;
+					Events.Add(EPipeEvent::Free);
+				}
+			}
+			return;
+		}
 		const double Goal = X + Push * PushSpeed * Dt;
 		const double Edge = Next ? Next->X - Gap : End;
 		if (Next && X <= Edge + 0.01 && GetRoof() != Next->Roof)
@@ -422,6 +452,17 @@ FPipeInput FPipeSim::GetWish() const
 	Wish.Roll = Way != 0 && bReady && Rolling == 0 ? Way : 0.0;
 	if (Rolling != 0 || (bReady && Stage == EPipeStage::Crawl))
 	{
+		if (bSunk && Rolling == 0)
+		{
+			const FVector2D To(-75.0 * Deep - Self.Y, 85.0 - Self.X);
+			Wish.Walk = To.Size() > 24.0 ? FVector2D(FMath::Clamp(To.X / 40.0, -1.0, 1.0), FMath::Clamp(To.Y / 40.0, -1.0, 1.0)) : FVector2D::ZeroVector;
+			Wish.bJump = bGround && Self.X > FrontFrom + 20.0 && Self.Y * Deep < -SideFrom - 12.0;
+			for (const FThing& Thing : Things)
+			{
+				const double Ahead = Thing.From - Self.X;
+				Wish.bJump |= Thing.Side == SideAt(0) && To.Y > 45.0 && Ahead > 0.0 && Ahead < 75.0;
+			}
+		}
 		return Wish;
 	}
 	const int32 World = WorldOf(Goal);

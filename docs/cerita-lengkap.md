@@ -2,7 +2,7 @@
 
 ## Arah dan status
 
-Ini cerita lengkap dari awal sampai akhir. Yang sudah ada di game, belum dirilis: rangkaian 1 dan 2 sesuai rancangan ini, lalu versi ringkas rangkaian 3 sampai 8 yang memakai bagian Bab 1 lama dan bisa ditamatkan. Gorong-gorong, balai, dan angkot sudah punya versi mainnya sejak 30 Desember; Tangga Air di rangkaian 3 masih rancangan. Rilis v0.2.1 masih berisi Bab 1 lama, dan cara keduanya disambung ada di "Cerita lama di dalam cerita malam".
+Ini cerita lengkap dari awal sampai akhir. Yang sudah ada di game, belum dirilis: rangkaian 1 dan 2 sesuai rancangan ini, lalu versi ringkas rangkaian 3 sampai 8 yang memakai bagian Bab 1 lama dan bisa ditamatkan. Gorong-gorong, balai, dan angkot sudah punya versi mainnya sejak 30 Desember; Tangga Air menyusul pada hari yang sama. Jam dan cuacanya sekarang berjalan terus dari pukul 03.00 sampai 08.00. Rilis v0.2.1 masih berisi Bab 1 lama, dan cara keduanya disambung ada di "Cerita lama di dalam cerita malam".
 
 Pemain menjalani satu perjalanan tanpa judul bab, layar pemisah, atau reset kemajuan. Pembagian delapan rangkaian di sini hanya alat produksi. Nomor beat (misalnya 3.6) merujuk ke `rancangan-dunia-dan-traversal.md` bagian E, tempat mekanik, kegagalan, dan petunjuknya dirinci.
 
@@ -530,3 +530,20 @@ Ditulis 29 Desember 2026 atas permintaan pemilik untuk merapikan dan memperkuat 
 7. Buku ronda mencatat Kirana berhenti di jembatan, sesuai yang dilakukan pemain.
 8. Bu Ratmi punya nama dan ditanam di tiga tempat sebelum terungkap.
 9. Papan DIJUAL berubah satu kata, dan gambar terakhir membalas gambar pertama.
+
+## Lubang yang ditambal di game, 30 Desember 2026
+
+Naskah yang benar-benar terdengar dibaca ulang dari awal sampai tamat. Perasaannya sudah sampai, tetapi beberapa hal belum masuk akal.
+
+| Yang janggal | Sekarang |
+|---|---|
+| Kirana pulang jam tiga pagi tanpa pernah ditanya kenapa | Di jalan ke kampung Damar bertanya, dan ia mengelak: "Dapat cuti." Di balon, yang dibawa angin bawah balik ke atas kampung sebelum naik ke angin timur, tiket busnya terbang ke tangan Damar: tiap bulan ia membelinya, baru kali ini dipakai |
+| Tiketnya tidak berakibat apa-apa | Jamnya empat sore, sama dengan janjinya ke Ucup. Di sarapan ia memilih Ucup: "Busnya biar jalan sendiri." |
+| Keranjang gantung tidak dicoba di awal | Damar bilang kurang berat waktu mereka melihat pohon baikan. Di akhir Oyen yang menambah beratnya |
+| HP Damar ada di dapur, tempat Kirana | Ikut menciut, jadi tidak ada sinyal |
+| Warga tidak ditanyai soal kunci | Tukang kuncinya ada di seberang jurang |
+| Setelah bertukar tempat, kenapa masih perlu kunci | Rumahnya tidak mau kosong: satu keluar, satu ketarik masuk |
+| Pesta "pagi ini", lalu "besok" | Semuanya pagi ini |
+| Ucup main layangan di tengah hujan | Hujan turun di Tangga Air dan reda sebelum kampung. Anginnya bagus sehabis hujan |
+| Hujan turun tanpa ada yang bereaksi | Kirana kaget, Damar yakin gentengnya aman, lalu menetes lagi di tempat lain |
+| Balai ambruk karena "banjir semalam", padahal baru sejam | "Kena luapan parit tadi" |

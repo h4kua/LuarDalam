@@ -156,9 +156,9 @@ void FRdtAmbience::TickCalls(double Dt, bool bTalking)
 	for (int32 Index = 0; Index < Calls.Num(); ++Index)
 	{
 		const FKind& Kind = Kinds[Index];
-		// Burung, lebah, dan gamelan latihan tidak ada di malam hari.
+		// Burung, lebah, dan gamelan latihan baru mulai sesudah terang.
 		const FString Name = Kind.Name;
-		if (House.bNight && (Name == TEXT("alam_burung") || Name == TEXT("alam_pipit") || Name == TEXT("alam_tekukur") || Name == TEXT("alam_lebah") || Name == TEXT("alam_balai")))
+		if (House.IsDark() && (Name == TEXT("alam_burung") || Name == TEXT("alam_pipit") || Name == TEXT("alam_tekukur") || Name == TEXT("alam_lebah") || Name == TEXT("alam_balai")))
 		{
 			continue;
 		}
@@ -195,6 +195,8 @@ const TCHAR* FRdtAmbience::WantTune() const
 	case EStoryBeat::Tempuran:
 		// Sebelum rodanya berputar, cuma sungai dan jangkrik.
 		return House.Confluence.Stage >= EConfluence::Scale ? TEXT("lagu_lembah") : nullptr;
+	case EStoryBeat::Bak:
+		return House.Bak.Chamber >= 0 ? TEXT("lagu_lembah") : nullptr;
 	case EStoryBeat::Gorong:
 		return TEXT("lagu_gua");
 	case EStoryBeat::Balai:

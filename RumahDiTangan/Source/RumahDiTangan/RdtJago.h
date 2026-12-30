@@ -37,6 +37,8 @@ public:
 		TOptional<bool> bOpen;
 		/** Boleh turun ke dekat temannya. */
 		bool bFree = true;
+		/** Atap tempat sarangnya sedang dilepas untuk diintip. */
+		bool bRoofless = false;
 		TCHAR Mood = TEXT(' ');
 	};
 

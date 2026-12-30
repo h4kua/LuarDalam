@@ -1321,7 +1321,7 @@ void FRdtAutopilot::Tick(float DeltaTime)
 	{
 		if (Person && Person->GetOut() != EOut::None && Person->GetOutTime() > 0.25)
 		{
-			Shot(FString::Printf(TEXT("celaka%d_%s"), int32(Person->GetOut()), Person->GetHeal() > 0.5 ? TEXT("pulih") : TEXT("kena")));
+			Shot(FString::Printf(TEXT("celaka%d%s_%s"), int32(Person->GetOut()), Person->IsA<ADamarCharacter>() ? TEXT("D") : TEXT("K"), Person->GetHeal() > 0.5 ? TEXT("pulih") : Person->GetOutTime() > 0.9 ? TEXT("duduk") : TEXT("kena")));
 		}
 	}
 	if (const ARdtValley* Valley = ARdtValley::Find(Game.GetWorld()); Valley && Valley->IsPeeking() && Valley->IsBesideDamar())
@@ -1357,6 +1357,114 @@ void FRdtAutopilot::Tick(float DeltaTime)
 		Game.TogglePhoto();
 	}
 	Play(DeltaTime);
+	if (const UHouseStateSubsystem* Walker = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>(); Walker->Damar.IsValid() && Walker->Kirana.IsValid() && !Walker->bScene)
+	{
+		// Bahan Tools/buat_jalur.py. Kirana cuma dicatat selagi ia di luar rumah.
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			const FVector Spot = Index ? Walker->Kirana->GetActorLocation() : Walker->Damar->GetActorLocation();
+			if (FVector::Dist(Spot, LastTrack[Index]) > 70.0 && (Index == 0 || FVector::Dist2D(Spot, UHouseStateSubsystem::InteriorOrigin) > 6000.0))
+			{
+				LastTrack[Index] = Spot;
+				UE_LOG(LogRdt, Verbose, TEXT("RDT_JALUR|%.0f|%.0f|%.0f"), Spot.X, Spot.Y, Spot.Z);
+			}
+		}
+	}
+	const UHouseStateSubsystem* Lives = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	if (Scenario.EndsWith(TEXT("sapa")))
+	{
+		// Saling ketuk: dua kali dari tiap sisi, dan rumahnya memakai bekas celaka.
+		Damar = FRdtInput();
+		Kirana = FRdtInput();
+		const double Beat = FMath::Fmod(Total, 8.0);
+		Damar.bInteract = Beat >= 4.0 && Beat - FApp::GetDeltaTime() < 4.0;
+		Kirana.bInteract = Beat >= 7.0 && Beat - FApp::GetDeltaTime() < 7.0;
+		if (Total > 3.0 && Total - FApp::GetDeltaTime() <= 3.0)
+		{
+			Game.NoteScar(15);
+			Lives->Damar->Wet = 30.0;
+		}
+		if (Total > 7.0)
+		{
+			Shot(TEXT("sapa"));
+		}
+		if (Total > 34.0)
+		{
+			Finish(Game.GreetCount >= 6 && Lives->House->GetPatches() == 5, FString::Printf(TEXT("sapaan %d, tambalan %d"), Game.GreetCount, Lives->House->GetPatches()));
+		}
+		return;
+	}
+	if (Scenario.EndsWith(TEXT("berdua")))
+	{
+		// Keduanya celaka bersamaan: bagiannya harus dibuka lagi dari awal.
+		if (Game.IsAgain())
+		{
+			if (Total > 4.0)
+			{
+				Finish(Game.GetBothDown() < 0.0 && Lives->Damar->GetOut() == EOut::None && Lives->Kirana->GetOut() == EOut::None && Game.GetRestAsked() <= 0, FString::Printf(TEXT("diulang dari awal di babak %d"), int32(Lives->Beat)));
+			}
+			return;
+		}
+		if (Total > 9.0 && Game.GetBothDown() < 0.0)
+		{
+			Lives->Damar->GoOut(EOut::River);
+			Lives->Kirana->GoOut(EOut::Drown);
+		}
+		if (Game.GetBothDown() > 2.4)
+		{
+			Shot(TEXT("berdua"));
+		}
+		return;
+	}
+	if (Scenario.EndsWith(TEXT("pingsan")) && !Game.IsAgain())
+	{
+		// Damar pingsan dulu, lalu Kirana, lalu dua-duanya: yang terakhir harus mengulang bagiannya.
+		const auto Hit = [&](double At, bool bDamar)
+		{
+			if (Total <= At || Total - FApp::GetDeltaTime() > At)
+			{
+				return;
+			}
+			// Lewat kejadian aslinya, supaya sebab dan reaksi badannya ikut teruji.
+			UHouseStateSubsystem* Real = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+			switch (Real->Beat)
+			{
+			case EStoryBeat::Balai: Real->Balai.Rehearse(bDamar ? EBalaiEvent::Topple : EBalaiEvent::Burnt); break;
+			case EStoryBeat::Angkot: Real->Angkot.Rehearse(bDamar ? EAngkotEvent::Lurch : EAngkotEvent::Struck); break;
+			case EStoryBeat::Balon: Real->Balloon.Events.Add(bDamar ? FBalloonSim::EEvent::FlockHits : FBalloonSim::EEvent::Boils); break;
+			case EStoryBeat::Gorong:
+				if (bDamar)
+				{
+					// Benturan pertama cuma tanda bahaya.
+					Real->Pipe.Rehearse(EPipeEvent::Clang);
+					Real->Pipe.Rehearse(EPipeEvent::Clang);
+					break;
+				}
+			default: Game.Harm(bDamar, EHurt::Thrown); break;
+			}
+		};
+		Hit(16.0, true);
+		Hit(30.0, false);
+		Hit(44.0, true);
+		Hit(45.2, true);
+	}
+	else if (Scenario.EndsWith(TEXT("pingsan")) && Total > 5.0)
+	{
+		Finish(Game.GetBothDown() < 0.0 && Lives->Damar->GetOut() == EOut::None && Lives->Kirana->GetOut() == EOut::None, FString::Printf(TEXT("pingsan berdua, diulang dari awal di babak %d"), int32(Lives->Beat)));
+		return;
+	}
+	// Yang celaka memencet terus, seperti orang yang tidak sabar.
+	if (const bool bPress = FMath::Fmod(Total, 0.2) < FApp::GetDeltaTime(); !PressesKeys())
+	{
+		if (Lives->Damar.IsValid() && Lives->Damar->GetOut() != EOut::None)
+		{
+			Damar.bJump = bPress;
+		}
+		if (Lives->Kirana.IsValid() && Lives->Kirana->GetOut() != EOut::None)
+		{
+			Kirana.bJump = bPress;
+		}
+	}
 	if (PressesKeys() && Game.GetGameInstance()->GetNumLocalPlayers() == 2)
 	{
 		PressKeys();
@@ -1897,13 +2005,17 @@ void FRdtAutopilot::Play(float DeltaTime)
 		PathBeat = int32(House->Beat);
 		Leg = BrotherLeg = 0;
 	}
-	if (Total > (Scenario.StartsWith(TEXT("malam")) || Scenario.StartsWith(TEXT("tangga")) || Scenario.StartsWith(TEXT("talang")) || Scenario.StartsWith(TEXT("tempuran")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("sumber")) || Scenario.StartsWith(TEXT("titipan")) || Scenario.StartsWith(TEXT("kincir")) || Scenario.StartsWith(TEXT("sup")) || (Scenario.StartsWith(TEXT("balon")) && !PlaysWholeChapter()) ? (Scenario.StartsWith(TEXT("tempuran")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) ? 420.0 : 240.0) : Scenario.StartsWith(TEXT("utuh")) ? 2700.0 : TimeLimit) * (PlaysPranks() ? 2.5 : 1.0))
+	if (Total > (Scenario.StartsWith(TEXT("malam")) || Scenario.StartsWith(TEXT("tangga")) || Scenario.StartsWith(TEXT("talang")) || Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("sumber")) || Scenario.StartsWith(TEXT("titipan")) || Scenario.StartsWith(TEXT("kincir")) || Scenario.StartsWith(TEXT("sup")) || (Scenario.StartsWith(TEXT("balon")) && !PlaysWholeChapter()) ? (Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) ? 420.0 : 240.0) : Scenario.StartsWith(TEXT("utuh")) ? 2700.0 : TimeLimit) * (PlaysPranks() ? 2.5 : 1.0))
 	{
 		Finish(false, FString::Printf(TEXT("kehabisan waktu di langkah %d, kancing ke-%d, jalur %d/%d, kaki %s, Damar %s, bufet %.0f"), Step, Hunt, Leg, BrotherLeg, *House->GetKiranaFeet().ToCompactString(), *House->Damar->GetActorLocation().ToCompactString(), Cabinet->GetSim().X));
 	}
 	else if (House->bNight && SolveNight(*Person))
 	{
 		return;
+	}
+	else if (House->bTrail && Scenario.StartsWith(TEXT("bak")))
+	{
+		Finish(true, FString::Printf(TEXT("sampai jalan kampung dalam %.0f detik, tenggelam %d, timba %d, mentok %d, tercebur %d"), Total, House->Bak.Sinks, House->Bak.Scoops, House->Bak.Bumps, Game.GetRiverCount()));
 	}
 	else if (House->bTrail)
 	{
@@ -1942,7 +2054,11 @@ void FRdtAutopilot::Play(float DeltaTime)
 	{
 		Finish(true, FString::Printf(TEXT("sampai longsoran dalam %.0f detik, jatuh %d, ganjal meleset %d, menghindar %d"), Total, House->Angkot.Falls, House->Angkot.Misses, House->Angkot.Dodges));
 	}
-	else if (House->Beat == EStoryBeat::Tempuran || (House->Beat == EStoryBeat::Titipan && Scenario.StartsWith(TEXT("tempuran"))))
+	else if (House->Beat == EStoryBeat::Bak && !Scenario.StartsWith(TEXT("tempuran")))
+	{
+		SolveBak(*Person);
+	}
+	else if (House->Beat == EStoryBeat::Tempuran || (House->Beat == EStoryBeat::Bak && Scenario.StartsWith(TEXT("tempuran"))))
 	{
 		SolveConfluence(*Person);
 	}
