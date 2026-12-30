@@ -10,14 +10,14 @@ Damar menggendong rumah Nenek yang menciut jadi sebesar koper. Kirana, adiknya, 
 
 Satu cerita, satu malam, tanpa bab. Jam tiga pagi Kirana pulang, mereka ribut, dan rumahnya mengecil dengan Kirana di dalamnya. Kunci cadangannya di pohon seberang jurang. Mereka lewat talang air, lembah, tangga air, kampung, gorong-gorong, balai, angkot, lereng longsor, dan terbang dengan balon, sampai matahari sudah tinggi. Langit dan cuacanya berubah pelan sepanjang jalan.
 
-Cerita utuh ini ada di kode di halaman ini. Rilis di Releases masih v0.2.1, yang berisi versi lamanya dan masih memakai nama lama game ini, *Luar Dalam*.
+Cerita utuh ini ada di rilis v0.3.0. Rilis v0.2.1 ke bawah berisi versi lamanya, dan masih memakai nama lama game ini, *Luar Dalam*.
 
 Permainannya baru dites pemain otomatis. Kalau kamu main dan ketemu yang aneh, tulis di Issues: di bagian mana, dan lagi ngapain.
 
 ## Langsung main
 
-1. Unduh `LuarDalam-Windows.zip` dari [halaman Releases](https://github.com/h4kua/LuarDalam/releases).
-2. Ekstrak semuanya, lalu buka `LuarDalam.exe`.
+1. Unduh `GendongRumah-Windows.zip` dari [halaman Releases](https://github.com/h4kua/LuarDalam/releases).
+2. Ekstrak semuanya, lalu buka `GendongRumah.exe`.
 
 Tombol "Download ZIP" di halaman ini isinya proyek mentah, bukan gamenya. Windows mungkin memperingatkan karena berkasnya belum bertanda tangan penerbit.
 

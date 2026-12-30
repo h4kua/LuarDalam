@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui 31 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai 30 Desember sudah ada di repo dan di paket lokal, tetapi belum dirilis.
+Terakhir diperbarui 31 Desember 2026. Rilis terakhir v0.3.0, berisi cerita utuh. Judul bagian di bawah yang bertulisan "belum dirilis" ditulis sebelum rilis itu.
 
 ## Yang sudah jadi
 
@@ -10,11 +10,11 @@ Terakhir diperbarui 31 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai
 | Perjalanan malam, cerita baru | Bisa ditamatkan dari "Main Baru". Baru dimainkan pemain otomatis |
 | Bagian yang belum dibuat | Lihat "Yang tetap belum dibuat" di `rancangan-balai-angkot.md`. Di game tidak ada lagi tulisan "Bersambung" |
 | Suara tokoh | Sekitar 1.860 kalimat per bahasa, dibuat VoxCPM2 di komputer sendiri |
-| Bahasa Inggris, tulisan dan suara tokoh | Jadi, belum dirilis. Diganti dari menu judul atau Pengaturan |
+| Bahasa Inggris, tulisan dan suara tokoh | Jadi, dirilis di v0.3.0. Diganti dari menu judul atau Pengaturan |
 | Menu, ganti tombol, stik, foto berdua, satu cerita tanpa album bab | Jadi |
 | Main jarak jauh | Lewat Parsec, keyboard dua orang dipisah sendiri. Tidak ada kode jaringan. Belum terbukti dengan dua orang. Lihat `main-online.md`. Panduan untuk penguji: `panduan-beta.md` |
 | GitHub | https://github.com/h4kua/LuarDalam, publik, hak cipta dilindungi |
-| Rilis | v0.2.1 (terbaru), v0.2.0, dan v0.1.0, masing-masing dengan `LuarDalam-Windows.zip` |
+| Rilis | v0.3.0 (terbaru) dengan `GendongRumah-Windows.zip`. v0.2.1, v0.2.0, dan v0.1.0 dengan `LuarDalam-Windows.zip` |
 | Prototipe ukuran dunia malam | Jadi, `Tools/prototipe.sh`. Baru dijalani pemain otomatis |
 | Video promosi | `Promosi/luar-dalam-tegak.mp4` (9:16) dan `luar-dalam-lebar.mp4` (16:9), 30 detik. Tidak ikut di repo |
 
@@ -79,7 +79,7 @@ Belum terbukti: dua keyboard lewat Parsec sungguhan. Yang sudah diperiksa cuma b
 
 Yang masih terlihat: tangan Damar menembus tiang di balai (sampai 17 cm, sekejap), dan tangan Kirana menembus badannya waktu mengikat barang di titipan (12 cm).
 
-Yang masih pendek dibanding aturan parkour: lemari jembatan, keran air, balon, dan gorong-gorong. Titipan dan sup sengaja tenang.
+Yang benar-benar pendek tinggal lemari jembatan: 7 detik pemain otomatis. Gorong-gorong (141 detik) dan balon (111 detik) sudah lama mainnya, tetapi gorong-gorong belum punya tahap kejar-kejaran airnya, nomor 4 di `rancangan-tiga-jam.md`. Keran air cuma ada di Bab 1 lama. Titipan dan sup sengaja tenang.
 
 ## Gorong-gorong, balai, angkot, dan jalan setapak (30 Desember, belum dirilis)
 
@@ -138,7 +138,7 @@ Rangkaian 1 dan 2 dari cerita baru bisa dimainkan tersambung dari "Main Baru", m
 - Audit terakhir mencocokkan `.md` aktif dengan draf tersebut. README, panduan main, checklist, naskah Bab 1, dan arsip tetap menjelaskan build lama; penanda konteksnya dipertahankan agar data lama tidak dibaca sebagai canon cerita baru.
 - Kunci patah karena gembok berkarat; rahasia Pak Jago adalah ia merupakan suara rumah dan ikut diam soal amplop Kirana, bukan bahwa ia menyembunyikan kunci. Album menjadi benda keluarga, bukan daftar collectible.
 - Sasaran alur utama 3½–4 jam; batas desain lima jam. Ini belum diuji manusia.
-- Rilis v0.2.1 masih berisi Bab 1 lama. Rangkaian 3 sampai 6 sudah ada versi mainnya di game yang belum dirilis.
+- Rilis v0.2.1 berisi Bab 1 lama. Rangkaian 3 sampai 6 ada versi mainnya sejak v0.3.0.
 
 ## Berikutnya
 

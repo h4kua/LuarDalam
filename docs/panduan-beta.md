@@ -9,7 +9,7 @@ Terima kasih sudah mau mencoba. Halaman ini tidak membocorkan cerita.
 - Butuh Windows 10 atau 11 64 bit dan kartu grafis DirectX 12.
 - Satu keyboard berdua, dua stik, atau campuran. Mau dari rumah masing-masing, baca [main-online.md](main-online.md).
 
-1. Unduh `LuarDalam-Windows.zip`, ekstrak semuanya, lalu buka `LuarDalam.exe`.
+1. Unduh `GendongRumah-Windows.zip`, ekstrak semuanya, lalu buka `GendongRumah.exe`.
 2. Windows mungkin memperingatkan karena berkasnya belum bertanda tangan. Pilih "More info", lalu "Run anyway".
 3. Pilih **Main Baru**.
 

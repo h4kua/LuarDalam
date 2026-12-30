@@ -1,6 +1,6 @@
 # Gendong Rumah
 
-Game co-op dua pemain, layar belah, Unreal Engine 5.9 dan C++. Damar (kiri, pemain 0) menggendong rumah. Kirana (kanan, pemain 1) ada di dalamnya. Yang terjadi di luar terasa di dalam, dan sebaliknya. Rilis v0.2.1 memuat pembuka dan Bab 1. Di kode, ceritanya satu perjalanan utuh dari jam tiga pagi sampai jam delapan, tanpa bab dan tanpa "Bersambung"; paruh keduanya memakai bagian Bab 1 lama. Tidak ada kode jaringan.
+Game co-op dua pemain, layar belah, Unreal Engine 5.9 dan C++. Damar (kiri, pemain 0) menggendong rumah. Kirana (kanan, pemain 1) ada di dalamnya. Yang terjadi di luar terasa di dalam, dan sebaliknya. Rilis v0.3.0 memuat cerita utuhnya: satu perjalanan utuh dari jam tiga pagi sampai jam delapan, tanpa bab dan tanpa "Bersambung"; paruh keduanya memakai bagian Bab 1 lama. Tidak ada kode jaringan.
 
 Balas pengguna dalam bahasa Indonesia sehari-hari, singkat. Nama aset, komentar, dan dokumen juga berbahasa Indonesia.
 
