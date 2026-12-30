@@ -20,7 +20,7 @@ void FRdtAutopilot::SolvePipe(const AKiranaCharacter& Person)
 	}
 	Kirana.Move = bAlone ? FVector2D::ZeroVector : Wish.Walk;
 	Kirana.bJump = Wish.bJump && !bAlone && bTap;
-	Kirana.bInteract = Wish.bUse && !bAlone && bTap;
+	Kirana.bInteract = Wish.bUse && !bAlone && (bTap || Sim.Stage == EPipeStage::Chase);
 	Damar.Move = FVector2D(Wish.Roll, FMath::Abs(Wish.Roll) > 0.5 ? 0.0 : Wish.Push);
 	if (FMath::Fmod(Total, 1.0) < FApp::GetDeltaTime())
 	{
@@ -33,6 +33,40 @@ void FRdtAutopilot::SolvePipe(const AKiranaCharacter& Person)
 	if (bAlone && Total > 60.0)
 	{
 		Finish(Sim.Gate == 0, FString::Printf(TEXT("Kirana diam: celah %d"), Sim.Gate));
+		return;
+	}
+	if (Sim.Stage == EPipeStage::Chase)
+	{
+		if (Scenario == TEXT("gorong_pingsan") && Sim.Snag == 2 && Sim.Catches == 0)
+		{
+			// Berhenti sampai tersusul sekali.
+			Damar.Move = FVector2D::ZeroVector;
+		}
+		if (FMath::Fmod(Total, 1.0) < FApp::GetDeltaTime())
+		{
+			UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f kejar X %.0f halang %d ombak %.0f air %.2f tepi %.0f pintu %.1f palang %d tersusul %d"), Total, Sim.X - FPipeSim::End, Sim.Snag, Sim.Wave, Sim.Water, Sim.Lateral, Sim.DoorLeft, Sim.Bar, Sim.Catches);
+		}
+		const double Off = Sim.Snag < FPipeSim::GetSnags().Num() ? FPipeSim::End + FPipeSim::GetSnags()[Sim.Snag].X - Sim.X : 1000.0;
+		if (Sim.Rolling != 0)
+		{
+			Shot(TEXT("p6_jebol"));
+		}
+		else if (Sim.bCaught && Sim.Wait <= 0.0)
+		{
+			Shot(TEXT("p8_tersusul"));
+		}
+		else if (Sim.DoorLeft > 0.9 && Sim.DoorLeft < 1.2)
+		{
+			Shot(FString::Printf(TEXT("p7_pintu%d"), Sim.Snag));
+		}
+		else if (Off > 110.0 && Off < 190.0)
+		{
+			Shot(FString::Printf(TEXT("p7_hadang%d"), Sim.Snag));
+		}
+		else if (Off < 12.0 && Off > -12.0)
+		{
+			Shot(FString::Printf(TEXT("p7_lewat%d"), Sim.Snag));
+		}
 		return;
 	}
 	const FString Tag = Sim.Stage == EPipeStage::Plug ? FString::Printf(TEXT("sumbat%d"), Sim.Knot) : FString::Printf(TEXT("celah%d"), Sim.Gate);

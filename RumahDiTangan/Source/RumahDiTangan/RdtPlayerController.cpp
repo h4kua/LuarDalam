@@ -4,6 +4,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "RdtBind.h"
+#include "HouseStateSubsystem.h"
 #include "RdtCharacters.h"
 #include "RdtGameMode.h"
 #include "RdtPad.h"
@@ -490,7 +491,15 @@ void ARdtPlayerController::PlayerTick(float DeltaTime)
 	}
 	if (const FRdtInput* Scripted = Game->GetScriptedInput(bIsDamar))
 	{
-		Person->ApplyInput(*Scripted, DeltaTime);
+		FRdtInput Given = *Scripted;
+		const UHouseStateSubsystem* Home = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+		if (!bIsDamar && Home->Kirana.IsValid() && Home->Kirana->IsOnLadder())
+		{
+			// Pemain otomatis cuma tahu harus ke tangga. Di tangganya ia terus naik.
+			Given = FRdtInput();
+			Given.Move = FVector2D(0.0, 1.0);
+		}
+		Person->ApplyInput(Given, DeltaTime);
 		return;
 	}
 	const FRdtInput Input = bIsDamar ? ReadDamar(*Keyboard, Pad, DeltaTime) : ReadKirana(*Keyboard, Pad, DeltaTime);

@@ -6,6 +6,7 @@
 #include "RdtBak.h"
 #include "RdtBalai.h"
 #include "RdtConfluence.h"
+#include "RdtLantai.h"
 #include "RdtLereng.h"
 #include "RdtNight.h"
 #include "RdtTeman.h"
@@ -587,6 +588,7 @@ void ARdtGameMode::Tick(float DeltaTime)
 		AskLeft = CanTakePhoto() ? FMath::Max(0.0, AskLeft - DeltaTime) : 0.0;
 		CheckFall(DeltaTime);
 		CheckRiver(DeltaTime);
+		WalkDamarIn();
 		CheckBoth(DeltaTime);
 		TickGreet(DeltaTime);
 		CheckStuck(DeltaTime);
@@ -685,6 +687,11 @@ void ARdtGameMode::Rescue(bool bDamar)
 	if (House->bCellar)
 	{
 		MoveToCellar(true);
+		return;
+	}
+	if (House->bUpper)
+	{
+		Kirana->SetActorLocation(ARdtLantai::At(RdtLantai::GetRest(House->Upper.Rest)) + FVector(0.0, 0.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
 		return;
 	}
 	if (House->bStairs)
@@ -1224,7 +1231,7 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 	}
 	if (House->Beat == EStoryBeat::Tangga)
 	{
-		if (TPair<FString, FString> Found = GetStairPrompt(bDamar); !Found.Key.IsEmpty() || House->bStairs)
+		if (TPair<FString, FString> Found = GetStairPrompt(bDamar); !Found.Key.IsEmpty() || House->bStairs || House->bUpper)
 		{
 			return Found;
 		}
@@ -1236,8 +1243,7 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 			const bool bNear = House->bAttic && (House->Lamps.bPeer || FLampSim::CanPeer(House->GetKiranaFeet()));
 			return bNear ? TPair<FString, FString>(TEXT("E"), House->Lamps.bPeer ? TEXT("berhenti mengintip") : TEXT("intip jendela")) : TPair<FString, FString>();
 		}
-		const bool bMouth = !House->bAttic && !House->bGutter && FVector::Dist2D(Damar->GetActorLocation(), ARdtGutter::GetMouth()) < 190.0;
-		return bMouth ? TPair<FString, FString>(TEXT("P"), TEXT("masuk ke talang")) : TPair<FString, FString>();
+		return TPair<FString, FString>();
 	}
 	if (House->Beat == EStoryBeat::Tempuran)
 	{
@@ -1255,7 +1261,7 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 	{
 		const FPipeSim& Sim = House->Pipe;
 		using FAsk = TPair<FString, FString>;
-		return bDamar || House->bScene || Sim.bPulls ? FAsk() : Sim.CanPull() ? FAsk(TEXT("E"), TEXT("tarik simpul")) : Sim.CanTakeBar() ? FAsk(TEXT("E"), TEXT("cabut palang")) : Sim.GetBarSpot() >= 0 ? FAsk(TEXT("E"), TEXT("pasang palang")) : FAsk();
+		return bDamar || House->bScene || Sim.bPulls ? FAsk() : Sim.CanPull() ? FAsk(TEXT("E"), TEXT("tarik simpul")) : Sim.CanPour() && Sim.Water > 0.02 ? FAsk(TEXT("E"), TEXT("buka pintu")) : Sim.CanTakeBar() ? FAsk(TEXT("E"), TEXT("cabut palang")) : Sim.GetBarSpot() >= 0 ? FAsk(TEXT("E"), TEXT("pasang palang")) : FAsk();
 	}
 	if (House->Beat == EStoryBeat::Lereng)
 	{

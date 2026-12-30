@@ -8,6 +8,7 @@ const FVector UHouseStateSubsystem::GiantOrigin(50000.0, 60000.0, -10000.0);
 const FVector UHouseStateSubsystem::AtticOrigin(50000.0, 30000.0, -10000.0);
 const FVector UHouseStateSubsystem::CellarOrigin(50000.0, 90000.0, -10000.0);
 const FVector UHouseStateSubsystem::StairsOrigin(50000.0, 120000.0, -10000.0);
+const FVector UHouseStateSubsystem::UpperOrigin(50000.0, 270000.0, -10000.0);
 const FVector UHouseStateSubsystem::SpringOrigin(50000.0, 150000.0, -10000.0);
 const FVector UHouseStateSubsystem::GutterOrigin(0.0, -400000.0, 0.0);
 const FVector UHouseStateSubsystem::ConfluenceOrigin(0.0, 400000.0, 0.0);
@@ -32,6 +33,10 @@ FTransform UHouseStateSubsystem::GetRoomSpace() const
 	if (bCellar)
 	{
 		return FTransform(CellarOrigin);
+	}
+	if (bUpper)
+	{
+		return FTransform(UpperOrigin);
 	}
 	if (bStairs)
 	{

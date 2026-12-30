@@ -93,7 +93,7 @@ void FRdtStory::TickLook(float DeltaTime)
 		{
 			continue;
 		}
-		if (!bOut && (House.bStairs || One.Place != (House.bAttic ? EPlace::Attic : House.bCellar ? EPlace::Cellar : EPlace::Room)))
+		if (!bOut && (House.bStairs || House.bUpper || One.Place != (House.bAttic ? EPlace::Attic : House.bCellar ? EPlace::Cellar : EPlace::Room)))
 		{
 			continue;
 		}

@@ -9,6 +9,11 @@ namespace
 	constexpr int32 KnotSpots[FPipeSim::Knots] = {1, 0, 3};
 	constexpr FPipeSim::FThing Things[] = {{0, -120.0, -50.0, 46.0}, {1, 150.0, 225.0, 74.0}, {2, -60.0, -30.0, 34.0}, {2, 125.0, 155.0, 34.0}, {3, 140.0, 236.0, 92.0}};
 
+	// Tiga babak: satu per satu dulu, lalu berselang-seling, lalu rapat sampai ujungnya.
+	constexpr FPipeSnag Snags[] = {{760.0, EPipeSnag::Hump, 0, false}, {1450.0, EPipeSnag::Heap, 1, false}, {2250.0, EPipeSnag::Roots, 0, true},
+		{3150.0, EPipeSnag::Hump, 0, false}, {3600.0, EPipeSnag::Heap, -1, false}, {4350.0, EPipeSnag::Roots, 0, false}, {4700.0, EPipeSnag::Heap, 1, true},
+		{5450.0, EPipeSnag::Hump, 0, false}, {5800.0, EPipeSnag::Heap, -1, false}, {6500.0, EPipeSnag::Roots, 0, false}, {6780.0, EPipeSnag::Heap, 1, false}, {7480.0, EPipeSnag::Hump, 0, false}};
+
 	/** Arah tegak lurus tiap sisi, ke luar, sesudah lorongnya diputar. */
 	FVector2D NormalOf(int32 Side, double Angle)
 	{
@@ -19,6 +24,7 @@ namespace
 
 TConstArrayView<FPipeGate> FPipeSim::GetGates() { return Gates; }
 TConstArrayView<FPipeSim::FThing> FPipeSim::GetThings() { return Things; }
+TConstArrayView<FPipeSnag> FPipeSim::GetSnags() { return Snags; }
 int32 FPipeSim::KnotAt(int32 Index) { return KnotSpots[FMath::Clamp(Index, 0, Knots - 1)]; }
 
 void FPipeSim::StartAt(int32 Rest)
@@ -26,6 +32,14 @@ void FPipeSim::StartAt(int32 Rest)
 	*this = FPipeSim();
 	const int32 Count = UE_ARRAY_COUNT(Gates);
 	Gate = FMath::Clamp(Rest, 0, Count);
+	if (Rest > Count)
+	{
+		Mud = UE_ARRAY_COUNT(Muds);
+		Knot = Knots;
+		Stage = EPipeStage::Chase;
+		Begin(0);
+		return;
+	}
 	if (Gate > 0)
 	{
 		X = Gates[Gate - 1].X + 60.0;
@@ -67,6 +81,11 @@ double FPipeSim::GetAngle() const
 	else if (BalkAge < 0.9)
 	{
 		Angle += 17.0 * Balk * FMath::Sin(BalkAge / 0.9 * UE_DOUBLE_PI);
+	}
+	else if (Stage == EPipeStage::Chase)
+	{
+		// Makin ke tepi, makin miring mengikuti lengkung pipanya.
+		Angle -= 0.5 * Lateral;
 	}
 	return Angle;
 }
@@ -110,9 +129,13 @@ bool FPipeSim::CanReach(int32 Side) const
 
 int32 FPipeSim::GetBarSpot() const
 {
-	if (Stage != EPipeStage::Crawl || Bar >= 0)
+	if ((Stage != EPipeStage::Crawl && Stage != EPipeStage::Chase) || Bar >= 0)
 	{
 		return -1;
+	}
+	if (Stage == EPipeStage::Chase)
+	{
+		return CanReach(0) ? 0 : -1;
 	}
 	for (int32 Side = 0; Side < 4; ++Side)
 	{
@@ -248,6 +271,14 @@ void FPipeSim::Land()
 	Hold = 0.0;
 	++Rolls;
 	Events.Add(EPipeEvent::Landed);
+	if (Stage == EPipeStage::Chase)
+	{
+		// Terguling dua kali sampai tegak lagi. Air yang masuk waktu sumbatnya jebol masih di dalam.
+		Rolling = SideAt(0) != 0 ? 1 : 0;
+		Bar = 0;
+		Water = 0.9;
+		return;
+	}
 	Water *= 0.35;
 }
 
@@ -263,7 +294,7 @@ void FPipeSim::Advance(double Dt, const FPipeInput& Now)
 	Walk(Dt, Now);
 	Wait = FMath::Max(0.0, Wait - Dt);
 	Push = Rolling == 0 && Wait <= 0.0 ? FMath::Clamp(Now.Push, 0.0, 1.0) : 0.0;
-	const bool bPlug = Stage == EPipeStage::Plug;
+	const bool bPlug = Stage == EPipeStage::Plug, bChase = Stage == EPipeStage::Chase;
 	if (Rolling != 0)
 	{
 		RollAge += Dt;
@@ -272,7 +303,7 @@ void FPipeSim::Advance(double Dt, const FPipeInput& Now)
 			Land();
 		}
 	}
-	else if (Wait <= 0.0 && BalkAge > 0.9)
+	else if (Wait <= 0.0 && BalkAge > 0.9 && !bChase)
 	{
 		const int32 Way = Now.Roll > 0.5 ? 1 : Now.Roll < -0.5 ? -1 : 0;
 		Hold = Way != 0 && !bPulls ? Hold + Dt : 0.0;
@@ -302,6 +333,11 @@ void FPipeSim::Advance(double Dt, const FPipeInput& Now)
 			}
 		}
 	}
+	if (bChase)
+	{
+		Flee(Dt, Now);
+		return;
+	}
 	if (bPlug)
 	{
 		// Simpulnya cuma mau lepas selama sumbatnya ditahan Damar.
@@ -318,8 +354,12 @@ void FPipeSim::Advance(double Dt, const FPipeInput& Now)
 				Events.Add(EPipeEvent::Knot);
 				if (Knot >= Knots)
 				{
-					Stage = EPipeStage::Done;
-					Events.Add(EPipeEvent::Done);
+					Stage = EPipeStage::Chase;
+					Wait = 0.0;
+					Wave = WaveFar;
+					Rolling = 1;
+					RollAge = 0.0;
+					Events.Add(EPipeEvent::Burst);
 				}
 			}
 		}
@@ -422,6 +462,124 @@ void FPipeSim::Advance(double Dt, const FPipeInput& Now)
 	}
 }
 
+void FPipeSim::Begin(int32 At)
+{
+	Snag = Back = At;
+	X = End + (At > 0 ? Snags[At - 1].X + 60.0 : 0.0);
+	Turn = Rolling = 0;
+	Bar = 0;
+	Water = At > 0 ? 0.0 : 0.9;
+	Wave = WaveMost;
+	Lateral = SideSpeed = DoorLeft = Soaked = Climb = 0.0;
+	bSnagged = bCaught = false;
+	Speed = FVector2D::ZeroVector;
+	Self = FVector(180.0, 0.0, -(Half - Body));
+	bGround = true;
+	Wait = 0.6;
+}
+
+void FPipeSim::Retry() { Begin(Back); }
+
+bool FPipeSim::CanClear(const FPipeSnag& Which) const
+{
+	return Which.Kind == EPipeSnag::Hump ? Water <= LightBy : Which.Kind == EPipeSnag::Roots ? Water >= HeavyBy : Lateral * Which.Side < -SideFree;
+}
+
+void FPipeSim::Flee(double Dt, const FPipeInput& Now)
+{
+	if (Rolling != 0)
+	{
+		// Gemuruhnya mendekat selama rumahnya masih terguling-guling.
+		Wave = FMath::Max(WaveMost, Wave - 150.0 * Dt);
+		return;
+	}
+	if (bCaught || Wait > 0.0)
+	{
+		return;
+	}
+	if (Now.bUse)
+	{
+		if (CanPour())
+		{
+			DoorLeft = DoorLong;
+			Events.Add(EPipeEvent::Door);
+		}
+		else if (CanTakeBar())
+		{
+			Bar = -1;
+			Events.Add(EPipeEvent::BarOff);
+		}
+		else if (GetBarSpot() >= 0)
+		{
+			Bar = 0;
+			Events.Add(EPipeEvent::BarOn);
+		}
+	}
+	const bool bOpen = Bar < 0;
+	DoorLeft = FMath::Max(0.0, DoorLeft - Dt);
+	Water = FMath::Clamp(Water + Dt * ((bOpen ? FillRate : 0.0) - (DoorLeft > 0.0 ? PourRate : 0.0)), 0.0, 1.0);
+	Soaked = bOpen && Water >= 1.0 ? Soaked + Dt : 0.0;
+	if (Soaked > DrownLong)
+	{
+		Water = Soaked = 0.0;
+		Bar = 0;
+		Wait = 2.0;
+		++Floods;
+		Events.Add(EPipeEvent::Flood);
+		return;
+	}
+	// Yang berat susah dibelokkan. Yang ringan gampang, tetapi arusnya ikut menggoyang.
+	const double Goal = Now.Roll * FMath::Lerp(74.0, 44.0, Water) + (1.0 - Water) * 9.0 * FMath::Sin(Time * 1.9) - 0.5 * Lateral;
+	SideSpeed += (Goal - SideSpeed) * (1.0 - FMath::Exp(-FMath::Lerp(8.0, 4.0, Water) * Dt));
+	double Next = FMath::Clamp(Lateral + SideSpeed * Dt, -SideMost, SideMost);
+	const double Before = X;
+	double Ahead = X + Push * FMath::Lerp(LightRun, HeavyRun, Water) * Dt;
+	if (Snag < UE_ARRAY_COUNT(Snags))
+	{
+		const FPipeSnag& Here = Snags[Snag];
+		const double Near = End + Here.X - SnagHalf;
+		if (Ahead > Near && X <= Near + 0.01 && !CanClear(Here))
+		{
+			if (!bSnagged)
+			{
+				bSnagged = true;
+				++Bumps;
+				// Berhenti mendadak: yang di dalam terlempar ke depan.
+				Speed.X += 230.0;
+				Events.Add(EPipeEvent::Bump);
+			}
+			Ahead = Near;
+		}
+		else if (X > Near + 0.01 && Here.Kind == EPipeSnag::Heap)
+		{
+			// Di sampingnya, sampahnya menjadi dinding.
+			Next = Here.Side > 0 ? FMath::Min(Next, -SideFree) : FMath::Max(Next, SideFree);
+		}
+		if (Ahead > End + Here.X + SnagHalf)
+		{
+			++Snag;
+			bSnagged = false;
+			Back = Here.bRest ? Snag : Back;
+			Events.Add(EPipeEvent::Clear);
+		}
+	}
+	Lateral = Next;
+	X = Ahead;
+	Wave = FMath::Min(WaveMost, Wave + (X - Before) - WaveRun * Dt);
+	if (Wave <= 0.0)
+	{
+		Wave = 0.0;
+		bCaught = true;
+		++Catches;
+		Events.Add(EPipeEvent::Caught);
+	}
+	else if (X >= Exit)
+	{
+		Stage = EPipeStage::Done;
+		Events.Add(EPipeEvent::Done);
+	}
+}
+
 int32 FPipeSim::GetWantedRoll() const
 {
 	if (Stage == EPipeStage::Plug)
@@ -443,6 +601,47 @@ int32 FPipeSim::GetWantedRoll() const
 FPipeInput FPipeSim::GetWish() const
 {
 	FPipeInput Wish;
+	if (Stage == EPipeStage::Chase)
+	{
+		Wish.Push = 1.0;
+		if (Rolling != 0)
+		{
+			return Wish;
+		}
+		bool bHeavy = false, bLevel = false;
+		double Root = 1.0e6;
+		for (int32 Index = Snag; Index < UE_ARRAY_COUNT(Snags); ++Index)
+		{
+			const double Off = End + Snags[Index].X - X;
+			if (Snags[Index].Kind == EPipeSnag::Heap)
+			{
+				if (Off < 240.0 && Wish.Roll == 0.0)
+				{
+					Wish.Roll = Lateral * Snags[Index].Side < -SideFree - 6.0 ? 0.0 : -Snags[Index].Side;
+				}
+			}
+			else if (!bLevel)
+			{
+				bLevel = true;
+				bHeavy = Snags[Index].Kind == EPipeSnag::Roots && Off < 460.0;
+				Root = Off;
+			}
+		}
+		const bool bEmpty = Water <= 0.08;
+		const double Spot = bHeavy || Bar < 0 || bEmpty ? Panes[0] : DoorFrom + 35.0;
+		const double Off = Spot - Self.X;
+		if (FMath::Abs(Off) > 26.0)
+		{
+			Wish.Walk = FVector2D(FMath::Clamp(-Self.Y / 40.0, -1.0, 1.0), FMath::Sign(Off));
+			const double Edge = Off > 0.0 ? Things[0].From - Self.X : Self.X - Things[0].To;
+			Wish.bJump = Edge > 0.0 && Edge < 75.0;
+			return Wish;
+		}
+		Wish.bUse = Spot > 0.0 ? CanPour() : bHeavy ? Bar >= 0 && Water < 0.75 && Root < 330.0 : Bar < 0;
+		// Sudah cukup berat: pasang lagi palangnya supaya ia tidak tenggelam.
+		Wish.bUse |= bHeavy && Bar < 0 && Water > 0.85;
+		return Wish;
+	}
 	const int32 Way = Stage == EPipeStage::Plug || bStuck ? GetWantedRoll() : 0;
 	int32 Goal = Stage == EPipeStage::Plug ? OpenPane : Way != 0 ? SideAt(Way > 0 ? 1 : 3) : SideAt(0);
 	const bool bFetch = Stage == EPipeStage::Crawl && Bar >= 0 && Bar != Goal;

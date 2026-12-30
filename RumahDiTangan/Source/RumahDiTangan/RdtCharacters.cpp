@@ -1816,7 +1816,7 @@ void AKiranaCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 	{
 		Bail();
 	}
-	if (Scurry(Input, DeltaTime) || WorkTitip(Input, DeltaTime) || Guard(Input, DeltaTime) || Ridge(Input, DeltaTime))
+	if (ClimbLadder(Input, DeltaTime) || Scurry(Input, DeltaTime) || WorkTitip(Input, DeltaTime) || Guard(Input, DeltaTime) || Ridge(Input, DeltaTime))
 	{
 		return;
 	}
@@ -1830,7 +1830,7 @@ void AKiranaCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	if (!House->bTiny)
 	{
-		Movement->JumpZVelocity = House->bStairs ? House->Stairs.GetLift() : FStairSim::Plain;
+		Movement->JumpZVelocity = House->bStairs ? House->Stairs.GetLift() : House->bUpper && House->Upper.Stand == 3 ? FLantaiSim::Spring : FStairSim::Plain;
 	}
 	Movement->AirControl = 0.35f;
 	// Laju tampah yang berayun tidak ikut terbawa, supaya jauhnya lompatan selalu sama dan bisa ditebak.
@@ -2174,7 +2174,9 @@ void AKiranaCharacter::Tick(float DeltaTime)
 	const bool bHangs = Stairs && Stairs->GetStand() != ARdtStairs::EStand::Floor;
 	// Tampah yang digantung selalu tegak lurus arah bawah, jadi di atasnya tidak ada yang terseret. Peti bawangnya bertepi.
 	const bool bSwings = House->bCellar && FMath::Abs(House->GetKiranaFeet().X) < 740.0 && House->GetKiranaFeet().Z > 200.0;
-	const bool bSlides = !bGripping && !bHangs && !bSwings && !House->IsWashedOut() && GetCharacterMovement()->IsMovingOnGround();
+	// Yang beroda ikut jalan ke bawah, jadi yang menumpang tidak terseret dari atasnya.
+	const bool bRides = House->bUpper && House->Upper.Stand >= 0 && RdtLantai::Things[House->Upper.Stand].bWheels;
+	const bool bSlides = !bGripping && !bHangs && !bSwings && !bRides && !House->IsWashedOut() && GetCharacterMovement()->IsMovingOnGround();
 	CatchLift(DeltaTime);
 	// Terseretnya ditambah dan dikurangi bertahap, supaya melepas pegangan tidak menyentak.
 	Drift = RdtMath::Ease(Drift, bSlides ? Pull : FVector2D::ZeroVector, DeltaTime, bSlides ? 9.0f : 16.0f);
@@ -2199,7 +2201,7 @@ void AKiranaCharacter::Tick(float DeltaTime)
 void AKiranaCharacter::Act(FRdtActing& Acting, float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
-	if (House->IsWashedOut() || ActScurry(Acting) || ActRidge(Acting) || ActSwapped(Acting, DeltaTime))
+	if (House->IsWashedOut() || ActLadder(Acting) || ActScurry(Acting) || ActRidge(Acting) || ActSwapped(Acting, DeltaTime))
 	{
 		return;
 	}
@@ -2216,7 +2218,7 @@ void AKiranaCharacter::Act(FRdtActing& Acting, float DeltaTime)
 	const double Slope = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Uphill.Size(), 0.0, 1.0)));
 	const FVector2D Way = FVector2D(Uphill.X, -Uphill.Y).GetSafeNormal();
 	Acting.Lean += Way * Slope * (bGripping ? 0.35 : 0.62);
-	if (House->bStairs && !bGripping)
+	if ((House->bStairs || (House->bUpper && House->Upper.Stand >= 0)) && !bGripping)
 	{
 		Balance(Acting);
 	}
@@ -2542,7 +2544,7 @@ void AKiranaCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 	OutResult.FOV = 80.0f;
 	// Semua ruangan hanya punya dinding bagian dalam. Dari luar dindingnya tembus pandang dan ruangannya tampak bolong,
 	// jadi kameranya selalu di dalam, kecuali di sisi depan rumah yang memang terbuka seperti rumah boneka.
-	const FVector Origin = House->bAttic ? UHouseStateSubsystem::AtticOrigin : House->bCellar ? UHouseStateSubsystem::CellarOrigin : House->bStairs ? UHouseStateSubsystem::StairsOrigin
+	const FVector Origin = House->bAttic ? UHouseStateSubsystem::AtticOrigin : House->bCellar ? UHouseStateSubsystem::CellarOrigin : House->bStairs ? UHouseStateSubsystem::StairsOrigin : House->bUpper ? UHouseStateSubsystem::UpperOrigin
 		: House->bTiny ? UHouseStateSubsystem::GiantOrigin : UHouseStateSubsystem::InteriorOrigin;
 	RdtView::FRoom Room;
 	if (House->bAttic)
@@ -2560,7 +2562,7 @@ void AKiranaCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 	else
 	{
 		const double Size = House->bTiny ? RdtGiant::Scale : 1.0;
-		Room.Walls = FBox(FVector(-600.0 * Size + 38.0, -250.0 * Size + 46.0, -1.0e5), FVector(600.0 * Size - 38.0, 250.0 * Size - 24.0, 1.0e5));
+		Room.Walls = FBox(FVector(-600.0 * Size + 38.0, -250.0 * Size + 46.0, -1.0e5), FVector(600.0 * Size - 38.0, 250.0 * Size - 24.0, House->bUpper ? 376.0 : 1.0e5));
 		Room.bFront = true;
 	}
 	const RdtView::FShot Shot = RdtView::StayInside(Neck - Origin, View, 430.0, Room);

@@ -394,7 +394,7 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 		if (M.VaneTime < 0.0)
 		{
 			return House.bAttic ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Hhh... ya sudah. Tembak aku saja, Dam. Pelan-pelan ya."), TEXT("J Arahkan pakai {IJKL} ke aku, terus tekan {Tembak}. Aku merem.")}
-				: TPair<const TCHAR*, const TCHAR*>{TEXT("J Kirana, tangga itu ke loteng. Coba naik."), TEXT("J Dekati tangga di dapur, Kirana, lalu tekan {E}.")};
+				: TPair<const TCHAR*, const TCHAR*>{TEXT("J Kirana, tangga itu ke loteng. Coba naik."), TEXT("J Jalan saja ke tangga di dapur, Kirana.")};
 		}
 		if (M.HasChestLanded() && !M.bLensPlaced)
 		{
@@ -460,7 +460,7 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 			}
 			if (House.bCellar)
 			{
-				return {TEXT("J Naik dulu, Kirana. Daunnya jatuh ke dapur."), TEXT("J Ikuti panah kuning ke tangga tali, Kirana, lalu tekan {E}.")};
+				return {TEXT("J Naik dulu, Kirana. Daunnya jatuh ke dapur."), TEXT("J Ikuti panah kuning ke tangga tali, Kirana.")};
 			}
 			return {TEXT("J Daunnya bisa masuk lewat cerobong."), TEXT("J Damar goyang pohon, lalu berdiri di lingkaran terang. Kirana iris sereh sambil siap tangkap.")};
 		case FSoupSim::EStage::Pot:

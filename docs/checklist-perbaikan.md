@@ -317,11 +317,20 @@ Ditemukan dari menonton rekaman seluruh bagian (27 Desember 2026):
 - [x] Dua-duanya bisa celaka dan mengulang berdua di gorong-gorong, balai, angkot, dan balon
 - [x] Tulisan di layar dikurangi
 - [x] Rancangan tiga jam (`rancangan-tiga-jam.md`)
-- [ ] Sembilan tambahannya dibuat di game. Satu sudah: lereng longsor
+- [ ] Sembilan tambahannya dibuat di game. Dua sudah: lereng longsor dan banjir susulan gorong-gorong
 - [x] Nama baru: Gendong Rumah
 - [x] Menu awal, warga, bus, dan pose tangan Damar dibuat ulang. Pak Darto tidak lagi berdiri di atap
 - [x] Rakit di sumur lebih panjang, dan dua-duanya bisa celaka
 - [x] Keyboard teman di Parsec dipisah, supaya dua-duanya memakai WASD
 - [ ] **Kamu:** coba keyboard teman itu lewat Parsec sungguhan
 - [ ] **Kamu:** main dengan satu teman, lalu kirim `bagian.csv` supaya lamanya terukur
-
+- [x] Lemari jembatan diperpanjang: lantai atas yang lapuk dengan empat perabot berbeda
+- [x] Gorong-gorong dikejar air: Damar lari, Kirana mengatur berat rumah
+- [x] Panci Nenek ada gunanya
+- [x] Damar dan Kirana yang sudah berhadapan langsung bertemu, adegannya tidak menunggu tugas lain
+- [x] Naik tangga dan masuk pintu dengan berjalan, tanpa tombol, untuk Damar dan Kirana
+- [x] Isi ruangan sebelah kelihatan dari ambang pintunya
+- [x] Menu tombol ditata ulang: panah kiri kanan memilih pemain, tombol yang ditunggu ditulis besar di tengah
+- [x] Dasar lembah di bawah jembatan gantung berisi sungai, kampung, dan hutan
+- [x] Jari Damar tidak masuk ke lantai atas, dan Damar tidak menembus gerbang samping
+- [ ] **Kamu:** coba lagi pertemuan di halaman, tangga ke loteng, dan menu tombol dengan tangan sendiri

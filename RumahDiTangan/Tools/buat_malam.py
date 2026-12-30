@@ -145,6 +145,71 @@ def jurang():
     m.build(0)
 
 
+# Dasar lembah di bawah jembatan gantung. Dalamnya cukup untuk membuat ngeri, tetapi masih kelihatan ada apa di bawah.
+DASAR = -1500.0
+
+
+def alur(y):
+    """Tengah sungainya di dasar lembah."""
+    return -3300 + 520 * np.sin(np.asarray(y) / 1900 + 0.6) + 190 * np.sin(np.asarray(y) / 730)
+
+
+def tinggi_lembah(x, y):
+    jauh = np.abs(x - alur(y))
+    tepi = np.maximum(jauh - 330, 0)
+    return DASAR - 70 * (1 - ramp(210, 420, jauh)) + 300 * (1 - np.exp(-(tepi / 1100) ** 1.7)) + ramp(0, 500, tepi) * (90 * noise(x, y, 900, 61) + 30 * noise(x, y, 320, 62))
+
+
+def lembah():
+    box = (-5900.0, -700.0, -9000.0, 9000.0)
+    lantai("SM_TanahLembah", box, 300.0, tinggi_lembah, 110, lambda x, y: 0.75 * (1 - ramp(260, 520, np.abs(x - alur(y)))))
+    m = Model("SM_AirLembah")
+    part = m.begin(kind="sheet", size=0)
+    ys = np.linspace(-9000, 9000, 91)
+    for a, b in zip(ys, ys[1:]):
+        for s, e in ((-330, -110), (-110, 110), (110, 330)):
+            m.poly([(alur(a) + s, a, DASAR - 24), (alur(a) + e, a, DASAR - 24), (alur(b) + e, b, DASAR - 24), (alur(b) + s, b, DASAR - 24)], "M_Air", part)
+    m.build(0)
+
+    # Tiang batu yang ditinggal sungai waktu lembahnya terkikis. Puncaknya masih ditumbuhi.
+    for name, seed, r, high in (("SM_TiangBatu_A", 71, 210, 1500), ("SM_TiangBatu_B", 72, 150, 1080)):
+        m = Model(name)
+        for mat in ("Batu", "Rumput"):
+            m.parts[m.begin(kind="sheet", size=0)]["halus"] = True
+        n, k = 30, 22
+        g = np.zeros((n + 1, k + 1, 3))
+        for i in range(n):
+            a = TAU * i / n
+            for j in range(k + 1):
+                t = j / k
+                # Berpinggang: lapisan yang lunak lebih habis.
+                w = r * (1.5 - 1.05 * t + 0.42 * t ** 3) * (1 + 0.16 * noise(math.cos(a) * 500, math.sin(a) * 500 + t * high, 420, seed)) + 22 * noise(t * high, 0.0, 95, seed + 9)
+                g[i, j] = (w * math.cos(a), w * math.sin(a), high * t)
+        g[n] = g[0]
+        for i in range(n):
+            for j in range(k):
+                m.poly([tuple(g[i, j]), tuple(g[i + 1, j]), tuple(g[i + 1, j + 1]), tuple(g[i, j + 1])], "Batu", 0)
+            top = g[:, k]
+            mid = ((top[i][0] + top[i + 1][0]) * 0.25, (top[i][1] + top[i + 1][1]) * 0.25, high + 26)
+            m.poly([tuple(top[i]), tuple(top[i + 1]), mid], "Rumput", 1)
+            next_mid = ((top[(i + 1) % n][0] + top[(i + 2) % n][0]) * 0.25, (top[(i + 1) % n][1] + top[(i + 2) % n][1]) * 0.25, high + 26)
+            m.poly([mid, tuple(top[i + 1]), next_mid], "Rumput", 1)
+            m.poly([mid, next_mid, (0, 0, high + 34)], "Rumput", 1)
+        m.build(0)
+
+    # Air terjun dari tebing halaman ke sungainya.
+    m = Model("SM_AirTerjunLembah")
+    part = m.begin(kind="sheet", size=0)
+    prof = [(0, 6), (-60, 0), (-120, -60), (-190, -260), (-250, -560), (-300, -900), (-335, -1250), (-350, -1560)]
+    ys = np.linspace(-1, 1, 11)
+    for q, ((x0, z0), (x1, z1)) in enumerate(zip(prof, prof[1:])):
+        w0, w1 = 70 + 14 * q, 70 + 14 * (q + 1)
+        for c, d in zip(ys, ys[1:]):
+            bow = lambda v: 34 * (1 - v * v)
+            m.poly([(x1 - bow(c), c * w1, z1), (x1 - bow(d), d * w1, z1), (x0 - bow(d), d * w0, z0), (x0 - bow(c), c * w0, z0)], "M_Air", part)
+    m.build(0)
+
+
 def papan_bergurat(m, x, wide, long, z=0.0, tilt=0.0, mat="Kayu"):
     m.tint = float(rng.uniform(0, 1))
     m.box((x - wide / 2, -long / 2, z - 2.2), (x + wide / 2, long / 2, z + 2.2), mat, turn=None, grain=1)
@@ -550,7 +615,7 @@ def bus():
     m.build(1.0)
 
 
-MADE = {"bus": bus, "halaman": halaman, "seberang": seberang, "jurang": jurang, "jembatan": jembatan, "titian": titian, "genteng": genteng, "keranjang": keranjang, "kecil": kecil}
+MADE = {"bus": bus, "halaman": halaman, "seberang": seberang, "jurang": jurang, "lembah": lembah, "jembatan": jembatan, "titian": titian, "genteng": genteng, "keranjang": keranjang, "kecil": kecil}
 if __name__ == "__main__":
     which = sys.argv[-1]
     bentuk.reset()

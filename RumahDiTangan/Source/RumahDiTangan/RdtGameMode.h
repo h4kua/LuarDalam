@@ -20,6 +20,8 @@ enum class EStairAct : uint8
 	Park,
 	GoUp,
 	GoDown,
+	/** Dari lantai atas yang lapuk ke ruang tangga. */
+	Through,
 	RingLow,
 	RingHigh,
 	RopeLow,
@@ -143,12 +145,18 @@ public:
 
 	/** Bagian Tangga Ambruk, di RdtGameModeStairs.cpp. */
 	EStairAct FindStairAct(bool bDamar) const;
-	void PlaceInStairs(const FVector& Spot, double Yaw);
+	/** Kirana berjalan ke tangga atau pintu: ia langsung memegang tangganya atau masuk. Push arah jalannya di dunia. */
+	bool WalkThrough(const FVector2D& Push);
+	/** Damar masuk talang dan gua dengan berjalan ke mulutnya. */
+	void WalkDamarIn();
+	void PlaceInStairs(const FVector& Spot, double Yaw, bool bSeen = false);
 	TOptional<FVector> DoStairAct(bool bDamar);
 	void MoveToStairs(bool bUp);
+	/** Naik dari dapur ke lantai atas yang lapuk, atau kembali ke tempat amannya. */
+	void MoveToUpper();
 	/** Menaruh rumahnya di batang pohon. */
 	void ParkHouse();
-	void MoveToAttic(bool bUp);
+	void MoveToAttic(bool bUp, bool bSeen = false);
 	/** Bagian Kincir, di RdtGameModeMend.cpp. */
 	EMendAct FindMendAct(bool bDamar) const;
 	TOptional<FVector> DoMendAct(bool bDamar);
@@ -174,6 +182,8 @@ public:
 	/** Bagian Sup dan Balon, di RdtGameModeSoup.cpp. */
 	ESoupAct FindSoupAct(bool bDamar) const;
 	TOptional<FVector> DoSoupAct(bool bDamar);
+	/** Kaki tangga tali gudang yang terdekat dari Kirana. */
+	FVector GetCellarRope() const;
 	void MoveToCellar(bool bDown);
 	/** Berapa kali Damar terseret sungai. */
 	int32 GetRiverCount() const { return RiverCount; }

@@ -42,6 +42,8 @@ namespace RdtStairs
 	inline const FVector Enter(-390.0, 190.0, 0.0);
 	inline const FVector Door(616.0, -246.0, 820.0);
 	inline const FVector DoorStep(555.0, -198.0, 820.0);
+	/** Tempat Kirana melangkah masuk dari lantai atas. */
+	inline const FVector Arrive(-400.0, 190.0, 0.0);
 
 	// Halaman.
 	inline const FBox Crate(FVector(660.0, -200.0, 0.0), FVector(740.0, -120.0, 42.0));

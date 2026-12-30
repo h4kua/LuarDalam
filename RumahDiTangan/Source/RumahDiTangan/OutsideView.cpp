@@ -208,7 +208,9 @@ void AOutsideView::Tick(float DeltaTime)
 	{
 		Space.AddToTranslation(FVector(0.0, 0.0, -UHouseStateSubsystem::AtticHeight));
 	}
-	RootComponent->SetWorldTransform(Carried->Tilted->GetComponentTransform().Inverse() * Space);
+	// Lantai atas letaknya satu lantai di atas dapur dan sedikit lebih sempit. Tanpa ini jari Damar yang memegang rumahnya dari luar menembus masuk.
+	const FTransform Fit = House->bUpper ? FTransform(FQuat::Identity, FVector(0.0, 0.0, -336.0), FVector(1.14)) : FTransform::Identity;
+	RootComponent->SetWorldTransform(Carried->Tilted->GetComponentTransform().Inverse() * Fit * Space);
 	if (House->Kirana->IsStaring() != bClose)
 	{
 		bClose = House->Kirana->IsStaring();

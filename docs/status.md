@@ -13,7 +13,7 @@ Terakhir diperbarui 31 Desember 2026. Rilis terakhir v0.3.0, berisi cerita utuh.
 | Bahasa Inggris, tulisan dan suara tokoh | Jadi, dirilis di v0.3.0. Diganti dari menu judul atau Pengaturan |
 | Menu, ganti tombol, stik, foto berdua, satu cerita tanpa album bab | Jadi |
 | Main jarak jauh | Lewat Parsec, keyboard dua orang dipisah sendiri. Tidak ada kode jaringan. Belum terbukti dengan dua orang. Lihat `main-online.md`. Panduan untuk penguji: `panduan-beta.md` |
-| GitHub | https://github.com/h4kua/LuarDalam, publik, hak cipta dilindungi |
+| GitHub | https://github.com/h4kua/LuarDalam, sedang privat (dicek 31 Desember), hak cipta dilindungi |
 | Rilis | v0.3.0 (terbaru) dengan `GendongRumah-Windows.zip`. v0.2.1, v0.2.0, dan v0.1.0 dengan `LuarDalam-Windows.zip` |
 | Prototipe ukuran dunia malam | Jadi, `Tools/prototipe.sh`. Baru dijalani pemain otomatis |
 | Video promosi | `Promosi/luar-dalam-tegak.mp4` (9:16) dan `luar-dalam-lebar.mp4` (16:9), 30 detik. Tidak ikut di repo |
@@ -79,7 +79,21 @@ Belum terbukti: dua keyboard lewat Parsec sungguhan. Yang sudah diperiksa cuma b
 
 Yang masih terlihat: tangan Damar menembus tiang di balai (sampai 17 cm, sekejap), dan tangan Kirana menembus badannya waktu mengikat barang di titipan (12 cm).
 
-Yang benar-benar pendek tinggal lemari jembatan: 7 detik pemain otomatis. Gorong-gorong (141 detik) dan balon (111 detik) sudah lama mainnya, tetapi gorong-gorong belum punya tahap kejar-kejaran airnya, nomor 4 di `rancangan-tiga-jam.md`. Keran air cuma ada di Bab 1 lama. Titipan dan sup sengaja tenang.
+Yang dulu pendek sudah ditambah: lemari jembatan dilanjutkan lantai atas yang lapuk, dan gorong-gorong punya kejar-kejaran air. Lihat bagian di bawah. Balon (111 detik) belum ditambah. Keran air cuma ada di Bab 1 lama. Titipan dan sup sengaja tenang.
+
+## Sesudah v0.3.0 (31 Desember, belum dirilis)
+
+Semua hasil di bawah dari pemain otomatis. Belum dimainkan manusia.
+
+- **Lantai atas** (`tangga_lantai`): lulus, 33 detik, tanpa jatuh. Tiga jalur, empat perabot, Damar memiringkan, Kirana menyeberang. Panci Nenek menahan genteng yang rontok.
+- **Kejar-kejaran air** (`gorong`): lulus, 235 detik untuk seluruh gorong-gorong, tidak tersusul, fps 71.
+- **Pertemuan di halaman** mulai begitu Damar dan Kirana berdekatan, di mana pun. Sebelumnya menunggu Kirana lewat gerbang dan satu genteng ditambal, jadi pemain bisa berdiri berhadapan tanpa ada yang terjadi.
+- **Pindah ruangan tanpa tombol**: Kirana memegang tangga tali begitu ia berjalan ke situ, lalu dipanjat dengan arah jalan. Pintu dimasuki dengan berjalan. Kodenya `RdtTangga.cpp`. Damar masuk talang dan gua dengan berjalan ke mulutnya.
+- **Pintu yang kelihatan isinya**: pintu lantai atas ke ruang tangga, dan pintu loteng (`RdtCelah.*`). Lubang di lantai dan langit-langit (dapur, loteng, gudang) serta pintu tanah ke gua belum memakainya; layarnya masih meredup seperempat detik.
+- Lulus juga: `talang`, `sumber`, `kincir`, `sup`, `tangga`, `malam`, `tangga_lantai_sendiri`, `tangga_lantai_pingsan`, dan semua uji hitungan. Lantai atas dijalankan sendirian: 80 fps, 1 persen terendah 66.
+- **Jembatan gantung**: dasar lembahnya sekarang ada, dengan sungai, kampung, hutan, dan tiang batu. Rumput dan pohon yang melayang di langit sudah hilang.
+- **Menu tombol** (`ganti`): lulus. Kolom pemain dipindah dengan panah kiri dan kanan, dan tombol yang ditunggu ditulis besar di tengah.
+- **Pengaman keluar peta** tidak lagi menarik Kirana di tengah lompatan di lantai atas, dan Damar tidak bisa lagi menembus gerbang samping halaman.
 
 ## Gorong-gorong, balai, angkot, dan jalan setapak (30 Desember, belum dirilis)
 

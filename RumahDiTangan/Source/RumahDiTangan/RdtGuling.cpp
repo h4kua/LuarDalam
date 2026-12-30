@@ -33,16 +33,17 @@ void ADamarCharacter::Shove(const FRdtInput& Input, float DeltaTime)
 	// Badannya mengikuti rumah yang didorongnya. Lajunya tetap dihitung supaya kakinya melangkah.
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->SetMovementMode(MOVE_Flying);
-	Movement->MaxFlySpeed = FPipeSim::PushSpeed;
+	const bool bFlees = Sim.Stage == EPipeStage::Chase;
+	Movement->MaxFlySpeed = bFlees ? FPipeSim::LightRun : FPipeSim::PushSpeed;
 	Movement->BrakingDecelerationFlying = 900.0f;
-	const FVector Goal = ARdtPipe::At(FVector(Sim.X - Behind, 0.0, ARdtPipe::Mud + 98.0)), Here = GetActorLocation();
+	const FVector Goal = ARdtPipe::At(FVector(Sim.X - Behind, bFlees ? 0.75 * Sim.Lateral : 0.0, ARdtPipe::Mud + 98.0)), Here = GetActorLocation();
 	const bool bFar = FVector::Dist(Goal, Here) > 160.0;
 	if (Sim.Push > 0.1 && Goal.X > Here.X + 0.05)
 	{
 		AddMovementInput(FVector::ForwardVector, float(Sim.Push));
 	}
 	SetActorLocationAndRotation(bFar ? Goal : RdtMath::Ease(Here, Goal, DeltaTime, 14.0f), RdtMath::Ease(GetActorRotation(), FRotator::ZeroRotator, DeltaTime, 10.0f), false, nullptr, ETeleportType::TeleportPhysics);
-	ToilStep = Sim.Push > 0.5 && (Sim.bStuck || Sim.Stage == EPipeStage::Plug) ? FMath::Min(1.0, ToilStep + 3.0 * DeltaTime) : FMath::Max(0.0, ToilStep - 3.0 * DeltaTime);
+	ToilStep = Sim.Push > 0.5 && (Sim.bStuck || Sim.bSnagged || Sim.Stage == EPipeStage::Plug) ? FMath::Min(1.0, ToilStep + 3.0 * DeltaTime) : FMath::Max(0.0, ToilStep - 3.0 * DeltaTime);
 }
 
 bool ADamarCharacter::ActShove(FRdtActing& Acting) const
@@ -81,6 +82,16 @@ bool ADamarCharacter::ShoveCamera(float DeltaTime, FMinimalViewInfo& View)
 	View.Location = ARdtPipe::At(FVector(CrawlEye - 38.0, 0.0, 73.0));
 	View.Rotation = (ARdtPipe::At(FVector(CrawlEye + 56.0, 0.0, -26.0)) - View.Location).Rotation();
 	View.FOV = 88.0f;
+	ChaseView = FMath::FInterpConstantTo(ChaseView, Sim.Stage == EPipeStage::Chase && Sim.Rolling == 0 ? 1.0f : 0.0f, DeltaTime, 0.9f);
+	if (ChaseView > 0.0f)
+	{
+		// Dikejar air: dari belakang punggungnya, supaya yang menghadang di depan kelihatan. Makin dekat ombaknya, makin kameranya didesak maju.
+		const float Share = FMath::SmoothStep(0.0f, 1.0f, ChaseView);
+		const double Room = FMath::Clamp(Sim.Wave - 40.0, 70.0, 175.0);
+		const FVector From = ARdtPipe::At(FVector(CrawlEye - Behind - Room, 0.35 * Sim.Lateral, 58.0)), To = ARdtPipe::At(FVector(CrawlEye + 210.0, 0.2 * Sim.Lateral, -16.0));
+		View.Location = FMath::Lerp(View.Location, From, double(Share));
+		View.Rotation = FMath::Lerp(View.Rotation, (To - From).Rotation(), Share);
+	}
 	// Waktu ia celaka, kameranya mundur ke belakang Damar supaya yang kena kelihatan.
 	DownView = FMath::FInterpConstantTo(DownView, IsDown() ? 1.0f : 0.0f, DeltaTime, IsDown() ? 5.0f : 1.6f);
 	if (DownView > 0.0f)
@@ -180,7 +191,20 @@ bool AKiranaCharacter::ActScurry(FRdtActing& Acting) const
 		Acting.Gaze = Hold;
 		return true;
 	}
-	if (Sim.Bar < 0 && Sim.Stage == EPipeStage::Crawl)
+	if (Sim.DoorLeft > FPipeSim::DoorLong - 0.45)
+	{
+		// Mendorong pintunya dengan kedua telapak dan bahu.
+		const FVector Leaf = ARdtPipe::Room(FVector(FPipeSim::Long - 6.0, Sim.Self.Y, 0.0));
+		const double Reach = FMath::Clamp(Space.InverseTransformPosition(Leaf).Y, 28.0, 50.0);
+		Acting.Crouch = 12.0f;
+		Acting.Lean = FVector2D(20.0, 0.0);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Acting.Press(Side, FVector(Side ? -17.0 : 17.0, Reach, 98.0), FVector(0.0, -1.0, 0.0), FVector(Side ? 0.2 : -0.2, 0.0, 1.0), 0.3);
+		}
+		return true;
+	}
+	if (Sim.Bar < 0 && Sim.Stage != EPipeStage::Plug)
 	{
 		for (int32 Side = 0; Side < 2; ++Side)
 		{

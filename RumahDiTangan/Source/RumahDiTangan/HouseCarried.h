@@ -109,6 +109,11 @@ private:
 		TWeakObjectPtr<UStaticMeshComponent> Copy;
 	};
 	TArray<FTwin> Twins;
+	/** Lantai atas yang lapuk, dilihat dari luar waktu dinding depannya dibuka. */
+	TArray<FTwin> UpperTwins;
+	/** Tinggi lantai atasnya di rumah mungil. Diturunkan dari tinggi aslinya supaya muat di dalam dindingnya. */
+	static constexpr double UpperLift = 60.0;
+	void ShowUpper();
 	/** Panci dan bantal milik Kirana mungil. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> MiniGear;

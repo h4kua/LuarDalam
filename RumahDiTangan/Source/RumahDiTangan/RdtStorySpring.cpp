@@ -524,7 +524,7 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetSpringHint() const
 		{
 			return {TEXT("J Di bawah gelap. Nyalakan lampu dapurnya dulu, Kirana."), TEXT("J Saklarnya di dinding kanan dapur. Dekati, lalu tekan {E}.")};
 		}
-		return Sim.bOpen ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Pintunya sudah kebuka, Dam."), TEXT("J Berdiri di depan pintu tanah, lalu tekan {P}.")}
+		return Sim.bOpen ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Pintunya sudah kebuka, Dam."), TEXT("J Jalan saja ke dalam pintu tanahnya.")}
 			: TPair<const TCHAR*, const TCHAR*>{TEXT("J Dengar ketukannya, Dam. Makin dekat makin keras."), TEXT("J Di dekat gerbang kampung. Ikuti panah kuning ke pintu kayu di tanah.")};
 	}
 	if (Sim.bAfloat)

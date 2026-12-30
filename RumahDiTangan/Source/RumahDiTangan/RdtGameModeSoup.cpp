@@ -152,8 +152,6 @@ TPair<FString, FString> ARdtGameMode::GetSoupPrompt(bool bDamar) const
 	}
 	case ESoupAct::Shake: return {TEXT("P"), TEXT("goyang pohon")};
 	case ESoupAct::Toss: return {TEXT("P"), TEXT("lempar jeruk!")};
-	case ESoupAct::GoDown: return {TEXT("E"), TEXT("turun ke gudang")};
-	case ESoupAct::GoUp: return {TEXT("E"), TEXT("naik ke dapur")};
 	case ESoupAct::TakeUmbrella: return {TEXT("E"), TEXT("ambil payung")};
 	case ESoupAct::TakeSalt: return {TEXT("E"), TEXT("ambil garam")};
 	case ESoupAct::Scale: return {TEXT("E"), TEXT("panjat tangga tali")};
@@ -223,13 +221,25 @@ TOptional<FVector> ARdtGameMode::DoSoupAct(bool bDamar)
 		break;
 	}
 	case ESoupAct::GoDown:
+	{
 		MoveToCellar(true);
+		const FVector Foot = House->Soup.bSalt ? RdtCellar::Rope : RdtCellar::Climb;
+		House->Kirana->ComeDown(UHouseStateSubsystem::CellarOrigin + Foot, RdtCellar::High - Foot.Z - 130.0, Foot.Y > 100.0 ? 90.0 : -90.0);
+	}
 		break;
 	case ESoupAct::GoUp:
-		MoveToCellar(false);
+	{
+		AKiranaCharacter* Climber = House->Kirana.Get();
+		const FVector Foot = UHouseStateSubsystem::CellarOrigin + GetCellarRope();
+		Climber->TakeLadder(Foot, UHouseStateSubsystem::CellarOrigin.Z + RdtCellar::High - Foot.Z - 115.0, Foot, Climber->GetActorLocation().Y < Foot.Y ? 90.0 : -90.0, [this] { MoveToCellar(false); });
+	}
 		break;
 	case ESoupAct::Scale:
-		MoveToCellar(true);
+	{
+		// Tangga tali ke papan tempat garamnya. Papannya mulai tepat di belakang talinya.
+		const FVector Foot = UHouseStateSubsystem::CellarOrigin + RdtCellar::Ledge;
+		House->Kirana->TakeLadder(Foot, RdtCellar::Rope.Z, Foot + FVector(82.0, 0.0, RdtCellar::Rope.Z), 0.0);
+	}
 		break;
 	case ESoupAct::TakeUmbrella:
 		Soup.bUmbrella = true;
@@ -286,6 +296,12 @@ TOptional<FVector> ARdtGameMode::DoSoupAct(bool bDamar)
 	return {};
 }
 
+FVector ARdtGameMode::GetCellarRope() const
+{
+	const FVector Feet = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->GetKiranaFeet();
+	return FVector::Dist(Feet, RdtCellar::Climb) < 130.0 ? RdtCellar::Climb : FVector::Dist(Feet, GrassRope) < 130.0 ? GrassRope : RdtCellar::Rope;
+}
+
 void ARdtGameMode::MoveToCellar(bool bDown)
 {
 	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
@@ -298,6 +314,6 @@ void ARdtGameMode::MoveToCellar(bool bDown)
 	RdtAsset::Play(GetWorld(), TEXT("derit_halus1"), 0.7f, bDown ? 0.85f : 1.1f);
 	if (APlayerController* Player = Cast<APlayerController>(Kirana->GetController()); Player && Player->PlayerCameraManager)
 	{
-		Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 0.7f, FLinearColor(0.03f, 0.015f, 0.01f));
+		Player->PlayerCameraManager->StartCameraFade(0.5f, 0.0f, 0.25f, FLinearColor(0.03f, 0.015f, 0.01f));
 	}
 }

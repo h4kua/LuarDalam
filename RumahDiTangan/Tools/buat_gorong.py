@@ -313,12 +313,144 @@ def lorong():
     for k, x, s, w, t in ((3, 310, 40, 44, 34), (3, 320, -70, 30, 38), (3, -150, 30, 40, 50), (3, -270, -30, 34, 42), (1, 300, 50, 46, 36), (1, 320, -60, 32, 32), (1, -130, 20, 40, 46), (1, -250, 40, 44, 34)):
         kotak(m, k, x - w, x + w, s - t, s + t, 0, 4, "Kayu")
         kotak(m, k, x - w + 6, x + w - 6, s - t + 6, s + t - 6, 3, 4.8, "Lukisan" if k == 3 else "Kertas")
-    # Ujung depan: tembok dan pintunya.
-    m.box((L, -H, -H), (L + 8, H, H), "Cat_Putih")
-    m.box((L - 5, -62, -H), (L + 1, 62, 82), "Kayu")
-    m.box((L - 8, -52, -H), (L - 2, 52, 72), "Bufet_Pintu")
-    m.ball((L - 12, 40, -60), (4, 4, 4), "Logam", 14, 9)
+    # Ujung depan: tembok dengan lubang pintu. Daun pintunya model sendiri, karena dibuka waktu membuang air.
+    m.box((L, -H, -H), (L + 8, -52, H), "Cat_Putih")
+    m.box((L, 52, -H), (L + 8, H, H), "Cat_Putih")
+    m.box((L, -52, 72), (L + 8, 52, H), "Cat_Putih")
+    for a in (-1, 1):
+        m.box((L - 5, a * 57 - 5, -H), (L + 10, a * 57 + 5, 72), "Kayu")
+    m.box((L - 5, -62, 72), (L + 10, 62, 82), "Kayu")
+    m.box((L + 70, -190, -H - 30), (L + 76, 190, 130), "Batu_Gelap")
+    m.box((L + 8, -120, -H - 16), (L + 70, 120, -H - 10), "Batu_Gelap")
     m.build(0.6)
+
+
+def pintu():
+    """Daun pintu depan lorongnya. Titik nolnya engsel di kaki pintu, terbuka ke luar."""
+    m = Model("SM_PintuLorong")
+    for k in range(5):
+        m.tint = rng.random()
+        m.box((0, 1 + k * 20.4, 1), (4, 1 + (k + 1) * 20.4 - 0.7, 260), "Bufet_Pintu")
+    m.tint = 0
+    for z in (34, 214):
+        m.box((-3, 4, z - 9), (0.4, 99, z + 9), "Bufet")
+    m.beam((-1.4, 10, 44), (-1.4, 93, 204), 15, 3, "Bufet", up=(1, 0, 0))
+    m.ball((-7, 91, 128), (4.5, 4.5, 4.5), "Logam", 18, 12)
+    m.tube([(-7, 91, 128), (0, 91, 128)], 2.0, "Logam", 12)
+    for z in (30, 224):
+        m.tube([(-2.4, 0.5, z - 9), (-2.4, 0.5, z + 9)], 2.2, "Besi", 12)
+    m.build(0.6)
+
+
+def gundukan():
+    """Bongkahan dan lumpur yang mengendap melintang di dasar pipa. Titik nolnya sumbu pipa."""
+    m = Model("SM_GundukanGorong")
+    for k in range(17):
+        y = -64 + 8 * k + rng.uniform(-3, 3)
+        base = -math.sqrt(max(0, (R - 4) ** 2 - y * y))
+        m.tint = rng.random()
+        top = LUMPUR + 13 + rng.uniform(-3, 2.5)
+        m.blob((rng.uniform(-9, 9), y, (max(base, LUMPUR - 12) + top) / 2), (rng.uniform(13, 21), rng.uniform(8, 12), (top - max(base, LUMPUR - 12)) / 2), ("Batu", "Batu_Gelap", "Plester")[k % 3], 2.7, 16, 11, 0.2)
+    for k in range(5):
+        y = rng.uniform(-50, 50)
+        m.tint = rng.random()
+        m.tube([(-34, y, LUMPUR + 2), (-10, y + rng.uniform(-6, 6), LUMPUR + 15), (24, y + rng.uniform(-9, 9), LUMPUR + 11), (44, y + rng.uniform(-14, 14), LUMPUR + 1)], [1.2, 2.0, 1.7, 0.7], "Kulit_Kayu", 9)
+    m.build(0)
+
+
+def akar_gantung():
+    """Tirai akar dari atas pipa sampai sedikit di atas rumah yang terbenam. Titik nolnya sumbu pipa."""
+    m = Model("SM_AkarGantungGorong")
+    for k in range(34):
+        a = math.radians(rng.uniform(28, 152))
+        y, z = (R - 3) * math.cos(a), (R - 3) * math.sin(a)
+        x, low = rng.uniform(-16, 16), rng.uniform(4, 15) + 0.12 * abs(y)
+        thick = rng.uniform(1.1, 3.6)
+        n = 11
+        sway, turn = rng.uniform(2, 5), rng.uniform(0, TAU)
+        pts = [(x + sway * math.sin(turn + 3.4 * t), y * (1 - 0.18 * t) + sway * math.cos(turn + 2.7 * t) - sway * math.cos(turn), z + (low - z) * t) for t in np.linspace(0, 1, n)]
+        m.tint = rng.random()
+        m.tube(pts, [thick * (1.15 - 0.85 * t) for t in np.linspace(0, 1, n)], "Kulit_Kayu", 9)
+    # Dua akar besar melintang: inilah yang menahan atap rumahnya.
+    for x, lift in ((-7, 17), (8, 20)):
+        pts = [(x + 3 * math.sin(4 * t), -78 + 156 * t, lift + 22 * (2 * t - 1) ** 2 + 2 * math.sin(9 * t)) for t in np.linspace(0, 1, 17)]
+        m.tube(pts, [4.4 + 0.8 * math.sin(8 * t) for t in np.linspace(0, 1, 17)], "Kulit_Kayu", 13)
+    for k in range(12):
+        m.tint = rng.random()
+        a = math.radians(rng.uniform(40, 140))
+        m.blob((rng.uniform(-13, 13), (R - 5) * math.cos(a), (R - 5) * math.sin(a)), tuple(rng.uniform(6, 13, 3)), "Tanah_Gelap", 2.4, 13, 9, 0.3)
+    m.build(0)
+
+
+def sampah():
+    """Ranting, papan, dan ban bekas yang nyangkut di tepi kanan pipa. Titik nolnya sumbu pipa."""
+    m = Model("SM_SampahGorong")
+    # Ban sepeda yang bersandar di dinding.
+    pts = []
+    for t in np.linspace(0, TAU, 33):
+        y, z = 27 * math.cos(t), 27 * math.sin(t)
+        pts.append((-10 + 0.25 * z, 42 + 0.55 * y + 0.35 * z, -14 + 0.92 * z + 0.12 * y))
+    m.tube(pts, 4.6, "Hitam", 13)
+    for k in range(9):
+        a0 = (rng.uniform(-26, 10), rng.uniform(16, 34), LUMPUR + rng.uniform(-3, 5))
+        a1 = (a0[0] + rng.uniform(-20, 34), rng.uniform(46, 68), rng.uniform(-14, 30))
+        mid = tuple((p + q) / 2 + rng.uniform(-5, 5) for p, q in zip(a0, a1))
+        m.tint = rng.random()
+        r = rng.uniform(1.3, 3.2)
+        m.tube([a0, mid, a1], [r, r * 0.95, r * 0.5], "Kulit_Kayu", 10)
+    for k, (y, tilt) in enumerate(((30, 24), (41, 41), (52, 58))):
+        m.tint = rng.random()
+        m.box((-22 + 9 * k, y - 2, LUMPUR - 4), (-6 + 9 * k, y + 2, LUMPUR + 48 - 3 * k), "Papan", turn=(0, -tilt + 12), pivot=(0, y, LUMPUR))
+    m.tint = 0
+    for k in range(9):
+        m.tint = rng.random()
+        y = rng.uniform(19, 62)
+        m.blob((rng.uniform(-22, 22), y, LUMPUR + 0.10 * (y - 20) + 3), tuple(rng.uniform(5, 11, 3)), ("Batu", "Tanah_Gelap", "Daun")[k % 3], 2.6, 14, 10, 0.28)
+    m.tint = 0.4
+    m.lathe([(0, 0), (9, 0), (10.5, 3), (11, 19), (10.4, 20), (9.6, 18), (9, 3), (0, 2)], "Bufet", 24, center=(20, 38, LUMPUR + 4), axis=0)
+    m.build(0)
+
+
+def air_bah():
+    """Muka air bah yang memenuhi dua pertiga pipa, dengan bibir berbuih dan sampah di dalamnya. Titik nolnya bibir depannya, badannya ke belakang."""
+    m = Model("SM_AirBahGorong")
+    part = m.begin(kind="sheet", size=0)
+    m.parts[part]["halus"] = True
+    nu, nv = 26, 30
+
+    def titik(i, j):
+        """i dari dasar ke bibir atas lalu ke belakang, j melintang."""
+        t, s = i / nu, 2 * j / nv - 1
+        half = 80.0
+        y = s * half
+        crest = 24 + 7 * math.sin(3.1 * s + 0.7) + 4 * math.sin(7.3 * s)
+        if t < 0.5:
+            u = t / 0.5
+            z = LUMPUR - 6 + (crest - LUMPUR + 6) * u
+            x = -30 + 34 * math.sin(math.pi * u * 0.62) + 5 * math.sin(5 * s + 4 * u) + 3 * math.sin(11 * s - 6 * u)
+        else:
+            u = (t - 0.5) / 0.5
+            z = crest - 9 * math.sin(math.pi * min(1, u * 1.6)) * 0.6 + 3 * math.sin(9 * u + 4 * s)
+            x = 1 - 300 * u ** 1.25
+        lim = math.sqrt(max(1.0, R * R - z * z)) if abs(z) < R else 1.0
+        return (x, max(-lim, min(lim, y)), z)
+    for i in range(nu):
+        for j in range(nv):
+            p = [titik(i, j), titik(i + 1, j), titik(i + 1, j + 1), titik(i, j + 1)]
+            muka(m, p, (1.0, 0, 0.6), "M_Air", part)
+    # Buih: gerombolan gelembung di bibir dan di kakinya.
+    for k in range(460):
+        s = rng.uniform(-0.95, 0.95)
+        lip = k % 3 != 0
+        a = titik(nu // 2 + (rng.integers(-3, 3) if lip else -rng.integers(8, 12)), int((s + 1) / 2 * nv))
+        r = (0.8 + 2.4 * rng.random() ** 2) * (1 if lip else 0.8)
+        m.blob((a[0] + rng.uniform(-3, 6), a[1] * 0.96, a[2] + rng.uniform(-3, 3)), (r, r * rng.uniform(0.9, 1.4), r * 0.75), "Putih", 2.1, 10, 7, 0.22)
+    for k in range(7):
+        a = titik(rng.integers(6, nu // 2), rng.integers(4, nv - 4))
+        m.tint = rng.random()
+        d = rng.uniform(-1, 1, 3)
+        m.tube([tuple(np.array(a) - 15 * d), tuple(np.array(a) + 4), tuple(np.array(a) + 17 * d)], [1.6, 2.2, 1.0], "Kulit_Kayu", 9)
+    m.build(0)
 
 
 def palang():
@@ -340,7 +472,8 @@ def genangan():
     m.build(0)
 
 
-MADE = {"gorong": gorong, "lubang": lambda: gorong("SM_GorongLubang", True), "air": air, "celah": celah, "pipa": pipa, "sumbat": sumbat, "simpul": simpul, "lorong": lorong, "palang": palang, "genangan": genangan}
+MADE = {"gorong": gorong, "lubang": lambda: gorong("SM_GorongLubang", True), "air": air, "celah": celah, "pipa": pipa, "sumbat": sumbat, "simpul": simpul, "lorong": lorong, "palang": palang, "genangan": genangan,
+        "pintu": pintu, "gundukan": gundukan, "akar_gantung": akar_gantung, "sampah": sampah, "air_bah": air_bah}
 if __name__ == "__main__":
     which = sys.argv[-1]
     bentuk.reset()

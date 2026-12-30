@@ -108,9 +108,9 @@ void FRdtAmbience::TickBeds(double Dt, bool bTalking)
 	Beds[River].Here = bFlying || bCave ? 0.0 : FMath::Square(FMath::Clamp(1.0 - FMath::Abs(Damar.Y + 2000.0) / 1250.0, 0.0, 1.0));
 	Beds[Sky].Here = bFlying ? 1.0 : 0.0;
 	Beds[Cave].Here = bCave ? 1.0 : 0.0;
-	Beds[Attic].Here = House.bAttic ? 1.0 : House.bStairs ? 0.7 : 0.0;
+	Beds[Attic].Here = House.bAttic || House.bUpper ? 1.0 : House.bStairs ? 0.7 : 0.0;
 	Beds[Cellar].Here = House.bCellar ? 1.0 : 0.0;
-	RdtAsset::SetEcho(*Game.GetWorld(), House.bCellar ? 0.55f : bCave ? 0.50f : House.bStairs ? 0.42f : House.bAttic ? 0.28f : 0.0f);
+	RdtAsset::SetEcho(*Game.GetWorld(), House.bCellar ? 0.55f : bCave ? 0.50f : House.bStairs ? 0.42f : House.bAttic || House.bUpper ? 0.28f : 0.0f);
 	Beds[Giant].Here = House.bTiny ? 1.0 : 0.0;
 	Beds[Room].Here = House.IsAway() || House.bTiny ? 0.0 : 1.0;
 	for (int32 Index = 0; Index < BedCount; ++Index)

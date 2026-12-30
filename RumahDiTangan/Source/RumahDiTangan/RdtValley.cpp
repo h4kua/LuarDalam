@@ -82,7 +82,7 @@ void ARdtValley::MoveJago(const UHouseStateSubsystem& House, const TOptional<FTr
 	}
 	if (const AKiranaCharacter* Kirana = House.Kirana.Get(); HerJago && Watch(Kirana))
 	{
-		const FVector Origin = House.bTiny ? UHouseStateSubsystem::GiantOrigin : House.bAttic ? UHouseStateSubsystem::AtticOrigin : House.bCellar ? UHouseStateSubsystem::CellarOrigin : House.bStairs ? UHouseStateSubsystem::StairsOrigin : UHouseStateSubsystem::InteriorOrigin;
+		const FVector Origin = House.bTiny ? UHouseStateSubsystem::GiantOrigin : House.bAttic ? UHouseStateSubsystem::AtticOrigin : House.bCellar ? UHouseStateSubsystem::CellarOrigin : House.bStairs ? UHouseStateSubsystem::StairsOrigin : House.bUpper ? UHouseStateSubsystem::UpperOrigin : UHouseStateSubsystem::InteriorOrigin;
 		const FVector Local = Kirana->GetActorLocation() - Origin;
 		Wish.Nest.Reset();
 		Wish.bRoofless = false;

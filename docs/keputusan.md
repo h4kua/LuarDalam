@@ -180,6 +180,8 @@ Tangga Air disisipkan di antara Tempuran dan kampung sejak 30 Desember malam.
 | Tempat | Yang kena | Sebab yang terlihat |
 |---|---|---|
 | Gorong-gorong | Damar | Rumahnya membentur pipa, batu langit-langit rontok ke kepalanya |
+| Gorong-gorong | Dua-duanya | Air parit menyusul dari belakang. Bunyinya terdengar lebih dulu |
+| Lantai atas | Kirana | Perabot membentur ganjal, pecahan genteng rontok. Panci Nenek menahan dua kali |
 | Balai | Damar | Tiang yang dibiarkan oleng roboh |
 | Balai | Kirana | Terlalu lama menempel di lampu petromaks |
 | Angkot | Damar | Tali lepas, rumahnya terguling, ia terpental di dalam |
@@ -195,3 +197,9 @@ Tangga Air disisipkan di antara Tempuran dan kampung sejak 30 Desember malam.
 - **Yang celaka harus ada di tiap parkour,** termasuk rakit di sumur.
 - **Celah untuk berdua harus benar-benar tidak bisa dilompati sendirian.** Ukurannya diuji dengan pemain otomatis yang melompat dari bibir paling ujung, bukan dari hitungan saja.
 - **Lewat Parsec, dua-duanya memakai WASD.** Keyboard dibagi dua cuma untuk yang duduk bersebelahan.
+- **Barang yang dipakai tokohnya harus ada gunanya.** Pemilik bertanya untuk apa panci Nenek. Sekarang panci itu menahan genteng yang rontok di lantai atas.
+- **Lemari jembatan yang pertama dibiarkan pendek** karena itu pelajarannya. Panjangnya ada di lantai atas sesudahnya, dengan perabot yang berbeda-beda.
+- **Tidak ada tombol untuk pindah ruangan.** Tangga dipanjat dan pintu dimasuki dengan berjalan ke sana. Berlaku untuk Damar dan Kirana, termasuk mulut talang dan pintu tanah ke gua. Layarnya tidak boleh gelap di antaranya.
+- **Isi di balik pintu harus kelihatan sebelum dimasuki.** Pemilik memintanya 31 Desember. Pintu yang memang terkunci dicoba dengan didorong, tanpa tombol.
+- **Adegan mulai dari keadaan yang dilihat pemain,** bukan dari urutan tugas. Dua tokoh yang sudah berhadapan harus langsung bertemu.
+- **Menu tombol memakai kata biasa.** Yang sedang ditunggu ditulis besar, lengkap dengan untuk siapa.

@@ -71,7 +71,7 @@ bool FRdtPipeTest::RunTest(const FString&)
 		Play(true, true, 120.0, Seed);
 	}
 	TestTrue(FString::Printf(TEXT("Kirana tidak menembus dinding: %.1f cm"), Worst), Worst < 6.0);
-	for (int32 Rest = 0; Rest <= FPipeSim::GetGates().Num(); ++Rest)
+	for (int32 Rest = 0; Rest <= FPipeSim::GetGates().Num() + 1; ++Rest)
 	{
 		FPipeSim Sim;
 		Sim.StartAt(Rest);
@@ -81,6 +81,59 @@ bool FRdtPipeTest::RunTest(const FString&)
 		}
 		TestTrue(FString::Printf(TEXT("bisa dilanjutkan dari titik %d"), Rest), Sim.Stage == EPipeStage::Done);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtPipeChaseTest, "Rdt.Gorong.Kejar", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FRdtPipeChaseTest::RunTest(const FString&)
+{
+	constexpr double Dt = 1.0 / 60.0;
+	double Least = 1.0e6;
+	// Cara: 0 berdua, 1 Kirana diam, 2 Damar tidak membelok, 3 Damar diam, 4 jendelanya dibiarkan terbuka terus.
+	const auto Flee = [&](int32 Way, double Late = 0.0)
+	{
+		FPipeSim Sim;
+		Sim.StartAt(FPipeSim::GetGates().Num() + 1);
+		TArray<FPipeInput> Past;
+		for (double Time = 0.0; Time < 400.0 && Sim.Stage != EPipeStage::Done && Sim.Catches < 6; Time += Dt)
+		{
+			FPipeInput Now = Sim.GetWish();
+			// Pemain sungguhan bereaksi terlambat.
+			Past.Add(Now);
+			if (Late > 0.0)
+			{
+				const FPipeInput Old = Past[FMath::Max(0, Past.Num() - 1 - FMath::RoundToInt32(Late / Dt))];
+				Now.Roll = Old.Roll;
+				Now.bUse = Old.bUse && Now.Walk.IsNearlyZero();
+			}
+			if (Way == 1 || Way == 4)
+			{
+				Now.Walk = FVector2D(0.0, Way == 4 && Sim.Self.X > FPipeSim::Panes[0] + 20.0 ? -1.0 : 0.0);
+				Now.bJump = Way == 4;
+				Now.bUse = Way == 4 && Sim.Bar >= 0;
+			}
+			Now.Roll = Way == 2 ? 0.0 : Now.Roll;
+			Now.Push = Way == 3 ? 0.0 : Now.Push;
+			Sim.Advance(Dt, Now);
+			Least = Way == 0 && Late == 0.0 ? FMath::Min(Least, Sim.Wave) : Least;
+			if (Sim.bCaught)
+			{
+				Sim.Retry();
+			}
+			EPipeEvent Event;
+			while (Sim.Take(Event)) {}
+		}
+		return Sim;
+	};
+	const FPipeSim Both = Flee(0), Slow = Flee(0, 0.35), Idle = Flee(1), Straight = Flee(2), Still = Flee(3), Open = Flee(4);
+	AddInfo(FString::Printf(TEXT("berdua %.0f detik, tersusul %d, menabrak %d, paling dekat %.0f cm; lambat %.0f detik, tersusul %d, menabrak %d"), Both.Time, Both.Catches, Both.Bumps, Least, Slow.Time, Slow.Catches, Slow.Bumps));
+	TestTrue(TEXT("berdua lolos"), Both.Stage == EPipeStage::Done && Both.Catches == 0);
+	TestTrue(FString::Printf(TEXT("ombaknya mengancam: %.0f cm"), Least), Least < 440.0 && Least > 40.0);
+	TestTrue(TEXT("yang lambat bereaksi tetap bisa"), Slow.Stage == EPipeStage::Done);
+	TestTrue(TEXT("Kirana diam: tersusul"), Idle.Stage != EPipeStage::Done && Idle.Snag == 0);
+	TestTrue(TEXT("Damar tidak membelok: tersusul"), Straight.Stage != EPipeStage::Done);
+	TestTrue(TEXT("Damar diam: tersusul"), Still.Stage != EPipeStage::Done && Still.Snag == 0);
+	TestTrue(TEXT("jendela dibiarkan terbuka: Kirana kelelep"), Open.Stage != EPipeStage::Done && Open.Floods > 0);
 	return true;
 }
 

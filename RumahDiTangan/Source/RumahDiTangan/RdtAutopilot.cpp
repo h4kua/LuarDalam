@@ -1639,7 +1639,7 @@ void FRdtAutopilot::BrowseKeys()
 			}, TEXT("susunan tombol tidak tersimpan")},
 		{EKeys::Up, [&Menu] { return Menu.GetChoice() == 0; }, TEXT("tidak kembali ke Alat")},
 		{EKeys::Up, [&Menu] { return Menu.GetItems()[Menu.GetChoice()].Text == TEXT("Kembali"); }, TEXT("tidak memutar ke Kembali")},
-		{EKeys::Up, [&Menu] { return Menu.GetItems()[Menu.GetChoice()].Text == TEXT("Balikkan ke awal"); }, TEXT("Balikkan tidak tersorot")},
+		{EKeys::Up, [&Menu] { return Menu.GetItems()[Menu.GetChoice()].Text == TEXT("Pakai tombol bawaan"); }, TEXT("Balikkan tidak tersorot")},
 		{EKeys::Enter, [] { return Get(EAct::HerPadJump) == EKeys::Gamepad_FaceButton_Bottom && Get(EAct::HisJump) == EKeys::SpaceBar; }, TEXT("Balikkan menyentuh tombol yang lain"), TEXT("10_semula")}};
 	if (Step >= Steps.Num())
 	{
@@ -2006,6 +2006,12 @@ void FRdtAutopilot::Play(float DeltaTime)
 	{
 		PathBeat = int32(House->Beat);
 		Leg = BrotherLeg = 0;
+	}
+	const UHouseStateSubsystem* Climbs = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	LadderTime = Climbs->Kirana.IsValid() && Climbs->Kirana->IsOnLadder() ? LadderTime + DeltaTime : 0.0;
+	if (LadderTime > 0.7)
+	{
+		Shot(FString::Printf(TEXT("panjat_babak%d"), int32(Climbs->Beat)));
 	}
 	if (Total > (Scenario.StartsWith(TEXT("malam")) || Scenario.StartsWith(TEXT("tangga")) || Scenario.StartsWith(TEXT("talang")) || Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("lereng")) || Scenario.StartsWith(TEXT("sumber")) || Scenario.StartsWith(TEXT("titipan")) || Scenario.StartsWith(TEXT("kincir")) || Scenario.StartsWith(TEXT("sup")) || (Scenario.StartsWith(TEXT("balon")) && !PlaysWholeChapter()) ? (Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("lereng")) ? 420.0 : 240.0) : Scenario.StartsWith(TEXT("utuh")) ? 2700.0 : TimeLimit) * (PlaysPranks() ? 2.5 : 1.0))
 	{

@@ -39,8 +39,21 @@ Kunci di kolom pertama dipakai untuk uji otomatis: `bash uji.sh <kunci>`.
 | `kecil` | Kecil Hati | Lari dari Oyen dan membuka gembok kebun. Lalu mendorong ayunan, memutar engkol sumur, menggowes sepeda, menuntun ayam | Mencari kunci kebun di dapur sambil melempari Oyen dengan panci. Lalu empat kancing di ruang raksasa | Damar tidak bisa berhenti lari untuk mencari kunci. Rumah yang duduk di mainan kebun menggerakkan benda di ruang raksasa |
 | `bos` | Raja Kardus | Lari dan berbelok, menahan guncangan, mengelus, menghindari terkaman, memiringkan bola benang, menuntun Oyen | Melompati sapuan cakar, mencubit, mengelitik terus-menerus, menghindari barang jatuh, menendang bola benang, memainkan lagu | Keduanya bekerja pada saat yang sama, dan kerja yang satu menentukan nasib yang lain |
 
+### Lantai atas yang lapuk (cuma di cerita malam)
+
+Di antara dapur dan ruang tangga. Genteng bocor bertahun-tahun, jadi papannya ambrol dan tinggal baloknya. Perabotnya masih menangkring di balok itu dan meluncur kalau rumahnya dimiringkan.
+
+| Lorong | Perabotnya | Yang baru |
+|---|---|---|
+| 1 | Peti mainan beroda | Kirana menumpang. Miring terlalu lama membuat petinya membentur ganjal |
+| 2 | Peti jati tanpa roda, lalu gerobak kecil | Petinya baru bergerak kalau miringnya curam, jadi Kirana harus berpegangan. Petinya dihentikan di tengah lubang |
+| 3 | Kasur lipat beroda | Dua balok ambruk melintang. Kirana melompat dari kasur yang membal, Damar menjaga lajunya |
+
+**Panci Nenek** ada gunanya di sini. Benturan keras merontokkan pecahan genteng. Dua kali pertama kena panci, dan Kirana cuma terhuyung. Yang ketiga membuatnya pingsan. Jatuh ke lubang mengembalikannya ke lantai terakhir yang diinjak.
+
 ### Gorong-gorong, balai, dan angkot
 
+- **Dikejar air parit.** Sumbat di ujung gorong-gorong copot dan air parit yang tertahan menyusul dari belakang. Damar lari mendorong rumah dan menggesernya menghindari sampah. Kirana tidak melihat ke depan, jadi Damar yang meneriakkan apa yang datang. Gundukan butuh rumah yang ringan: Kirana memasang palang dan membuka pintu depan. Akar butuh rumah yang berat: palangnya dicabut supaya air masuk. Tersusul berarti mengulang dari tempat aman terakhir, ada tiga.
 - **Lumpur gorong-gorong.** Enam kali rumahnya amblas miring. Damar mendorong dan menyebut sisi yang tenggelam, Kirana lari ke ujung depan dan melompat di sisi yang terangkat. Sisinya berganti tiap lompatan, dan butuh empat kali. Salah satu berhenti, lumpurnya menyedot lagi.
 - **Tiang balai.** Anginnya kuat, jadi Damar terus menegakkan tiangnya. Terlalu oleng berarti tiangnya roboh.
 - **Tali angkot.** Delapan kali kendor di jalan terang. Di kabut, tali belakang kendor lagi tujuh kali: tangan Kirana cuma cukup untuk menarik atau menghindar.
@@ -93,13 +106,14 @@ Siapa bisa celaka di mana:
 | Bagian | Damar | Kirana | Kalau berdua |
 |---|---|---|---|
 | Jembatan | - | Jatuh ke lubang | - |
+| Lantai atas | - | Jatuh ke lubang, atau ketiban genteng waktu pancinya sudah penyok | - |
 | Tangga | Ketimpa barang dari atas | Jatuh ke lubang | Bagiannya diulang |
 | Talang | Jatuh bersama rumahnya | Ikut jatuh | Selalu berdua, mulai dari dudukan terakhir |
 | Tempuran | Hanyut | Terbanting waktu jembatan timbang tercelup | Bagiannya diulang |
 | Kincir | Hanyut | - | - |
 | Sumur, di rakit | Terjepit di antara balok dan rakitnya | Tercebur, lalu tenggelam | Bagiannya diulang |
 | Tangga Air | Hanyut | Tenggelam | Bagiannya diulang |
-| Gorong-gorong | Batu langit-langit rontok kalau berkali-kali membentur pipa | Tenggelam | Bagiannya diulang |
+| Gorong-gorong | Batu langit-langit rontok kalau berkali-kali membentur pipa, atau tergulung air dari belakang | Tenggelam | Bagiannya diulang |
 | Balai | Ditimpa tiang yang dibiarkan oleng | Kepanasan lampu kalau menempel lebih dari satu detik | Bagiannya diulang |
 | Angkot | Terbanting waktu tali lepas | Kena dahan atau kabel | Bagiannya diulang |
 | Lereng longsor | Terbenam di lumpur, atau kena batu | Tersentak talinya sendiri dan terbanting di atap | Bagiannya diulang |

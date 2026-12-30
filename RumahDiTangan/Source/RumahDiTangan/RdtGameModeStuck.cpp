@@ -42,7 +42,7 @@ namespace
 void ARdtGameMode::CheckStuck(float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
-	const int32 Place = int32(House->Beat) * 128 + 8192 * (int32(House->Confluence.Stage) * 2 + House->Confluence.bBusy) + 64 * House->bOutside + House->bAttic + 2 * House->bCellar + 4 * House->bTiny + 8 * House->Mend.bParked + 16 * House->bStairs + 32 * House->Spring.bInside;
+	const int32 Place = int32(House->Beat) * 128 + 8192 * (int32(House->Confluence.Stage) * 2 + House->Confluence.bBusy) + 64 * (House->bOutside || House->bUpper) + House->bAttic + 2 * House->bCellar + 4 * House->bTiny + 8 * House->Mend.bParked + 16 * House->bStairs + 32 * House->Spring.bInside;
 	for (const bool bDamar : {true, false})
 	{
 		ARdtCharacter* Person = bDamar ? static_cast<ARdtCharacter*>(House->Damar.Get()) : House->Kirana.Get();
@@ -127,7 +127,8 @@ bool ARdtGameMode::IsOffMap(bool bDamar, float DeltaTime)
 		bLost = FMath::Abs(Here.Y) > 830.0 || Here.X < (bLane ? -1200.0 : -970.0) || Here.X > (bLane ? 2900.0 : 2470.0) || Here.Z < -60.0;
 	}
 	// Di jembatan gantung, jurangnya memang tanpa dasar. Yang terperosok ditolong CheckFall.
-	if (House->Beat != EStoryBeat::Gorong && !bLost && !(House->bOutside && !bDamar) && Person->GetOut() == EOut::None && !Person->GetAttachParentActor() && Person->GetCharacterMovement()->IsFalling())
+	// Di lantai atas, di bawah lubangnya memang tidak ada lantai yang padat. Yang jatuh ditolong ARdtLantai.
+	if (House->Beat != EStoryBeat::Gorong && !bLost && !(House->bUpper && !bDamar) && !(House->bOutside && !bDamar) && Person->GetOut() == EOut::None && !Person->GetAttachParentActor() && Person->GetCharacterMovement()->IsFalling())
 	{
 		FHitResult Ground;
 		FCollisionQueryParams Query;

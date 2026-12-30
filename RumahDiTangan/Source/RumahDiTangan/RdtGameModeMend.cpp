@@ -23,7 +23,7 @@ namespace
 	{
 		if (APlayerController* Player = Cast<APlayerController>(Person.GetController()); Player && Player->PlayerCameraManager)
 		{
-			Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, Seconds, Dusk);
+			Player->PlayerCameraManager->StartCameraFade(0.5f, 0.0f, Seconds, Dusk);
 		}
 	}
 }
@@ -103,8 +103,6 @@ TPair<FString, FString> ARdtGameMode::GetMendPrompt(bool bDamar) const
 	case EMendAct::Shoot: return {TEXT("P"), TEXT("lepas batu")};
 	case EMendAct::Zip: return {TEXT("P"), TEXT("meluncur")};
 	case EMendAct::Install: return {TEXT("P"), TEXT("pasang baling-baling")};
-	case EMendAct::ClimbUp: return {TEXT("E"), TEXT("naik ke loteng")};
-	case EMendAct::ClimbDown: return {TEXT("E"), TEXT("turun")};
 	case EMendAct::OpenChest: return {TEXT("E"), TEXT("buka peti Kakek")};
 	case EMendAct::Scope: return {TEXT("E"), House->Mend.bScope ? TEXT("lepas") : House->Mend.bLensPlaced ? TEXT("arahkan cahaya") : TEXT("pasang kaca pembesar")};
 	default: return {};
@@ -148,10 +146,15 @@ TOptional<FVector> ARdtGameMode::DoMendAct(bool bDamar)
 		Damar->LookToward(Damar->GetActorLocation() + FVector(1000.0, 0.0, 0.0));
 		break;
 	case EMendAct::ClimbUp:
-		MoveToAttic(true);
+		{
+			AKiranaCharacter* Climber = House->Kirana.Get();
+			const FVector Foot = UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder;
+			Climber->TakeLadder(Foot, 205.0, Foot, Climber->GetActorLocation().Y < Foot.Y ? 90.0 : -90.0, [this] { MoveToAttic(true); });
+		}
 		break;
 	case EMendAct::ClimbDown:
 		MoveToAttic(false);
+		House->Kirana->ComeDown(UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder, 190.0, -90.0);
 		break;
 	case EMendAct::OpenChest:
 		M.bHasLens = true;
@@ -185,7 +188,7 @@ void ARdtGameMode::ParkHouse()
 	RdtAsset::Play(GetWorld(), TEXT("derit"), 0.5f, 1.2f);
 }
 
-void ARdtGameMode::MoveToAttic(bool bUp)
+void ARdtGameMode::MoveToAttic(bool bUp, bool bSeen)
 {
 	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	AKiranaCharacter* Kirana = House->Kirana.Get();
@@ -195,7 +198,10 @@ void ARdtGameMode::MoveToAttic(bool bUp)
 	const FVector Spot = bUp ? UHouseStateSubsystem::AtticOrigin + RdtMend::HatchExit : UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder;
 	Kirana->SetActorLocation(Spot + FVector(0.0, 0.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
 	RdtAsset::Play(GetWorld(), TEXT("derit_halus1"), 0.7f, bUp ? 1.15f : 0.9f);
-	Blink(*Kirana, 0.7f);
+	if (!bSeen)
+	{
+		Blink(*Kirana, 0.25f);
+	}
 }
 
 void ARdtGameMode::ThrowBack(ARdtCharacter& Person, double Delay, double Extra)

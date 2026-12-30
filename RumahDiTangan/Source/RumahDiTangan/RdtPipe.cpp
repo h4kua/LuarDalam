@@ -18,9 +18,9 @@ namespace
 	/** Setengah lebar dan setengah tinggi rumahnya di luar, dan tengahnya dalam cm rumah. */
 	constexpr double Wide = 14.5, High = 18.0;
 	const FVector Core(0.0, 0.0, -39.0);
-	constexpr int32 Pieces = 8;
+	constexpr int32 Pieces = 30;
 	/** Lubang kontrol di ruas ini. */
-	bool HasShaft(int32 Piece) { return Piece == 2 || Piece == 5; }
+	bool HasShaft(int32 Piece) { return Piece == 2 || Piece == 5 || (Piece > 8 && Piece % 5 == 3); }
 	double PieceAt(int32 Piece) { return -500.0 + 400.0 * Piece; }
 	/** Rumahnya bertumpu di lumpur waktu tegak. */
 	constexpr double Bed = ARdtPipe::Mud + High;
@@ -76,16 +76,21 @@ void ARdtPipe::BeginPlay()
 	for (int32 Piece = 0; Piece < Pieces; ++Piece)
 	{
 		const FTransform Here(At(FVector(PieceAt(Piece), 0.0, 0.0)));
-		Put(HasShaft(Piece) ? TEXT("SM_GorongLubang") : TEXT("SM_Gorong"), Here);
-		Put(TEXT("SM_AirSungaiGorong"), Here)->SetCastShadow(false);
+		FReach& Reach = Reaches.AddDefaulted_GetRef();
+		Reach.X = PieceAt(Piece) + 200.0;
+		Reach.Parts.Add(Put(HasShaft(Piece) ? TEXT("SM_GorongLubang") : TEXT("SM_Gorong"), Here));
+		Streams.Add(Put(TEXT("SM_AirSungaiGorong"), Here, true));
+		Streams.Last()->SetCastShadow(false);
+		Reach.Parts.Add(Streams.Last());
 		if (HasShaft(Piece))
 		{
 			// Cahaya malam jatuh lewat jeruji jalan di atas, bersama hujannya.
 			const FVector Hole = At(FVector(PieceAt(Piece) + 200.0, 0.0, 0.0));
-			Glow(Hole + FVector(0.0, 0.0, 40.0), FLinearColor(0.50f, 0.66f, 1.0f), 2.2f, 380.0f);
-			Glow(Hole + FVector(0.0, 0.0, 150.0), FLinearColor(0.42f, 0.62f, 1.0f), 5.0f, 130.0f);
+			Reach.Parts.Add(Glow(Hole + FVector(0.0, 0.0, 40.0), FLinearColor(0.50f, 0.66f, 1.0f), 2.2f, 380.0f));
+			Reach.Parts.Add(Glow(Hole + FVector(0.0, 0.0, 150.0), FLinearColor(0.42f, 0.62f, 1.0f), 5.0f, 130.0f));
 			UStaticMeshComponent* Pale = Soft(FLinearColor(0.05f, 0.08f, 0.14f));
 			Pale->SetWorldTransform(FTransform(FRotator::ZeroRotator, Hole + FVector(0.0, 0.0, Mud + 5.0), FVector(1.1)));
+			Reach.Parts.Add(Pale);
 		}
 	}
 	for (const FPipeGate& Gate : FPipeSim::GetGates())
@@ -116,9 +121,19 @@ void ARdtPipe::BeginPlay()
 		}
 	}
 	Plug = Put(TEXT("SM_SumbatAkar"), FTransform(At(FVector(FPipeSim::End + 4.0, 0.0, 0.0))), true);
+	for (const FPipeSnag& Snag : FPipeSim::GetSnags())
+	{
+		const TCHAR* Name = Snag.Kind == EPipeSnag::Hump ? TEXT("SM_GundukanGorong") : Snag.Kind == EPipeSnag::Roots ? TEXT("SM_AkarGantungGorong") : TEXT("SM_SampahGorong");
+		Snags.Add(Put(Name, FTransform(FRotator(0.0, Snag.Side < 0 ? 180.0 : 0.0, 0.0), At(FVector(FPipeSim::End + Snag.X, 0.0, 0.0))), true));
+	}
+	Surge = Put(TEXT("SM_AirBahGorong"), FTransform(At(FVector(FPipeSim::End - 3000.0, 0.0, 0.0))), true);
+	Surge->SetCastShadow(false);
+	Surge->SetVisibility(false);
+	Ahead = Glow(At(FVector::ZeroVector), FLinearColor(1.0f, 0.78f, 0.52f), 0.0f, 620.0f);
 	Window = Glow(At(FVector::ZeroVector), FLinearColor(1.0f, 0.72f, 0.42f), 2.4f, 260.0f);
 
 	Hall = Put(TEXT("SM_LorongGuling"), FTransform(Room(FVector::ZeroVector)), true);
+	Door = Put(TEXT("SM_PintuLorong"), FTransform(Room(FVector::ZeroVector)), true);
 	Bar = Put(TEXT("SM_PalangTingkap"), FTransform(Room(FVector::ZeroVector)), true);
 	BarOut = Put(TEXT("SM_PalangTingkap"), FTransform(Room(FVector::ZeroVector)), true);
 	Knot = Put(TEXT("SM_SimpulBesar"), FTransform(Room(FVector::ZeroVector)), true);
@@ -154,10 +169,21 @@ void ARdtPipe::Tick(float DeltaTime)
 			// Selama ia tenggelam Damar menunggu, karena rumahnya tidak boleh digulingkan.
 			House->Pipe.Wait = FMath::Max(House->Pipe.Wait, 0.4);
 		}
+		if (House->Pipe.bCaught)
+		{
+			// Digulung ombak. Begitu Damar bangun, mereka mulai lagi dari tempat aman yang terakhir.
+			CaughtAge += Dt;
+			if (CaughtAge > 0.9 && House->Damar.IsValid() && !House->Damar->IsDown() && !House->Damar->IsLeaping())
+			{
+				CaughtAge = 0.0;
+				House->Pipe.Retry();
+			}
+		}
 		House->Pipe.Advance(Dt, House->PipeNow);
 	}
 	House->PipeNow = FPipeInput();
 	ShowPipe(Dt);
+	ShowChase(Dt);
 	ShowHall(Dt);
 }
 
@@ -180,9 +206,17 @@ void ARdtPipe::ShowPipe(double Dt)
 	const double Tremble = Shake * 0.5 * FMath::Sin(Time * 47.0);
 	FVector Spot(Sim.X, 9.0 * Rolled * (1.0 - Socket), FMath::Lerp(Mud + Rest, 0.0, Socket) + 17.0 * Lift + Tremble - 5.0 * Sunk + 5.0 * Heave);
 	FQuat Turn = Spin(Angle + 8.0 * Lopsided) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(11.0 * Lift + 5.0 * Sunk + 7.0 * Heave + (Sim.Push > 0.1 ? 0.7 * FMath::Sin(Time * 9.0) : 0.0)));
+	if (Sim.Stage == EPipeStage::Chase)
+	{
+		// Ringan: terapung dan bergoyang. Berat: terbenam sampai menggesek dasarnya. Ke tepi: memanjat lengkung pipanya.
+		const double Light = 1.0 - FMath::SmoothStep(0.1, 0.9, Sim.Water), Tip = Sim.bSnagged ? 1.0 : 0.0;
+		Heave = RdtMath::Ease(Heave, Tip, Dt, 9.0);
+		Spot = FVector(Sim.X, Sim.Lateral + 9.0 * Rolled, Mud + Rest + 17.0 * Light + 0.008 * FMath::Square(Sim.Lateral) + (0.6 + 1.5 * Light) * FMath::Sin(Time * 6.3) - 1.5);
+		Turn = Spin(Angle + 3.0 * Light * FMath::Sin(Time * 4.1)) * FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-6.0 * Heave + 2.2 * Light * FMath::Sin(Time * 5.2) + (Sim.bCaught ? 14.0 * FMath::Sin(Time * 7.0) : 0.0)));
+	}
 	if (Drift.IsSet())
 	{
-		Spot = FVector(FPipeSim::End + *Drift, 6.0 * FMath::Sin(Time * 5.0), 4.0 * FMath::Sin(Time * 7.0));
+		Spot = FVector(FPipeSim::Exit + *Drift, 6.0 * FMath::Sin(Time * 5.0), 4.0 * FMath::Sin(Time * 7.0));
 		Turn = Spin(Angle + 14.0 * FMath::Sin(Time * 4.0)) * FQuat(FVector::YAxisVector, 0.12 * FMath::Sin(Time * 5.3));
 	}
 	Middle = FTransform(Turn, At(Spot));
@@ -192,10 +226,12 @@ void ARdtPipe::ShowPipe(double Dt)
 	}
 	Window->SetWorldLocation(At(Spot) + Turn.RotateVector(FVector(8.0, 17.0, 6.0)));
 	Window->SetIntensity(float(2.4 + 0.5 * FMath::PerlinNoise1D(Time * 3.0)));
-	const bool bPlug = Sim.Stage != EPipeStage::Crawl;
-	const double PlugTurn = bPlug ? Angle - 90.0 * FPipeSim::GetGates().Last().Roof : 0.0;
-	Plug->SetVisibility(!Drift.IsSet());
-	Plug->SetWorldLocationAndRotation(At(FVector(FPipeSim::End + 4.0 + 3.0 * Sim.Knot, Tremble, Tremble)), Spin(PlugTurn));
+	const bool bPlug = Sim.Stage == EPipeStage::Plug;
+	const double PlugTurn = Sim.Stage != EPipeStage::Crawl ? Angle - 90.0 * FPipeSim::GetGates().Last().Roof : 0.0;
+	const bool bGone = Sim.Stage == EPipeStage::Chase || Sim.Stage == EPipeStage::Done;
+	PlugAway = bGone ? PlugAway + 420.0 * Dt : 0.0;
+	Plug->SetVisibility(!Drift.IsSet() && PlugAway < 1500.0);
+	Plug->SetWorldLocationAndRotation(At(FVector(FPipeSim::End + 4.0 + 3.0 * Sim.Knot + PlugAway, Tremble, Tremble - FMath::Min(20.0, 0.05 * PlugAway))), Spin(PlugTurn));
 
 	for (int32 Index = 0; Index < Gates.Num(); ++Index)
 	{
@@ -238,7 +274,70 @@ void ARdtPipe::ShowPipe(double Dt)
 	}
 	if (Rush)
 	{
-		Rush->SetVolumeMultiplier(float(Drift.IsSet() ? 0.9 : bPlug ? 0.14 + 0.12 * Sim.Knot : 0.05 + 0.3 * Sim.Water));
+		Rush->SetVolumeMultiplier(float(Drift.IsSet() ? 0.9 : bGone ? 0.3 + 0.6 * FMath::Clamp(1.0 - Sim.Wave / 700.0, 0.0, 1.0) : bPlug ? 0.14 + 0.12 * Sim.Knot : 0.05 + 0.3 * Sim.Water));
+	}
+}
+
+void ARdtPipe::ShowChase(double Dt)
+{
+	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FPipeSim& Sim = House->Pipe;
+	const double Time = GetWorld()->GetTimeSeconds(), Focus = Drift.IsSet() ? FPipeSim::Exit + *Drift : Sim.X;
+	for (FReach& Reach : Reaches)
+	{
+		// Adegan pembukanya menyusuri pipa sampai ke sumbatnya, jadi paruh lamanya selalu ada.
+		const bool bNear = (Reach.X < FPipeSim::End + 700.0 && Focus < FPipeSim::End) || FMath::Abs(Reach.X - Focus) < 2700.0;
+		if (bNear != Reach.bShown)
+		{
+			Reach.bShown = bNear;
+			for (const TWeakObjectPtr<USceneComponent>& Part : Reach.Parts)
+			{
+				Part->SetVisibility(bNear);
+			}
+		}
+	}
+	const bool bChase = Sim.Stage == EPipeStage::Chase || Drift.IsSet();
+	// Air yang mendahului ombaknya: alirannya melebar dan naik sampai mata kaki.
+	Flow = RdtMath::Ease(Flow, bChase ? 1.0 : 0.0, Dt, 1.6);
+	for (int32 Index = 0; Index < Streams.Num(); ++Index)
+	{
+		if (Reaches[Index].bShown && (Flow > 0.01 || Streams[Index]->GetRelativeScale3D().Y > 1.01))
+		{
+			Streams[Index]->SetWorldTransform(FTransform(FQuat::Identity, At(FVector(PieceAt(Index), 0.0, 11.0 * Flow + 0.7 * Flow * FMath::Sin(Time * 5.0 + Index))), FVector(1.0, 1.0 + 3.2 * Flow, 1.0)));
+		}
+	}
+	for (int32 Index = 0; Index < Snags.Num(); ++Index)
+	{
+		const FPipeSnag& Snag = FPipeSim::GetSnags()[Index];
+		const double Far = FPipeSim::End + Snag.X - Focus;
+		Snags[Index]->SetVisibility(bChase && Far > (Snag.Kind == EPipeSnag::Roots ? -120.0 : -900.0) && Far < 2400.0);
+		if (Snag.Kind == EPipeSnag::Roots)
+		{
+			// Tersibak waktu atap dan punggung mereka lewat di bawahnya.
+			const double Push = FMath::Exp(-FMath::Square((Far + 40.0) / 90.0));
+			// Begitu punggung Damar lewat, akar tuanya copot dan hanyut, jadi tidak menutupi kameranya.
+			const double Torn = FMath::Square(FMath::Clamp((-Far - 26.0) / 80.0, 0.0, 1.0));
+			Snags[Index]->SetWorldLocationAndRotation(At(FVector(FPipeSim::End + Snag.X + 30.0 * Torn, 0.0, -120.0 * Torn)), FQuat(FVector::YAxisVector, FMath::DegreesToRadians(-9.0 * Push - 46.0 * Torn + 1.4 * FMath::Sin(Time * 2.3 + Index))));
+		}
+	}
+	Swallow = RdtMath::Ease(Swallow, Sim.bCaught ? 1.0 : 0.0, Dt, Sim.bCaught ? 3.0 : 9.0);
+	const double Front = Drift.IsSet() ? Focus - 150.0 : Sim.X - 135.0 - Sim.Wave + 210.0 * Swallow;
+	Surge->SetVisibility(bChase);
+	Surge->SetWorldTransform(FTransform(FRotator(2.0 * FMath::Sin(Time * 7.0), 1.5 * FMath::Sin(Time * 5.0), 2.5 * FMath::Sin(Time * 6.0)), At(FVector(Front + 9.0 * FMath::Sin(Time * 8.0), 0.0, 2.0 * FMath::Sin(Time * 9.0))), FVector(1.0, 1.0, 0.97 + 0.03 * FMath::Sin(Time * 6.0))));
+	Ahead->SetWorldLocation(At(FVector(Focus + 170.0, 0.0, 26.0)));
+	Ahead->SetIntensity(float(RdtMath::Ease(double(Ahead->Intensity), bChase ? 5.0 : 0.0, Dt, 3.0)));
+	FoamWait -= Dt;
+	if (bChase && FoamWait < 0.0)
+	{
+		FoamWait = 0.05;
+		const double Near = FMath::Clamp(1.0 - Sim.Wave / 520.0, 0.15, 1.0);
+		ARdtPuffs::Splash(GetWorld(), At(FVector(Front + 26.0, FMath::FRandRange(-52.0, 52.0), FMath::FRandRange(-34.0, 26.0))), 4.2f, 7, 5.0f, float(130.0 + 150.0 * Near));
+		// Bekas dorongan rumahnya di air.
+		ARdtPuffs::Splash(GetWorld(), At(FVector(Focus + 26.0, Sim.Lateral + FMath::FRandRange(-16.0, 16.0), Mud + 9.0)), 5.0f, Sim.Push > 0.5 ? 3 : 1, 2.8f, 70.0f);
+	}
+	if (bChase && !Drift.IsSet())
+	{
+		House->Quake = FMath::Max(House->Quake, 0.05 + 0.22 * FMath::Square(FMath::Clamp(1.0 - Sim.Wave / 420.0, 0.0, 1.0)));
 	}
 }
 
@@ -254,9 +353,13 @@ void ARdtPipe::ShowHall(double Dt)
 
 	// Palangnya: terpasang di jendelanya, atau di pelukan Kirana.
 	const AKiranaCharacter* Kirana = House->Kirana.Get();
-	Bar->SetVisibility(Sim.Stage == EPipeStage::Crawl);
+	const bool bBars = Sim.Stage == EPipeStage::Crawl || Sim.Stage == EPipeStage::Chase;
+	Bar->SetVisibility(bBars);
+	// Pintu depannya terbuka ke luar, lalu dibanting tertutup lagi oleh arus.
+	DoorTurn = RdtMath::Ease(DoorTurn, Sim.DoorLeft > 0.12 ? 1.0 : 0.0, Dt, Sim.DoorLeft > 0.12 ? 11.0 : 16.0);
+	Door->SetWorldTransform(FTransform(FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(-74.0 * DoorTurn)), FVector(FPipeSim::Long, -52.0, -FPipeSim::Half)) * FTransform(Turn, Room(FVector::ZeroVector)));
 	// Sisi 0 lantai, 1 dinding depan, 2 atap, 3 dinding belakang. Yang di lantai tertutup rumahnya sendiri.
-	const bool bShown = Sim.Stage == EPipeStage::Crawl && Sim.Bar >= 1 && House->House.IsValid();
+	const bool bShown = bBars && Sim.Bar >= 1 && House->House.IsValid();
 	BarOut->SetVisibility(bShown);
 	if (bShown)
 	{
@@ -296,12 +399,18 @@ void ARdtPipe::ShowHall(double Dt)
 	Pool->SetWorldTransform(FTransform(FRotator(0.6 * FMath::Sin(Time * 1.7), 0.0, 1.1 * FMath::Sin(Time * 2.3)), Room(FVector(0.0, 0.0, Foot + Deep + 1.4 * FMath::Sin(Time * 3.1))), FVector(0.985, FMath::Lerp(1.88, 0.012 * Deep + 0.05, Wall), 1.0)));
 	SprayWait -= Dt;
 	const int32 Under = Sim.SideAt(0);
-	if (SprayWait < 0.0 && Sim.Stage == EPipeStage::Crawl && Sim.Bar != Under && Sim.Rolling == 0 && Sim.Water > 0.0)
+	if (SprayWait < 0.0 && bBars && Sim.Bar != Under && Sim.Rolling == 0 && Sim.Water > 0.0)
 	{
 		SprayWait = 0.09;
 		FVector Inward;
 		const FVector Pane = GetPane(Under, Inward);
 		ARdtPuffs::Splash(GetWorld(), Pane + FVector(FMath::FRandRange(-34.0, 34.0), FMath::FRandRange(-34.0, 34.0), 6.0), 16.0f, 8, 3.0f, 230.0f);
+	}
+
+	else if (SprayWait < 0.0 && Sim.DoorLeft > 0.1 && Sim.Water > 0.02)
+	{
+		SprayWait = 0.05;
+		ARdtPuffs::Splash(GetWorld(), Room(FVector(FPipeSim::Long - 20.0, FMath::FRandRange(-44.0, 44.0), -FPipeSim::Half + 12.0 + 40.0 * Sim.Water)), 14.0f, 7, 5.0f, 210.0f);
 	}
 
 	// Lampionnya digantung di tali yang terentang dari ujung ke ujung, jadi selalu menunjuk ke bawah yang sebenarnya.

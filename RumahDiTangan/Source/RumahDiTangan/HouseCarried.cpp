@@ -12,6 +12,7 @@
 #include "HouseKitchen.h"
 #include "HouseProp.h"
 #include "HouseStateSubsystem.h"
+#include "RdtLantai.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 #include "RdtBody.h"
@@ -126,6 +127,52 @@ void AHouseCarried::BeginPlay()
 	for (AHangingLamp* Lamp : TActorRange<AHangingLamp>(GetWorld()))
 	{
 		AddTwin(Lamp->Mesh);
+	}
+}
+
+void AHouseCarried::ShowUpper()
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	if (House->bUpper && UpperTwins.IsEmpty())
+	{
+		if (const ARdtLantai* Upper = ARdtLantai::Find(GetWorld()))
+		{
+			const int32 Was = Twins.Num();
+			for (UStaticMeshComponent* Source : Upper->GetShown())
+			{
+				AddTwin(Source);
+			}
+			while (Twins.Num() > Was)
+			{
+				UpperTwins.Add(Twins.Pop());
+			}
+		}
+	}
+	if (UpperTwins.IsEmpty())
+	{
+		return;
+	}
+	const FTransform Room3D(UHouseStateSubsystem::UpperOrigin - FVector(0.0, 0.0, UpperLift));
+	for (const FTwin& Twin : UpperTwins)
+	{
+		if (const UStaticMeshComponent* Source = Twin.Source.Get())
+		{
+			Twin.Copy->SetRelativeTransform(Source->GetComponentTransform().GetRelativeTransform(Room3D));
+		}
+		Twin.Copy->SetVisibility(House->bUpper && House->IsOpened());
+	}
+	// Isi ruang bawahnya ada di lantai lain, jadi tidak ikut terlihat dari sini.
+	for (UStaticMeshComponent* Part : {MiniKitchen.Get(), MiniDecor.Get(), MiniCabinet.Get(), MiniTin.Get()})
+	{
+		Part->SetVisibility(!House->bUpper);
+	}
+	if (House->bUpper)
+	{
+		Beams->SetVisibility(false);
+		for (const FTwin& Twin : Twins)
+		{
+			Twin.Copy->SetVisibility(false);
+		}
 	}
 }
 
@@ -391,6 +438,7 @@ void AHouseCarried::Tick(float DeltaTime)
 		}
 	}
 
+	ShowUpper();
 	ShowKirana();
 	ShowWater(DeltaTime);
 
@@ -440,8 +488,9 @@ void AHouseCarried::ShowKirana()
 	}
 
 	// Di loteng dan di gudang bawah ia tidak terlihat dari luar.
-	MiniKirana->SetVisibility(!House->IsAway());
-	if (MiniKirana->GetSkeletalMeshAsset() && House->IsAway())
+	const bool bGone = House->IsAway() && !(House->bUpper && House->IsOpened());
+	MiniKirana->SetVisibility(!bGone);
+	if (MiniKirana->GetSkeletalMeshAsset() && bGone)
 	{
 		for (UStaticMeshComponent* Part : MiniGear)
 		{
@@ -450,7 +499,7 @@ void AHouseCarried::ShowKirana()
 	}
 	if (!House->IsWashedOut())
 	{
-		const FTransform Room3D = House->GetRoomSpace();
+		const FTransform Room3D = House->bUpper ? FTransform(UHouseStateSubsystem::UpperOrigin - FVector(0.0, 0.0, UpperLift)) : House->GetRoomSpace();
 		MiniKirana->SetRelativeTransform(Source->GetComponentTransform().GetRelativeTransform(Room3D));
 		return;
 	}

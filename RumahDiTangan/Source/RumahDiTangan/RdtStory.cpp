@@ -1112,6 +1112,7 @@ void FRdtStory::SkipTo(EStoryBeat Beat)
 		return;
 	}
 	House.Stairs.Finish();
+	House.Upper.bDone = true;
 	if (House.bNight && Beat >= EStoryBeat::Sumber)
 	{
 		PrepareLate(Beat);

@@ -135,6 +135,13 @@ bool ARdtRamai::Ground(const FVector& Spot, FVector& Point, FVector& Normal) con
 		// Lantai dan pembatas yang tidak kelihatan bukan tanah: lihat yang di bawahnya.
 		// Garis yang berawal di dalam sebuah benda mengenainya seketika di udara. Itu juga dilewati, kalau tidak pohonnya tumbuh di langit.
 		Land = Hit.bStartPenetrating ? nullptr : Cast<UStaticMeshComponent>(Hit.GetComponent());
+		// Tanah siang yang disembunyikan selama cerita malam tetap padat. Di atasnya tidak boleh ditanami: tumbuhannya kelihatan melayang di atas jurang.
+		const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+		const bool bDayLand = House->bNight && House->Beat <= EStoryBeat::Tangga && Land && GetNameSafe(Land->GetStaticMesh()) == TEXT("SM_Tanah");
+		if (Land && (bDayLand || !Land->IsVisible() || Land->bHiddenInGame || (Land->GetOwner() && Land->GetOwner()->IsHidden())))
+		{
+			Land = nullptr;
+		}
 		Rule.AddIgnoredComponent(Hit.GetComponent());
 	}
 	const FString Name = Land && Land->GetStaticMesh() ? Land->GetStaticMesh()->GetName() : FString();

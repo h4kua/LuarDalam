@@ -769,7 +769,7 @@ bool ARdtHUD::DrawLesson(const FRdtStory& Story, bool bDamar)
 	}
 	// Di awal, bagian atas layarnya kosong dan bagian bawahnya dipakai percakapan. Mulai dari gua, bagian atas dipakai meteran.
 	const bool bLow = Story.TeachesLow();
-	constexpr float TitleSize = 25.0f, WhySize = 19.0f, Knob = 46.0f, Side = 30.0f, Height = 104.0f;
+	constexpr float TitleSize = 25.0f, WhySize = 19.0f, Knob = 46.0f, Side = 38.0f, Height = 132.0f;
 	const TArray<FGlyph> Caps = GetGlyphs(Lesson->Key, ShowsPad());
 	const float Caps2 = GlyphWidth(Caps, Knob), Words = FMath::Max(Measure(Lesson->Title, Bold, TitleSize), Measure(Lesson->Why, Plain, WhySize));
 	const float Width = Side + Caps2 + 20.0f + Words + Side, Left = (Wide - Width) * 0.5f, Top = bLow ? Tall - Height - 30.0f : 92.0f;
@@ -784,13 +784,13 @@ bool ARdtHUD::DrawLesson(const FRdtStory& Story, bool bDamar)
 		DrawGlyphs(Caps, Left + Side, Top + Height * 0.5f, Knob, 1.0f);
 	}
 	const float X = Left + Side + Caps2 + 20.0f;
-	Write(Done >= 0.0f ? TEXT("Nah, gitu.") : Lesson->Title, X, Top + 37.0f - TitleSize * 0.68f, Bold, TitleSize, Done >= 0.0f ? Leaf : Ink);
-	Write(Lesson->Why, X, Top + 66.0f - WhySize * 0.68f, Plain, WhySize, Faded(Ink, 0.85f));
+	Write(Done >= 0.0f ? TEXT("Nah, gitu.") : Lesson->Title, X, Top + 50.0f - TitleSize * 0.68f, Bold, TitleSize, Done >= 0.0f ? Leaf : Ink);
+	Write(Lesson->Why, X, Top + 80.0f - WhySize * 0.68f, Plain, WhySize, Faded(Ink, 0.85f));
 	// Jahitannya memanjang selagi tombolnya dicoba.
 	const double Long = Words * Story.Lessons.GetProgress(bDamar);
 	for (double At = 0.0; At + 2.0 < Long; At += 15.0)
 	{
-		Line(FVector2D(X + At, Top + 85.0), FVector2D(X + FMath::Min(At + 9.0, Long), Top + 85.0), 3.0, Leaf);
+		Line(FVector2D(X + At, Top + 98.0), FVector2D(X + FMath::Min(At + 9.0, Long), Top + 98.0), 3.0, Leaf);
 	}
 	return true;
 }
@@ -877,8 +877,8 @@ void ARdtHUD::DrawControls(bool bKirana)
 	}
 	else if (House->Beat == EStoryBeat::Gorong)
 	{
-		Kind = 66 + int32(bKirana) + 2 * int32(House->Pipe.Stage);
-		Hints = bKirana ? FHints{{TEXT("{WASD}"), TEXT("lari")}, {TEXT("{Spasi}"), TEXT("lompat")}, {TEXT("{E}"), TEXT("pakai")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("dorong, gulingkan")}, Ask};
+		Kind = House->Pipe.Stage == EPipeStage::Chase ? 96 + int32(bKirana) : 66 + int32(bKirana) + 2 * int32(House->Pipe.Stage == EPipeStage::Plug);
+		Hints = bKirana ? FHints{{TEXT("{WASD}"), TEXT("lari")}, {TEXT("{Spasi}"), TEXT("lompat")}, {TEXT("{E}"), TEXT("pakai")}, Ask} : FHints{{TEXT("{Jalan}"), House->Pipe.Stage == EPipeStage::Chase ? TEXT("lari, geser") : TEXT("dorong, gulingkan")}, Ask};
 	}
 	else if (House->Beat == EStoryBeat::Balai)
 	{

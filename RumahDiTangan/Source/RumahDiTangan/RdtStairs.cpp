@@ -1,4 +1,5 @@
 #include "RdtStairs.h"
+#include "RdtCelah.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EngineUtils.h"
@@ -143,6 +144,9 @@ void ARdtStairs::BeginPlay()
 	{
 		Block->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 	}
+	const UHouseStateSubsystem* Inside = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	ARdtCelah::Open(GetWorld(), UHouseStateSubsystem::StairsOrigin + RdtStairs::Door + FVector(1.0, 48.0, 0.0), FRotator::ZeroRotator, FVector2D(96.0, 200.0),
+		UHouseStateSubsystem::AtticOrigin + RdtMend::HatchExit - FVector(46.0, 0.0, 0.0), [Inside]() { return Inside->bStairs && Inside->GetKiranaFeet().Z > 500.0; });
 	// Kamera Kirana tidak perlu maju-mundur setiap kali lampu atau keranjang lewat di belakangnya.
 	Basket->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	Lamp->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
@@ -640,7 +644,7 @@ void ARdtStairs::ShowRoom(float DeltaTime)
 		}
 		Ropes[Index]->SetVisibility(RopeDrop[Index] > 0.02);
 		const double Long = (RdtStairs::Landings[Index].Top - 12.0) / 318.0 * FMath::InterpEaseOut(0.0, 1.0, RopeDrop[Index], 2.0);
-		Ropes[Index]->SetWorldTransform(FTransform(FRotator(0.0, 90.0, 1.4 * FMath::Sin(Time * 1.5 + Index * 2.0) + 2.5 * Shake * FMath::Sin(Time * 9.0 + Index)), Room + FVector(RdtStairs::Landings[Index].RopeX, RdtStairs::Edge + 13.0, RdtStairs::Landings[Index].Top + 2.0), FVector(1.0, 1.0, FMath::Max(0.05, Long))));
+		Ropes[Index]->SetWorldTransform(FTransform(FRotator(0.0, 0.0, 1.4 * FMath::Sin(Time * 1.5 + Index * 2.0) + 2.5 * Shake * FMath::Sin(Time * 9.0 + Index)), Room + FVector(RdtStairs::Landings[Index].RopeX, RdtStairs::Edge + 13.0, RdtStairs::Landings[Index].Top + 2.0), FVector(1.0, 1.0, FMath::Max(0.05, Long))));
 	}
 
 	// Pintu lotengnya baru mau dibuka kalau rumahnya diam.

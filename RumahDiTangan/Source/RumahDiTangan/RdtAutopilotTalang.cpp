@@ -41,7 +41,8 @@ void FRdtAutopilot::SolveGutter(const AKiranaCharacter& Person)
 	{
 		const FVector Mouth = ARdtGutter::GetMouth();
 		Shot(TEXT("n0_halaman"));
-		Damar.bInteract = WalkDamarPath({FVector2D(Mouth.X - 60.0, Mouth.Y)}) && FMath::Fmod(Total, 0.3) < 0.1;
+		// Cukup berjalan ke mulutnya, tanpa tombol.
+		WalkDamarPath({FVector2D(Mouth)});
 		return;
 	}
 	const bool bRest = Sim.Phase == FGutterSim::EPhase::Rest, bIdle = Scenario == TEXT("talang_sendiri") || (Scenario == TEXT("talang_lamun") && !bRest);

@@ -103,7 +103,7 @@ FBox2D ARdtHUD::Hints(const TArray<TPair<FString, FString>>& Keys, float Left, f
 
 void ARdtHUD::DrawRows(FRdtMenu& Menu, const TArray<FRdtMenuItem>& Items, float From, float To, float Top, float Row, float Size, bool bLive, bool bSony)
 {
-	const float RowWide = To - From, Dim = bLive ? 1.0f : 0.56f;
+	const float RowWide = To - From, Dim = bLive ? 1.0f : 0.78f;
 	const FVector2D Corner = GetCorner();
 	// Pilihan terakhir selalu Kembali. Ia digambar sebagai petunjuk di bawah lembar.
 	for (int32 Index = 0; Index < Items.Num() - 1; ++Index)
@@ -115,7 +115,12 @@ void ARdtHUD::DrawRows(FRdtMenu& Menu, const TArray<FRdtMenuItem>& Items, float 
 		{
 			Menu.Boxes[Index] = FBox2D(Corner + FVector2D(From, Y - Row * 0.5f) * Unit, Corner + FVector2D(To, Y + Row * 0.5f) * Unit);
 		}
-		if (bHere)
+		if (bHere && Menu.GetPage() == EMenu::Keys)
+		{
+			// Sebaris penuh diberi warna: yang akan diganti kelihatan sekali lirik.
+			Paper(FBox2D(FVector2D(From - 18.0f, Y - Row * 0.5f + 2.0f), FVector2D(To + 14.0f, Y + Row * 0.5f - 2.0f)), Mustard.CopyWithNewOpacity(0.30f));
+		}
+		else if (bHere)
 		{
 			Thread(From, To - 48.0f, Y + Row * 0.5f - 9.0f, Menu.GetMoveAge(), Brick);
 		}
@@ -241,7 +246,7 @@ void ARdtHUD::DrawBinds(FRdtMenu& Menu, bool bKirana)
 		// Satu garis tipis di antara dua pemain.
 		Paper(FBox2D(FVector2D(Middle - 1.0f, Top + 100.0f), FVector2D(Middle + 1.0f, Top + Height - 160.0f)), Ink.CopyWithNewOpacity(0.16f));
 	}
-	const float Head = Top + 132.0f, Dim = bLive ? 1.0f : 0.6f;
+	const float Head = Top + 132.0f, Dim = bLive ? 1.0f : 0.8f;
 	const TCHAR* const Face = bKirana ? TEXT("PotretKirana") : TEXT("PotretDamar");
 	if (Pictures.FindRef(Face))
 	{
@@ -254,7 +259,7 @@ void ARdtHUD::DrawBinds(FRdtMenu& Menu, bool bKirana)
 	Menu.TabBoxes[Which] = FBox2D(Corner + FVector2D(From, Head - 56.0f) * Unit, Corner + FVector2D(To, bLive ? Head + 56.0f : Rows + Row * Items.Num()) * Unit);
 	Menu.Boxes.SetNum(Live.Num());
 	DrawRows(Menu, Items, From, To, Rows, Row, 28.0f, bLive, IsSony(!bKirana));
-	if (bLive)
+	if (bLive && !Menu.IsListening())
 	{
 		const FString News = Menu.GetNews();
 		const FString Note = !News.IsEmpty() ? News : Menu.IsListening() ? FString::Printf(TEXT("Esc buat batal. Batal sendiri dalam %d detik."), FMath::Max(1, FMath::CeilToInt32(Menu.GetPatience()))) : Live[Menu.GetChoice()].Note;
@@ -262,11 +267,31 @@ void ARdtHUD::DrawBinds(FRdtMenu& Menu, bool bKirana)
 	}
 	if (!bKirana)
 	{
-		const FBox2D Away = Hints({{TEXT("Q E"), TEXT("ganti pemain")}, {TEXT("Enter"), TEXT("ganti")}, {TEXT("Balik"), Menu.IsListening() ? TEXT("tidak jadi") : TEXT("kembali")}}, Left + 8.0f, Top + Height + 50.0f);
+		const FBox2D Away = Hints({{TEXT("Kiri Kanan"), TEXT("Damar atau Kirana")}, {TEXT("Enter"), TEXT("ganti tombol")}, {TEXT("Balik"), Menu.IsListening() ? TEXT("tidak jadi") : TEXT("kembali")}}, Left + 8.0f, Top + Height + 50.0f);
 		Menu.Boxes.Last() = FBox2D(Corner + Away.Min * Unit, Corner + Away.Max * Unit);
 		if (Menu.GetChoice() == Live.Num() - 1)
 		{
 			Thread(Away.Min.X, Away.Max.X, Away.Max.Y + 2.0, Menu.GetMoveAge(), Mustard);
+		}
+	}
+	// Digambar paling akhir, sesudah kedua kolomnya, supaya tidak ada tulisan yang menimpanya.
+	if (Menu.IsListening() && (bWhole ? bKirana : bLive))
+	{
+		const FString Whom = Menu.GetTab() ? TEXT("Kirana") : TEXT("Damar"), What = RdtBind::Info(Menu.GetWanted()).Text, News = Menu.GetNews(), Foot = !News.IsEmpty() ? News : FString(TEXT("Esc buat batal"));
+		const float Half = FMath::Min(340.0f, (Wide - 60.0f) * 0.5f), X = bWhole ? Middle : Wide * 0.5f, Y = Top + Height * 0.5f;
+		Paper(FBox2D(FVector2D(Left + 40.0f, Top + 40.0f), FVector2D(Left + Width - 40.0f, Top + Height - 40.0f)), FLinearColor(0.05f, 0.025f, 0.015f, 0.45f));
+		Sheet(FBox2D(FVector2D(X - Half, Y - 190.0f), FVector2D(X + Half, Y + 190.0f)), 10.0);
+		auto Centre = [&](const FString& Text, float At, const TCHAR* Font, float Size, const FLinearColor& Color) { Write(Text, X - Measure(Text, Font, Size) * 0.5f, At - Size * 0.68f, Font, Size, Color); };
+		Centre(Whom, Y - 88.0f, Bold, 28.0f, Faded(Ink, 0.7f));
+		Centre(What.Left(1).ToUpper() + What.Mid(1), Y - 34.0f, Bold, 50.0f, Ink);
+		Centre(TEXT("Tekan tombol barunya"), Y + 34.0f, Bold, 30.0f, Brick.CopyWithNewOpacity(0.7f + 0.3f * FMath::Sin(Now * 6.0)));
+		if (News.IsEmpty())
+		{
+			Centre(Foot, Y + 92.0f, Plain, 24.0f, Faded(Ink, 0.75f));
+		}
+		else
+		{
+			Flow(Foot, X - Half + 70.0f, Y + 74.0f, Half * 2.0f - 140.0f, Bold, 24.0f, Brick);
 		}
 	}
 }

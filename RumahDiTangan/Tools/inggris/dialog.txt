@@ -429,8 +429,8 @@ J Arahkan pakai {IJKL} ke aku, terus tekan {Tembak}. Aku merem.
 = Aim at me with {IJKL}, then press {Tembak}. I'll close my eyes.
 J Kirana, tangga itu ke loteng. Coba naik.
 = Kirana, that ladder goes to the attic. Try climbing it.
-J Dekati tangga di dapur, Kirana, lalu tekan {E}.
-= Go to the ladder in the kitchen, Kirana, then press {E}.
+J Jalan saja ke tangga di dapur, Kirana.
+= Just walk to the ladder in the kitchen, Kirana.
 J Kaca itu cocok buat jendela bulat, Kirana.
 = That glass would fit the round window, Kirana.
 J Bawa kacanya ke jendela bulat, lalu tekan {E}.
@@ -503,8 +503,8 @@ J Dekati batang pohon, Dam, lalu tekan {P}.
 = Go to the stump, Damar, then press {P}.
 J Naik dulu, Kirana. Daunnya jatuh ke dapur.
 = Go up first, Kirana. The leaves fall into the kitchen.
-J Ikuti panah kuning ke tangga tali, Kirana, lalu tekan {E}.
-= Follow the yellow arrow to the rope ladder, Kirana, then press {E}.
+J Ikuti panah kuning ke tangga tali, Kirana.
+= Follow the yellow arrow to the rope ladder, Kirana.
 J Daunnya bisa masuk lewat cerobong.
 = The leaves can come in through the chimney.
 J Damar goyang pohon, lalu berdiri di lingkaran terang. Kirana iris sereh sambil siap tangkap.
@@ -1473,8 +1473,8 @@ J Saklarnya di dinding kanan dapur. Dekati, lalu tekan {E}.
 = The switch is on the right wall of the kitchen. Go closer, then press {E}.
 J Pintunya sudah kebuka, Dam.
 = The door's open, Damar.
-J Berdiri di depan pintu tanah, lalu tekan {P}.
-= Stand at the door in the ground, then press {P}.
+J Jalan saja ke dalam pintu tanahnya.
+= Just walk in through the trapdoor.
 J Dengar ketukannya, Dam. Makin dekat makin keras.
 = Listen to the knocking, Damar. It gets louder as you get closer.
 J Di dekat gerbang kampung. Ikuti panah kuning ke pintu kayu di tanah.
@@ -1620,12 +1620,12 @@ K ...Taruh dulu rumahnya, sana.
 = ...Just put the house down.
 J Ada tangga tali di dapur, Kirana. Naik saja.
 = There's a rope ladder in the kitchen, Kirana. Go on up.
-J Dekati tangga tali itu, lalu tekan {E}.
-= Go to the rope ladder, then press {E}.
+J Jalan saja ke tangga tali itu.
+= Just walk up to that rope ladder.
 J Pintunya sudah kebuka, Kirana.
 = The door's open, Kirana.
-J Jalan ke pintu di kanan atas, lalu tekan {E}.
-= Go to the door at the top right, then press {E}.
+J Jalan ke pintu di kanan atas.
+= Walk to the door at the top right.
 J Kirana dorong jagungnya keluar, Damar jalan pelan di depan Mbok Jum.
 = Kirana, push the corn out. Damar, walk slowly in front of Mbok Jum.
 J Kirana: berdiri di depan pintu kucing, tekan {E} berkali-kali. Damar: jangan jauh-jauh dari ayamnya.
@@ -3977,3 +3977,85 @@ K~Kok nggak ada yang nambal?
 = How come nobody patched it?
 K~Tanganku panas semua. Kamu berat banget, Dam.
 = My hands are on fire. You're so heavy, Dam.
+K+Copot! Sumbatnya hanyut!
+= It's out! The plug's washed away!
+D?Kok gemuruhnya dari belakang?
+= Why's that rumbling coming from behind us?
+J Air parit. Dari tadi nunggu jalan, dia.
+= Ditch water. It's been waiting for a way through.
+D!Lari, Kir! Lari!
+= Run, Kir! Run!
+D!Nyangkut di bawah! Rumahnya keberatan air!
+= We're stuck on the bottom! Too much water in the house!
+K Kubuang lewat pintu depan!
+= I'll dump it out the front door!
+D!Atapnya nyangkut akar! Kurang rendah!
+= The roof's caught on roots! We're too high!
+K?Berarti diberatin? Bentar, palangnya kucabut!
+= So make it heavier? Hang on, I'm pulling the bar!
+D!Ada sampah numpuk! Kugeser dulu!
+= Junk piled up ahead! Sliding us over!
+K?Masih di belakang airnya?
+= Is the water still behind us?
+D!Masih! Jangan ditengok!
+= Still there! Don't look back!
+D!Aku lihat terang! Dikit lagi!
+= I can see light! Almost there!
+K!Kakiku udah kayak agar-agar!
+= My legs are jelly!
+D!Nggak keburu! Pegangan!
+= We won't make it! Hold on!
+J Teriakin apa yang di depan, Dam. Kirana nggak lihat.
+= Shout out what's ahead, Dam. Kirana can't see it.
+J Penuh air dia turun, kosong dia naik. Kayak gayung.
+= Full of water it sinks, empty it floats. Like a dipper.
+K!Dam, lantai atasnya ambrol. Tinggal balok doang!
+= Dam, the upstairs floor's caved in. It's just beams!
+D?Kok bisa? Dulu kan kamar kita.
+= How? That used to be our room.
+J Genteng bocor bertahun-tahun. Kayunya lapuk, tahu-tahu bolong.
+= Years of leaking tiles. The wood rots, then one day it's a hole.
+K Perabotnya masih nangkring di balok. Yang ini malah ada rodanya.
+= The furniture's still sitting on the beams. This one's even got wheels.
+K+Aku naik petinya. Pelan-pelan, ya, Dam!
+= I'm getting on the chest. Go easy, Dam!
+D Pelan, siap.
+= Easy. Got it.
+D?Kepalamu nggak apa-apa?
+= Is your head okay?
+K Pancinya yang kena. Makasih, Nek.
+= It hit the pot. Thanks, Grandma.
+K!Pancinya udah penyok! Sekali lagi, kepalaku yang kena!
+= The pot's all dented! One more and it's my head!
+K Yang ini peti jati Nenek. Nggak ada rodanya.
+= This one's Grandma's teak chest. No wheels.
+D?Berarti miringnya harus banyak?
+= So I have to tilt it a lot?
+K Iya. Bilang dulu, biar aku pegangan.
+= Yeah. Warn me first, so I can hold on.
+K+Eh, gerobakmu! Yang dulu buat narik aku keliling rumah.
+= Hey, your cart! The one you used to pull me around the house in.
+D Sekarang kamu kutarik lagi.
+= And now I'm pulling you again.
+K Kasur lipat Nenek. Tapi ada balok ambruk di tengah jalannya.
+= Grandma's folding bed. But there are fallen beams across the way.
+D?Bisa kamu lompatin?
+= Can you jump them?
+K+Kasurnya masih mentul. Bisa, kali.
+= The mattress still bounces. I think so.
+J Lantainya bolong, tapi baloknya masih kuat. Lihat yang nangkring di atasnya.
+= The floor's gone, but the beams still hold. Look at what's sitting on them.
+J Kirana naik ke petinya. Damar miringkan sedikit saja, jangan dibanting.
+= Kirana, get on the chest. Damar, tilt just a little, don't slam it.
+J Gerobak kecil itu gampang jalan, Dam.
+= That little cart rolls easily, Dam.
+J Kirana naik ke gerobaknya. Damar miringkan sedikit ke arah lubang.
+= Kirana, get on the cart. Damar, tilt a little toward the hole.
+J Peti jati itu berat. Miring sedikit, dia nggak bakal gerak.
+= That teak chest is heavy. A small tilt won't budge it.
+J Kirana tahan {Shift}, Damar miringkan curam. Tegakkan waktu petinya di tengah lubang.
+= Kirana, hold {Shift}. Damar, tilt steeply. Level it when the chest is mid-hole.
+J Kasur itu masih mentul, Kirana.
+= That mattress still bounces, Kirana.
+J Kirana naik ke kasurnya, lalu lompat tiap ketemu balok. Damar jalankan pelan-pelan.
+= Kirana, get on the bed and jump at each beam. Damar, move it slowly.

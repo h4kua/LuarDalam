@@ -101,6 +101,8 @@ private:
 	double FarthestGrounded = -1000.0;
 	TOptional<double> StartYaw;
 	double CameraDrift = 0.0;
+	double LadderTime = 0.0;
+	double DoorWait = 0.0;
 	FString DriftBase;
 	bool bWasLifted = false;
 	/** Pijakan terakhir sebelum jatuh, untuk mencari penyebabnya. */
@@ -189,6 +191,9 @@ private:
 	// Bagian Tangga Ambruk, di RdtAutopilotStairs.cpp.
 	void SolveStairs(const AKiranaCharacter& Person);
 	void SolveStairsKirana(const AKiranaCharacter& Person);
+	/** Lantai atas yang lapuk. Salah kalau Kirana tidak sedang di sana. */
+	bool SolveUpper(const AKiranaCharacter& Person);
+	double UpperTime = 0.0, Slam = 1.0;
 	void SolveStairsDamar(const AKiranaCharacter& Person);
 	/** Menunggu di From, lalu melompat ke To begitu tenaga lompatannya sedikitnya Need. */
 	void Leap(const AKiranaCharacter& Person, const FVector& Feet, const FVector2D& From, const FVector2D& To, double Need);

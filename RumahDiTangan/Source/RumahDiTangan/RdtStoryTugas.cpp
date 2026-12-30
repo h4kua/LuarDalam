@@ -52,12 +52,16 @@ FHow FRdtStory::GetHow(bool bDamar) const
 		}
 		return bDamar ? FHow(TEXT("{IJKL}"), TEXT("miringkan rumah, isinya ikut geser")) : FHow(TEXT("{Shift}"), TEXT("tahan, biar kamu nggak ikut merosot"));
 	case EStoryBeat::Tangga:
+		if (House.bUpper)
+		{
+			return bDamar ? FHow(TEXT("{IJKL}"), TEXT("miringkan rumah, perabotnya meluncur")) : FHow(TEXT("{Spasi}"), TEXT("lompat ke perabot, jangan ke lubang"));
+		}
 		if (bDamar)
 		{
 			return M.bParked ? Idle : House.Stairs.bTop ? (House.Stairs.IsStumpFree() ? FHow(TEXT("{P}"), TEXT("dekati batang pohon, lalu taruh")) : FHow(TEXT("{P}"), TEXT("periksa sekitar batang pohon")))
 				: House.bStairs ? (House.Stairs.bBell[1] ? FHow(TEXT("{Enter}"), TEXT("lompat, isi rumah ikut mental")) : FHow(TEXT("{IJKL}"), TEXT("miringkan rumah, isinya ikut geser"))) : None;
 		}
-		return !House.bStairs ? FHow(TEXT("{E}"), TEXT("dekati tangganya, lalu naik")) : House.Stairs.bTop && !House.Stairs.IsStumpFree() ? FHow(TEXT("{E}"), TEXT("periksa barang di dekat pintu")) : FHow(TEXT("{Spasi}"), TEXT("lompat, minta Damar geser barangnya"));
+		return !House.bStairs ? FHow(TEXT("{WASD}"), TEXT("jalan ke tangganya")) : House.Stairs.bTop && !House.Stairs.IsStumpFree() ? FHow(TEXT("{E}"), TEXT("periksa barang di dekat pintu")) : FHow(TEXT("{Spasi}"), TEXT("lompat, minta Damar geser barangnya"));
 	case EStoryBeat::Talang:
 		if (House.bAttic)
 		{
@@ -65,7 +69,7 @@ FHow FRdtStory::GetHow(bool bDamar) const
 		}
 		if (!House.bGutter)
 		{
-			return bDamar ? FHow(TEXT("{P}"), TEXT("dekati talangnya, lalu masuk")) : Idle;
+			return bDamar ? FHow(TEXT("{Jalan}"), TEXT("jalan ke mulut talangnya")) : Idle;
 		}
 		return bDamar ? FHow(TEXT("{Jalan}"), TEXT("condong ke samping, mundur buat ngerem")) : FHow(TEXT("{AD}"), TEXT("rumah miring ke arah kamu berdiri"));
 	case EStoryBeat::Tempuran:

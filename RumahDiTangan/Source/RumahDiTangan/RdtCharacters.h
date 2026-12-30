@@ -346,6 +346,7 @@ private:
 	bool ActShove(struct FRdtActing& Acting) const;
 	bool ShoveCamera(float DeltaTime, FMinimalViewInfo& View);
 	double CrawlEye = 0.0;
+	float ChaseView = 0.0f;
 	float DownView = 0.0f;
 	bool bToils = false, bPersists = false;
 	double HopIn = 1.0, ToilStep = 0.0, SwingPush = 0.0, Pace = 1.0;
@@ -446,6 +447,13 @@ public:
 
 	/** Mengapung di air sumur di ruang raksasa. */
 	bool IsAfloat() const { return bAfloat; }
+	/** Mulai memanjat tangga tali. Semua titiknya di dunia. Then dijalankan waktu badannya sudah lewat lubang di atasnya; tanpa itu ia naik ke Land. */
+	void TakeLadder(const FVector& Foot, double Top, const FVector& Land, double Yaw, TFunction<void()> Then = nullptr);
+	/** Turun dari ruangan di atasnya: muncul di tangganya setinggi From, lalu merosot sampai ke lantai. */
+	void ComeDown(const FVector& Foot, double From, double Yaw);
+	bool IsOnLadder() const { return Rungs.bOn; }
+	/** Baru sampai di ruangan lain: jangan langsung masuk lagi ke pintu yang sama. */
+	void RestDoors(double Seconds) { Rungs.Rest = Seconds; }
 
 	/** Terpental oleh cakar Oyen. */
 	void KnockBack(const FVector& From);
@@ -483,6 +491,17 @@ private:
 	/** Lompatan bareng di ruang tangga: tenaga lompatan terakhirnya, dan sudah berapa detik. */
 	virtual void OnJumped_Implementation() override;
 	void CatchLift(float DeltaTime);
+	struct FRungs
+	{
+		FVector Foot = FVector::ZeroVector, Land = FVector::ZeroVector;
+		double Top = 0.0, Yaw = 0.0, Along = 0.0, Step = 0.0, Over = -1.0, Rest = 0.0;
+		TFunction<void()> Then;
+		bool bOn = false, bDown = false;
+	};
+	FRungs Rungs;
+	bool ClimbLadder(const FRdtInput& Input, float DeltaTime);
+	void DropLadder();
+	bool ActLadder(struct FRdtActing& Acting) const;
 	double JumpLift = 330.0, JumpAge = 10.0;
 	/** Berdiri di atas benda yang berayun: badannya mencari tegak. */
 	void Balance(struct FRdtActing& Acting);

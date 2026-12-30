@@ -354,6 +354,16 @@ void FRdtAutopilot::SolveStairsDamar(const AKiranaCharacter& Person)
 void FRdtAutopilot::SolveStairs(const AKiranaCharacter& Person)
 {
 	const UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	if (SolveUpper(Person))
+	{
+		return;
+	}
+	if (Scenario.StartsWith(TEXT("tangga_lantai")) && House->bStairs)
+	{
+		Shot(TEXT("u9_ruang_tangga"));
+		Finish(true, FString::Printf(TEXT("menyeberang lantai atas dalam %.0f detik, jatuh %d, membentur %d, kena genteng %d"), UpperTime, Game.GetFallCount(), House->Upper.Crashes, House->Upper.Knocks));
+		return;
+	}
 	SolveStairsKirana(Person);
 	SolveStairsDamar(Person);
 	if (FMath::Fmod(Total, 1.0) < 0.017)

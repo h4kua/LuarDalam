@@ -163,6 +163,16 @@ void FRdtMenu::Change(int32 Step)
 	}
 	const TArray<FRdtMenuItem> Items = GetItems();
 	const int32 Choice = Stack.Last().Choice;
+	if (Step != 0 && GetPage() == EMenu::Keys && Items.IsValidIndex(Choice) && !Items[Choice].Change)
+	{
+		// Kolom kedua pemain bersebelahan, jadi panah ke samping pindah ke kolom sebelahnya di baris yang sama.
+		if ((Step > 0) == (Tab == 0))
+		{
+			Turn(Step);
+			Stack.Last().Choice = FMath::Min(Choice, GetItems().Num() - 1);
+		}
+		return;
+	}
 	if (Step != 0 && Items.IsValidIndex(Choice) && Items[Choice].Change)
 	{
 		Items[Choice].Change(Step);
@@ -387,30 +397,30 @@ TArray<FRdtMenuItem> FRdtMenu::GetItems(int32 Sheet, bool bStick) const
 			Item.Acts = Acts;
 			return Item;
 		};
-		TArray<FRdtMenuItem> Items = {{TEXT("Alat"), TEXT("Pilih mau mengatur keyboard atau stik"), -1, bPad ? TEXT("stik") : TEXT("keyboard"), true, nullptr, [Self](int32)
+		TArray<FRdtMenuItem> Items = {{TEXT("Atur tombol"), TEXT("Daftar di bawahnya ikut berganti"), -1, bPad ? TEXT("stik") : TEXT("keyboard"), true, nullptr, [Self](int32)
 			{
 				Self->bPadKeys = !Self->bPadKeys;
 				Self->News.Reset();
 			}}};
-		const TCHAR* One = TEXT("Pilih, lalu tekan tombol barunya");
+		const TCHAR* One = TEXT("Tekan Enter, lalu tekan tombol yang kamu mau");
 		if (bDamar && !bPad)
 		{
-			Items.Append({Row(TEXT("Jalan"), TEXT("Tekan empat tombol: maju, kiri, mundur, kanan"), {EAct::HisUp, EAct::HisLeft, EAct::HisDown, EAct::HisRight}), Row(TEXT("Lompat"), One, {EAct::HisJump}), Row(TEXT("Pakai, tembak"), One, {EAct::HisUse}),
-				Row(TEXT("Miringkan, bidik"), TEXT("Tahan tombol ini, lalu arahkan pakai tombol jalan"), {EAct::HisTilt}),
+			Items.Append({Row(TEXT("Jalan"), TEXT("Tekan empat tombol: maju, kiri, mundur, kanan"), {EAct::HisUp, EAct::HisLeft, EAct::HisDown, EAct::HisRight}), Row(TEXT("Lompat"), One, {EAct::HisJump}), Row(TEXT("Ambil, pakai, tembak"), One, {EAct::HisUse}),
+				Row(TEXT("Miringkan rumah, bidik"), TEXT("Tahan tombol ini, lalu arahkan pakai tombol jalan"), {EAct::HisTilt}),
 				Row(TEXT("Putar kamera"), TEXT("Tekan dua tombol: kiri, lalu kanan"), {EAct::HisTurnLeft, EAct::HisTurnRight}), Row(TEXT("Lewati obrolan"), One, {EAct::HisSkip})});
 		}
 		else if (bDamar)
 		{
-			Items.Append({Row(TEXT("Lompat"), One, {EAct::HisPadJump}), Row(TEXT("Pakai"), One, {EAct::HisPadUse}), Row(TEXT("Tembak, lempar"), One, {EAct::HisPadFire}), Row(TEXT("Miringkan, bidik"), TEXT("Tahan tombol ini, lalu gerakkan stik kanan"), {EAct::HisPadTilt}), Row(TEXT("Lewati obrolan"), One, {EAct::HisPadSkip})});
+			Items.Append({Row(TEXT("Lompat"), One, {EAct::HisPadJump}), Row(TEXT("Ambil, pakai"), One, {EAct::HisPadUse}), Row(TEXT("Tembak, lempar"), One, {EAct::HisPadFire}), Row(TEXT("Miringkan rumah, bidik"), TEXT("Tahan tombol ini, lalu gerakkan stik kanan"), {EAct::HisPadTilt}), Row(TEXT("Lewati obrolan"), One, {EAct::HisPadSkip})});
 		}
 		else if (!bPad)
 		{
-			Items.Append({Row(TEXT("Jalan"), TEXT("Tekan empat tombol: maju, kiri, mundur, kanan"), {EAct::HerUp, EAct::HerLeft, EAct::HerDown, EAct::HerRight}), Row(TEXT("Lompat"), One, {EAct::HerJump}), Row(TEXT("Pakai"), One, {EAct::HerUse}),
+			Items.Append({Row(TEXT("Jalan"), TEXT("Tekan empat tombol: maju, kiri, mundur, kanan"), {EAct::HerUp, EAct::HerLeft, EAct::HerDown, EAct::HerRight}), Row(TEXT("Lompat"), One, {EAct::HerJump}), Row(TEXT("Ambil, pakai"), One, {EAct::HerUse}),
 				Row(TEXT("Pegangan"), TEXT("Ditahan selagi rumahnya miring"), {EAct::HerGrip}), Row(TEXT("Putar kamera"), TEXT("Tekan dua tombol: kiri, lalu kanan"), {EAct::HerTurnLeft, EAct::HerTurnRight}), Row(TEXT("Lewati obrolan"), One, {EAct::HerSkip})});
 		}
 		else
 		{
-			Items.Append({Row(TEXT("Lompat"), One, {EAct::HerPadJump}), Row(TEXT("Pakai"), One, {EAct::HerPadUse}), Row(TEXT("Pegangan"), One, {EAct::HerPadGrip}), Row(TEXT("Lewati obrolan"), One, {EAct::HerPadSkip})});
+			Items.Append({Row(TEXT("Lompat"), One, {EAct::HerPadJump}), Row(TEXT("Ambil, pakai"), One, {EAct::HerPadUse}), Row(TEXT("Pegangan"), One, {EAct::HerPadGrip}), Row(TEXT("Lewati obrolan"), One, {EAct::HerPadSkip})});
 		}
 		if (bPad)
 		{
@@ -422,7 +432,7 @@ TArray<FRdtMenuItem> FRdtMenu::GetItems(int32 Sheet, bool bStick) const
 		}
 		else
 		{
-			Items.Add({TEXT("Tukar sisi keyboard"), TEXT("Damar jadi pakai tombol Kirana, dan sebaliknya"), -1, FString(), true, [Self, Saved, Mode]
+			Items.Add({TEXT("Tukar tombol berdua"), TEXT("Damar jadi pakai tombol Kirana, dan sebaliknya"), -1, FString(), true, [Self, Saved, Mode]
 				{
 					RdtBind::SwapSides();
 					Saved->Keys = RdtBind::Store();
@@ -431,7 +441,7 @@ TArray<FRdtMenuItem> FRdtMenu::GetItems(int32 Sheet, bool bStick) const
 				}});
 		}
 		const bool bSame = RdtBind::IsDefault(bDamar, bPad);
-		Items.Add({TEXT("Balikkan ke awal"), bDamar ? TEXT("Cuma tombol Damar yang dibalikkan") : TEXT("Cuma tombol Kirana yang dibalikkan"), -1, FString(), !bSame, [Self, Saved, Mode, bDamar, bPad]
+		Items.Add({TEXT("Pakai tombol bawaan"), bDamar ? TEXT("Cuma tombol Damar yang dibalikkan") : TEXT("Cuma tombol Kirana yang dibalikkan"), -1, FString(), !bSame, [Self, Saved, Mode, bDamar, bPad]
 			{
 				RdtBind::Reset(bDamar, bPad);
 				Saved->Keys = RdtBind::Store();

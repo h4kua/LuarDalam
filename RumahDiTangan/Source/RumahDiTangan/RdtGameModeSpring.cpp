@@ -59,7 +59,6 @@ TPair<FString, FString> ARdtGameMode::GetSpringPrompt(bool bDamar) const
 {
 	switch (FindSpringAct(bDamar))
 	{
-	case ESpringAct::Down: return {TEXT("P"), TEXT("turun ke gua")};
 	case ESpringAct::Pin: return {TEXT("P"), TEXT("kunci relnya")};
 	case ESpringAct::Pull: return {TEXT("P"), TEXT("tarik akarnya, terus!")};
 	case ESpringAct::Turn: return {TEXT("P"), TEXT("putar rodanya, terus!")};
@@ -114,7 +113,7 @@ void ARdtGameMode::EnterSpring()
 	if (APlayerController* Player = Cast<APlayerController>(Damar->GetController()); Player && Player->PlayerCameraManager)
 	{
 		Player->SetControlRotation(FRotator(-10.0, 0.0, 0.0));
-		Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 0.9f, FLinearColor(0.01f, 0.012f, 0.015f));
+		Player->PlayerCameraManager->StartCameraFade(0.7f, 0.0f, 0.4f, FLinearColor(0.01f, 0.012f, 0.015f));
 	}
 	RdtAsset::Vary(Damar, TEXT("langkah_batu"), 4, 0.8f, 0.0f, 0.8f);
 	RdtAsset::Play(GetWorld(), TEXT("derit_halus1"), 0.7f, 0.8f);

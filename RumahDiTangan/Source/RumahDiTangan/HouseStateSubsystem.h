@@ -4,6 +4,7 @@
 #include "RdtConfluenceRules.h"
 #include "RdtAngkotRules.h"
 #include "RdtPipeRules.h"
+#include "RdtLantaiRules.h"
 #include "RdtBakRules.h"
 #include "RdtLerengRules.h"
 #include "RdtBalaiRules.h"
@@ -97,6 +98,8 @@ public:
 
 	/** Tengah lantai ruang tangga. Samakan dengan RUANG_TANGGA di Tools/denah.py. */
 	static const FVector StairsOrigin;
+	/** Lantai atas yang lapuk, di antara dapur dan ruang tangga. Tingginya sama dengan ruang bawah supaya jatuhnya dihitung sama. */
+	static const FVector UpperOrigin;
 
 	/** Permukaan air gua mata air. Samakan dengan RUANG_SUMBER di Tools/denah.py. */
 	static const FVector SpringOrigin;
@@ -126,8 +129,10 @@ public:
 	bool bCellar = false;
 	/** Kirana sedang di ruang tangga. */
 	bool bStairs = false;
+	/** Kirana sedang di lantai atas yang lapuk. Cuma di perjalanan malam. */
+	bool bUpper = false;
 	/** Kirana tidak berada di ruang bawah, jadi tidak terlihat dari luar. */
-	bool IsAway() const { return bAttic || bCellar || bStairs || bOutside || Beat == EStoryBeat::Gorong; }
+	bool IsAway() const { return bAttic || bCellar || bStairs || bUpper || bOutside || Beat == EStoryBeat::Gorong; }
 
 	/** Perjalanan malam sedang dimainkan, bukan Bab 1. */
 	bool bNight = false;
@@ -149,6 +154,7 @@ public:
 	} Night;
 
 	FStairSim Stairs;
+	FLantaiSim Upper;
 	FMendSim Mend;
 	FSpringSim Spring;
 	FTitipSim Titip;

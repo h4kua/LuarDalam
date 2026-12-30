@@ -83,6 +83,9 @@ private:
 	TObjectPtr<UPointLightComponent> BusLamp;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Swing;
+	/** Gerbang samping halaman, utara dan selatan. Terkunci sampai rumahnya keluar dari halaman. */
+	UPROPERTY()
+	TObjectPtr<class UBoxComponent> SideGates[2];
 	/** Mbok Jum, tidur di keranjang sampai jembatannya putus. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Hen;
@@ -99,6 +102,7 @@ private:
 	void HideDay();
 	TArray<TWeakObjectPtr<AActor>> DayThings;
 	TArray<TWeakObjectPtr<UPrimitiveComponent>> DayParts;
+	void BuildValley();
 	void BuildBridge();
 	void BuildRoof();
 	void MoveBridge(float DeltaTime);

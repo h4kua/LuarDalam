@@ -10,7 +10,7 @@ import unreal
 HERE = __import__("unreal").Paths.convert_relative_path_to_full(__import__("unreal").Paths.project_dir()) + "Tools"
 MODEL = "/Game/Model"
 # Tumbuhan yang ditebar dan benda tembus pandang tidak memakai Nanite.
-PLAIN = ("SM_DaunJingga", "SM_Sayap", "SM_Lampion", "SM_Rumput_", "SM_Bunga_", "SM_Toples", "SM_Kulit_", "SM_RumahJendela", "SM_Badan", "SM_Tanah", "SM_Bekas", "SM_Sinar", "SM_AirSungai", "SM_AirGua", "SM_AirSumur", "SM_KelelawarSayap", "SM_Kelelawar", "SM_MataRantai", "SM_AkarUjung", "SM_AirTalang", "SM_TalangTetes", "SM_Gerimis", "SM_AirTempuran", "SM_AirSungaiSetapak", "SM_AirSungaiGorong", "SM_AirSungaiLorong", "SM_PancuranAir", "SM_IsiEmber", "SM_Pusaran", "SM_PeganganLicin", "SM_PeganganBatuLicin", "SM_JejakBasah")
+PLAIN = ("SM_DaunJingga", "SM_Sayap", "SM_Lampion", "SM_Rumput_", "SM_Bunga_", "SM_Toples", "SM_Kulit_", "SM_RumahJendela", "SM_Badan", "SM_Tanah", "SM_Bekas", "SM_Sinar", "SM_AirSungai", "SM_AirGua", "SM_AirSumur", "SM_KelelawarSayap", "SM_Kelelawar", "SM_MataRantai", "SM_AkarUjung", "SM_AirTalang", "SM_TalangTetes", "SM_Gerimis", "SM_AirTempuran", "SM_AirSungaiSetapak", "SM_AirSungaiGorong", "SM_AirSungaiLorong", "SM_AirBah", "SM_PancuranAir", "SM_IsiEmber", "SM_Pusaran", "SM_PeganganLicin", "SM_PeganganBatuLicin", "SM_JejakBasah", "SM_AirLembah", "SM_AirTerjunLembah")
 assets = unreal.EditorAssetLibrary
 
 

@@ -95,6 +95,8 @@ public:
 	TOptional<FVector> GetShownGoal(bool bDamar) const;
 	/** Memeriksa tempat di dekatnya. Kosong kalau tidak ada yang bisa diperiksa. */
 	TOptional<FVector> Rummage(bool bDamar);
+	/** Kirana mendorong pintu kamar yang digembok. Tidak ada tombolnya. */
+	bool TryLock(const FVector2D& Push);
 	TPair<FString, FString> GetNookPrompt(bool bDamar) const;
 	/** Tempat berikutnya yang diperiksa pemain otomatis, di dalam memakai cm rumah. */
 	TOptional<FVector> GetNookSpot(bool bDamar) const;
@@ -310,6 +312,11 @@ private:
 	TOptional<FVector> GetStairsGoal(bool bDamar) const;
 	TPair<const TCHAR*, const TCHAR*> GetStairsHint() const;
 	double StairsWait = 0.0, LastWait = 0.0;
+	/** Lantai atas yang lapuk, di RdtStoryLantai.cpp. */
+	void TickUpper(float DeltaTime);
+	FString GetUpperObjective(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetUpperHint() const;
+	double UpperTime = 0.0;
 	/** Bagian talang tebing, di RdtStoryTalang.cpp. */
 	/** Malam pembuka, di RdtStoryMalam.cpp. */
 	void PrepareNight(EStoryBeat Beat);

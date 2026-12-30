@@ -17,7 +17,8 @@ namespace
 	const FVector FrontDoor(560.0, -290.0, 0.0);
 	constexpr double HerEye = 113.0, HisEye = 134.0;
 	/** Selama ini Kirana menunggu di halaman sebelum obrolannya dimulai juga, walaupun Damar belum selesai. */
-	constexpr double WaitLong = 14.0;
+	// Kirana sudah di halaman tetapi Damar belum selesai menambal. Lewat dari ini mereka tetap bertemu.
+	constexpr double WaitLong = 6.0;
 
 	FRdtShot Film(double Length, const FRdtMove& Camera, std::initializer_list<const TCHAR*> Lines = {})
 	{
@@ -221,6 +222,14 @@ void FRdtStory::TickRoof(float DeltaTime)
 	}
 
 	const bool bIn = Kirana->GetActorLocation().X > ARdtNight::Gate.X + 30.0;
+	// Damar bisa turun dan menyusul sampai ke jembatan. Begitu berdekatan, mereka sudah bertemu, di mana pun itu.
+	const bool bFace = FVector::Dist(Kirana->GetActorLocation(), Damar->GetActorLocation()) < 420.0 && Damar->IsOnGround() && Kirana->GetOut() == EOut::None && Damar->GetOut() == EOut::None;
+	if (bFace)
+	{
+		Night->CloseGate(true);
+		PlayMeeting();
+		return;
+	}
 	if (!bIn)
 	{
 		return;
@@ -251,6 +260,24 @@ void FRdtStory::PlayMeeting()
 	Hush();
 	SceneSong = 0.3f;
 	TArray<FRdtShot> Shots;
+	const bool bBelow = Damar->GetActorLocation().Z - 96.0 < 150.0;
+	if (bBelow)
+	{
+		// Damar sudah turun, jadi mereka bertemu berhadapan. Kalau adegannya tetap dari atap, Damar seperti melompat balik ke atas.
+		const FVector Spot = Yard + FVector(230.0, 60.0, 0.0), SpotEyes = Spot + FVector(0.0, 0.0, HisEye);
+		FRdtShot Face = Film(3.6, {HerEyes + FVector(-190.0, -120.0, 10.0), HerEyes + FVector(-165.0, -100.0, 10.0), SpotEyes, SpotEyes, 46.0f, 42.0f}, {TEXT("K?Dam?"), TEXT("D?...Kir? Jam segini?")});
+		Face.Begin = [this, Damar, Kirana, Spot, Yard]
+		{
+			ARdtNight::Find(Game.GetWorld())->RaiseBoard(1.0);
+			Done.Add(TEXT("papan berdiri"));
+			House.Night.Roof.Work = -1.0;
+			Damar->GetCharacterMovement()->StopMovementImmediately();
+			FRdtScene::Place(Damar, Spot, (Yard - Spot).Rotation().Yaw);
+			FRdtScene::Place(Kirana, Yard, (Spot - Yard).Rotation().Yaw);
+		};
+		Face.Act = [Damar, Kirana, SpotEyes, HerEyes](double) { Damar->Watch = HerEyes; Kirana->Watch = SpotEyes; };
+		Shots.Add(MoveTemp(Face));
+	}
 	FRdtShot Hello = Film(3.4, {HerEyes + FVector(-190.0, -120.0, -6.0), HerEyes + FVector(-160.0, -96.0, 0.0), Up + FVector(0.0, 0.0, 30.0), Up + FVector(0.0, 0.0, 60.0), 44.0f, 36.0f}, {TEXT("K?Dam?"), TEXT("D?...Kir? Jam segini?")});
 	Hello.Begin = [this, Damar, Kirana, Up, Yard]
 	{
@@ -263,16 +290,25 @@ void FRdtStory::PlayMeeting()
 	};
 	auto See = [Damar, Kirana, HisEyes, HerEyes](double) { Damar->Watch = HerEyes; Kirana->Watch = HisEyes; };
 	Hello.Act = See;
-	Shots.Add(MoveTemp(Hello));
+	if (!bBelow)
+	{
+		Shots.Add(MoveTemp(Hello));
+	}
 	// Dari belakang Damar ke bawah: adiknya kecil di halaman, dan jembatan gelap di belakangnya.
 	FRdtShot Down = Film(3.6, {HisEyes + FVector(170.0, 78.0, 62.0), HisEyes + FVector(150.0, 66.0, 56.0), HerEyes + FVector(120.0, 0.0, 10.0), HerEyes + FVector(60.0, 0.0, 0.0), 56.0f, 50.0f},
 		{TEXT("K Busnya sampainya jam segini. Kamu ngapain di atas?"), TEXT("D Nambal. Bocor.")});
 	Down.Act = See;
-	Shots.Add(MoveTemp(Down));
+	if (!bBelow)
+	{
+		Shots.Add(MoveTemp(Down));
+	}
 	FRdtShot Same = Film(3.0, {HerEyes + FVector(185.0, -92.0, 6.0), HerEyes + FVector(165.0, -80.0, 6.0), HerEyes - FVector(0.0, 0.0, 12.0), HerEyes - FVector(0.0, 0.0, 12.0), 42.0f, 38.0f},
 		{TEXT("K+Dari dulu itu bocornya."), TEXT("D+Pindah-pindah dia.")});
 	Same.Act = See;
-	Shots.Add(MoveTemp(Same));
+	if (!bBelow)
+	{
+		Shots.Add(MoveTemp(Same));
+	}
 	// Papannya di antara mereka. Kirana yang lebih dulu melihatnya.
 	FRdtShot Reads = Film(3.8, {Board + Facing * 330.0 + Across * 175.0 + FVector(0.0, 0.0, 132.0), Board + Facing * 285.0 + Across * 160.0 + FVector(0.0, 0.0, 126.0), Board + Facing * 60.0 + FVector(0.0, 0.0, 112.0), Board + Facing * 70.0 + FVector(0.0, 0.0, 112.0), 54.0f, 48.0f}, {TEXT("K~Dijual?")});
 	Reads.Begin = [this, Damar, Kirana, Hers, His, Facing]

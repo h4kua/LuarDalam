@@ -5,7 +5,10 @@
 #include "HouseStateSubsystem.h"
 #include "RdtCharacters.h"
 #include "RdtGameMode.h"
+#include "RdtGutter.h"
+#include "RdtLantai.h"
 #include "RdtSound.h"
+#include "RdtSoup.h"
 #include "RdtStairs.h"
 
 EStairAct ARdtGameMode::FindStairAct(bool bDamar) const
@@ -23,7 +26,15 @@ EStairAct ARdtGameMode::FindStairAct(bool bDamar) const
 		// Rumahnya baru boleh ditaruh kalau Mbok Jum sudah minggir dan Kirana tidak lagi butuh dilempar.
 		return House->bCarried && !House->Mend.bParked && Sim.IsStumpFree() && Sim.bTop && Damar->IsOnGround() && FVector::Dist2D(Damar->GetActorLocation(), RdtMend::Stump) < 200.0 ? EStairAct::Park : EStairAct::None;
 	}
+	if (Kirana->IsOnLadder())
+	{
+		return EStairAct::None;
+	}
 	const FVector Feet = House->GetKiranaFeet();
+	if (House->bUpper)
+	{
+		return Kirana->IsOnGround() && Kirana->GetOut() == EOut::None && ARdtLantai::IsAtDoor(Feet) ? EStairAct::Through : EStairAct::None;
+	}
 	if (!House->bStairs)
 	{
 		return Sim.bOpen && Sim.OpenTime > 1.9 && FVector::Dist2D(Feet, RdtMend::Ladder) < 85.0 && FMath::Abs(Feet.Z) < 60.0 ? EStairAct::GoUp : EStairAct::None;
@@ -62,7 +73,8 @@ EStairAct ARdtGameMode::FindStairAct(bool bDamar) const
 				return Index == 0 ? EStairAct::RopeLow : Index == 1 ? EStairAct::RopeMiddle : EStairAct::RopeHigh;
 			}
 		}
-		if (FVector::Dist2D(Feet, RdtStairs::Enter) < 62.0)
+		// Di cerita malam jalan turunnya lantai yang ambrol tadi, dan tidak ada lagi yang perlu diambil di dapur.
+		if (!House->bNight && FVector::Dist2D(Feet, RdtStairs::Enter) < 62.0)
 		{
 			return EStairAct::GoDown;
 		}
@@ -75,16 +87,10 @@ TPair<FString, FString> ARdtGameMode::GetStairPrompt(bool bDamar) const
 	switch (FindStairAct(bDamar))
 	{
 	case EStairAct::Park: return {TEXT("P"), TEXT("taruh rumah")};
-	case EStairAct::GoUp: return {TEXT("E"), TEXT("naik ke ruang tangga")};
-	case EStairAct::GoDown: return {TEXT("E"), TEXT("turun ke dapur")};
 	case EStairAct::RingLow:
 	case EStairAct::RingHigh: return {TEXT("E"), TEXT("bunyikan lonceng")};
-	case EStairAct::RopeLow:
-	case EStairAct::RopeMiddle:
-	case EStairAct::RopeHigh: return {TEXT("E"), TEXT("naik tangga tali")};
 	case EStairAct::Pull: return {TEXT("E"), TEXT("tarik talinya")};
 	case EStairAct::Push: return {TEXT("E"), TEXT("dorong jagung")};
-	case EStairAct::Leave: return {TEXT("E"), TEXT("masuk ke loteng")};
 	default: break;
 	}
 	const ARdtStairs* Stairs = bDamar ? ARdtStairs::Find(GetWorld()) : nullptr;
@@ -101,10 +107,36 @@ TOptional<FVector> ARdtGameMode::DoStairAct(bool bDamar)
 		ParkHouse();
 		break;
 	case EStairAct::GoUp:
-		MoveToStairs(true);
+	{
+		AKiranaCharacter* Kirana = House->Kirana.Get();
+		const FVector Foot = UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder;
+		// Tangganya bisa dipanjat dari dua sisi. Ia menghadap ke arah datangnya.
+		Kirana->TakeLadder(Foot, 205.0, Foot, Kirana->GetActorLocation().Y < Foot.Y ? 90.0 : -90.0, [this, House]
+		{
+			if (House->bNight && !House->Upper.bDone)
+			{
+				MoveToUpper();
+			}
+			else
+			{
+				MoveToStairs(true);
+			}
+		});
 		break;
+	}
 	case EStairAct::GoDown:
 		MoveToStairs(false);
+		House->Kirana->ComeDown(UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder, 190.0, -90.0);
+		break;
+	case EStairAct::Through:
+		// Masuk ruang tangga lewat pintunya, bukan lewat tutup lantai.
+		House->Upper.bDone = true;
+		House->bUpper = false;
+		PlaceInStairs(RdtStairs::Arrive, -90.0, true);
+		if (ARdtLantai* Upper = ARdtLantai::Find(GetWorld()))
+		{
+			Upper->Leave();
+		}
 		break;
 	case EStairAct::RingLow:
 	case EStairAct::RingHigh:
@@ -140,7 +172,7 @@ TOptional<FVector> ARdtGameMode::DoStairAct(bool bDamar)
 		break;
 	case EStairAct::Leave:
 		House->bStairs = false;
-		MoveToAttic(true);
+		MoveToAttic(true, true);
 		break;
 	default:
 		break;
@@ -148,17 +180,120 @@ TOptional<FVector> ARdtGameMode::DoStairAct(bool bDamar)
 	return {};
 }
 
-void ARdtGameMode::PlaceInStairs(const FVector& Spot, double Yaw)
+void ARdtGameMode::WalkDamarIn()
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	ADamarCharacter* Damar = House->Damar.Get();
+	const FVector2D Push = Damar ? FVector2D(Damar->GetLastMovementInputVector()) : FVector2D::ZeroVector;
+	if (Push.Size() < 0.5 || House->bScene)
+	{
+		return;
+	}
+	const bool bGutter = House->Beat == EStoryBeat::Talang && !House->bGutter;
+	if (!bGutter && FindSpringAct(true) != ESpringAct::Down)
+	{
+		return;
+	}
+	const FVector2D To = FVector2D(bGutter ? ARdtGutter::GetMouth() : RdtSpring::Door) - FVector2D(Damar->GetActorLocation());
+	if (To.Size() > 135.0 || (To.GetSafeNormal() | Push.GetSafeNormal()) < 0.6)
+	{
+		return;
+	}
+	if (bGutter)
+	{
+		Damar->EnterGutter();
+	}
+	else
+	{
+		DoSpringAct(true);
+	}
+}
+
+bool ARdtGameMode::WalkThrough(const FVector2D& Push)
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FVector2D Feet(House->GetKiranaFeet());
+	FVector2D Goal;
+	double Near = 70.0;
+	switch (const EStairAct Act = FindStairAct(false))
+	{
+	case EStairAct::GoUp: Goal = FVector2D(RdtMend::Ladder); break;
+	case EStairAct::GoDown: Goal = FVector2D(RdtStairs::Enter); Near = 45.0; break;
+	case EStairAct::Through: Goal = FVector2D(RdtLantai::Door); Near = 58.0; break;
+	case EStairAct::Leave: Goal = FVector2D(RdtStairs::DoorStep); break;
+	case EStairAct::RopeLow:
+	case EStairAct::RopeMiddle:
+	case EStairAct::RopeHigh: Goal = FVector2D(RdtStairs::Landings[int32(Act) - int32(EStairAct::RopeLow)].RopeX, RdtStairs::Edge + 13.0); break;
+	default:
+	{
+		const EMendAct Mend = FindMendAct(false);
+		const ESoupAct Soup = FindSoupAct(false);
+		if (Mend == EMendAct::ClimbUp || Mend == EMendAct::ClimbDown)
+		{
+			Goal = FVector2D(Mend == EMendAct::ClimbUp ? RdtMend::Ladder : RdtMend::Hatch);
+		}
+		else if (Soup == ESoupAct::GoDown || Soup == ESoupAct::GoUp || Soup == ESoupAct::Scale)
+		{
+			Goal = FVector2D(Soup == ESoupAct::GoDown ? RdtCellar::Hatch : Soup == ESoupAct::Scale ? RdtCellar::Ledge : GetCellarRope());
+		}
+		else
+		{
+			// Gagang pintu yang digembok dicoba begitu ia mendorongnya.
+			return Story && Story->TryLock(Push);
+		}
+		break;
+	}
+	}
+	// Cuma lewat di dekatnya belum berarti mau naik: arah jalannya harus ke sana.
+	const FVector2D To = Goal - Feet;
+	if (To.Size() > Near || (To.GetSafeNormal() | Push) < 0.6)
+	{
+		return false;
+	}
+	if (FindStairAct(false) != EStairAct::None)
+	{
+		DoStairAct(false);
+	}
+	else if (FindMendAct(false) != EMendAct::None)
+	{
+		DoMendAct(false);
+	}
+	else
+	{
+		DoSoupAct(false);
+	}
+	House->Kirana->RestDoors(1.2);
+	return true;
+}
+
+void ARdtGameMode::PlaceInStairs(const FVector& Spot, double Yaw, bool bSeen)
 {
 	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	AKiranaCharacter* Kirana = House->Kirana.Get();
 	House->bStairs = true;
 	Kirana->GetCharacterMovement()->StopMovementImmediately();
 	Kirana->SetActorLocationAndRotation(UHouseStateSubsystem::StairsOrigin + Spot + FVector(0.0, 0.0, 99.0), FRotator(0.0, Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
-	if (APlayerController* Player = Cast<APlayerController>(Kirana->GetController()); Player && Player->PlayerCameraManager)
+	// Lewat ambang yang isinya sudah kelihatan, pandangannya dibiarkan bersambung.
+	if (APlayerController* Player = Cast<APlayerController>(Kirana->GetController()); !bSeen && Player && Player->PlayerCameraManager)
 	{
 		Player->SetControlRotation(FRotator(-9.0, -90.0, 0.0));
-		Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 0.6f, FLinearColor(0.03f, 0.015f, 0.01f));
+		Player->PlayerCameraManager->StartCameraFade(0.5f, 0.0f, 0.25f, FLinearColor(0.03f, 0.015f, 0.01f));
+	}
+}
+
+void ARdtGameMode::MoveToUpper()
+{
+	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	AKiranaCharacter* Kirana = House->Kirana.Get();
+	ARdtLantai::Build(GetWorld());
+	RdtAsset::Play(GetWorld(), TEXT("derit_halus1"), 0.7f, 1.1f);
+	House->bUpper = true;
+	Kirana->GetCharacterMovement()->StopMovementImmediately();
+	Kirana->SetActorLocationAndRotation(ARdtLantai::At(RdtLantai::Enter) + FVector(0.0, 0.0, 99.0), FRotator(0.0, 0.0, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
+	if (APlayerController* Player = Cast<APlayerController>(Kirana->GetController()); Player && Player->PlayerCameraManager)
+	{
+		Player->SetControlRotation(FRotator(-12.0, -90.0, 0.0));
+		Player->PlayerCameraManager->StartCameraFade(0.5f, 0.0f, 0.25f, FLinearColor(0.03f, 0.015f, 0.01f));
 	}
 }
 
@@ -178,7 +313,7 @@ void ARdtGameMode::MoveToStairs(bool bUp)
 	Kirana->SetActorLocation(UHouseStateSubsystem::InteriorOrigin + RdtMend::Ladder + FVector(0.0, 0.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
 	if (APlayerController* Player = Cast<APlayerController>(Kirana->GetController()); Player && Player->PlayerCameraManager)
 	{
-		Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 0.6f, FLinearColor(0.03f, 0.015f, 0.01f));
+		Player->PlayerCameraManager->StartCameraFade(0.5f, 0.0f, 0.25f, FLinearColor(0.03f, 0.015f, 0.01f));
 	}
 }
 
@@ -186,6 +321,6 @@ void ARdtGameMode::TakeRopeUp(int32 Landing)
 {
 	const RdtStairs::FLanding& To = RdtStairs::Landings[Landing];
 	RdtAsset::Play(GetWorld(), TEXT("derit_halus0"), 0.6f, 1.2f);
-	RdtAsset::Play(GetWorld(), TEXT("pegang"), 0.6f);
-	PlaceInStairs(FVector(To.RopeX, RdtStairs::Edge - 70.0, To.Top), -90.0);
+	const FVector Room = UHouseStateSubsystem::StairsOrigin;
+	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Kirana->TakeLadder(Room + FVector(To.RopeX, RdtStairs::Edge + 13.0, 0.0), To.Top, Room + FVector(To.RopeX, RdtStairs::Edge - 70.0, To.Top), -90.0);
 }

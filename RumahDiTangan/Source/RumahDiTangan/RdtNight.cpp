@@ -224,6 +224,10 @@ void ARdtNight::BuildBridge()
 		Wall(FVector(FBridgeSim::West - 90.0, Side * 1500.0, 150.0), FVector(24.0, 1412.0, 420.0));
 		Wall(FVector(FBridgeSim::West - 30.0, Side * 104.0, 150.0), FVector(80.0, 16.0, 420.0));
 	}
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		SideGates[Side] = Wall(FVector(1355.0, Side ? 772.0 : -772.0, 150.0), FVector(190.0, 16.0, 420.0));
+	}
 	// Seberang: sebatas tepi jalan bus.
 	for (const FVector4d& Edge : {FVector4d(-6700.0, -900.0, 1150.0, 24.0), FVector4d(-6700.0, 900.0, 1150.0, 24.0), FVector4d(-7560.0, 0.0, 24.0, 920.0)})
 	{
@@ -268,6 +272,60 @@ void ARdtNight::BuildRoof()
 	Glow(FVector(FRoofSim::MidX, 40.0, FRoofSim::Ridge + 95.0), Candle, 9.0f, 900.0f);
 }
 
+void ARdtNight::BuildValley()
+{
+	// Dasar lembahnya kelihatan dari jembatan: sungai, hutan, dan beberapa rumah yang lampunya masih menyala.
+	const auto River = [](double Y) { return -3300.0 + 520.0 * FMath::Sin(Y / 1900.0 + 0.6) + 190.0 * FMath::Sin(Y / 730.0); };
+	const auto Rise = [&River](double X, double Y) { return -1500.0 + 300.0 * (1.0 - FMath::Exp(-FMath::Pow(FMath::Max(FMath::Abs(X - River(Y)) - 330.0, 0.0) / 1100.0, 1.7))); };
+	Put(TEXT("SM_TanahLembah"), FTransform::Identity)->SetCastShadow(false);
+	Put(TEXT("SM_AirLembah"), FTransform::Identity)->SetCastShadow(false);
+	Put(TEXT("SM_AirTerjunLembah"), FTransform(FRotator(0.0, 0.0, 0.0), FVector(-1030.0, -1500.0, 60.0)))->SetCastShadow(false);
+	const FRandomStream Dice(505);
+	TArray<FTransform> Woods[2], Bushes, Stones, Pillars[2];
+	// Tiang batunya berdiri agak jauh dari jembatan, di kedua sisinya. Yang tinggi puncaknya hampir sejajar mata.
+	static const FVector Stacks[] = {{-2050.0, -1250.0, 1.02}, {-4350.0, -1500.0, 0.92}, {-2750.0, -2700.0, 1.12}, {-4500.0, 1350.0, 0.98}, {-2300.0, 1700.0, 0.9}, {-1950.0, 3300.0, 1.1}, {-4100.0, 3100.0, 1.05}, {-4250.0, -3900.0, 1.15}};
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Stacks); ++Index)
+	{
+		const FVector& One = Stacks[Index];
+		const double High = Index % 2 ? 1080.0 : 1500.0, Base = Rise(One.X, One.Y) - 60.0;
+		Pillars[Index % 2].Add(FTransform(FRotator(0.0, 77.0 * Index, 0.0), FVector(One.X, One.Y, Base), FVector(One.Z)));
+		const FVector Top(One.X, One.Y, Base + (High + 22.0) * One.Z);
+		Woods[Index % 2].Add(FTransform(FRotator(0.0, 51.0 * Index, 3.0), Top, FVector(0.72)));
+		Bushes.Add(FTransform(FRotator(0.0, 90.0 * Index, 0.0), Top + FVector(52.0, -34.0, -12.0), FVector(0.7)));
+		Bushes.Add(FTransform(FRotator(0.0, 40.0 * Index, 0.0), Top + FVector(-46.0, 48.0, -14.0), FVector(0.55)));
+	}
+	for (int32 Index = 0; Index < 230; ++Index)
+	{
+		const double X = Dice.FRandRange(-5250.0, -1350.0), Y = Dice.FRandRange(-6500.0, 6500.0);
+		if (FMath::Abs(X - River(Y)) < 520.0)
+		{
+			continue;
+		}
+		const FTransform Spot(FRotator(0.0, Dice.FRandRange(0.0, 360.0), 0.0), FVector(X, Y, Rise(X, Y) - 30.0), FVector(Dice.FRandRange(0.9, 1.6)));
+		(Index % 7 == 0 ? Stones : Index % 3 == 0 ? Bushes : Woods[Index % 2]).Add(Spot);
+	}
+	PutMany(TEXT("SM_TiangBatu_A"), Pillars[0], false);
+	PutMany(TEXT("SM_TiangBatu_B"), Pillars[1], false);
+	for (UInstancedStaticMeshComponent* Part : {PutMany(TEXT("SM_Pohon_A"), Woods[0], false), PutMany(TEXT("SM_Pohon_B"), Woods[1], false), PutMany(TEXT("SM_Semak_A"), Bushes, false), PutMany(TEXT("SM_Batu_B"), Stones, false)})
+	{
+		Part->SetCastShadow(false);
+	}
+	// Kampung hilir di tepi sungai.
+	static const FVector Homes[] = {{-2560.0, 900.0, 200.0}, {-2380.0, 1330.0, 150.0}, {-4050.0, 700.0, 20.0}, {-2500.0, -900.0, 170.0}, {-4150.0, -650.0, -15.0}, {-4000.0, 2100.0, 35.0}};
+	static const TCHAR* const Kinds[] = {TEXT("SM_RumahWargaA"), TEXT("SM_RumahWargaB"), TEXT("SM_RumahWargaC")};
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Homes); ++Index)
+	{
+		const FVector Spot(Homes[Index].X, Homes[Index].Y, Rise(Homes[Index].X, Homes[Index].Y) - 6.0);
+		Put(Kinds[Index % 3], FTransform(FRotator(0.0, Homes[Index].Z, 0.0), Spot))->SetCastShadow(false);
+		Glow(Spot + FRotator(0.0, Homes[Index].Z, 0.0).RotateVector(FVector(330.0, 0.0, 210.0)), FLinearColor(1.0f, 0.62f, 0.26f), 9.0f, 900.0f);
+	}
+	// Cahaya bulan yang jatuh ke dasar lembah. Tanpa ini yang di bawah cuma hitam.
+	for (const double Y : {-2600.0, 0.0, 2600.0})
+	{
+		Glow(FVector(-3300.0, Y, -350.0), FLinearColor(0.36f, 0.52f, 0.95f), 1.3f, 3000.0f);
+	}
+}
+
 void ARdtNight::BeginPlay()
 {
 	Super::BeginPlay();
@@ -280,6 +338,7 @@ void ARdtNight::BeginPlay()
 	}
 	Put(TEXT("SM_JurangHalaman"), FTransform::Identity);
 	Put(TEXT("SM_JurangSeberang"), FTransform::Identity);
+	BuildValley();
 	BuildBridge();
 	BuildRoof();
 	FarLights(FVector::ZeroVector);
@@ -574,6 +633,10 @@ void ARdtNight::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	MoveBridge(DeltaTime);
+	for (UBoxComponent* Shut : SideGates)
+	{
+		Shut->SetCollisionEnabled(GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Beat <= EStoryBeat::Tangga ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	}
 	MoveRoof(DeltaTime);
 	MoveRain(DeltaTime);
 	const double Time = GetWorld()->GetTimeSeconds();

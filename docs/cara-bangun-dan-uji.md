@@ -181,6 +181,8 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 | `malam`, `malam_adegan`, `malam_iseng`, `malam_terperosok`, `malam_diam` | Genteng bocor sampai tepi tebing |
 | `tamat`, `utuh` | Cerita malam sampai "Tamat". `tamat` mulai dari kampung (`BATAS=900`), `utuh` dari menit pertama (`BATAS=2900`). Jalankan `utuh` sesudah mengubah sambungan antarbagian: uji per bagian selalu mulai langsung di bagiannya, jadi bug sambungan tidak kelihatan. `LAIN="-RdtMalam"` memainkan `titipan`, `sumber`, `balon`, `kecil`, atau `bos` versi malam |
 | `tempuran`, `tempuran_adegan`, `tempuran_iseng`, `tempuran_diam` | Tempuran dari beringin sampai jembatan timbang. `LAIN="-RdtDudukan=4"` mulai dari tahap ke-4 (0 akar, 1 mercusuar, 2 batang, 3 gagak, 4 teratai, 5 roda, 6 timbangan) |
+| `tangga_lantai`, `tangga_lantai_sendiri`, `tangga_lantai_pingsan` | Lantai atas yang lapuk, dengan `LAIN="-RdtMalam"`. Yang `_sendiri` harus berhenti di lantai pertama |
+| `gorong` dengan `LAIN="-RdtMalam -RdtDudukan=6"` | Langsung dikejar air |
 | `gorong`, `balai`, `angkot` | Tiga bagian malam sesudah gua. Semuanya punya `_adegan`, `_iseng`, dan `_sendiri`. Yang `_sendiri` tidak boleh lulus. `LAIN="-RdtDudukan=2"` mulai dari tahap kedua |
 | `sup_sendiri`, `sup_ketuk`, `sup_nekat` | Sup dengan satu pemain diam atau asal ketuk. Tidak boleh lulus |
 | `foto` | Dua strip foto dan kembali ke tempat semula |
@@ -216,6 +218,12 @@ Tambahkan pada baris perintah game bersama `-RdtAuto=<bagian>`:
 
 ## Jebakan yang sudah pernah kena
 
+- **Ruangan di dalam rumah dibangun terpisah, berjauhan.** Ambang yang isinya harus kelihatan dibuat dengan `ARdtCelah::Open` (`RdtCelah.cpp`): kamera kedua di ruangan sebelah, dipaskan ke tepi pintunya. Bahannya dibuat `PERENDER=1 bash impor.sh celah.py`.
+- **Jangan menguji dengan foto selagi suara dibuat.** GPU-nya dipakai berdua, ujinya kehabisan waktu tanpa baris `RDT_HASIL`.
+- **Lubang yang memang tanpa dasar harus dikecualikan di `IsOffMap`.** Kalau tidak, pemain ditarik balik di tengah lompatan dan kelihatannya seperti lompatannya kurang jauh. Tandanya `RDT_LUAR` lalu `RDT_LEPAS` berulang di tempat yang sama.
+- **Tanah siang `SM_Tanah` masih mengenai garis lacak selama cerita malam**, walau tidak kelihatan. Tumbuhan yang ditebar di atasnya melayang.
+- **Ruangan yang lebih sempit dari rumahnya memasukkan jari raksasa Damar.** `Fit` di `OutsideView.cpp` melebarkan dunia luarnya.
+- **Editor yang terbuka mengunci DLL proyek yang sama.** Pesannya `LNK1104`. Kompilasi di proyek satunya.
 - **Kegagalan satu pemain juga ditonton pemain lain.** Kain penutup layar hanya ada di layar yang jatuh. Di layar pasangannya jatuh, hanyut, dan bangkitnya harus terlihat utuh.
 - **Tubuh Damar di sekitar rumah dilihat Kirana 20 kali lebih besar.** Rambut yang masuk 13 cm menjadi kepala raksasa yang menembus dinding.
 - **Badan yang gepeng jangan diukur dengan `GetSocketTransform` di ruang dunia.** Skala yang tidak sama di tiap sumbu diterapkan di sumbu tulang, bukan sumbu badan. Ambil dengan `RTS_Component`, lalu kalikan dengan letak badannya.
@@ -368,6 +376,7 @@ Tambahkan `-RdtSamping` untuk kamera dari samping, atau `-RdtDudukan=2` untuk mu
 | `RdtStorySoup.cpp` | Dialog, petunjuk, suara, dan kabut |
 | `RdtTrail.*`, `RdtStorySetapak.cpp` | Jalan setapak penyambung antar tempat. Tanahnya `setapak()` di `buat_balai.py` |
 | `RdtDamarTitip.cpp` | Rumah disandarkan di depan bangku tetangga |
+| `RdtLantai.*`, `RdtLantaiRules.h`, `RdtStoryLantai.cpp`, `RdtAutopilotLantai.cpp`, `Tools/buat_lantai.py` | Lantai atas yang lapuk. Kembaran mungilnya di `AHouseCarried::ShowUpper` |
 | `RdtPipe.*`, `RdtGuling.cpp`, `RdtStoryGorong.cpp` | Gorong-gorong |
 | `RdtBalai.*`, `RdtAngkot.*`, `RdtTukar.cpp` | Balai, angkot, dan bertukar tempat |
 | `RdtAutopilotSoup.cpp` | Pemain otomatisnya |

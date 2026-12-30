@@ -70,6 +70,22 @@ private:
 	TArray<TObjectPtr<UPointLightComponent>> Bulbs;
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> Rush;
+	/** Satu ruas pipa beserta isinya. Yang jauh disembunyikan. */
+	struct FReach { double X; TArray<TWeakObjectPtr<USceneComponent>> Parts; bool bShown = true; };
+	TArray<FReach> Reaches;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> Streams;
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> Snags;
+	/** Ombak yang mengejar dari belakang. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Surge;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Door;
+	UPROPERTY(Transient)
+	TObjectPtr<UPointLightComponent> Ahead;
+	double Flow = 0.0, PlugAway = 0.0, Swallow = 0.0, CaughtAge = 0.0, FoamWait = 0.0, DoorTurn = 0.0;
+	void ShowChase(double Dt);
 	double Swing = 0.0, SwingSpeed = 0.0, LastAngle = 0.0;
 	void ShowPipe(double Dt);
 	void ShowHall(double Dt);

@@ -22,6 +22,11 @@ void FRdtStory::TickStairs(float DeltaTime)
 {
 	FStairSim& Sim = House.Stairs;
 	const FVector Damar = House.Damar->GetActorLocation(), Feet = House.GetKiranaFeet();
+	if (House.bUpper)
+	{
+		TickUpper(DeltaTime);
+		return;
+	}
 	const ARdtStairs* Stairs = ARdtStairs::Find(Game.GetWorld());
 	if (!Stairs)
 	{
@@ -233,6 +238,10 @@ FString FRdtStory::GetStairsObjective(bool bDamar) const
 {
 	const FStairSim& Sim = House.Stairs;
 	const FVector Feet = House.GetKiranaFeet();
+	if (House.bUpper)
+	{
+		return GetUpperObjective(bDamar);
+	}
 	if (bDamar)
 	{
 		if (House.Mend.bParked)
@@ -271,6 +280,10 @@ FString FRdtStory::GetStairsObjective(bool bDamar) const
 TOptional<FVector> FRdtStory::GetStairsGoal(bool bDamar) const
 {
 	const FStairSim& Sim = House.Stairs;
+	if (House.bUpper)
+	{
+		return {};
+	}
 	if (bDamar)
 	{
 		if (House.Mend.bParked)
@@ -337,13 +350,17 @@ TOptional<FVector> FRdtStory::GetStairsGoal(bool bDamar) const
 TPair<const TCHAR*, const TCHAR*> FRdtStory::GetStairsHint() const
 {
 	const FStairSim& Sim = House.Stairs;
+	if (House.bUpper)
+	{
+		return GetUpperHint();
+	}
 	if (!House.bStairs)
 	{
-		return {TEXT("J Ada tangga tali di dapur, Kirana. Naik saja."), TEXT("J Dekati tangga tali itu, lalu tekan {E}.")};
+		return {TEXT("J Ada tangga tali di dapur, Kirana. Naik saja."), TEXT("J Jalan saja ke tangga tali itu.")};
 	}
 	if (House.Mend.bParked)
 	{
-		return {TEXT("J Pintunya sudah kebuka, Kirana."), TEXT("J Jalan ke pintu di kanan atas, lalu tekan {E}.")};
+		return {TEXT("J Pintunya sudah kebuka, Kirana."), TEXT("J Jalan ke pintu di kanan atas.")};
 	}
 	if (Sim.bTop && Sim.IsStumpFree())
 	{

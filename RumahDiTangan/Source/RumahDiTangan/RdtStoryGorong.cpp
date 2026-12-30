@@ -107,7 +107,7 @@ void FRdtStory::HearPipe(EPipeEvent Event)
 		RdtAsset::Vary(World, TEXT("bentur_lunak"), 3, 0.9f, 0.0f, 0.6f);
 		RdtPad::Rumble(Damar, 0.6f, 0.25f);
 		House.Quake = FMath::Max(House.Quake, 0.2);
-		ARdtPuffs::Splash(World, Here - FVector(0.0, 0.0, 14.0), 20.0f, 10, 6.0f, 60.0f);
+		ARdtPuffs::Splash(World, Here - FVector(0.0, 0.0, 14.0), 20.0f, 20, 2.2f, 60.0f);
 		PipeWait = 0.0;
 		if (Once(TEXT("amblas pertama")))
 		{
@@ -119,7 +119,7 @@ void FRdtStory::HearPipe(EPipeEvent Event)
 		RdtPad::Rumble(Damar, 0.5f, 0.15f);
 		RdtPad::Rumble(Kirana, 0.4f, 0.12f);
 		House.Quake = FMath::Max(House.Quake, 0.3);
-		ARdtPuffs::Splash(World, Here + FVector(-24.0, 0.0, -14.0), 14.0f, 8, 5.0f, 110.0f);
+		ARdtPuffs::Splash(World, Here + FVector(-24.0, 0.0, -14.0), 14.0f, 16, 1.8f, 110.0f);
 		break;
 	case EPipeEvent::Free:
 		RdtAsset::Play(World, TEXT("cebur"), 0.4f, 1.5f);
@@ -150,7 +150,7 @@ void FRdtStory::HearPipe(EPipeEvent Event)
 		RdtPad::Rumble(Damar, 0.7f, 0.2f);
 		RdtPad::Rumble(Kirana, 0.8f, 0.25f);
 		House.Quake = FMath::Max(House.Quake, 0.45);
-		ARdtPuffs::Splash(World, Here - FVector(0.0, 0.0, 16.0), 22.0f, 14, 5.0f, 120.0f);
+		ARdtPuffs::Splash(World, Here - FVector(0.0, 0.0, 16.0), 22.0f, 28, 1.8f, 120.0f);
 		PipeWait = 0.0;
 		if (Once(TEXT("guling pertama")))
 		{
@@ -249,6 +249,68 @@ void FRdtStory::HearPipe(EPipeEvent Event)
 			Interrupt({TEXT("K!Yah, kenceng lagi! Tahan sumbatnya dari situ, Dam!")});
 		}
 		break;
+	case EPipeEvent::Burst:
+		// Sumbatnya lepas, akarnya ikut menarik tutup saluran di belakang, dan air parit yang selama ini tertahan masuk semua.
+		RdtAsset::Play(World, TEXT("brak"), 1.0f, 0.8f);
+		RdtAsset::Play(World, TEXT("cebur"), 0.9f, 0.6f);
+		RdtPad::Rumble(Damar, 0.9f, 0.6f);
+		RdtPad::Rumble(Kirana, 0.9f, 0.6f);
+		House.Quake = FMath::Max(House.Quake, 0.9);
+		ARdtPuffs::Splash(World, At(FPipeSim::End - 10.0, 0.0, 0.0), 50.0f, 60, 3.2f, 320.0f);
+		PipeWait = 0.0;
+		Game.GetProgress()->NightRest = FPipeSim::GetGates().Num() + 1;
+		Game.GetProgress()->Store();
+		if (Once(TEXT("dikejar air")))
+		{
+			Interrupt({TEXT("K+Copot! Sumbatnya hanyut!"), TEXT("D?Kok gemuruhnya dari belakang?"), TEXT("J Air parit. Dari tadi nunggu jalan, dia."), TEXT("D!Lari, Kir! Lari!")});
+		}
+		break;
+	case EPipeEvent::Bump:
+	{
+		const FPipeSnag& Snag = FPipeSim::GetSnags()[Sim.Snag];
+		RdtAsset::Vary(World, Snag.Kind == EPipeSnag::Hump ? TEXT("bentur_keramik") : TEXT("bentur_kayu"), 3, 0.9f, 0.0f, 0.7f);
+		RdtPad::Rumble(Damar, 0.8f, 0.25f);
+		RdtPad::Rumble(Kirana, 0.8f, 0.25f);
+		House.Quake = FMath::Max(House.Quake, 0.7);
+		ARdtPuffs::Splash(World, Here + FVector(26.0, 0.0, -12.0), 16.0f, 24, 2.2f, 170.0f);
+		if (Snag.Kind == EPipeSnag::Hump && Once(TEXT("nyangkut gundukan")))
+		{
+			Interrupt({TEXT("D!Nyangkut di bawah! Rumahnya keberatan air!"), TEXT("K Kubuang lewat pintu depan!")});
+		}
+		else if (Snag.Kind == EPipeSnag::Roots && Once(TEXT("nyangkut akar")))
+		{
+			Interrupt({TEXT("D!Atapnya nyangkut akar! Kurang rendah!"), TEXT("K?Berarti diberatin? Bentar, palangnya kucabut!")});
+		}
+		else if (Snag.Kind == EPipeSnag::Heap && Once(TEXT("nyangkut sampah")))
+		{
+			Interrupt({TEXT("D!Ada sampah numpuk! Kugeser dulu!")});
+		}
+		break;
+	}
+	case EPipeEvent::Clear:
+		RdtAsset::Vary(World, TEXT("wusss"), 1, 0.4f, 0.0f, 1.1f);
+		PipeWait = 0.0;
+		if (Sim.Snag == 3 && Once(TEXT("masih dikejar")))
+		{
+			Interrupt({TEXT("K?Masih di belakang airnya?"), TEXT("D!Masih! Jangan ditengok!")});
+		}
+		else if (Sim.Snag == 8 && Once(TEXT("mulai terang")))
+		{
+			Interrupt({TEXT("D!Aku lihat terang! Dikit lagi!"), TEXT("K!Kakiku udah kayak agar-agar!")});
+		}
+		break;
+	case EPipeEvent::Door:
+		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.7f, 0.0f, 0.7f);
+		RdtAsset::Play(World, TEXT("cebur"), 0.5f, 1.3f);
+		RdtPad::Rumble(Kirana, 0.4f, 0.15f);
+		break;
+	case EPipeEvent::Caught:
+		RdtAsset::Play(World, TEXT("cebur"), 1.0f, 0.55f);
+		RdtPad::Rumble(Kirana, 0.9f, 0.6f);
+		House.Quake = FMath::Max(House.Quake, 1.0);
+		ARdtPuffs::Splash(World, Damar->GetActorLocation(), 60.0f, 68, 3.6f, 330.0f);
+		Game.Harm(true, EHurt::Soaked);
+		break;
 	case EPipeEvent::Done:
 		PlayBurst();
 		break;
@@ -296,19 +358,22 @@ void FRdtStory::PlayBurst()
 	ARdtPipe* Pipe = ARdtPipe::Build(World);
 	ADamarCharacter* Damar = House.Damar.Get();
 	TArray<FRdtShot> Shots;
-	FRdtShot Snap = Film(2.6, {At(FPipeSim::End - 210.0, 26.0, 44.0), At(FPipeSim::End - 180.0, 20.0, 36.0), At(FPipeSim::End, 0.0, -4.0), At(FPipeSim::End + 20.0, 0.0, 0.0), 68.0f, 60.0f}, {TEXT("D!Lepas! Pegangan!")});
+	// Ombaknya menyusul juga di ujung larinya, dan mengangkat rumah beserta Damar.
+	FRdtShot Snap = Film(2.6, {At(FPipeSim::Exit + 200.0, 26.0, 40.0), At(FPipeSim::Exit + 170.0, 20.0, 34.0), At(FPipeSim::Exit - 80.0, 0.0, -4.0), At(FPipeSim::Exit - 60.0, 0.0, 0.0), 68.0f, 60.0f}, {TEXT("D!Nggak keburu! Pegangan!")});
 	Snap.Shake = 0.8f;
 	Snap.Begin = [World]
 	{
 		RdtAsset::Play(World, TEXT("brak"), 1.0f, 0.8f);
 		RdtAsset::Play(World, TEXT("cebur"), 1.0f, 0.7f);
 	};
-	Snap.Act = [World, Last = -1.0](double Time) mutable
+	Snap.Act = [this, World, Last = -1.0](double Time) mutable
 	{
+		House.Pipe.Wave = FMath::Max(0.0, 330.0 - 190.0 * Time);
+		House.Pipe.bCaught = House.Pipe.Wave < 20.0;
 		if (Time - Last > 0.08)
 		{
 			Last = Time;
-			ARdtPuffs::Splash(World, At(FPipeSim::End - 6.0, FMath::FRandRange(-60.0, 60.0), FMath::FRandRange(-40.0, 60.0)), 24.0f, 10, 8.0f, 300.0f);
+			ARdtPuffs::Splash(World, At(FPipeSim::Exit - 130.0 - House.Pipe.Wave, FMath::FRandRange(-60.0, 60.0), FMath::FRandRange(-40.0, 40.0)), 24.0f, 20, 2.9f, 300.0f);
 		}
 	};
 	Shots.Add(MoveTemp(Snap));
@@ -321,17 +386,17 @@ void FRdtStory::PlayBurst()
 	{
 		const double Way = -1700.0 + 330.0 * Time;
 		Pipe->Drift = Way;
-		const double X = FPipeSim::End + Way;
+		const double X = FPipeSim::Exit + Way;
 		Damar->SetActorLocationAndRotation(At(X - 100.0, 5.0 * FMath::Sin(Time * 4.0), ARdtPipe::Mud + 74.0), FRotator(-52.0, 0.0, 8.0 * FMath::Sin(Time * 3.0)), false, nullptr, ETeleportType::TeleportPhysics);
 		if (Time - Last > 0.07)
 		{
 			Last = Time;
-			ARdtPuffs::Splash(World, At(X + FMath::FRandRange(-120.0, 60.0), FMath::FRandRange(-50.0, 50.0), ARdtPipe::Mud + 6.0), 26.0f, 9, 7.0f, 190.0f);
+			ARdtPuffs::Splash(World, At(X + FMath::FRandRange(-120.0, 60.0), FMath::FRandRange(-50.0, 50.0), ARdtPipe::Mud + 6.0), 26.0f, 18, 2.5f, 190.0f);
 		}
 	};
 	Ride.Track = [Pipe](FRdtMove& Camera)
 	{
-		const double X = FPipeSim::End + Pipe->Drift.Get(0.0);
+		const double X = FPipeSim::Exit + Pipe->Drift.Get(0.0);
 		Camera.From = Camera.To = At(X + 190.0, 30.0, 34.0);
 		Camera.LookFrom = Camera.LookTo = At(X - 40.0, 0.0, -14.0);
 		Camera.FovFrom = Camera.FovTo = 66.0f;
@@ -352,6 +417,10 @@ void FRdtStory::PlayBurst()
 FString FRdtStory::GetPipeObjective(bool bDamar) const
 {
 	const FPipeSim& Sim = House.Pipe;
+	if (Sim.Stage == EPipeStage::Chase)
+	{
+		return bDamar ? TEXT("Lari sebelum airnya nyusul") : TEXT("Atur beratnya rumah biar nggak nyangkut");
+	}
 	if (Sim.Stage != EPipeStage::Crawl)
 	{
 		return bDamar ? FString(TEXT("Putar sumbatnya ke arah yang disebut Kirana, lalu tahan")) : FString::Printf(TEXT("Tarik simpul akar dari jendela yang pecah, tinggal %d"), FPipeSim::Knots - Sim.Knot);
@@ -367,6 +436,10 @@ TPair<FString, FString> FRdtStory::GetPipeHow(bool bDamar) const
 {
 	using FHow = TPair<FString, FString>;
 	const FPipeSim& Sim = House.Pipe;
+	if (Sim.Stage == EPipeStage::Chase)
+	{
+		return bDamar ? FHow(TEXT("{Jalan}"), TEXT("maju terus, geser kiri kanan")) : FHow(TEXT("{E}"), TEXT("palang di belakang buat isi air, pintu di depan buat buang"));
+	}
 	if (Sim.Stage != EPipeStage::Crawl)
 	{
 		return bDamar ? FHow(TEXT("{Jalan}"), TEXT("kiri kanan buat memutar, maju buat menahan")) : FHow(TEXT("{E}"), TEXT("bawa jendela yang pecah ke simpulnya, lalu tarik"));
@@ -380,6 +453,10 @@ TPair<FString, FString> FRdtStory::GetPipeHow(bool bDamar) const
 
 TPair<const TCHAR*, const TCHAR*> FRdtStory::GetPipeHint() const
 {
+	if (House.Pipe.Stage == EPipeStage::Chase)
+	{
+		return {TEXT("J Teriakin apa yang di depan, Dam. Kirana nggak lihat."), TEXT("J Penuh air dia turun, kosong dia naik. Kayak gayung.")};
+	}
 	return House.Pipe.Stage != EPipeStage::Crawl ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Yang satu lihat akarnya, yang satu pegang rumahnya. Ngobrol, dong."), TEXT("J Kir, yang bisa kamu raih cuma lewat jendela yang pecah.")}
 		: TPair<const TCHAR*, const TCHAR*>{TEXT("J Lihat bentuk celahnya, Dam. Mana yang bolong, ke situ atapnya."), TEXT("J Palang dulu, baru guling. Jangan kebalik.")};
 }

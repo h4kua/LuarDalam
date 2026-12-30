@@ -166,9 +166,24 @@ TOptional<FVector> FRdtStory::GetNookSpot(bool bDamar) const
 	return Right && (Wrong >= 2 || !Next) ? Right : Next;
 }
 
+bool FRdtStory::TryLock(const FVector2D& Push)
+{
+	const int32 Found = FindNook(false);
+	if (Found == INDEX_NONE || Nooks()[Found].Hunt != EHunt::NightRoom || Push.Y < 0.6)
+	{
+		return false;
+	}
+	Rummage(false);
+	return false;
+}
+
 TPair<FString, FString> FRdtStory::GetNookPrompt(bool bDamar) const
 {
 	const int32 Found = FindNook(bDamar);
+	if (Found != INDEX_NONE && Nooks()[Found].Hunt == EHunt::NightRoom)
+	{
+		return {};
+	}
 	if (int32 Chat = 0; Found == INDEX_NONE && FindChat(bDamar, Chat))
 	{
 		return {bDamar ? TEXT("P") : TEXT("E"), TEXT("ngobrol")};
