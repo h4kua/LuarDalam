@@ -1,10 +1,10 @@
-# Luar Dalam: Rancangan Game
+# Gendong Rumah: Rancangan Game
 
 > **Arsip rancangan awal, 25 Desember 2026.** Banyak gagasan cerita dan target durasi di sini sudah diganti. Build v0.2.0 dicatat di `status.md` dan mekaniknya di `cara-main.md`. Cerita/world building yang berlaku ada di `cerita-lengkap.md`, `rencana-6-bab.md`, `tokoh-dan-dunia.md`, dan `keputusan.md`. Jangan memakai daftar bab, urutan tempat, atau angka durasi dari dokumen ini sebagai arahan baru.
 
 Status pada saat dokumen ini ditulis: pembuka dan Bab 1 bisa dimainkan; belum pernah ditamatkan manusia. Cara membangun dan menguji build sekarang ada di `cara-bangun-dan-uji.md`.
 
-Judulnya **Luar Dalam**. Layar kiri adalah luar (Damar), layar kanan adalah dalam (Kirana), dan "kenal luar dalam" berarti mengenal seseorang sepenuhnya, yaitu inti cerita kedua saudara ini. Judul lamanya, Rumah di Tangan, masih dipakai sebagai nama folder dan modul kode.
+Judulnya **Gendong Rumah**, Inggrisnya *Carry Home*: Damar benar-benar menggendong rumahnya, dan ceritanya soal beban rumah yang selama ini dipikul sendirian. Sebelumnya bernama Luar Dalam. Judul paling lama, Rumah di Tangan, masih dipakai sebagai nama folder dan modul kode.
 
 Kode seperti [J1] atau [W1] merujuk ke daftar sumber di bagian akhir. Kalimat tanpa kode adalah keputusan desain, bukan temuan riset.
 

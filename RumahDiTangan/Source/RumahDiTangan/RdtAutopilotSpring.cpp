@@ -74,7 +74,8 @@ void FRdtAutopilot::SolveSpring(const AKiranaCharacter& Person)
 	auto Steer = [&Sim](double Goal) { return FMath::Clamp((Goal - Sim.X - 0.75 * Sim.V) / 90.0, -1.0, 1.0); };
 	if (Sim.bAfloat)
 	{
-		Weight = Sim.GetWay();
+		// Damar pingsan: ke sisi yang terangkat, supaya rakitnya tidak terbalik.
+		Weight = Sim.SwellTime > 0.0 ? FMath::Clamp(-1.2 * Sim.GetSwell(), -1.0, 1.0) : Sim.GetWay();
 	}
 	else if (!Sim.bPinned)
 	{

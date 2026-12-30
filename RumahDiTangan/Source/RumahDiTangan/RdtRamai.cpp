@@ -246,7 +246,7 @@ void ARdtRamai::Tick(float DeltaTime)
 	const bool bDark = House->IsDark(), bCave = House->Spring.bInside || House->Beat == EStoryBeat::Gorong;
 	Still = House->Damar->GetVelocity().Size() < 12.0 ? Still + Dt : 0.0;
 	TickFrogs(Damar, bDark && !bCave, Dt);
-	TickBirds(Damar, !bDark && !bCave && House->Beat != EStoryBeat::Angkot && House->Beat != EStoryBeat::Bos && !House->Balloon.bFlying, Dt);
+	TickBirds(Damar, !bDark && !bCave && House->Beat != EStoryBeat::Angkot && House->Beat != EStoryBeat::Lereng && House->Beat != EStoryBeat::Bos && !House->Balloon.bFlying, Dt);
 	TickSparks(Damar, bDark && !bCave, Dt);
 	TickGeckos(Dt);
 	TickLeak(Dt);

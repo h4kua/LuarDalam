@@ -121,8 +121,8 @@ void ARdtAngkot::BeginPlay()
 		static const TArray<FSide> Sides[BendCount] = {
 			{{TEXT("SM_Warung"), 900.0, -500.0, 90.0, 1.0}, {TEXT("SM_WargaA"), 1130.0, -400.0, 60.0, 1.0}, {TEXT("SM_Sepeda"), 690.0, -390.0, 10.0, 1.0}, {TEXT("SM_Umbul"), 2100.0, 385.0, 0.0, 1.0}, {TEXT("SM_Umbul"), 2500.0, 385.0, 0.0, 1.0}, {TEXT("SM_Umbul"), 2900.0, 385.0, 0.0, 1.0}, {TEXT("SM_RumahWargaA"), 3300.0, -760.0, 90.0, 1.0}},
 			{{TEXT("SM_SawahA"), 900.0, -1050.0, 0.0, 1.0}, {TEXT("SM_SawahB"), 1800.0, -1120.0, 0.0, 1.0}, {TEXT("SM_Orangan"), 1300.0, -640.0, 90.0, 1.1}, {TEXT("SM_Kerbau"), 620.0, -560.0, 200.0, 1.0}, {TEXT("SM_KerbauKepala"), 620.0, -560.0, 200.0, 1.0}, {TEXT("SM_WargaC"), 2150.0, -400.0, 80.0, 1.0}, {TEXT("SM_Gerobak"), 2420.0, -430.0, 8.0, 1.0}, {TEXT("SM_TiangListrik"), 3200.0, 400.0, 90.0, 1.0}},
-			{{TEXT("SM_PosRonda"), 700.0, 500.0, -90.0, 1.0}, {TEXT("SM_WargaB"), 930.0, 400.0, -110.0, 1.0}, {TEXT("SM_TiangLampion"), 1500.0, -390.0, 0.0, 1.0}, {TEXT("SM_TiangLampion"), 2000.0, 390.0, 0.0, 1.0}, {TEXT("SM_TiangLampion"), 2500.0, -390.0, 0.0, 1.0}, {TEXT("SM_RumahWargaC"), 3200.0, -760.0, 90.0, 1.0}, {TEXT("SM_Jemuran"), 3620.0, -540.0, 0.0, 1.0}},
-			{{TEXT("SM_RumahWargaB"), 700.0, -780.0, 90.0, 1.0}, {TEXT("SM_Kandang"), 1200.0, -520.0, 90.0, 1.0}, {TEXT("SM_WargaA"), 1420.0, -395.0, 100.0, 0.78}, {TEXT("SM_WargaC"), 1490.0, -400.0, 80.0, 0.74}, {TEXT("SM_SawahC"), 2500.0, -1080.0, 0.0, 1.0}, {TEXT("SM_Orangan"), 2700.0, -640.0, 70.0, 1.1}, {TEXT("SM_TiangListrik"), 3500.0, 400.0, 90.0, 1.0}},
+			{{TEXT("SM_PosRonda"), 700.0, 500.0, -90.0, 1.0}, {TEXT("SM_WargaF"), 930.0, 400.0, -110.0, 1.0}, {TEXT("SM_TiangLampion"), 1500.0, -390.0, 0.0, 1.0}, {TEXT("SM_TiangLampion"), 2000.0, 390.0, 0.0, 1.0}, {TEXT("SM_TiangLampion"), 2500.0, -390.0, 0.0, 1.0}, {TEXT("SM_RumahWargaC"), 3200.0, -760.0, 90.0, 1.0}, {TEXT("SM_Jemuran"), 3620.0, -540.0, 0.0, 1.0}},
+			{{TEXT("SM_RumahWargaB"), 700.0, -780.0, 90.0, 1.0}, {TEXT("SM_Kandang"), 1200.0, -520.0, 90.0, 1.0}, {TEXT("SM_WargaE"), 1420.0, -395.0, 100.0, 0.78}, {TEXT("SM_WargaC"), 1490.0, -400.0, 80.0, 0.74}, {TEXT("SM_SawahC"), 2500.0, -1080.0, 0.0, 1.0}, {TEXT("SM_Orangan"), 2700.0, -640.0, 70.0, 1.1}, {TEXT("SM_TiangListrik"), 3500.0, 400.0, 90.0, 1.0}},
 			{{TEXT("SM_Umbul"), 500.0, -385.0, 180.0, 1.0}, {TEXT("SM_Umbul"), 900.0, -385.0, 180.0, 1.0}, {TEXT("SM_Umbul"), 1300.0, -385.0, 180.0, 1.0}, {TEXT("SM_Gapura"), 2000.0, 0.0, 0.0, 1.0}, {TEXT("SM_WargaB"), 2150.0, -400.0, 120.0, 1.0}, {TEXT("SM_Gerobak"), 2600.0, 440.0, 190.0, 1.0}, {TEXT("SM_RumahWargaA"), 3300.0, -780.0, 90.0, 1.0}}};
 		for (const FSide& One : Sides[Index])
 		{
@@ -156,7 +156,7 @@ void ARdtAngkot::BeginPlay()
 	const TPair<const TCHAR*, FTransform> Loads[] = {{TEXT("SM_LayanganA"), FTransform(FRotator(-82.0, 0.0, 0.0), FVector(66.0, 0.0, Roof + 12.0), FVector(0.55))},
 		{TEXT("SM_KarungJagung"), FTransform(FRotator(0.0, 80.0, 0.0), FVector(-168.0, -48.0, Roof), FVector(0.8))},
 		{TEXT("SM_WargaB"), FTransform(FRotator(0.0, 0.0, 0.0), FVector(74.0, 40.0, 40.0), FVector(0.86))},
-		{TEXT("SM_WargaA"), FTransform(FRotator(0.0, 90.0, 0.0), FVector(-60.0, -44.0, 34.0), FVector(0.74))},
+		{TEXT("SM_WargaE"), FTransform(FRotator(0.0, 90.0, 0.0), FVector(-60.0, -44.0, 34.0), FVector(0.74))},
 		{TEXT("SM_WargaC"), FTransform(FRotator(0.0, -90.0, 0.0), FVector(-140.0, 44.0, 34.0), FVector(0.74))}};
 	for (const TPair<const TCHAR*, FTransform>& One : Loads)
 	{

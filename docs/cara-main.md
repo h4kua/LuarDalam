@@ -92,14 +92,17 @@ Siapa bisa celaka di mana:
 
 | Bagian | Damar | Kirana | Kalau berdua |
 |---|---|---|---|
-| Jembatan, tangga | - | Jatuh ke lubang | - |
+| Jembatan | - | Jatuh ke lubang | - |
+| Tangga | Ketimpa barang dari atas | Jatuh ke lubang | Bagiannya diulang |
 | Talang | Jatuh bersama rumahnya | Ikut jatuh | Selalu berdua, mulai dari dudukan terakhir |
 | Tempuran | Hanyut | Terbanting waktu jembatan timbang tercelup | Bagiannya diulang |
-| Kincir, mata air | Hanyut | - | - |
+| Kincir | Hanyut | - | - |
+| Sumur, di rakit | Terjepit di antara balok dan rakitnya | Tercebur, lalu tenggelam | Bagiannya diulang |
 | Tangga Air | Hanyut | Tenggelam | Bagiannya diulang |
 | Gorong-gorong | Batu langit-langit rontok kalau berkali-kali membentur pipa | Tenggelam | Bagiannya diulang |
 | Balai | Ditimpa tiang yang dibiarkan oleng | Kepanasan lampu kalau menempel lebih dari satu detik | Bagiannya diulang |
 | Angkot | Terbanting waktu tali lepas | Kena dahan atau kabel | Bagiannya diulang |
+| Lereng longsor | Terbenam di lumpur, atau kena batu | Tersentak talinya sendiri dan terbanting di atap | Bagiannya diulang |
 | Balon | Ditabrak bangau, atau kakinya menyapu pucuk pohon | Pancinya meluap karena api terlalu besar | Bagiannya diulang |
 | Kecil, bos | Pusing kena terjang | Gepeng kena cakar, jatuh | Rumahnya direbut Oyen |
 | Titipan, sup | - | - | Sengaja tenang |

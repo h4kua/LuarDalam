@@ -32,6 +32,8 @@ struct FRdtGrip
 	double Radius = -1.0;
 	/** Tekukan jari di permukaan datar: 0 lurus, 1 mengepal. */
 	double Curl = 0.25;
+	/** Telunjuk dan jari tengah lurus membentuk V. */
+	bool bVee = false;
 };
 
 /** Permintaan gerak dari tokoh untuk satu frame. Badan mengejarnya dengan pegas, jadi nilainya boleh melompat. */

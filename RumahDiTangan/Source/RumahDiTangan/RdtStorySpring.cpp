@@ -174,7 +174,7 @@ void FRdtStory::TickSpring(float DeltaTime)
 		{
 			Interrupt({TEXT("K+Jalan! Jalan rakitnya!"), TEXT("D+Oh, ke arah yang sama!")});
 		}
-		if (bFree && High > 1120.0 && Once(TEXT("langit")))
+		if (bFree && High > RdtSpring::ShaftTop - 380.0 && Once(TEXT("langit")))
 		{
 			Say({TEXT("D?Kir, itu langit!"), TEXT("K+Bau rumput! Dikit lagi!")});
 		}
@@ -254,8 +254,15 @@ void FRdtStory::HearSpring(ESpringEvent Event)
 	case ESpringEvent::Scrape:
 		if (Sim.Stuck >= 0 && Once(TEXT("kepala kejedot")))
 		{
-			Interrupt({TEXT("D!Aduh, kepalaku! Kejedot balok!"), TEXT("K?Airnya ikut berhenti. Digeser dong rakitnya?")});
+			Interrupt({TEXT("D!Aduh, kepalaku! Kejedot balok!"), TEXT("K!Airnya masih naik! Ayo geser bareng!")});
 		}
+		break;
+	case ESpringEvent::Squeeze:
+		Game.Harm(true, EHurt::Blow);
+		break;
+	case ESpringEvent::Topple:
+	case ESpringEvent::Slam:
+		Game.Harm(false, EHurt::Thrown);
 		break;
 	default:
 		break;

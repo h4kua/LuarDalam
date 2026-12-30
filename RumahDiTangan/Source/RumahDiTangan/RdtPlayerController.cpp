@@ -7,6 +7,7 @@
 #include "RdtCharacters.h"
 #include "RdtGameMode.h"
 #include "RdtPad.h"
+#include "RdtTeman.h"
 
 float ARdtPlayerController::LookScale = 1.0f;
 float ARdtPlayerController::LookRise = 1.0f;
@@ -17,7 +18,27 @@ namespace
 	constexpr float KeyLookSpeed = 110.0f;
 	constexpr float MouseLookScale = 2.0f;
 
-	FVector2D ReadKeys(const APlayerController& Keyboard, const FKey& Left, const FKey& Right, const FKey& Down, const FKey& Up)
+	/** Keyboard dan mouse untuk satu tokoh. Lewat Parsec tiap orang punya alatnya sendiri, selain itu dipakai berdua. */
+	struct FDesk
+	{
+		const APlayerController& Keyboard;
+		bool bDamar;
+		bool IsInputKeyDown(const FKey& Key) const { return RdtTeman::IsSplit() ? RdtTeman::IsDown(bDamar, Key) : Keyboard.IsInputKeyDown(Key); }
+		bool WasInputKeyJustPressed(const FKey& Key) const { return RdtTeman::IsSplit() ? RdtTeman::WasPressed(bDamar, Key) : Keyboard.WasInputKeyJustPressed(Key); }
+		void GetInputMouseDelta(float& X, float& Y) const
+		{
+			if (RdtTeman::IsSplit())
+			{
+				const FVector2D Step = RdtTeman::GetMouse(bDamar);
+				X = float(Step.X);
+				Y = float(Step.Y);
+				return;
+			}
+			Keyboard.GetInputMouseDelta(X, Y);
+		}
+	};
+
+	FVector2D ReadKeys(const FDesk& Keyboard, const FKey& Left, const FKey& Right, const FKey& Down, const FKey& Up)
 	{
 		return FVector2D(
 			(Keyboard.IsInputKeyDown(Right) ? 1.0 : 0.0) - (Keyboard.IsInputKeyDown(Left) ? 1.0 : 0.0),
@@ -171,8 +192,9 @@ FVector2D ARdtPlayerController::ReadStick(const FKey& X, const FKey& Y) const
 	return Size <= DeadZone ? FVector2D::ZeroVector : Raw / Size * FMath::Min(1.0, (Size - DeadZone) / (1.0 - DeadZone));
 }
 
-FRdtInput ARdtPlayerController::ReadDamar(const APlayerController& Keyboard, const ARdtPlayerController* Pad, float DeltaTime)
+FRdtInput ARdtPlayerController::ReadDamar(const APlayerController& Shared, const ARdtPlayerController* Pad, float DeltaTime)
 {
+	const FDesk Keyboard{Shared, true};
 	FRdtInput Input;
 	using RdtBind::Get;
 	FVector2D Look = FVector2D::ZeroVector;
@@ -245,8 +267,9 @@ FRdtInput ARdtPlayerController::ReadDamar(const APlayerController& Keyboard, con
 	return Input;
 }
 
-FRdtInput ARdtPlayerController::ReadKirana(const APlayerController& Keyboard, const ARdtPlayerController* Pad, float DeltaTime) const
+FRdtInput ARdtPlayerController::ReadKirana(const APlayerController& Shared, const ARdtPlayerController* Pad, float DeltaTime) const
 {
+	const FDesk Keyboard{Shared, false};
 	FRdtInput Input;
 	using RdtBind::Get;
 	const int32 Sides = RdtKeys::HasWholeKeyboard(false) ? 2 : 1;
@@ -326,6 +349,17 @@ void ARdtPlayerController::NoteDevice(bool bDamar, const APlayerController& Keyb
 		!Pad->ReadStick(EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY).IsNearlyZero() || !Pad->ReadStick(EKeys::Gamepad_RightX, EKeys::Gamepad_RightY).IsNearlyZero()))
 	{
 		RdtKeys::Note(bDamar, true);
+	}
+	else if (RdtTeman::IsSplit())
+	{
+		const FDesk Own{Keyboard, bDamar};
+		for (int32 Index = 0; Index < int32(EAct::Count); ++Index)
+		{
+			if (!RdtBind::Info(EAct(Index)).bPad && Own.WasInputKeyJustPressed(RdtBind::Get(EAct(Index))))
+			{
+				RdtKeys::Note(bDamar, false);
+			}
+		}
 	}
 	else
 	{

@@ -215,10 +215,69 @@ bool FRdtSpringRaftTest::RunTest(const FString&)
 	TestTrue(TEXT("di 30 bingkai juga"), Sim.bDone);
 	Ride(0, 60.0, Sim);
 	TestFalse(TEXT("diam saja tidak pernah sampai"), Sim.bDone);
-	TestTrue(TEXT("airnya menunggu di balok pertama"), Sim.Stuck == 0);
+	TestTrue(TEXT("tertahan di balok pertama"), Sim.NextBeam() == 0);
+	const auto Count = [](const FSpringSim& One, ESpringEvent What) { return One.Events.FilterByPredicate([What](ESpringEvent Event) { return Event == What; }).Num(); };
+	TestTrue(TEXT("yang diam terjepit berkali-kali"), Count(Sim, ESpringEvent::Squeeze) > 5);
 	Ride(1, 60.0, Sim);
 	TestFalse(TEXT("Kirana sendirian tidak pernah sampai"), Sim.bDone);
-	TestTrue(TEXT("dan rakitnya tidak bergeser melewati balok pertama"), Sim.Stuck == 0);
+	TestTrue(TEXT("dan rakitnya tidak bergeser melewati balok pertama"), Sim.NextBeam() == 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtSpringDangerTest, "Rdt.Sumber.BahayaRakit", SpringFlags)
+bool FRdtSpringDangerTest::RunTest(const FString&)
+{
+	const auto Count = [](const FSpringSim& One, ESpringEvent What) { return One.Events.FilterByPredicate([What](ESpringEvent Event) { return Event == What; }).Num(); };
+	const auto Afloat = []
+	{
+		FSpringSim Sim = Entered();
+		Sim.bPinned = Sim.bChained = Sim.bGateOpen = Sim.bAfloat = true;
+		Sim.Tears = FSpringSim::RootHits;
+		Sim.GateTurn = 1.0;
+		Sim.AfloatTime = 10.0;
+		Sim.Level = 90.0;
+		return Sim;
+	};
+	// Damar pingsan. Skill: 1 = Kirana berdiri di sisi yang terangkat, 0 = diam, -1 = ke sisi yang salah. Pemainnya telat bereaksi 0,4 detik.
+	const auto Alone = [&](double Skill)
+	{
+		FSpringSim Sim = Afloat();
+		const double Was = Sim.Level;
+		for (double Time = 0.0; Time < 30.0; Time += 1.0 / 60.0)
+		{
+			const double Late = FMath::Sin(UE_DOUBLE_TWO_PI * (Time - 0.4) / FSpringSim::SwellLong);
+			FSpringInput Now = Stand(FSpringSim::Middle - 130.0 * Skill * FMath::Sign(Late));
+			Now.bOnRaft = Now.bDamarDown = true;
+			Sim.Advance(1.0 / 60.0, Now);
+		}
+		TestTrue(TEXT("airnya menunggu Damar sadar"), FMath::IsNearlyEqual(Sim.Level, Was));
+		return Count(Sim, ESpringEvent::Topple);
+	};
+	TestEqual(TEXT("yang menyeimbangkan selamat"), Alone(1.0), 0);
+	TestTrue(TEXT("yang diam terlempar"), Alone(0.0) > 0);
+	TestTrue(TEXT("yang ke sisi salah juga"), Alone(-1.0) > 0);
+	// Rakitnya dihantamkan bolak-balik. Yang berpegangan tidak apa-apa, dan hantaman pertama tidak pernah mencelakai.
+	const auto Ram = [&](bool bHold)
+	{
+		FSpringSim Sim = Afloat();
+		int32 First = -1;
+		for (double Time = 0.0; Time < 24.0; Time += 1.0 / 60.0)
+		{
+			const double Way = FMath::Fmod(Time, 8.0) < 4.0 ? 1.0 : -1.0;
+			FSpringInput Now = Stand(FSpringSim::Middle + 130.0 * Way);
+			Now.Damar.X = RdtSpring::ShaftX + Sim.RaftX + 62.0 * Way;
+			Now.bOnRaft = true;
+			Now.bHold = bHold;
+			Sim.Advance(1.0 / 60.0, Now);
+			Sim.Level = 90.0;
+			First = First < 0 && Count(Sim, ESpringEvent::Slam) > 0 ? Sim.Slams : First;
+		}
+		TestTrue(TEXT("rakitnya sampai menghantam"), Sim.Slams > 1);
+		TestTrue(TEXT("hantaman pertama cuma tanda"), First != 1);
+		return Count(Sim, ESpringEvent::Slam);
+	};
+	TestTrue(TEXT("tidak berpegangan: terlempar"), Ram(false) > 0);
+	TestEqual(TEXT("berpegangan: selamat"), Ram(true), 0);
 	return true;
 }
 

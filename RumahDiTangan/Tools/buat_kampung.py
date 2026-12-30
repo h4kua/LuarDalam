@@ -700,27 +700,6 @@ def layangan():
     m.build(0)
 
 
-def warga():
-    """Orang kampung kecil bulat yang terlihat dari jauh. Titik asal di telapak kakinya."""
-    for name, cloth, skirt, hat in (("SM_WargaA", "Kain_Merah", "Batik", True), ("SM_WargaB", "Kain_Biru", "Celana", False), ("SM_WargaC", "Kain_Hijau", "Batik", True)):
-        m = Model(name)
-        for s in (-1, 1):
-            m.blob((4, s * 11, 5), (13, 8, 5.5), "Kayu", 2.6, 12, 7)
-        m.lathe([(0, 8), (25, 8), (30, 28), (30, 54)], skirt, 18)
-        m.lathe([(31, 52), (31, 70), (24, 96), (12, 108), (0, 110)], cloth, 18)
-        m.ball((0, 0, 132), (30, 29, 28), "Kulit", 20, 13)
-        for s in (-1, 1):
-            m.tube([(2, s * 24, 94), (10, s * 40, 86), (22, s * 40, 104)], [8, 7, 6], cloth, 10)
-            m.ball((24, s * 40, 108), (7.4, 7, 7.4), "Kulit", 12, 8)
-            m.ball((27, s * 10, 134), (2.8, 3, 4.4), "Hitam", 10, 7)
-        m.ball((29.5, 0, 126), (4.6, 5, 4), "Hidung", 12, 8)
-        if hat:
-            m.lathe([(0, 170), (52, 139), (52, 142), (0, 178)], "Rotan", 24)
-        else:
-            m.ball((-6, 0, 140), (31, 31, 26), "Rambut", 18, 12)
-        m.build(0)
-
-
 def gunung():
     """Gunung di kejauhan: satu gunung api landai, dan satu deret bukit. Titik asal di kaki depannya, dalam cm penuh."""
     m = Model("SM_Gunung")
@@ -754,7 +733,7 @@ def gunung():
     m.build(0)
 
 
-MADE = (simpan_tinggi, rumah_a, rumah_b, rumah_c, warung, gapura, balai, pos_ronda, sawah, padi, kelapa, pisang, jerami, tiang_listrik, kerbau, kitiran, layangan, warga, gunung)
+MADE = (simpan_tinggi, rumah_a, rumah_b, rumah_c, warung, gapura, balai, pos_ronda, sawah, padi, kelapa, pisang, jerami, tiang_listrik, kerbau, kitiran, layangan, gunung)
 if __name__ == "__main__":
     which = sys.argv[-1]
     bentuk.reset()

@@ -13,7 +13,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bentuk
 import denah
 from bentuk import Model
-from buat_gudang import mushroom
 from buat_lembah import tebing_batu
 from buat_model import leaf_cluster
 
@@ -23,6 +22,12 @@ X0, X1, Y0, Y1, HIGH = denah.SUMBER
 S0, S1, RISE = denah.SUMBER_SUMUR
 RAIL_Y, RAIL_Z = denah.SUMBER_REL
 LOW, CAP = -170.0, RISE + 120.0
+
+
+def mushroom(m, at, r, tall, mat):
+    x, y, z = at
+    m.lathe([(r * 0.34, 0), (r * 0.24, tall * 0.6), (r * 0.3, tall)], "Kain_Putih", 10, at)
+    m.lathe([(r * 0.3, tall * 0.92), (r, tall * 0.9), (r * 1.02, tall * 0.98), (r * 0.8, tall + r * 0.42), (r * 0.4, tall + r * 0.66), (0, tall + r * 0.72)], mat, 18, at)
 
 
 def smooth(a, b, x):
@@ -316,15 +321,15 @@ def isi_gua():
             crystal(m, (cx + 26 * math.cos(a) * rng.random(), cy + 20 * math.sin(a) * rng.random(), cz), (0.75 * math.cos(a), 0.6 * math.sin(a), rng.uniform(0.7, 1.4)), rng.uniform(30, 92), rng.uniform(5, 11), mat)
 
     # Kristal kecil di dinding sumur, makin jarang ke atas, dan tangga besi tua yang sudah putus.
-    for k in range(30):
-        z = HIGH + 40 + (RISE - HIGH - 60) * (k / 30) ** 1.2
+    for k in range(64):
+        z = HIGH + 40 + (RISE - HIGH - 60) * (k / 64) ** 1.2
         y, s = (Y0 + 30, 1) if k % 3 else (Y1 - 30, -1)
         x = rng.uniform(S0 + 60, S1 - 60)
         for _ in range(3):
             crystal(m, (x + rng.uniform(-16, 16), y, z + rng.uniform(-10, 10)), (rng.uniform(-0.6, 0.6), s, rng.uniform(-0.1, 0.9)), rng.uniform(18, 46), rng.uniform(4, 8), "Nyala_Toska" if k % 2 else "Nyala_Ungu")
-    for k in range(13):
+    for k in range(int((RISE - 740) / 56)):
         z = 760 + k * 56
-        if k not in (3, 4, 8):
+        if k % 11 not in (3, 4, 8):
             m.tube([(2726, Y0 + 14, z), (2726, Y0 + 44, z), (2774, Y0 + 44, z + rng.uniform(-3, 3)), (2774, Y0 + 14, z)], 1.8, "Besi", 7)
 
     # Mulut sumurnya dari bawah: tutup papan dengan cahaya sore di selanya.

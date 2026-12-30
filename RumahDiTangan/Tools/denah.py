@@ -246,7 +246,7 @@ PAPAN_SETRIKA = (865.0, -345.0, 92.0, 122.0, 28.0)      # tergeletak dari meja k
 # Airnya di nol, jalannya ke arah X positif. X gua dikurangi 620 kira-kira sama dengan X halaman di atasnya.
 RUANG_SUMBER = (50000.0, 150000.0, -10000.0)
 SUMBER = (-330.0, 3090.0, -300.0, 620.0, 620.0)  # x0, x1, y0, y1, langit-langit
-SUMBER_SUMUR = (2458.0, 3042.0, 1500.0)          # x0, x1, dan tinggi air saat rakitnya sampai di mulut sumur
+SUMBER_SUMUR = (2458.0, 3042.0, 2772.0)          # x0, x1, dan tinggi air saat rakitnya sampai di mulut sumur
 SUMBER_PINTU = (-620.0, -330.0)                  # pintu tanah di halaman
 SUMBER_KELUAR = (2130.0, -330.0)                 # sumur tua di sebelah kincir
 # Pijakan: tengah x, tengah y, setengah panjang, setengah lebar, tinggi.

@@ -289,14 +289,21 @@ def needle():
 
 
 def sheet():
-    """Lembar polos 1024 x 768 untuk halaman menu: kain krem rata, pojok bulat, dan bayangan lembut. Tidak ada hiasan, supaya isinya yang dibaca."""
+    """Lembar 1024 x 768 untuk halaman menu, sekeluarga dengan kotak dialog: linen krem dijahit di atas batik, dengan kancing di pojoknya. Tengahnya rata, supaya isinya yang dibaca."""
     w, h = 1024 * Q, 768 * Q
     art = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    m = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(m).rounded_rectangle((24, 20, w - 24, h - 36), 44, fill=255)
-    # Kertas linen: seratnya halus dan acak, tanpa kotak-kotak anyaman yang mengganggu bacaan.
-    grain = 1 + 0.022 * (soft(w, h, 5, 5) - 0.5) + 0.03 * (soft(w, h, 260, 6) - 0.5) + 0.008 * np.random.default_rng(7).normal(size=(h, w))
-    lay(art, shade_edge(np.clip(np.array((248, 239, 219), float) * grain[..., None], 0, 255), m, 3, 0.22), m, 13, 12, 0.5)
+    m = pinked(w, h, (48, 44, w - 48, h - 60), 34, 0)
+    lay(art, shade_edge(batik_cloth(w, h), m), m, 16, 14, 0.55)
+    inner = snipped(w, h, (92, 88, w - 92, h - 104))
+    # Tenunannya cuma terasa, tidak sampai mengganggu tulisan kecil.
+    y, x = np.mgrid[0:h, 0:w]
+    weave = 1 + 0.020 * np.sin(np.pi * x / 4.0) * np.sin(np.pi * y / 4.0)
+    grain = weave * (1 + 0.020 * (soft(w, h, 260, 6) - 0.5) + 0.010 * np.random.default_rng(7).normal(size=(h, 1)) + 0.010 * np.random.default_rng(8).normal(size=(1, w)))
+    lay(art, shade_edge(np.clip(np.array((247, 236, 212), float) * grain[..., None], 0, 255), inner, 4, 0.32), inner, 8, 6, 0.5)
+    stitch(art, frame(116, 112, w - 116, h - 128), RED, 24, 16, 6)
+    knob = Image.open(os.path.join(OUT, "T_UI_Kancing.png")).convert("RGBA").resize((76, 76), Image.LANCZOS)
+    for cx, cy in ((116, 112), (w - 116, 112), (116, h - 128), (w - 116, h - 128)):
+        art.alpha_composite(knob, (cx - 38, cy - 38))
     save(art, "Lembar")
 
 
@@ -437,6 +444,7 @@ JOBS = {
     "potret_damar": lambda: portraits("PotretDamar", "damar", denim, CREAM),
     "potret_kirana": lambda: portraits("PotretKirana", "kirana", brick, CREAM),
     "potret_alat": lambda: portraits("PotretKiranaAlat", "kirana_alat", brick, CREAM),
+    "lembar": sheet,
     "kecil": lambda: (label(), button(), task(), burst(), needle(), heart(), sheet()),
 }
 

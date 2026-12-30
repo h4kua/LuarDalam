@@ -507,6 +507,9 @@ void FRdtStory::Enter(EStoryBeat Beat)
 	case EStoryBeat::Angkot:
 		EnterRide();
 		break;
+	case EStoryBeat::Lereng:
+		EnterSlope();
+		break;
 	case EStoryBeat::Kincir:
 		EnterMend();
 		break;
@@ -808,6 +811,10 @@ void FRdtStory::TickBeat(float DeltaTime)
 
 	case EStoryBeat::Angkot:
 		TickRide(DeltaTime);
+		break;
+
+	case EStoryBeat::Lereng:
+		TickSlope(DeltaTime);
 		break;
 
 	case EStoryBeat::Kincir:
@@ -1119,6 +1126,10 @@ void FRdtStory::SkipTo(EStoryBeat Beat)
 		else if (Beat == EStoryBeat::Angkot)
 		{
 			PrepareRide(Game.GetRestAsked());
+		}
+		else if (Beat == EStoryBeat::Lereng)
+		{
+			PrepareSlope(Game.GetRestAsked());
 		}
 		if (Beat <= EStoryBeat::Sup)
 		{
@@ -1930,6 +1941,8 @@ FString FRdtStory::GetObjective(bool bDamar) const
 		return GetHallObjective(bDamar);
 	case EStoryBeat::Angkot:
 		return GetRideObjective(bDamar);
+	case EStoryBeat::Lereng:
+		return GetSlopeObjective(bDamar);
 	case EStoryBeat::Kincir:
 		return GetMendObjective(bDamar);
 	case EStoryBeat::Sumber:

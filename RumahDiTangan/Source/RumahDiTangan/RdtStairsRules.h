@@ -287,6 +287,9 @@ struct FStairSim
 	int32 Lifts = 0, Megas = 0;
 	/** Banyaknya pantulan penuh Damar di kasur. */
 	int32 Bounces = 0;
+	/** Jatuh ke tanah secepat ini, dari atas lemari atau dari pantulan kasur yang meleset, membuat Damar ketindihan rumahnya. Turunnya harus lewat kasur atau laci. */
+	static constexpr double HardFall = 630.0;
+	int32 Crashes = 0;
 
 	double GetLift() const { return MegaLeft > 0.0 ? Mega : HopLeft > 0.0 ? Shared : Plain; }
 

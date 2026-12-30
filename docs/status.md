@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui 30 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai 30 Desember sudah ada di repo dan di paket lokal, tetapi belum dirilis.
+Terakhir diperbarui 31 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai 30 Desember sudah ada di repo dan di paket lokal, tetapi belum dirilis.
 
 ## Yang sudah jadi
 
@@ -12,7 +12,7 @@ Terakhir diperbarui 30 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai
 | Suara tokoh | Sekitar 1.860 kalimat per bahasa, dibuat VoxCPM2 di komputer sendiri |
 | Bahasa Inggris, tulisan dan suara tokoh | Jadi, belum dirilis. Diganti dari menu judul atau Pengaturan |
 | Menu, ganti tombol, stik, foto berdua, satu cerita tanpa album bab | Jadi |
-| Main jarak jauh | Lewat Parsec. Tidak ada kode jaringan. Lihat `main-online.md`. Panduan untuk penguji: `panduan-beta.md` |
+| Main jarak jauh | Lewat Parsec, keyboard dua orang dipisah sendiri. Tidak ada kode jaringan. Belum terbukti dengan dua orang. Lihat `main-online.md`. Panduan untuk penguji: `panduan-beta.md` |
 | GitHub | https://github.com/h4kua/LuarDalam, publik, hak cipta dilindungi |
 | Rilis | v0.2.1 (terbaru), v0.2.0, dan v0.1.0, masing-masing dengan `LuarDalam-Windows.zip` |
 | Prototipe ukuran dunia malam | Jadi, `Tools/prototipe.sh`. Baru dijalani pemain otomatis |
@@ -66,6 +66,18 @@ Sesudah v0.2.1, `bos` menjadi 0,96 dan `kecil` 1,11. `air` belum diperbaiki. Dar
 Sesudah Tempuran, ceritanya berlanjut ke kampung pukul setengah lima pagi, banjir, saluran di bawah kampung, matahari terbit di halaman sendiri, terbang, kebun dan kuitansi, Oyen, keranjang Kakek, lampion kaleng, lalu pulang dan "Tamat". Isinya di `RdtStoryTamat.cpp`. Bagian mainnya memakai bagian lama dengan kalimat yang diganti lewat daftar `Tonight()`.
 
 Pemain otomatis: `tamat` (dari kampung) lulus dalam 681 detik tanpa jatuh, `bos` dan `balon` dengan `LAIN="-RdtMalam"` lulus. `utuh` (dari menit pertama sampai tamat) lulus dalam 1.092 detik tanpa jatuh. Uji ini menemukan bug yang tidak terlihat di uji per bagian: sesudah talang, kaki Damar tetap mati di awal Tempuran. Sudah dibetulkan di `PrepareConfluence`. Sudah terpasang di proyek asli dengan suara Indonesia dan Inggris; cerita lama (`selesai`) tetap lulus. Belum dimainkan orang.
+
+## Lereng longsor, nama baru, dan Parsec (31 Desember, belum dirilis)
+
+Lereng longsor ada di antara angkot dan jalan pulang: 130 meter, 32 bongkah, tujuh celah yang cuma bisa dilewati berdua. Uji: `lereng` lulus 56 detik, `lereng_pingsan` lulus, `lereng_sendiri` berhenti di celah pertama sesudah 13 kali jatuh. Kesulitannya baru dihitung dan dijalani pemain otomatis.
+
+Diukur sendirian dengan gambar: 66 fps, 1 persen paling lambat 53. Uji hitungan: 87 lulus. `ganti`, `kincir_tombol`, `kincir_stik`, `angkot`, `titipan`, `balai`, `lereng_iseng`, dan `menu` lulus sesudah cara membaca keyboardnya diubah. `Paket/GendongRumah-Windows.zip` (746 MB) dicoba dari folder kosong: bagian lereng sampai selesai.
+
+Belum terbukti: dua keyboard lewat Parsec sungguhan. Yang sudah diperiksa cuma bahwa tombol buatan program datang tanpa nama alat, dan itu tanda yang dipakai gamenya.
+
+Yang masih terlihat: tangan Damar menembus tiang di balai (sampai 17 cm, sekejap), dan tangan Kirana menembus badannya waktu mengikat barang di titipan (12 cm).
+
+Yang masih pendek dibanding aturan parkour: lemari jembatan, keran air, balon, dan gorong-gorong. Titipan dan sup sengaja tenang.
 
 ## Gorong-gorong, balai, angkot, dan jalan setapak (30 Desember, belum dirilis)
 

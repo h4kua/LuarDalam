@@ -511,6 +511,11 @@ ITEMS = {
     "Mulut_Takut": ("M_Muncul", "Kulit", (0.33, 0.075, 0.055), (0.3, 0.07, 0.05), {}),
     "Melotot": ("M_Muncul", "Keramik", (0.86, 0.83, 0.78), (0.8, 0.77, 0.7), {"Kasar": 0.8}),
     "Melotot_Hitam": ("M_Muncul", "Kulit", (0.022, 0.019, 0.018), (0.02, 0.02, 0.02), {}),
+    "Karung": ("M_Dasar", "Kain", (0.60, 0.47, 0.29), (0.42, 0.31, 0.18), {"Skala": 2.4, "Bulu": 0.6}),
+    # Warga kampung: mulutnya jala biasa, jadi tidak memakai bahan yang dimunculkan lewat kode.
+    "Mulut_Warga": ("M_Dasar", "Kulit", (0.33, 0.075, 0.055), (0.3, 0.07, 0.05), {"Kasar": 1.2}),
+    "Mulut_Dalam": ("M_Dasar", "Kulit", (0.090, 0.012, 0.012), (0.46, 0.10, 0.09), {"Kasar": 1.0}),
+    "Hitam_Kain": ("M_Dasar", "Kain", (0.020, 0.018, 0.020), (0.03, 0.028, 0.03), {"Bulu": 1.0, "Skala": 2.0}),
     "Mulut_Buka": ("M_Muncul", "Kulit", (0.13, 0.018, 0.018), (0.1, 0.01, 0.01), {}),
     "Kedip": ("M_Muncul", "Kulit", (0.56, 0.300, 0.180), (0.56, 0.3, 0.18), {"Bercak": 0.0}),
     "Kedip_Garis": ("M_Muncul", "Kulit", (0.030, 0.014, 0.010), (0.03, 0.014, 0.01), {}),

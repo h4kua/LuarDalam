@@ -51,7 +51,7 @@ Ini keadaan sebelum disamakan, disimpan sebagai alasan perubahannya.
 
 **Batas risetnya.** Delapan halaman rujukan awal di prompt menolak dibaca otomatis (HTTP 403), dan penolakan itu tidak kuakali. Isinya kudapat dari ringkasan mesin pencari, jadi yang bertanda (r) belum kubaca langsung. Pembicara dan kalimat persisnya perlu dicek di halamannya sebelum dikutip ke orang lain.
 
-| Topik | Yang dikatakan sumber | Tafsir dan penerapan di *Luar Dalam* |
+| Topik | Yang dikatakan sumber | Tafsir dan penerapan di *Gendong Rumah* |
 |---|---|---|
 | Traversal | [Travis Hoffstetter](https://www.gamedeveloper.com/design/traversal-level-design-principles) (r) membagi traversal menjadi linear, terbuka, dan bercampur musuh. Permukaan yang bisa dipanjat harus terbaca jelas, karena pemain mencoba semua yang kelihatan bisa. Hindari belokan 180 derajat pada pijakan berikutnya | Tiap daerah punya satu "bahan panjat" yang selalu sama: akar di Tempuran, bambu di kampung, besi bercat merah di bawah tanah, tali di lereng. Benda lain yang mirip tidak ditaruh di situ |
 | Jalur cabang | Tulisan tentang [jalur level](https://www.gamedeveloper.com/design/trinity-part-8-paths) (r): cabang kecil di jalur linear biasanya cepat kembali ke jalur utama | Cabang opsional paling jauh satu menit dan keluarnya selalu lebih maju daripada masuknya |

@@ -10,6 +10,7 @@
 #include "RdtHudStyle.h"
 #include "RdtMenu.h"
 #include "RdtPad.h"
+#include "RdtTeman.h"
 #include "RdtStory.h"
 
 using namespace RdtStyle;
@@ -185,31 +186,34 @@ void ARdtHUD::DrawSettings(FRdtMenu& Menu)
 {
 	const TArray<FRdtMenuItem> Items = Menu.GetItems();
 	const TArray<FString> Tabs = Menu.GetTabs();
-	const float Left = bWhole ? 120.0f : 36.0f, Width = bWhole ? 1020.0f : Wide - 72.0f, Height = 760.0f, Top = 112.0f + (Tall - 1080.0f) * 0.5f;
-	const float Side = bWhole ? 78.0f : 58.0f, From = Left + Side, To = Left + Width - Side, Size = bWhole ? 32.0f : 28.0f;
+	const float Left = bWhole ? 110.0f : 26.0f, Width = bWhole ? 1060.0f : Wide - 52.0f, Height = 850.0f, Top = 70.0f + (Tall - 1080.0f) * 0.5f;
+	const float Side = bWhole ? 104.0f : 88.0f, From = Left + Side, To = Left + Width - Side, Size = bWhole ? 32.0f : 28.0f;
 	const FVector2D Corner = GetCorner();
 	Sheet(FBox2D(FVector2D(Left, Top), FVector2D(Left + Width, Top + Height)), Menu.GetAge());
-	Write(Menu.GetTitle(), From, Top + 92.0f - 58.0f * 0.68f, Bold, 58.0f, Ink);
-	// Nama lembarnya tulisan biasa. Yang terbuka digarisbawahi.
+	Write(Menu.GetTitle(), From, Top + 128.0f - 62.0f * 0.68f, Bold, 62.0f, Ink);
+	// Nama lembarnya label kain. Yang terbuka berwarna, yang lain tulisan biasa.
 	Menu.TabBoxes.SetNum(Tabs.Num());
-	float X = From;
+	float X = From + 30.0f;
 	for (int32 Index = 0; Index < Tabs.Num(); ++Index)
 	{
 		const bool bHere = Index == Menu.GetTab();
-		const float Long = Measure(Tabs[Index], Bold, Size), Y = Top + 176.0f;
-		Write(Tabs[Index], X, Y - Size * 0.68f, Bold, Size, Faded(Ink, bHere ? 1.0f : 0.5f));
+		const float Long = Measure(Tabs[Index], Bold, Size), Y = Top + 214.0f;
 		if (bHere)
 		{
-			Line(FVector2D(X + 2.0, Y + 29.0), FVector2D(X + Long - 2.0, Y + 29.0), 5.0, Ink);
+			Label(Tabs[Index], X + Long * 0.5f, Y, Size, Denim);
+		}
+		else
+		{
+			Write(Tabs[Index], X, Y - Size * 0.68f, Bold, Size, Faded(Ink, 0.55f));
 		}
 		Menu.TabBoxes[Index] = FBox2D(Corner + FVector2D(X - 20.0f, Y - 34.0f) * Unit, Corner + FVector2D(X + Long + 20.0f, Y + 38.0f) * Unit);
-		X += Long + (bWhole ? 52.0f : 40.0f);
+		X += Long + (bWhole ? 72.0f : 50.0f);
 	}
 	Menu.Boxes.SetNum(Items.Num());
-	DrawRows(Menu, Items, From, To, Top + 268.0f, FMath::Min(76.0f, 420.0f / FMath::Max(1, Items.Num() - 2)), Size, true, false);
+	DrawRows(Menu, Items, From, To, Top + 310.0f, FMath::Min(80.0f, 340.0f / FMath::Max(1, Items.Num() - 2)), Size, true, false);
 	if (Menu.GetChoice() < Items.Num() - 1)
 	{
-		Flow(Items[Menu.GetChoice()].Note, From, Top + Height - 70.0f, To - From, Plain, 25.0f, Faded(Ink, 0.78f));
+		Flow(Items[Menu.GetChoice()].Note, From, Top + Height - 116.0f, To - From, Plain, 27.0f, Faded(Ink, 0.78f));
 	}
 	const FBox2D Away = Hints({{TEXT("Q E"), TEXT("ganti lembar")}, {TEXT("Kiri Kanan"), TEXT("ubah")}, {TEXT("Balik"), TEXT("kembali")}}, Left + 8.0f, Top + Height + 52.0f);
 	Menu.Boxes.Last() = FBox2D(Corner + Away.Min * Unit, Corner + Away.Max * Unit);
@@ -224,8 +228,8 @@ void ARdtHUD::DrawBinds(FRdtMenu& Menu, bool bKirana)
 	const int32 Which = bKirana ? 1 : 0;
 	const bool bLive = Menu.GetTab() == Which;
 	const TArray<FRdtMenuItem> Live = Menu.GetItems(), Items = bLive ? Live : Menu.GetItems(Which, RdtKeys::UsesPad(!bKirana));
-	const float Width = bWhole ? FMath::Min(1520.0f, Wide - 120.0f) : Wide - 60.0f, Left = (Wide - Width) * 0.5f, Height = 830.0f, Top = 76.0f + (Tall - 1080.0f) * 0.5f;
-	const float Side = bWhole ? 78.0f : 56.0f, Middle = Left + Width * 0.5f;
+	const float Width = bWhole ? FMath::Min(1520.0f, Wide - 120.0f) : Wide - 60.0f, Left = (Wide - Width) * 0.5f, Height = 900.0f, Top = 44.0f + (Tall - 1080.0f) * 0.5f;
+	const float Side = bWhole ? 104.0f : 88.0f, Middle = Left + Width * 0.5f;
 	const float From = bWhole && bKirana ? Middle + 48.0f : Left + Side, To = bWhole && !bKirana ? Middle - 48.0f : Left + Width - Side;
 	const FVector2D Corner = GetCorner();
 	if (!bWhole || !bKirana)
@@ -235,9 +239,9 @@ void ARdtHUD::DrawBinds(FRdtMenu& Menu, bool bKirana)
 	if (bWhole && !bKirana)
 	{
 		// Satu garis tipis di antara dua pemain.
-		Paper(FBox2D(FVector2D(Middle - 1.0f, Top + 70.0f), FVector2D(Middle + 1.0f, Top + Height - 130.0f)), Ink.CopyWithNewOpacity(0.16f));
+		Paper(FBox2D(FVector2D(Middle - 1.0f, Top + 100.0f), FVector2D(Middle + 1.0f, Top + Height - 160.0f)), Ink.CopyWithNewOpacity(0.16f));
 	}
-	const float Head = Top + 104.0f, Dim = bLive ? 1.0f : 0.6f;
+	const float Head = Top + 132.0f, Dim = bLive ? 1.0f : 0.6f;
 	const TCHAR* const Face = bKirana ? TEXT("PotretKirana") : TEXT("PotretDamar");
 	if (Pictures.FindRef(Face))
 	{
@@ -254,7 +258,7 @@ void ARdtHUD::DrawBinds(FRdtMenu& Menu, bool bKirana)
 	{
 		const FString News = Menu.GetNews();
 		const FString Note = !News.IsEmpty() ? News : Menu.IsListening() ? FString::Printf(TEXT("Esc buat batal. Batal sendiri dalam %d detik."), FMath::Max(1, FMath::CeilToInt32(Menu.GetPatience()))) : Live[Menu.GetChoice()].Note;
-		Flow(Note, bWhole ? Left + Side : From, Top + Height - 62.0f, bWhole ? Width - Side * 2.0f : To - From, News.IsEmpty() ? Plain : Bold, 25.0f, News.IsEmpty() ? Faded(Ink, 0.78f) : Brick);
+		Flow(Note, bWhole ? Left + Side : From, Top + Height - 104.0f, bWhole ? Width - Side * 2.0f : To - From, News.IsEmpty() ? Plain : Bold, 25.0f, News.IsEmpty() ? Faded(Ink, 0.78f) : Brick);
 	}
 	if (!bKirana)
 	{
@@ -270,23 +274,23 @@ void ARdtHUD::DrawBinds(FRdtMenu& Menu, bool bKirana)
 void ARdtHUD::DrawReady(FRdtMenu& Menu)
 {
 	const TArray<FRdtMenuItem> Items = Menu.GetItems();
-	const float Width = FMath::Min(1480.0f, Wide - 100.0f), Left = (Wide - Width) * 0.5f, Height = 850.0f, Top = 60.0f + (Tall - 1080.0f) * 0.5f, Middle = Left + Width * 0.5f;
+	const float Width = FMath::Min(1520.0f, Wide - 80.0f), Left = (Wide - Width) * 0.5f, Height = 940.0f, Top = 22.0f + (Tall - 1080.0f) * 0.5f, Middle = Left + Width * 0.5f;
 	const FVector2D Corner = GetCorner();
 	Menu.TabBoxes.Reset();
 	Sheet(FBox2D(FVector2D(Left, Top), FVector2D(Left + Width, Top + Height)), Menu.GetAge());
-	Write(Menu.GetTitle(), Middle - Measure(Menu.GetTitle(), Bold, 50.0f) * 0.5f, Top + 84.0f - 50.0f * 0.68f, Bold, 50.0f, Ink);
-	Paper(FBox2D(FVector2D(Middle - 1.0f, Top + 150.0f), FVector2D(Middle + 1.0f, Top + 700.0f)), Ink.CopyWithNewOpacity(0.16f));
+	Write(Menu.GetTitle(), Middle - Measure(Menu.GetTitle(), Bold, 54.0f) * 0.5f, Top + 112.0f - 54.0f * 0.68f, Bold, 54.0f, Ink);
+	Paper(FBox2D(FVector2D(Middle - 1.0f, Top + 184.0f), FVector2D(Middle + 1.0f, Top + 744.0f)), Ink.CopyWithNewOpacity(0.16f));
 	for (const bool bDamar : {true, false})
 	{
 		const bool bPad = RdtKeys::UsesPad(bDamar);
-		const float From = bDamar ? Left + 78.0f : Middle + 52.0f, To = bDamar ? Middle - 52.0f : Left + Width - 78.0f, Head = Top + 188.0f;
+		const float From = bDamar ? Left + 104.0f : Middle + 52.0f, To = bDamar ? Middle - 52.0f : Left + Width - 104.0f, Head = Top + 220.0f;
 		const TCHAR* const Face = bDamar ? TEXT("PotretDamar") : TEXT("PotretKirana");
 		if (Pictures.FindRef(Face))
 		{
 			Picture(Face, FBox2D(FVector2D(From - 10.0f, Head - 54.0f), FVector2D(From + 98.0f, Head + 54.0f)), FBox2D(FVector2D(1.0, 1.0), FVector2D(319.0, 319.0)));
 		}
 		Write(bDamar ? TEXT("Damar") : TEXT("Kirana"), From + 116.0f, Head - 20.0f - 42.0f * 0.68f, Bold, 42.0f, Ink);
-		const FString Tool = bPad ? (IsSony(bDamar) ? TEXT("stik PlayStation") : TEXT("stik Xbox")) : RdtKeys::HasWholeKeyboard(bDamar) ? TEXT("keyboard dan mouse")
+		const FString Tool = bPad ? (IsSony(bDamar) ? TEXT("stik PlayStation") : TEXT("stik Xbox")) : RdtTeman::IsSplit() && RdtTeman::IsFriend(bDamar) ? TEXT("keyboard teman di Parsec") : RdtKeys::HasWholeKeyboard(bDamar) ? TEXT("keyboard dan mouse")
 			: RdtKeys::HasMouse(bDamar) ? TEXT("keyboard, plus mouse") : TEXT("keyboard");
 		Write(Tool, From + 116.0f, Head + 26.0f - 26.0f * 0.68f, Plain, 26.0f, Faded(Ink, 0.75f));
 		TArray<TPair<const TCHAR*, const TCHAR*>> Rows;
@@ -317,7 +321,7 @@ void ARdtHUD::DrawReady(FRdtMenu& Menu)
 		Total += Measure(Items[Index].Text, Bold, Size) + (Index ? 110.0f : 0.0f);
 	}
 	float X = Middle - Total * 0.5f;
-	const float Y = Top + Height - 82.0f;
+	const float Y = Top + Height - 124.0f;
 	for (int32 Index = 0; Index < Items.Num() - 1; ++Index)
 	{
 		const bool bHere = Index == Menu.GetChoice();
@@ -355,6 +359,7 @@ namespace
 		case EStoryBeat::Gorong: return TEXT("Airnya mampet di gorong-gorong. Tembus sampai ke belakang balai.");
 		case EStoryBeat::Balai: return TEXT("Anak-anak masih di bawah tratag yang mau ambruk. Bawa mereka keluar.");
 		case EStoryBeat::Angkot: return TEXT("Bang Togar mau lewat dekat pohon baikan. Numpang sampai sana.");
+		case EStoryBeat::Lereng: return TEXT("Jalan pulangnya kelihatan di seberang longsoran. Lompati bongkahnya sebelum semuanya turun.");
 		case EStoryBeat::Sup: return TEXT("Jalannya longsor, tinggal lewat atas. Masak sup Nenek, uapnya buat ngangkat rumah.");
 		case EStoryBeat::Balon: return TEXT("Terbang melewati longsoran, sampai ke kebun di bawah pohon baikan.");
 		default: return TEXT("Pohon baikannya sudah dekat. Kuncinya ada di sana.");
@@ -368,22 +373,28 @@ void ARdtHUD::DrawPlace()
 	const FRdtStory* Story = GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetStory();
 	const int32 Chapter = House->Beat >= EStoryBeat::Jembatan ? 1 : 0;
 	const FRdtPart* Part = FRdtPart::At(House->Beat);
-	const float Left = 96.0f, Width = Wide - 190.0f;
-	const FLinearColor Quiet = Faded(Cream, 0.66f);
-	float Y = 262.0f;
 	const bool bNight = House->bNight;
+	const float Left = bNight ? 132.0f : 96.0f, Width = Wide - Left * 2.0f;
+	// Cerita malam ditulis di lembar yang sama dengan pilihannya. Bab lama masih punya daftar dan peta di bawahnya.
+	const FLinearColor Quiet = Faded(bNight ? Ink : Cream, 0.72f), Loud = bNight ? Ink : Cream, Name = bNight ? Brick : Mustard;
+	float Y = bNight ? 226.0f : 262.0f;
+	if (bNight)
+	{
+		Sheet(FBox2D(FVector2D(30.0, 130.0 + (Tall - 1080.0) * 0.5), FVector2D(Wide - 30.0, 890.0 + (Tall - 1080.0) * 0.5)), GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetMenu().GetAge());
+		Y += (Tall - 1080.0f) * 0.5f;
+	}
 	if (!bNight)
 	{
 		Write(Chapter ? TEXT("Bab 1") : TEXT("Pembuka"), Left, Y - 26.0f * 0.68f, Bold, 26.0f, Mustard);
 	}
-	Y = Flow(Part && (!bNight || House->Beat != EStoryBeat::Bertengkar) ? Part->Title : bNight ? TEXT("Rumah yang Ngambek") : FRdtChapter::All()[Chapter].Title, Left, Y + 56.0f, Width, Bold, 52.0f, Cream);
-	Y = Flow(bNight ? (House->Beat < EStoryBeat::Angkat ? TEXT("Jam tiga pagi. Kirana pulang, Damar masih nambal genteng.") : House->Beat < EStoryBeat::Talang ? TEXT("Kuncinya patah, jembatannya putus. Kunci cadangannya di pohon baikan.") : House->Beat < EStoryBeat::Tempuran ? TEXT("Jembatannya putus. Turun ke lembah, lalu cari jalan memutar ke pohon baikan.") : NightGoal(House->Beat)) : FRdtChapter::All()[Chapter].Goal, Left, Y + 6.0f, Width, Plain, 28.0f, Quiet) + 44.0f;
+	Y = Flow(Part && (!bNight || House->Beat != EStoryBeat::Bertengkar) ? Part->Title : bNight ? TEXT("Rumah yang Ngambek") : FRdtChapter::All()[Chapter].Title, Left, Y + 56.0f, Width, Bold, 56.0f, Loud);
+	Y = Flow(bNight ? (House->Beat < EStoryBeat::Angkat ? TEXT("Jam tiga pagi. Kirana pulang, Damar masih nambal genteng.") : House->Beat < EStoryBeat::Talang ? TEXT("Kuncinya patah, jembatannya putus. Kunci cadangannya di pohon baikan.") : House->Beat < EStoryBeat::Tempuran ? TEXT("Jembatannya putus. Turun ke lembah, lalu cari jalan memutar ke pohon baikan.") : NightGoal(House->Beat)) : FRdtChapter::All()[Chapter].Goal, Left, Y + 6.0f, Width, Plain, 30.0f, Quiet) + 44.0f;
 	for (const bool bDamar : {true, false})
 	{
 		if (const FString Task = Story ? RdtKeys::Fill(Story->GetObjective(bDamar)) : FString(); !Task.IsEmpty())
 		{
-			Write(bDamar ? TEXT("Damar") : TEXT("Kirana"), Left, Y - 26.0f * 0.68f, Bold, 26.0f, Mustard);
-			Y = Flow(Task, Left, Y + 40.0f, Width, Plain, 30.0f, Cream) + 26.0f;
+			Write(bDamar ? TEXT("Damar") : TEXT("Kirana"), Left, Y - 30.0f * 0.68f, Bold, 30.0f, Name);
+			Y = Flow(Task, Left, Y + 44.0f, Width, Plain, 32.0f, Loud) + 26.0f;
 		}
 	}
 	if (bNight)
@@ -447,7 +458,7 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 		const FLinearColor Evening(0.012f, 0.010f, 0.028f);
 		if (Page == EMenu::Title || Page == EMenu::Fresh)
 		{
-			Shadow(FBox2D(FVector2D(0.0, 0.0), FVector2D(Wide * 0.56, double(Tall))), Evening, 0.62f, false);
+			Shadow(FBox2D(FVector2D(0.0, 0.0), FVector2D(Wide * 0.5, double(Tall))), Evening, 0.5f, false);
 		}
 		else if (Page == EMenu::Ready)
 		{
@@ -465,8 +476,7 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 	else if (!(Page == EMenu::Settings && bKirana))
 	{
 		// Selama mengatur gambar dan suara, layar Kirana dibiarkan terang supaya perubahannya langsung kelihatan.
-		Paper(All, Dark.CopyWithNewOpacity(0.46f));
-		Shadow(FBox2D(FVector2D(0.0, 0.0), FVector2D(Wide, double(Tall))), Dark, 0.55f, false);
+		Paper(All, FLinearColor(0.010f, 0.012f, 0.030f).CopyWithNewOpacity(0.34f));
 	}
 	if (Page == EMenu::Ready)
 	{
@@ -504,14 +514,18 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 
 	Menu.TabBoxes.Reset();
 	const TArray<FRdtMenuItem> Items = Menu.GetItems();
-	const float Left = bTitle ? 130.0f : 96.0f;
-	float Row = Items.Num() > 5 ? 74.0f : 82.0f;
+	const bool bSheet = Page == EMenu::Pause || Page == EMenu::Fresh;
+	const float Left = bTitle ? bSheet ? 214.0f : 130.0f : 132.0f;
+	const FLinearColor Quiet = bSheet ? Ink : Cream, Thick = bSheet ? Brick : Mustard;
+	float Row = Items.Num() > 5 ? 80.0f : 88.0f;
 	const float Show = Page == EMenu::Title ? FMath::Clamp(float(Game.GetAlbumTime() - 2.4) * 2.0f, 0.0f, 1.0f) : 1.0f;
 	float Y = 480.0f;
 	if (Page == EMenu::Title)
 	{
-		Felt(TEXT("Luar"), Left + 196.0f, 150.0f, 172.0f, Denim, Game.GetAlbumTime() - 1.2);
-		Felt(TEXT("Dalam"), Left + 330.0f, 306.0f, 172.0f, Mustard, Game.GetAlbumTime() - 1.6);
+		// Rata kiri, supaya ekor huruf g di ujung baris atas jatuh di samping baris bawahnya, bukan menimpanya.
+		const float Big = 166.0f;
+		Felt(TEXT("Gendong"), Left + Measure(TEXT("Gendong"), Bold, Big) * 0.5f, 150.0f, Big, Denim, Game.GetAlbumTime() - 1.2);
+		Felt(TEXT("Rumah"), Left + Measure(TEXT("Rumah"), Bold, Big) * 0.5f, 306.0f, Big, Mustard, Game.GetAlbumTime() - 1.6);
 		// Barisnya merapat kalau pilihannya banyak, supaya keterangannya tidak menimpa petunjuk tombol di bawah.
 		int32 Count = 0;
 		for (const FRdtMenuItem& Item : Items)
@@ -523,9 +537,18 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 	}
 	else
 	{
-		const float Size = 92.0f;
-		Felt(Menu.GetTitle(), Left + Measure(Menu.GetTitle(), Bold, Size) * 0.5f, 270.0f, Size, Brick, Menu.GetAge() + 0.4);
-		Y = 420.0f;
+		const float Size = Page == EMenu::Pause ? 92.0f : 58.0f, Deep = FMath::Max(560.0f, 330.0f + Row * Items.Num());
+		const float High = (Tall - Deep) * 0.5f - 30.0f;
+		Sheet(FBox2D(FVector2D(bTitle ? 110.0 : 30.0, High), FVector2D(bTitle ? 1010.0 : Wide - 30.0, High + Deep)), Menu.GetAge());
+		if (Page == EMenu::Pause)
+		{
+			Felt(Menu.GetTitle(), Left + Measure(Menu.GetTitle(), Bold, Size) * 0.5f, High + 128.0f, Size, Brick, Menu.GetAge() + 0.4);
+		}
+		else
+		{
+			Write(Menu.GetTitle(), Left, High + 128.0f - Size * 0.68f, Bold, Size, Ink);
+		}
+		Y = High + 238.0f;
 	}
 	const FVector2D Corner = GetCorner();
 	Menu.Boxes.SetNum(Items.Num());
@@ -539,18 +562,34 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 			continue;
 		}
 		const bool bHere = Index == Menu.GetChoice();
-		const float Slide = 40.0f * (1.0f - Spring(Menu.GetAge() - 0.04 * Index, 13.0)), Grow = bHere ? FMath::Min(1.0f, float(Menu.GetMoveAge()) * 9.0f) : 0.0f, Size = 42.0f + 6.0f * Grow;
-		Shade(Item.Text, Left - Slide, Y, Bold, Size, Faded(Cream, Show * (Item.bEnabled ? 0.74f + 0.26f * Grow : 0.38f)));
+		const float Slide = 40.0f * (1.0f - Spring(Menu.GetAge() - 0.04 * Index, 13.0)), Grow = bHere ? FMath::Min(1.0f, float(Menu.GetMoveAge()) * 9.0f) : 0.0f, Size = 46.0f + 6.0f * Grow;
+		const FLinearColor Tone = Faded(bSheet && bHere ? Brick : Quiet, Show * (Item.bEnabled ? 0.78f + 0.22f * Grow : 0.38f));
+		if (bSheet)
+		{
+			Write(Item.Text, Left - Slide, Y - Size * 0.68f, Bold, Size, Tone);
+		}
+		else
+		{
+			Shade(Item.Text, Left - Slide, Y, Bold, Size, Tone);
+		}
 		Menu.Boxes[Index] = FBox2D(Corner + FVector2D(Left - 20.0f, Y - Row * 0.48f) * Unit, Corner + FVector2D(Left + 560.0f, Y + Row * 0.48f) * Unit);
 		if (bHere)
 		{
-			Thread(Left, Left + Measure(Item.Text, Bold, 48.0f), Y + FMath::Min(35.0f, Row * 0.5f), Menu.GetMoveAge(), Mustard, Show);
+			Thread(Left, Left + Measure(Item.Text, Bold, 52.0f), Y + FMath::Min(37.0f, Row * 0.5f), Menu.GetMoveAge(), Thick, Show);
 		}
 		Y += Row;
 	}
 	if (Items.IsValidIndex(Menu.GetChoice()))
 	{
-		Shade(Items[Menu.GetChoice()].Note, Left, Y + 14.0f, Plain, 27.0f, Faded(Cream, 0.8f * Show * FMath::Clamp(float(Menu.GetMoveAge()) * 5.0f, 0.0f, 1.0f)));
+		const FLinearColor Tone = Faded(Quiet, 0.82f * Show * FMath::Clamp(float(Menu.GetMoveAge()) * 5.0f, 0.0f, 1.0f));
+		if (bSheet)
+		{
+			Write(Items[Menu.GetChoice()].Note, Left, Y + 4.0f - 28.0f * 0.68f, Plain, 28.0f, Tone);
+		}
+		else
+		{
+			Shade(Items[Menu.GetChoice()].Note, Left, Y + 14.0f, Plain, 28.0f, Tone);
+		}
 	}
 	if (Page == EMenu::Title && (RdtPad::IsConnected(0) || RdtPad::IsConnected(1)))
 	{
@@ -561,7 +600,7 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 	{
 		Keys.Add({TEXT("Balik"), Page == EMenu::Pause ? TEXT("lanjut main") : TEXT("kembali")});
 	}
-	Hints(Keys, Left, Tall - 64.0f, Show);
+	Hints(Keys, bSheet ? bTitle ? 118.0f : 40.0f : Left, Tall - 64.0f, Show);
 }
 
 void ARdtHUD::DrawAlbum()

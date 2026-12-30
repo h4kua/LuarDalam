@@ -7,14 +7,14 @@
 #include "RdtSound.h"
 #include "RdtStory.h"
 
-const FVector ARdtFolk::Eyes(27.0, 0.0, 135.5);
+const FVector ARdtFolk::Eyes(14.2, 0.0, 133.0);
 
 namespace
 {
 	// Letak sendi, sama dengan Tools/buat_warga.py. Kepala dan isinya dihitung dari leher.
-	const FVector Neck(0.0, 0.0, 106.0), Lips(27.4, 0.0, 119.5), Brow(26.8, 10.5, 146.0), Shoulder(1.0, 25.0, 95.0), SpoolAt(12.0, -5.4, -36.0);
+	const FVector Neck(0.0, 0.0, 106.0), Lips(18.84, 0.0, 117.8), Brow(15.16, 8.4, 139.4), Shoulder(0.0, 19.5, 95.0), SpoolAt(10.3, -0.7, -44.5);
 
-	/** Naiknya alis, miringnya, dan besar mata untuk tiap suasana hati, urutannya sama dengan ERdtMood. */
+	/** Naiknya alis, miringnya, dan terbukanya kelopak untuk tiap suasana hati, urutannya sama dengan ERdtMood. */
 	const FVector Faces[] = {FVector(0.0, 0.0, 1.0), FVector(-2.6, -17.0, 0.86), FVector(4.6, 6.0, 1.26), FVector(1.8, 7.0, 0.84), FVector(0.4, 16.0, 0.86)};
 
 	/** Lengan yang menggantung diarahkan ke suatu arah di ruang badan. */
@@ -62,9 +62,10 @@ ARdtFolk* ARdtFolk::Add(UWorld* World, TCHAR Who, const FFolkWish& First)
 	Wear(Body, Name + TEXT("Badan"));
 	Wear(Head, Name + TEXT("Kepala"));
 	Wear(EyePair, TEXT("SM_WargaMata"));
+	Wear(Lids, TEXT("SM_WargaKelopak"));
 	Wear(BrowR, Name + TEXT("Alis"));
 	Wear(BrowL, Name + TEXT("Alis"));
-	Wear(Smile, TEXT("SM_WargaMulut"));
+	Wear(Smile, Name + TEXT("Mulut"));
 	Wear(Open, Name + TEXT("MulutBuka"));
 	Wear(ArmR, Name + TEXT("LenganKanan"));
 	Wear(ArmL, Name + TEXT("LenganKiri"));
@@ -166,10 +167,12 @@ void ARdtFolk::Tick(float DeltaTime)
 	const FTransform Top = FTransform(Aim, Neck) * Trunk;
 	Part[Head]->SetWorldTransform(Top);
 	auto OnHead = [&Top](const FVector& At, const FRotator& Turn, const FVector& Scale) { return FTransform(Turn, At - Neck, Scale) * Top; };
-	const double Lid = bSleeps ? 0.07 : Blink < 0.0 ? 0.07 : Face.Z;
-	Part[EyePair]->SetWorldTransform(OnHead(Eyes, FRotator::ZeroRotator, FVector(1.0, FMath::Lerp(1.0, Face.Z, 0.5), Lid)));
-	Part[BrowR]->SetWorldTransform(OnHead(Brow + FVector(0.0, 0.0, Face.X), FRotator(0.0, 0.0, Face.Y), FVector::OneVector));
-	Part[BrowL]->SetWorldTransform(OnHead(Brow * FVector(1.0, -1.0, 1.0) + FVector(0.0, 0.0, Face.X), FRotator(0.0, 0.0, -Face.Y), FVector(1.0, -1.0, 1.0)));
+	Part[EyePair]->SetWorldTransform(OnHead(Eyes, FRotator::ZeroRotator, FVector::OneVector));
+	// Kelopaknya berputar turun mengitari bola mata. Waktu berkedip ia turun lalu naik lagi, tidak sekejap hilang.
+	const double Shut = bSleeps ? 1.0 : Blink < 0.0 ? FMath::Sin(UE_DOUBLE_PI * FMath::Min(1.0, -Blink / 0.13)) : 0.0;
+	Part[Lids]->SetWorldTransform(OnHead(Eyes, FRotator(FMath::Lerp(FMath::Clamp(-38.0 + 76.0 * Face.Z, -20.0, 48.0), -38.0, Shut), 0.0, 0.0), FVector::OneVector));
+	Part[BrowR]->SetWorldTransform(OnHead(Brow + FVector(0.0, 0.0, 0.7 * Face.X), FRotator(0.0, 0.0, Face.Y), FVector::OneVector));
+	Part[BrowL]->SetWorldTransform(OnHead(Brow * FVector(1.0, -1.0, 1.0) + FVector(0.0, 0.0, 0.7 * Face.X), FRotator(0.0, 0.0, -Face.Y), FVector(1.0, -1.0, 1.0)));
 	const bool bOpen = Mouth > 0.16, bFrown = Feeling == 1 || Feeling == 4;
 	Part[Smile]->SetVisibility(!bOpen);
 	Part[Open]->SetVisibility(bOpen);
@@ -207,8 +210,9 @@ void ARdtFolk::Tick(float DeltaTime)
 		L = FVector(0.38, -0.55 + Shiver, 0.74);
 		break;
 	case EFolkPose::Cheeks:
-		R = FVector(0.62, 0.05 + Shiver, 0.78);
-		L = FVector(0.62, -0.05 + Shiver, 0.78);
+		// Memegangi kedua sisi kepala. Lengannya tidak menekuk, jadi tangannya lewat di samping muka, tidak menutup mata.
+		R = FVector(0.27, 0.20 + Shiver, 0.90);
+		L = FVector(0.27, -0.20 + Shiver, 0.90);
 		break;
 	case EFolkPose::Sleep:
 		R = FVector(0.87, -0.40, -0.28);

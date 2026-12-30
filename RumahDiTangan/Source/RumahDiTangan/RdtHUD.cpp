@@ -891,6 +891,13 @@ void ARdtHUD::DrawControls(bool bKirana)
 	{
 		Hints = bKirana ? FHints{{TEXT("{WASD}"), TEXT("jalan")}, {TEXT("{Shift}"), TEXT("pegangan")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{Enter}"), TEXT("lompat")}, Ask};
 	}
+	else if (House->Beat == EStoryBeat::Lereng)
+	{
+		const bool bHangs = House->Lereng.Hanging >= 0.0;
+		Kind = 90 + int32(bKirana) + 2 * int32(bHangs);
+		Hints = bKirana ? FHints{{TEXT("{E}"), TEXT("lempar kait")}, {TEXT("{Shift}"), TEXT("tahan tali")}, {TEXT("{WASD}"), TEXT("pilih sisi")}, Ask}
+			: bHangs ? FHints{{TEXT("{Enter}"), TEXT("naik")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{Enter}"), TEXT("lompat")}, Ask};
+	}
 	else if (House->Beat == EStoryBeat::Angkot)
 	{
 		const EAngkotStage Stage = House->Angkot.Stage;
@@ -1521,11 +1528,13 @@ void ARdtHUD::DrawSpring(const UHouseStateSubsystem& House, bool bDamar)
 				continue;
 			}
 			const double Tip = Middle + Beam.Tip * Unit3, Wall = Middle + Beam.Side * Half;
-			Paper(FBox2D(FVector2D(FMath::Min(Tip, Wall), High - 6.0), FVector2D(FMath::Max(Tip, Wall), High + 6.0)), Sim.IsUnder(Beam) ? Brick : FLinearColor(FColor(150, 104, 62)));
+			Paper(FBox2D(FVector2D(FMath::Min(Tip, Wall), High - 6.0), FVector2D(FMath::Max(Tip, Wall), High + 6.0)), Sim.Stuck >= 0 && Sim.IsUnder(Beam) && FMath::Sin(Sim.StuckTime * (8.0 + 5.0 * Sim.StuckTime)) > 0.0 ? Cream : Sim.IsUnder(Beam) ? Brick : FLinearColor(FColor(150, 104, 62)));
 		}
 		const double Spot = Middle + Sim.RaftX * Unit3, Wide3 = RdtSpring::RaftHalf * Unit3;
 		Paper(FBox2D(FVector2D(Middle - Half, Foot - 2.0), FVector2D(Middle + Half, Foot + 8.0)), FLinearColor(FColor(58, 150, 170)));
-		Paper(FBox2D(FVector2D(Spot - Wide3, Foot - 13.0), FVector2D(Spot + Wide3, Foot - 3.0)), Lit);
+		// Rakitnya ikut miring di gambar selama Kirana sendirian menyeimbangkannya.
+		const double Tip3 = Sim.SwellTime > 0.0 ? 9.0 * FMath::Clamp((Sim.GetSwell() + Sim.Lean) / FSpringSim::TipMost, -1.5, 1.5) : 0.0;
+		Line(FVector2D(Spot - Wide3, Foot - 8.0 - Tip3), FVector2D(Spot + Wide3, Foot - 8.0 + Tip3), 10.0, FMath::Abs(Tip3) > 9.0 ? Brick : Lit);
 		// Dua titik di atas rakit: hijau Damar, kuning Kirana. Rakitnya menyala dan berpanah begitu beratnya cukup.
 		const double His = FMath::Clamp(Sim.Heave - Sim.Lean, -1.0, 1.0), Reach2 = Wide3 - 9.0;
 		for (const bool bHim : {true, false})
@@ -1812,7 +1821,7 @@ void ARdtHUD::DrawPhoto(FRdtPhoto& Photo)
 			}
 		}
 		const int32 Score = Photo.GetSim().Score;
-		const FString Name = TEXT("Luar Dalam"), Date = FDateTime::Now().ToString(TEXT("%d.%m.%Y"));
+		const FString Name = TEXT("Gendong Rumah"), Date = FDateTime::Now().ToString(TEXT("%d.%m.%Y"));
 		const float Line = Top + Height - Foot;
 		Write(Name, Middle - Measure(Name, Bold, 31.0f) * 0.5f, Line + 8.0f, Bold, 31.0f, Brick);
 		Write(Date, Middle - Measure(Date, Plain, 21.0f) * 0.5f, Line + 50.0f, Plain, 21.0f, Ink);

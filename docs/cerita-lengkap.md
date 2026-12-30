@@ -1,4 +1,4 @@
-# Luar Dalam: cerita utuh
+# Gendong Rumah: cerita utuh
 
 ## Arah dan status
 
@@ -499,7 +499,7 @@ Jumlahnya 237 menit. Sasaran 3½ sampai 4 jam, batas rancangan lima jam. Semuany
 - Tujuan diperlihatkan sebelum dibutuhkan, lewat pemandangan, bunyi, cuaca, dan bentuk ruang.
 - Barang pinjaman, resep, album, dan warga tidak boleh jadi daftar tugas.
 - Pemain boleh berhenti, mencoba hal konyol, atau mengambil jalan cabang tanpa menunggu dialog.
-- Terinspirasi ritme game co-op lain, tapi adegan, tokoh, dan dialognya khas *Luar Dalam*.
+- Terinspirasi ritme game co-op lain, tapi adegan, tokoh, dan dialognya khas *Gendong Rumah*.
 
 ## Yang berubah pada revisi ini
 

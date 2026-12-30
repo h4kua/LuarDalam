@@ -258,7 +258,7 @@ void ARdtBalai::Dress()
 		Put(Homes[Index % 3], Spot(Yards[Index].X, Yards[Index].Y, Ground(Yards[Index].X, Yards[Index].Y) + 6.0, FVector(FVector2D(430.0, 0.0) - Yards[Index], 0.0).Rotation().Yaw + 90.0));
 	}
 	// Bapak-bapak yang memegangi ujung tali, dan seorang ibu tua di bangku yang bersenandung sendirian.
-	const TCHAR* const Folk[] = {TEXT("SM_WargaB"), TEXT("SM_WargaA"), TEXT("SM_WargaB"), TEXT("SM_WargaC")};
+	const TCHAR* const Folk[] = {TEXT("SM_WargaB"), TEXT("SM_WargaF"), TEXT("SM_WargaA"), TEXT("SM_WargaC")};
 	const FVector4 Stands[] = {FVector4(1090.0, 250.0, 0.0, 200.0), FVector4(1180.0, 90.0, 0.0, 180.0), FVector4(-120.0, 330.0, 0.0, -40.0), FVector4(-310.0, -770.0, 16.0, 20.0)};
 	for (int32 Index = 0; Index < 4; ++Index)
 	{

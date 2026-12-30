@@ -46,8 +46,8 @@ void FRdtAutopilot::SolveSoup(const AKiranaCharacter& Person)
 	const bool bGround = Person.IsOnGround();
 	if (FMath::Fmod(Total, 2.0) < 0.017)
 	{
-		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f sup %d kaki %s Damar %s miring %.0f celah %.0f %.0f %.0f %.0f laci %d%d%d naik %d daun %d panas %.2f aduk %.2f masak %.2f gudang %d"), Total, int32(Soup.GetStage()), *Feet.ToCompactString(),
-			*Here.ToCompactString(), House->Tilt.X, Soup.GetGap(0), Soup.GetGap(1), Soup.GetGap(2), Soup.GetGap(3), Soup.bOut[0], Soup.bOut[1], Soup.bOut[2], Soup.Round, Soup.Leaves, Soup.Heat, Soup.Stir, Soup.Cook, House->bCellar);
+		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f sup %d kaki %s Damar %s miring %.0f celah %.0f %.0f %.0f %.0f laci %d%d%d naik %d daun %d panas %.2f aduk %.2f masak %.2f gudang %d gerak %d bubungan %d"), Total, int32(Soup.GetStage()), *Feet.ToCompactString(),
+			*Here.ToCompactString(), House->Tilt.X, Soup.GetGap(0), Soup.GetGap(1), Soup.GetGap(2), Soup.GetGap(3), Soup.bOut[0], Soup.bOut[1], Soup.bOut[2], Soup.Round, Soup.Leaves, Soup.Heat, Soup.Stir, Soup.Cook, House->bCellar, int32(Person.GetCharacterMovement()->MovementMode), Person.IsOnRidge());
 	}
 	if (Soup.GetStage() != FSoupSim::EStage(SoupStage))
 	{

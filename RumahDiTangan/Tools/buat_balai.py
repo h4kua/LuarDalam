@@ -136,31 +136,6 @@ def proyektor():
     m.build(0.5)
 
 
-def bocah():
-    """Anak yang tidur berselimut sarung, jadi jalannya seperti penguin. Titik asal di telapak kakinya, menghadap +X."""
-    for name, cloth, hair in (("SM_BocahA", "Sarung_Muda", True), ("SM_BocahB", "Batik", True), ("SM_BocahC", "Kain_Merah", False)):
-        m = Model(name)
-        for s in (-1, 1):
-            m.blob((5, s * 8, 4), (10, 6, 4.4), "Kulit", 2.6, 12, 7)
-        m.lathe([(0, 5), (20, 5), (23, 12), (22, 34), (18, 54), (13, 64), (15.5, 69), (12, 73), (0, 73)], cloth, 22)
-        # Ujung sarung yang digenggam di dagu.
-        m.blob((15, 3, 60), (6, 9, 7), cloth, 2.4, 12, 8, 0.1)
-        m.ball((0, 0, 88), (22, 21, 20.5), "Kulit", 22, 14)
-        m.ball((-5, 0, 94), (22, 22.5, 19), "Rambut", 20, 12)
-        for s in (-1, 1):
-            m.ball((0, s * 21, 87), (4, 3, 5), "Kulit", 10, 7)
-            # Matanya setengah terpejam.
-            m.tube([(20.4, s * 4.4, 88.6), (21.0, s * 7.6, 87.2), (19.4, s * 10.8, 88.4)], 0.95, "Hitam", 7)
-        m.ball((22, 0, 83.5), (2.8, 3.0, 2.5), "Hidung", 10, 7)
-        m.tube([(20.3, -2.8, 77.6), (20.9, 0, 76.8), (20.3, 2.8, 77.6)], 0.8, "Mulut", 6)
-        if hair:
-            m.tube([(-4, 0, 111), (-2, 2, 118), (3, 3, 121)], [2.4, 1.7, 0.5], "Rambut", 7)
-        else:
-            for s in (-1, 1):
-                m.ball((-6, s * 22, 98), (7, 7, 7), "Rambut", 12, 8), m.ball((-4, s * 18.5, 97), (3, 3, 3), "Kain_Emas", 9, 6)
-        m.build(0)
-
-
 def bayang():
     """Bayangan kucing sebesar rumah, untuk layarnya. Titik asal di tengah bawah, tebalnya di Y."""
     m = Model("SM_BayangKucing")
@@ -236,20 +211,29 @@ def prisma(outline, a, b, axis):
 
 
 def karoseri():
-    """Kulit badan angkot: satu bentuk membulat setebal 4 cm, lalu jendela dan ceruk rodanya dilubangi."""
+    """Kulit badan angkot, lengkap dengan lubang jendela dan ceruk rodanya."""
+    xs = np.unique(np.concatenate([np.linspace(-222, -190, 9), np.linspace(-190, 90, 15), np.linspace(90, 176, 15), np.linspace(176, 223, 11)]))
+    cuts = [prisma(o, -130, 130, 1) for o in JENDELA] + [prisma([(x + 47 * math.cos(a), 40 + 47 * math.sin(a)) for a in np.linspace(0, TAU, 40, endpoint=False)], -130, 130, 1) for x in (-140, 140)]
+    cuts.append(prisma(bulat(-60, 60, 122, 186, 12), -260, -190, 0))
+    # Kaca depan: dipotong searah moncong, jadi bingkainya ikut miring.
+    cuts.append(prisma(bulat(-66, 66, 133, 192, 11), 104, 190, 0))
+    return kulit(xs, ATAS, BAWAH, lebar, lambda z: 1 - 0.085 * max(0, (z - 108) / 98) ** 1.4 - 0.05 * max(0, (74 - z) / 30) ** 2, cuts, "Cat_Hijau")
+
+
+def kulit(xs, atas, bawah, lebar, rapat, cuts, mat):
+    """Kulit badan kendaraan: satu bentuk membulat setebal 4 cm yang dilubangi cuts. rapat(z) = menyempitnya ke atap dan kolong."""
     import bmesh
     import bpy
-    xs = np.unique(np.concatenate([np.linspace(-222, -190, 9), np.linspace(-190, 90, 15), np.linspace(90, 176, 15), np.linspace(176, 223, 11)]))
     sides = 56
     pts, faces = [], []
     for x in xs:
-        lo, hi = alur(x, BAWAH), alur(x, ATAS)
+        lo, hi = alur(x, bawah), alur(x, atas)
         for k in range(sides):
             a = TAU * (k + 0.5) / sides
             c, d = math.cos(a), math.sin(a)
             u = (abs(c) ** 7 + abs(d) ** 7) ** (-1 / 7)
             z = (lo + hi) / 2 + (hi - lo) / 2 * d * u
-            y = lebar(x) * c * u * (1 - 0.085 * max(0, (z - 108) / 98) ** 1.4 - 0.05 * max(0, (74 - z) / 30) ** 2)
+            y = lebar(x) * c * u * rapat(z)
             pts.append((x, y, z))
     for i in range(len(xs) - 1):
         for k in range(sides):
@@ -258,7 +242,7 @@ def karoseri():
     faces += [tuple(range(sides)), tuple((len(xs) - 1) * sides + k for k in range(sides - 1, -1, -1))]
 
     def solid(name, p, f):
-        obj = bentuk.make_object(name, p, f, "Cat_Hijau")
+        obj = bentuk.make_object(name, p, f, mat)
         bm = bmesh.new()
         bm.from_mesh(obj.data)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -271,10 +255,6 @@ def karoseri():
     thick.thickness, thick.offset = 0.04, -1
     bentuk.select([body])
     bpy.ops.object.modifier_apply(modifier="Tebal")
-    cuts = [prisma(o, -130, 130, 1) for o in JENDELA] + [prisma([(x + 47 * math.cos(a), 40 + 47 * math.sin(a)) for a in np.linspace(0, TAU, 40, endpoint=False)], -130, 130, 1) for x in (-140, 140)]
-    cuts.append(prisma(bulat(-60, 60, 122, 186, 12), -260, -190, 0))
-    # Kaca depan: dipotong searah moncong, jadi bingkainya ikut miring.
-    cuts.append(prisma(bulat(-66, 66, 133, 192, 11), 104, 190, 0))
     for index, (p, f) in enumerate(cuts):
         tool = solid(f"potong{index}", p, f)
         cut = body.modifiers.new("Potong", "BOOLEAN")
@@ -522,6 +502,50 @@ def dahan(m, a, b, r0, r1, n=7):
     return pts
 
 
+def dahan_jalan():
+    """Pohon tua di tepi kiri dengan satu dahan rebah melintang di atas jalan. Dahannya melengkung oleh beratnya sendiri, dan daunnya menjuntai."""
+    own = np.random.default_rng(77)
+    m = Model("SM_DahanJalan")
+
+    def batang(pts, r0, r1, n, sides, knots=0.0):
+        """Kayu yang tebalnya tidak rata, lewat titik-titik kendali yang dihaluskan."""
+        pts = np.array(pts, float)
+        t, u = np.linspace(0, 1, len(pts)), np.linspace(0, 1, n)
+        path = np.stack([np.interp(u, t, pts[:, k]) for k in range(3)], 1)
+        for _ in range(3):
+            path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
+        thick = (r0 + (r1 - r0) * u ** 0.8) * (1 + knots * own.uniform(-1, 1, n))
+        m.tube(list(path), list(thick), "Kulit_Kayu", sides)
+        return path
+
+    def rimbun(at, way, long):
+        """Ranting kecil dengan daun di sepanjang badannya, ujungnya merunduk."""
+        at, way = np.array(at, float), np.array(way, float)
+        way /= np.linalg.norm(way)
+        path = batang([at, at + way * long * 0.5 + (0, 0, 4), at + way * long - (0, 0, long * 0.28)], 2.2, 0.7, 6, 5)
+        for k, p in enumerate(path[1:]):
+            leaf_cluster(m, tuple(p + own.normal(0, 3.5, 3)), own.uniform(12, 19), 9 + 2 * k, "Daun_Gelap" if (k + int(at[1])) % 3 else "Daun")
+
+    trunk = batang([(26, -540, -70), (8, -522, 60), (-6, -500, 220), (-14, -482, 350), (4, -496, 500), (22, -520, 680)], 44, 20, 18, 16, 0.07)
+    for k in range(6):
+        a = TAU * k / 6 + 0.4
+        out = np.array((math.cos(a), math.sin(a), 0))
+        batang([(12, -528, 46), np.array((14, -528, 4)) + out * 44, np.array((16, -528, -42)) + out * own.uniform(84, 120)], 20, 6, 7, 9, 0.08)
+    limb = batang([(-14, -486, 338), (-10, -400, 368), (2, -290, 366), (6, -170, 346), (-6, -60, 326), (4, 40, 312)], 21, 4, 22, 12, 0.10)
+    for k in range(5, 22):
+        for turn in range(5):
+            a = TAU * (turn + own.uniform(-0.3, 0.3)) / 5
+            rimbun(limb[k], (math.cos(a), own.uniform(0.1, 0.9), 0.8 * math.sin(a) + 0.1), own.uniform(34, 70))
+    # Dua cabang sedang di atasnya, dan tajuk di puncak, supaya pohonnya tidak gundul.
+    for root, tip in ((trunk[11], (90, -330, 560)), (trunk[13], (-120, -380, 640)), (trunk[14], (60, -640, 690)), (trunk[17], (10, -470, 800))):
+        root, tip = np.array(root), np.array(tip, float)
+        arm = batang([root, (root + tip) / 2 + (0, 0, 24), tip], 11, 3, 10, 8, 0.1)
+        for p in arm[3:]:
+            for _ in range(7):
+                rimbun(p, own.normal(0, 1, 3) + (0, 0, 0.35), own.uniform(46, 84))
+    m.build(0)
+
+
 def halang():
     """Kabel yang kendur di atas jalan, dan dahan yang menjulur dari kiri. Titik asal di tengah jalan."""
     m = Model("SM_KabelRendah")
@@ -536,14 +560,7 @@ def halang():
         rows = [[(1.5 * math.sin(i * 1.3 + k), y + dy, z - 34 * i / 4) for dy in (-15, 0, 15)] for i in range(5)]
         m.sheet(rows, ("Kain_Merah", "Kain_Putih", "Kain_Emas", "Kain_Putih")[k])
     m.build(0)
-    m = Model("SM_DahanJalan")
-    m.tube([(20, -520, -60), (0, -500, 160), (-10, -470, 360), (10, -500, 620)], [40, 32, 26, 14], "Kulit_Kayu", 14)
-    tips = dahan(m, (-8, -478, 330), (0, 26, 318), 17, 5, 9)
-    for k in (3, 4, 5, 6, 7):
-        p = tips[k]
-        tips2 = dahan(m, p, p + np.array((rng.uniform(-60, 60), rng.uniform(20, 70), rng.uniform(-40, 60))), 5, 2, 4)
-        leaf_cluster(m, tuple(tips2[-1]), 40, 22, "Daun_Gelap")
-    m.build(0)
+    dahan_jalan()
     # Longsoran yang menutup jalan.
     m = Model("SM_Longsor")
     for k in range(60):
@@ -614,7 +631,7 @@ def setapak():
     w.build(0)
 
 
-MADE = {"setapak": setapak, "tanah": tanah, "tratag": tratag, "proyektor": proyektor, "bocah": bocah, "bayang": bayang, "hias": hias, "angkot": angkot, "ikat": ikat, "layar": layar, "jalan": jalan, "halang": halang}
+MADE = {"setapak": setapak, "tanah": tanah, "tratag": tratag, "proyektor": proyektor, "bayang": bayang, "hias": hias, "angkot": angkot, "ikat": ikat, "layar": layar, "jalan": jalan, "halang": halang}
 if __name__ == "__main__":
     which = sys.argv[-1]
     bentuk.reset()

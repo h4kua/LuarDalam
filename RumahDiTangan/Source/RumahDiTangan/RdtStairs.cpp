@@ -496,6 +496,24 @@ void ARdtStairs::RunRules(float DeltaTime)
 				RdtPad::Rumble(House->Kirana.Get(), float(0.5 * Speed / FStairSim::BedJump), 0.15f);
 			}
 		}
+		if (bAirborne && !bOnBed && bCanHop && House->bCarried && !House->bScene && House->Beat == EStoryBeat::Tangga && -FallSpeed > FStairSim::HardFall)
+		{
+			// Rumahnya ikut jatuh, dan menekan kepala Damar begitu kakinya menyentuh tanah. Yang pertama cuma membuatnya terhuyung.
+			UE_LOG(LogRdt, Display, TEXT("RDT_CELAKA|Damar ketindihan rumah, jatuh %.0f cm/detik"), -FallSpeed);
+			Thump(1.0f);
+			House->Jolt += FVector(0.0, 0.0, 14.0);
+			ARdtPuffs::Dust(GetWorld(), Here - FVector(0.0, 0.0, 92.0), FVector(40.0, 40.0, 4.0), 14, 14.0f, 140.0f);
+			RdtAsset::Play(GetWorld(), TEXT("brak"), 0.8f, 0.8f);
+			RdtPad::Rumble(Damar, 0.9f, 0.4f);
+			if (++Sim.Crashes > 1)
+			{
+				GetWorld()->GetAuthGameMode<ARdtGameMode>()->Harm(true, EHurt::Blow);
+			}
+			else
+			{
+				Damar->GoOut(EOut::Dizzy, EHurt::Blow);
+			}
+		}
 		if (bHopping)
 		{
 			Thump(0.7f);

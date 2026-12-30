@@ -288,6 +288,8 @@ private:
 	/** Mengembalikan tokoh yang celaka ke tempat aman terakhirnya. */
 	void Rescue(bool bDamar);
 	/** Mengembalikan yang celaka ke pijakannya lewat lemparan yang terlihat, bukan pindah seketika. */
+	/** Panggung judulnya sudah dipasang: rumahnya kecil dan digendong. */
+	bool bTitleSet = false;
 	void ThrowBack(class ARdtCharacter& Person, double Delay, double Extra);
 	double RiverPuff = 0.0;
 	/** Melepas pemain yang terjepit. Aturannya di RdtGameModeStuck.cpp. */
@@ -343,6 +345,8 @@ private:
 	double Dimmed = 0.0;
 	void TakeStand(EStand Next);
 	void PoseTitle();
+	/** Uji "judul": semua tokoh memperagakan gayanya di depan kamera. */
+	void ShowPoses(double Time, FVector& Eye, FRotator& View);
 	/** Membereskan panggungnya sebelum bab dimulai. */
 	void CloseAlbum();
 	/** Lampu ruang tamu yang tumpah keluar lewat jendela. Hanya ada di layar awal. */

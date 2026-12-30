@@ -5,6 +5,7 @@
 #include "RdtAngkotRules.h"
 #include "RdtPipeRules.h"
 #include "RdtBakRules.h"
+#include "RdtLerengRules.h"
 #include "RdtBalaiRules.h"
 #include "RdtGutterRules.h"
 #include "RdtLampRules.h"
@@ -55,6 +56,8 @@ enum class EStoryBeat : uint8
 	Balai,
 	/** Bertukar tempat: Kirana di atap angkot, Damar di dalam rumah yang diikat di sana. */
 	Angkot,
+	/** Jalannya putus: Damar melompati bongkah longsoran, Kirana di bubungan melempar kait dan menahan talinya. */
+	Lereng,
 	/** Kabut menutup jalan. Sup Nenek dimasak berdua: garam di gudang bawah, sereh, daun jeruk, lalu pancinya. */
 	Sup,
 	/** Uap supnya meniup selimut Nenek jadi balon, dan rumahnya terbang bersama Damar. */
@@ -107,6 +110,8 @@ public:
 	/** Halaman balai pagi hari, dan jalan atas yang dilewati angkot. */
 	static const FVector BalaiOrigin;
 	static const FVector AngkotOrigin;
+	/** Jalan yang longsor, di antara angkot dan jalan setapak pulang. */
+	static const FVector LerengOrigin;
 	/** Tangga Air: permukaan kolam bawahnya. */
 	static const FVector BakOrigin;
 	/** Sumbu gorong-gorong, dan lorong rumah yang ikut berguling di dalamnya. */
@@ -168,6 +173,8 @@ public:
 	bool bSeated = false, bShade = false;
 	FAngkotSim Angkot;
 	FAngkotInput AngkotNow;
+	FLerengSim Lereng;
+	FLerengInput LerengNow;
 	FPipeSim Pipe;
 	FPipeInput PipeNow;
 	/** Tertukar: Damar di dalam rumah, Kirana di luar. */

@@ -6,7 +6,9 @@
 #include "RdtBak.h"
 #include "RdtBalai.h"
 #include "RdtConfluence.h"
+#include "RdtLereng.h"
 #include "RdtNight.h"
+#include "RdtTeman.h"
 #include "RdtMath.h"
 #include "GameFramework/WorldSettings.h"
 #include "RdtBind.h"
@@ -151,7 +153,7 @@ void ARdtGameMode::BeginPlay()
 			RestAsked = FCString::Atoi(*Rest);
 		}
 		const EStoryBeat Asked = FRdtPart::Find(Part).Beat;
-		GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bNight = UGameplayStatics::HasOption(OptionsString, TEXT("Malam")) || FParse::Param(FCommandLine::Get(), TEXT("RdtMalam")) || (Autopilot && Autopilot->PlaysNight()) || Asked == EStoryBeat::Genteng || Asked == EStoryBeat::Talang || Asked == EStoryBeat::Tempuran || Asked == EStoryBeat::Bak || Asked == EStoryBeat::Gorong || Asked == EStoryBeat::Balai || Asked == EStoryBeat::Angkot;
+		GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bNight = UGameplayStatics::HasOption(OptionsString, TEXT("Malam")) || FParse::Param(FCommandLine::Get(), TEXT("RdtMalam")) || (Autopilot && Autopilot->PlaysNight()) || Asked == EStoryBeat::Genteng || Asked == EStoryBeat::Talang || Asked == EStoryBeat::Tempuran || Asked == EStoryBeat::Bak || Asked == EStoryBeat::Gorong || Asked == EStoryBeat::Balai || Asked == EStoryBeat::Angkot || Asked == EStoryBeat::Lereng;
 		StartChapter(!Wanted.IsEmpty() ? FCString::Atoi(*Wanted) : Autopilot ? (Autopilot->PlaysIntro() ? 0 : 1) : FRdtPart::Find(Part).Chapter, FRdtPart::Find(Part).Beat);
 	}
 }
@@ -250,6 +252,10 @@ void ARdtGameMode::ApplySettings()
 	static const bool bForced = FParse::Param(FCommandLine::Get(), TEXT("RdtInggris"));
 	RdtWords::SetEnglish(bForced || Progress->Language == 1);
 	RdtKeys::MouseFor = Progress->MouseFor;
+	RdtTeman::Choice = Progress->FriendFor;
+	// -RdtTeman=2 dipakai uji, supaya tidak menunggu Parsec.
+	FParse::Value(FCommandLine::Get(), TEXT("RdtTeman="), RdtTeman::Choice);
+	RdtTeman::Start();
 	RdtBind::Load(Progress->Keys);
 	ARdtPlayerController::LookRise = Progress->bInvert ? -1.0f : 1.0f;
 	if (GEngine && FApp::CanEverRender())
@@ -634,6 +640,12 @@ void ARdtGameMode::Rescue(bool bDamar)
 			const ETrail Way = Story->GetTrail();
 			const double Along = FMath::Clamp(Damar->GetActorLocation().X - ARdtTrail::At(Way, FVector::ZeroVector).X - 150.0, ARdtTrail::Start, ARdtTrail::End - 100.0);
 			Damar->SetActorLocation(ARdtTrail::At(Way, ARdtTrail::Path(Along)) + FVector(0.0, 0.0, 130.0), false, nullptr, ETeleportType::TeleportPhysics);
+			return;
+		}
+		if (House->Beat == EStoryBeat::Lereng)
+		{
+			const ARdtLereng* Slope = ARdtLereng::Find(GetWorld());
+			Damar->SetActorLocation(ARdtLereng::At(Slope->GetTop(House->Lereng.Rest)) + FVector(0.0, 0.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
 			return;
 		}
 		if (House->Beat == EStoryBeat::Bak)
@@ -1131,7 +1143,7 @@ void ARdtGameMode::DamarInteract()
 			Damar->Persist();
 		}
 	}
-	else if (House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Angkot)
+	else if (House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Angkot || House->Beat == EStoryBeat::Lereng)
 	{
 		// Ketukannya dibaca langsung dari tombolnya, di ADamarCharacter::Ferry.
 	}
@@ -1244,6 +1256,10 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 		const FPipeSim& Sim = House->Pipe;
 		using FAsk = TPair<FString, FString>;
 		return bDamar || House->bScene || Sim.bPulls ? FAsk() : Sim.CanPull() ? FAsk(TEXT("E"), TEXT("tarik simpul")) : Sim.CanTakeBar() ? FAsk(TEXT("E"), TEXT("cabut palang")) : Sim.GetBarSpot() >= 0 ? FAsk(TEXT("E"), TEXT("pasang palang")) : FAsk();
+	}
+	if (House->Beat == EStoryBeat::Lereng)
+	{
+		return {};
 	}
 	if (House->Beat == EStoryBeat::Angkot)
 	{
@@ -1406,7 +1422,7 @@ TOptional<FVector> ARdtGameMode::TryInteract(const FVector& From)
 		ARdtBak* Place = ARdtBak::Find(GetWorld());
 		return Place ? Place->Use() : TOptional<FVector>();
 	}
-	if (House->bTrail || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Balai || House->Beat == EStoryBeat::Angkot)
+	if (House->bTrail || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Balai || House->Beat == EStoryBeat::Angkot || House->Beat == EStoryBeat::Lereng)
 	{
 		return {};
 	}
@@ -1483,7 +1499,7 @@ void ARdtGameMode::Restart()
 	{
 		const FString Rest = !bFinished && House->bGutter ? FString::Printf(TEXT("?Dudukan=%d"), House->Gutter.Rest)
 			: !bFinished && House->Beat == EStoryBeat::Tempuran ? FString::Printf(TEXT("?Dudukan=%d"), int32(House->Confluence.Stage))
-			: !bFinished && (House->Beat == EStoryBeat::Bak || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Balai || House->Beat == EStoryBeat::Angkot) ? FString::Printf(TEXT("?Dudukan=%d"), Progress->NightRest) : FString();
+			: !bFinished && (House->Beat == EStoryBeat::Bak || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Balai || House->Beat == EStoryBeat::Angkot || House->Beat == EStoryBeat::Lereng) ? FString::Printf(TEXT("?Dudukan=%d"), Progress->NightRest) : FString();
 		const FString Key = bFinished || Progress->NightPart.IsEmpty() ? FString(TEXT("genteng")) : Progress->NightPart;
 		UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)), true, FString::Printf(TEXT("Bab=1?Malam=1?Bagian=%s"), *Key) + Rest);
 		return;

@@ -1,6 +1,6 @@
 # Rancangan supaya ceritanya tiga jam
 
-Permintaan pemilik 30 Desember 2026: minimal tiga jam. Belum ada yang dibuat.
+Permintaan pemilik 30 Desember 2026: minimal tiga jam. Yang sudah dibuat: nomor 8, lereng longsor (`rancangan-lereng.md`). Delapan lainnya belum.
 
 ## Sekarang berapa lama
 
@@ -39,7 +39,7 @@ Tiap tambahan punya **kerja baru**, sebab dari bagian sebelumnya, dan bahaya unt
 | 8 | Lereng longsor | Angkot berhenti di longsoran. Rumahnya harus menyeberang sebelum tanahnya turun lagi | Parkour panjang di batu yang bergerak, terikat tali ke rumah | Mengayun jangkar dari jendela, menahan Damar waktu pijakannya runtuh | Tanahnya membawa salah satu, dan yang lain harus menarik | 12 |
 | 9 | Pulang, nyanyi bersahutan | Bu Ratmi mengenali lagunya, dan Nenek dulu selalu menyanyi berdua dengannya | Menjawab bait yang satu | Menjawab bait yang lain | Diulang per bait, tanpa celaka | 4 |
 
-Jumlahnya 65 menit, jadi sekitar **3 jam 5 menit**.
+Jumlahnya 65 menit, jadi sekitar **3 jam 5 menit**. Lereng yang sudah jadi kemungkinan lebih pendek dari 12 menit, jadi angka ini harus diukur lagi dengan orang.
 
 Nomor 6, 7, dan 9 sudah ada di rancangan yang disetujui dan belum pernah dibuat. Nomor 8 adalah versi panjang rangkaian lereng di `rencana-6-bab.md`.
 

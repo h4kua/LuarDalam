@@ -229,7 +229,7 @@ void ARdtCharacter::TickOut(float DeltaTime)
 		}
 	}
 	// Mendarat keras di dasar lubang: gepeng sekejap, lalu terduduk melihat bintang.
-	const bool bSplat = Out == EOut::Pit && LandTime >= 0.0 && LandTime < 0.16;
+	const bool bSplat = Out == EOut::Pit && LandTime >= 0.0 && LandTime < 0.16 && !KeepsHouse();
 	Flat = FMath::FInterpConstantTo(Flat, Out == EOut::Squash ? 1.0 : bSplat ? 0.6 : 0.0, double(DeltaTime), Out == EOut::Squash || bSplat ? 16.0 : 5.0);
 	if (Out == EOut::None)
 	{
@@ -248,7 +248,7 @@ void ARdtCharacter::TickOut(float DeltaTime)
 			SetActorRotation(FRotator(0.0, GetActorRotation().Yaw + FMath::Clamp(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, Way), -540.0 * DeltaTime, 540.0 * DeltaTime), 0.0));
 		}
 		// Sekali jungkir balik, dan sudah tegak lagi sebelum mendarat.
-		Tip(FMath::Lerp(LeapTip, 360.0, FMath::SmoothStep(0.05, 0.86, Share)), TipSide * (1.0 - Share));
+		Tip(KeepsHouse() ? 0.0 : FMath::Lerp(LeapTip, 360.0, FMath::SmoothStep(0.05, 0.86, Share)), KeepsHouse() ? 0.0 : TipSide * (1.0 - Share));
 		if (Share >= 1.0)
 		{
 			Rise();
@@ -324,7 +324,15 @@ void ARdtCharacter::ActOut(FRdtActing& Acting)
 	case EOut::Pit:
 		if (LandTime < 0.0)
 		{
-			Acting.Flail = Acting.Kick = 1.0f;
+			Acting.Flail = KeepsHouse() ? 0.0f : 1.0f;
+			Acting.Kick = 1.0f;
+			break;
+		}
+		if (KeepsHouse())
+		{
+			// Terbenam di lumpur: rumahnya tetap diangkat tinggi, badannya meronta pelan mencari pijakan.
+			Acting.Kick = 0.35f;
+			Acting.Lean = FVector2D(5.0 * FMath::Sin(LandTime * 2.3), 5.0 * FMath::Sin(LandTime * 1.7));
 			break;
 		}
 		// Terduduk lemas, kepala dan badannya berputar pelan.

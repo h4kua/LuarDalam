@@ -10,6 +10,7 @@ Yang sudah diputuskan pemilik game, supaya tidak diusulkan ulang. Tambahkan bari
 | Konsep "SAKSI", dua ingatan yang bertentangan | Berat dan membingungkan | Rumah di tangan |
 | Tema orang tua dan anak, atau bertukar umur | Terlalu dekat dengan game lain yang sudah diumumkan | Dua saudara |
 | Judul "Rumah di Tangan" | Kurang gampang diingat | "Luar Dalam" |
+| Judul "Luar Dalam" | Masih kurang gampang diingat | "Gendong Rumah", Inggrisnya "Carry Home" (dipilih pemilik 30 Des 2026) |
 | Cerita versi pertama | Maksa, semuanya dijelaskan lewat obrolan | Tiap kejadian menyebabkan kejadian berikutnya |
 | Tantangan yang tiba-tiba muncul | Tidak masuk akal | Lahir dari akibat kejadian sebelumnya |
 | Jalan atau tempat yang tiba-tiba muncul | Tidak ada alasannya | Sudah terlihat dari awal, terbukanya diceritakan |
@@ -43,7 +44,7 @@ Yang sudah diputuskan pemilik game, supaya tidak diusulkan ulang. Tambahkan bari
 - Alur utama ditargetkan 3½–4 jam, dengan batas rancangan 5 jam. Durasi harus diuji dengan pasangan manusia.
 - Pukul 08.00 adalah janji temu Pak Surya, bukan timer yang menghukum pemain. Rangkaian utama diperkirakan 237 menit; beri ruang penyangga dan jangan memaksa pemain berlari.
 - Tiap rangkaian perjalanan punya hambatan panjang, bertahap, sulit tapi adil, serta mekanik yang berbeda dan beralasan.
-- Terinspirasi oleh ritme petualangan kooperatif yang berganti kemampuan dan suasana; adegan, tantangan, tokoh, dialog, dan identitas tetap khas Luar Dalam.
+- Terinspirasi oleh ritme petualangan kooperatif yang berganti kemampuan dan suasana; adegan, tantangan, tokoh, dialog, dan identitas tetap khas Gendong Rumah.
 - Tidak ada lokasi atau rintangan yang muncul hanya untuk membuka level. Perpindahan lokasi punya sebab fisik dan petunjuk yang sudah terlihat pemain.
 - Aturan parkour dan sebab-akibat di `docs/` berlaku untuk semua parkour dan teka-teki, lama maupun baru (ditegaskan 30 Desember 2026). Tiap satu harus bisa mengisi kalimat sebab-akibat di `rencana-6-bab.md`, dan tidak bisa dilewati sendirian sejago apa pun pemainnya. Dulu Damar bisa melompati kelelawar tanpa bantuan Kirana; sekarang tidak.
 - Sup Wangi tidak dibuang. Bagian jamur dan bahan yang melayang dirombak dan diberi sebab di cerita malam (30 Desember 2026).
@@ -186,3 +187,11 @@ Tangga Air disisipkan di antara Tempuran dan kampung sejak 30 Desember malam.
 | Balon | Damar | Ditabrak bangau atau menyapu pucuk pohon |
 | Balon | Kirana | Panci meluap, uap dan kuahnya menyembur |
 | Tempuran | Kirana | Jembatan timbang tercelup, air masuk lewat jendela |
+
+## Nama baru dan main jarak jauh (30 dan 31 Desember 2026)
+
+- **Namanya "Gendong Rumah"**, dalam bahasa Inggris "Carry Home". Dipilih pemilik karena "Luar Dalam" kurang memorable. Repo, rilis, dan video promosi yang lama masih memakai nama lama.
+- **Suara tokoh masih dinilai jelek.** Yang ada sekarang buatan VoxCPM2. Pilihannya: direkam orang sungguhan, direkam sendiri lalu diubah jadi suara tokohnya, atau layanan berbayar. Belum diputuskan.
+- **Yang celaka harus ada di tiap parkour,** termasuk rakit di sumur.
+- **Celah untuk berdua harus benar-benar tidak bisa dilompati sendirian.** Ukurannya diuji dengan pemain otomatis yang melompat dari bibir paling ujung, bukan dari hitungan saja.
+- **Lewat Parsec, dua-duanya memakai WASD.** Keyboard dibagi dua cuma untuk yang duduk bersebelahan.

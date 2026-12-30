@@ -981,7 +981,7 @@ void URdtBody::Fold(TArray<FTransform>& Bones, int32 Side, const FRdtGrip& How, 
 			const double Most[] = {92.0, 98.0, 62.0};
 			for (int32 Joint = 0; Joint < 3; ++Joint)
 			{
-				double Bend = Most[Joint] * How.Curl;
+				double Bend = Most[Joint] * (How.bVee && Finger < 2 ? 0.05 : How.Curl);
 				if (bBar)
 				{
 					// Tiap ruas menekuk sampai menyentuh batangnya, dari pangkal ke ujung.
@@ -996,6 +996,12 @@ void URdtBody::Fold(TArray<FTransform>& Bones, int32 Side, const FRdtGrip& How, 
 					}
 				}
 				Swing(Joint, FQuat(Hinge, FMath::DegreesToRadians(Bend)));
+			}
+			if (How.bVee && Finger < 2)
+			{
+				// Kedua jari membuka menjauhi satu sama lain.
+				const FVector Apart = (Hand.TransformPosition(Rest->Rest[Finger][0].GetLocation()) - Hand.TransformPosition(Rest->Rest[1 - Finger][0].GetLocation())).GetSafeNormal();
+				Swing(0, FQuat(FVector::CrossProduct(Fingers, Apart).GetSafeNormal(), FMath::DegreesToRadians(11.0)));
 			}
 		}
 		else if (bBar || How.Curl > 0.7)

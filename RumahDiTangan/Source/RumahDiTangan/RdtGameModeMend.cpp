@@ -220,6 +220,15 @@ void ARdtGameMode::CheckRiver(float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	ADamarCharacter* Damar = House->Damar.Get();
+	if (Damar && House->Beat == EStoryBeat::Lereng && !House->bTrail)
+	{
+		// Terbenam di tanah yang longsor, lalu ditarik balik ke bongkah diam terakhir.
+		if (Damar->GetOut() == EOut::Pit && !Damar->IsLeaping() && Damar->IsHealed() && Damar->GetShut() >= 1.0)
+		{
+			ThrowBack(*Damar, 0.0, 150.0);
+		}
+		return;
+	}
 	const bool bLocks = House->Beat == EStoryBeat::Bak, bNight = House->Beat == EStoryBeat::Tempuran || bLocks;
 	if (!Damar || !House->IsLoose() || (bNight && Damar->IsToiling()))
 	{

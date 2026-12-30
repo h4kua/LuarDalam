@@ -183,6 +183,13 @@ FVector ARdtCharacter::NearHead(const FVector& Offset) const
 	return GetMesh()->GetComponentTransform().InverseTransformPosition(URdtBody::GetHeadCentre(*GetMesh())) + Offset;
 }
 
+void ARdtCharacter::HoldChin(FRdtActing& Acting, int32 Hand) const
+{
+	// Kepalan longgar di bawah dagu, lengan bawahnya tegak di depan dada.
+	const double Way = Hand ? -1.0 : 1.0;
+	Acting.Press(Hand, NearHead(FVector(Way * 5.0, 20.0, -23.0)), FVector(-Way * 0.42, 0.12, 0.9), FVector(-Way * 0.25, -0.95, 0.0), 0.8);
+}
+
 void ARdtCharacter::PressJump()
 {
 	JumpWish = 0.13;
@@ -448,7 +455,17 @@ void ARdtCharacter::Strike(FRdtActing& Acting)
 	switch (*Pose)
 	{
 	case EPose::Peace:
-		Acting.Hands[Side > 0.0 ? 1 : 0] = NearHead(FVector(Side > 0.0 ? -31.0 : 31.0, 15.0, -3.0));
+		if (Who == TEXT("damar"))
+		{
+			// Telapak menghadap ke depan di samping pipi, dua jarinya membentuk V.
+			const int32 Hand = Side > 0.0 ? 1 : 0;
+			Acting.Press(Hand, NearHead(FVector(-Side * 31.0, 17.0, -6.0)), FVector(-Side * 0.22, 0.0, 1.0), FVector(0.0, 1.0, 0.0), 0.92);
+			Acting.Grips[Hand]->bVee = true;
+		}
+		else
+		{
+			Acting.Hands[Side > 0.0 ? 1 : 0] = NearHead(FVector(Side > 0.0 ? -31.0 : 31.0, 15.0, -3.0));
+		}
 		Acting.Lean.Y -= 5.0 * Side;
 		break;
 	case EPose::Rangkul:
@@ -464,9 +481,9 @@ void ARdtCharacter::Strike(FRdtActing& Acting)
 	case EPose::Ngambek:
 		if (Who == TEXT("damar"))
 		{
-			// Bersedekap dan membuang muka. Lengannya bertumpuk di depan dada: yang kiri di atas, yang kanan di depannya.
-			Acting.Hands[0] = FVector(-4.0, 30.0, 84.0);
-			Acting.Hands[1] = FVector(6.0, 40.0, 73.0);
+			// Bersedekap dan membuang muka: tangan kanan menempel di lengan atas kiri, tangan kiri terselip di bawah lengan kanan.
+			Acting.Press(1, FVector(18.0, 27.0, 85.0), FVector(0.93, -0.36, 0.08), FVector(-0.36, -0.93, 0.0), 0.32);
+			Acting.Press(0, FVector(-18.0, 28.0, 70.0), FVector(-0.93, -0.36, 0.12), FVector(0.36, -0.93, 0.0), 0.32);
 		}
 		else
 		{
@@ -486,7 +503,15 @@ void ARdtCharacter::Strike(FRdtActing& Acting)
 		break;
 	default:
 		// Tangan di dagu, badan serong.
-		Acting.Hands[Side > 0.0 ? 0 : 1] = NearHead(FVector(Side * 7.0, 25.0, -17.0));
+		if (Who == TEXT("damar"))
+		{
+			HoldChin(Acting, Side > 0.0 ? 0 : 1);
+		}
+		else
+		{
+			// Lengan sweternya kebesaran, jadi ujungnya disandarkan di bawah pipi supaya mulutnya tetap kelihatan.
+			Acting.Hands[Side > 0.0 ? 0 : 1] = NearHead(FVector(Side * 17.0, 25.0, -29.0));
+		}
 		Acting.Lean += FVector2D(-6.0, 7.0 * Side);
 		Acting.Crouch = 3.0f;
 		break;
@@ -496,10 +521,11 @@ void ARdtCharacter::Strike(FRdtActing& Acting)
 		// Telapak kanannya menjadi panggung. Kepalanya tetap menengok ke sana kecuali sedang ngambek.
 		if (*Pose == EPose::Keren)
 		{
-			Acting.Hands[0] = NearHead(FVector(7.0, 25.0, -17.0));
+			HoldChin(Acting, 0);
 		}
 		else if (*Pose == EPose::Ngambek)
 		{
+			Acting.Grips[0].Reset();
 			Acting.Hands[0] = FVector(24.0, 4.0, 70.0);
 		}
 		const FVector Palm(-34.0 + PalmShift.X, 44.0, 98.0 + PalmShift.Y + 0.8 * FMath::Sin(StillTime * 2.0));
@@ -763,7 +789,7 @@ void ADamarCharacter::Act(FRdtActing& Acting, float DeltaTime)
 		Acting.Gaze = GetActorLocation() + (GetActorForwardVector() + FVector(0.0, 0.0, State->Balloon.Crow == FBalloonSim::ECrow::Away ? -0.25 : 0.9)) * 300.0;
 		return;
 	}
-	if (ActShove(Acting) || ActHaul(Acting) || ActSwapped(Acting, DeltaTime) || ActInConfluence(Acting, DeltaTime) || ActInGutter(Acting, DeltaTime) || ActInCave(Acting, DeltaTime) || ActInTitip(Acting, DeltaTime))
+	if (ActShove(Acting) || ActSlope(Acting) || ActHaul(Acting) || ActSwapped(Acting, DeltaTime) || ActInConfluence(Acting, DeltaTime) || ActInGutter(Acting, DeltaTime) || ActInCave(Acting, DeltaTime) || ActInTitip(Acting, DeltaTime))
 	{
 		return;
 	}
@@ -895,7 +921,7 @@ void ADamarCharacter::Fidget(FRdtActing& Acting, int32 Kind, double Time)
 	if (Kind % 2)
 	{
 		// Menggaruk perut yang mengintip dari bawah kausnya.
-		Acting.Hands[1] = FVector(-9.0 + 3.0 * FMath::Sin(Time * 24.0), 27.0, 64.0 + 2.0 * FMath::Cos(Time * 24.0));
+		Acting.Press(1, FVector(-6.0 + 2.5 * FMath::Sin(Time * 24.0), 26.0, 60.0 + 1.6 * FMath::Cos(Time * 24.0)), FVector(0.88, -0.10, -0.40), FVector(0.05, -1.0, 0.0), 0.42);
 		Acting.Lean.X -= 5.0 * In;
 	}
 	else
@@ -1107,6 +1133,11 @@ void ADamarCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 	if (State->bSwapped)
 	{
 		Ferry(Input, DeltaTime);
+		return;
+	}
+	if (State->Beat == EStoryBeat::Lereng && !State->bTrail && State->bCarried && House)
+	{
+		Cross(Input, DeltaTime);
 		return;
 	}
 	if (State->Beat == EStoryBeat::Gorong)
@@ -1785,7 +1816,7 @@ void AKiranaCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 	{
 		Bail();
 	}
-	if (Scurry(Input, DeltaTime) || WorkTitip(Input, DeltaTime) || Guard(Input, DeltaTime))
+	if (Scurry(Input, DeltaTime) || WorkTitip(Input, DeltaTime) || Guard(Input, DeltaTime) || Ridge(Input, DeltaTime))
 	{
 		return;
 	}
@@ -2168,7 +2199,7 @@ void AKiranaCharacter::Tick(float DeltaTime)
 void AKiranaCharacter::Act(FRdtActing& Acting, float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
-	if (House->IsWashedOut() || ActScurry(Acting) || ActSwapped(Acting, DeltaTime))
+	if (House->IsWashedOut() || ActScurry(Acting) || ActRidge(Acting) || ActSwapped(Acting, DeltaTime))
 	{
 		return;
 	}
@@ -2418,7 +2449,7 @@ void AKiranaCharacter::PlayStep(float Loudness)
 
 void AKiranaCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
-	if (WatchHands(OutResult) || ScurryCamera(OutResult) || GuardCamera(DeltaTime, OutResult))
+	if (WatchHands(OutResult) || ScurryCamera(OutResult) || RidgeCamera(DeltaTime, OutResult) || GuardCamera(DeltaTime, OutResult))
 	{
 		return;
 	}

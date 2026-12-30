@@ -179,7 +179,7 @@ void AOutsideView::Tick(float DeltaTime)
 	// Begitu juga saat ia melihat keluar lewat kaca pembesar Kakek.
 	// Tertukar di angkot: yang di dalam sekarang Damar. Di kabut dan tanjakan kameranya ada di luar, jadi tiruannya tidak dipakai.
 	const bool bTraded = House->bSwapped && House->Beat == EStoryBeat::Angkot && (House->Angkot.Stage == EAngkotStage::Ropes || House->bScene);
-	const bool bShow = bTraded || (!House->IsWashedOut() && !((House->Mend.bScope || House->Lamps.bPeer || (House->IsAtLamp() && !(House->Kirana.IsValid() && House->Kirana->IsDown()))) && !House->bScene) && !House->bCellar && !House->bStairs && !House->bOutside && House->Beat != EStoryBeat::Gorong && !(House->bShade && !House->bScene));
+	const bool bShow = bTraded || (!House->IsWashedOut() && !((House->Mend.bScope || House->Lamps.bPeer || (House->IsAtLamp() && !(House->Kirana.IsValid() && House->Kirana->IsDown()))) && !House->bScene) && !House->bCellar && !House->bStairs && !House->bOutside && House->Beat != EStoryBeat::Gorong && !(House->Beat == EStoryBeat::Lereng && !House->bTrail) && !(House->bShade && !House->bScene));
 	if (bTraded != bLent)
 	{
 		bLent = bTraded;

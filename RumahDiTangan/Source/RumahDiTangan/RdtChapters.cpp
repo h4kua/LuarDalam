@@ -44,6 +44,7 @@ const TArray<FRdtPart>& FRdtPart::All()
 		{EStoryBeat::Gorong, TEXT("gorong"), TEXT("Rumah Terguling"), 1},
 		{EStoryBeat::Balai, TEXT("balai"), TEXT("Raksasa di Layar"), 1},
 		{EStoryBeat::Angkot, TEXT("angkot"), TEXT("Numpang Angkot"), 1},
+		{EStoryBeat::Lereng, TEXT("lereng"), TEXT("Jalan Longsor"), 1},
 		{EStoryBeat::Sup, TEXT("sup"), TEXT("Sup Wangi"), 1},
 	};
 	return Parts;

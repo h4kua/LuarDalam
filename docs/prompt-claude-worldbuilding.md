@@ -1,4 +1,4 @@
-# Prompt Claude: world building dan traversal Luar Dalam
+# Prompt Claude: world building dan traversal Gendong Rumah
 
 Jalankan Claude Code dari folder proyek. Pilih **Claude Opus 5.6**; ID API modelnya `claude-opus-5-6`. Jika pengaturan effort tersedia, pilih tingkat tertinggi yang tersedia (`Extra`/`XHigh` bila begitu namanya di antarmuka). `Ultra` adalah paket Claude, bukan nama model atau tingkat effort. Nama opsi bisa berbeda antara Claude Code, Claude.ai, dan API.
 
@@ -8,7 +8,7 @@ Lalu salin seluruh prompt di bawah ini ke Claude Code. Prompt ini meminta riset,
 
 ## Prompt
 
-Kamu bertindak sebagai **narrative designer, level designer, dan environment storyteller** untuk game co-op Indonesia *Luar Dalam*. Aku butuh rancangan ulang world building dan rangkaian traversal/parkour yang jauh lebih kuat. Jangan mulai mengubah kode atau aset. Kerjakan dulu rancangan yang lengkap, konsisten, dan bisa ditinjau.
+Kamu bertindak sebagai **narrative designer, level designer, dan environment storyteller** untuk game co-op Indonesia *Gendong Rumah*. Aku butuh rancangan ulang world building dan rangkaian traversal/parkour yang jauh lebih kuat. Jangan mulai mengubah kode atau aset. Kerjakan dulu rancangan yang lengkap, konsisten, dan bisa ditinjau.
 
 ### Konteks proyek
 
@@ -42,7 +42,7 @@ Sebelum merancang, lakukan riset web tambahan tentang:
 4. co-op asimetris: cara menjaga kedua pemain tetap aktif dan membuat aksi satu pemain terbaca oleh pasangannya;
 5. environmental storytelling dan rutinitas NPC yang membuat tempat terasa dihuni.
 
-Mulai dari sumber ahli/primer: wawancara atau presentasi GDC, dokumentasi/ artikel Unreal Engine, wawancara pembuat game, atau tulisan level designer yang menjelaskan praktiknya. Pakai sumber lain hanya bila diperlukan. Cantumkan tautan langsung dan ringkasan singkat tentang **prinsip yang benar-benar kamu ambil**. Pisahkan fakta sumber dari interpretasimu. Jangan meniru adegan, teka-teki, dialog, karakter, level, atau identitas visual game lain. *It Takes Two* hanya referensi ritme variasi dan kerja sama; hasilnya harus tetap terasa khas *Luar Dalam*.
+Mulai dari sumber ahli/primer: wawancara atau presentasi GDC, dokumentasi/ artikel Unreal Engine, wawancara pembuat game, atau tulisan level designer yang menjelaskan praktiknya. Pakai sumber lain hanya bila diperlukan. Cantumkan tautan langsung dan ringkasan singkat tentang **prinsip yang benar-benar kamu ambil**. Pisahkan fakta sumber dari interpretasimu. Jangan meniru adegan, teka-teki, dialog, karakter, level, atau identitas visual game lain. *It Takes Two* hanya referensi ritme variasi dan kerja sama; hasilnya harus tetap terasa khas *Gendong Rumah*.
 
 Rujukan awal untuk dibuka, lalu cari tambahan yang relevan:
 
@@ -99,7 +99,7 @@ Tulis hasil dalam bahasa Indonesia sehari-hari, detail dan tegas. Jangan menulis
 
 #### B. Riset dan prinsip desain
 
-- Sumber, tautan, prinsip spesifik, dan cara prinsip itu diterapkan ke *Luar Dalam*.
+- Sumber, tautan, prinsip spesifik, dan cara prinsip itu diterapkan ke *Gendong Rumah*.
 - Jangan menumpuk kutipan. Ringkas dengan kata-kata sendiri.
 
 #### C. World bible dan geografi

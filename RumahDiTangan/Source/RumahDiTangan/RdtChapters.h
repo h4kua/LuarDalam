@@ -114,6 +114,9 @@ public:
 	/** Mouse kalau berdua di satu keyboard: 0 dan 1 untuk Damar, 2 untuk Kirana. */
 	UPROPERTY()
 	int32 MouseFor = 0;
+	/** Main lewat Parsec, tokoh teman: 0 menyesuaikan (Kirana), 1 Damar, 2 Kirana, 3 keyboardnya jangan dipisah. */
+	UPROPERTY()
+	int32 FriendFor = 0;
 	/** Benar berarti Damar memakai stik kedua, jadi stik pertama untuk Kirana. */
 	UPROPERTY()
 	bool bSwapPads = false;

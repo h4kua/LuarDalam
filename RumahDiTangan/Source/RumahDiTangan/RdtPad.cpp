@@ -1,5 +1,6 @@
 #include "RdtPad.h"
 #include "RdtBind.h"
+#include "RdtTeman.h"
 #include "RdtWords.h"
 #include "Async/Async.h"
 #include "Features/IModularFeatures.h"
@@ -604,12 +605,12 @@ int32 RdtKeys::MouseFor = 0;
 
 bool RdtKeys::HasWholeKeyboard(bool bDamar)
 {
-	return !UsesPad(bDamar) && UsesPad(!bDamar);
+	return !UsesPad(bDamar) && (UsesPad(!bDamar) || RdtTeman::IsSplit());
 }
 
 bool RdtKeys::HasMouse(bool bDamar)
 {
-	if (UsesPad(true) != UsesPad(false))
+	if (UsesPad(true) != UsesPad(false) || RdtTeman::IsSplit())
 	{
 		return !UsesPad(bDamar);
 	}

@@ -201,6 +201,8 @@ const TCHAR* FRdtAmbience::WantTune() const
 		return TEXT("lagu_gua");
 	case EStoryBeat::Balai:
 		return House.bSeated ? TEXT("lagu_dapur") : nullptr;
+	case EStoryBeat::Lereng:
+		return TEXT("lagu_lembah");
 	case EStoryBeat::Angkot:
 		return House.Angkot.Stage == EAngkotStage::Fog ? TEXT("lagu_gua") : TEXT("lagu_lembah");
 	case EStoryBeat::Titipan:

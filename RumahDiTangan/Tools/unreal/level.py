@@ -425,12 +425,13 @@ def spring():
         set_all(lamp, use_inverse_squared_falloff=False, light_falloff_exponent=1.6, intensity=power, use_temperature=True, temperature=heat, attenuation_radius=reach, source_radius=8.0, cast_shadows=False)
     for x, y, z, power, color, reach in ((30, 480, 90, 9.0, (60, 235, 205), 620.0), (480, 440, 110, 8.0, (150, 105, 255), 640.0), (1040, 400, 100, 8.0, (60, 225, 205), 640.0), (1560, 450, 120, 14.0, (150, 105, 255), 760.0),
                                          (2050, 420, 110, 14.0, (60, 235, 205), 760.0), (2620, 470, 100, 12.0, (150, 105, 255), 700.0), (760, -190, 150, 5.0, (150, 105, 255), 480.0), (1900, -210, 520, 8.0, (60, 225, 205), 700.0),
-                                         (2750, 480, 560, 16.0, (60, 225, 205), 760.0), (2750, 480, 900, 14.0, (150, 105, 255), 700.0), (2750, 420, 1200, 14.0, (60, 225, 205), 700.0)):
+                                         (2750, 480, 560, 16.0, (60, 225, 205), 760.0), (2750, 480, 900, 14.0, (150, 105, 255), 700.0), (2750, 420, 1200, 14.0, (60, 225, 205), 700.0),
+                                         (2750, 480, 1560, 14.0, (150, 105, 255), 700.0), (2750, 440, 1920, 14.0, (60, 225, 205), 700.0), (2750, 480, 2280, 13.0, (150, 105, 255), 700.0)):
         lamp = spawn(unreal.PointLight, at(x, y, z), label="Gua_Nyala").light_component
         lamp.set_mobility(unreal.ComponentMobility.MOVABLE)
         set_all(lamp, intensity_units=unreal.LightUnits.CANDELAS, intensity=power, light_color=unreal.Color(r=color[0], g=color[1], b=color[2], a=255), attenuation_radius=reach, source_radius=40.0, cast_shadows=False)
     # Sore yang masuk lewat sela tutup sumur.
-    sky = spawn(unreal.SpotLight, at(2750, 120, 1500), R(0, -90, 0), "Gua_Langit").light_component
+    sky = spawn(unreal.SpotLight, at(2750, 120, denah.SUMBER_SUMUR[2]), R(0, -90, 0), "Gua_Langit").light_component
     sky.set_mobility(unreal.ComponentMobility.MOVABLE)
     set_all(sky, intensity_units=unreal.LightUnits.CANDELAS, intensity=90.0, use_temperature=True, temperature=4600.0, attenuation_radius=1300.0, inner_cone_angle=12.0, outer_cone_angle=34.0, cast_shadows=False)
     # Di halaman: bingkai pintu tanah dan bibir sumur tua. Daun pintu, tutup sumur, dan airnya milik RdtSpring.

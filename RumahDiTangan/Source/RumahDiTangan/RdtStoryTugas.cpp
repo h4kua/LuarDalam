@@ -78,6 +78,8 @@ FHow FRdtStory::GetHow(bool bDamar) const
 		return GetHallHow(bDamar);
 	case EStoryBeat::Angkot:
 		return GetRideHow(bDamar);
+	case EStoryBeat::Lereng:
+		return GetSlopeHow(bDamar);
 	case EStoryBeat::Kincir:
 		if (bDamar)
 		{

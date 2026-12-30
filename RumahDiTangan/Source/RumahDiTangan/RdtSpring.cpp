@@ -258,6 +258,9 @@ void ARdtSpring::RunRules(double Dt)
 	Now.bPull = bPull;
 	Now.bTurn = bTurn;
 	Now.bFlash = bFlash;
+	Now.bDamarDown = Damar->IsDown();
+	Now.bKiranaDown = House->Kirana->IsDown();
+	Now.bHold = House->Kirana->IsGripping();
 	bPin = bPull = bTurn = bFlash = false;
 
 	if (Sim.bInside && Now.bGround)
@@ -405,6 +408,17 @@ void ARdtSpring::Tell(ESpringEvent Event)
 		RdtPad::Rumble(Damar, 0.5f, 0.15f);
 		RdtPad::Rumble(Kirana, 0.35f, 0.15f);
 		ARdtPuffs::Dust(World, World3D(FVector(RdtSpring::ShaftX + Sim.RaftX, RdtSpring::RaftY, Sim.Level + RdtSpring::HeadRoom)), FVector(70.0, 40.0, 4.0), 9, 8.0f, 60.0f);
+		break;
+	case ESpringEvent::Squeeze:
+	case ESpringEvent::Topple:
+	case ESpringEvent::Slam:
+		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 1.0f, 0.0f, 0.6f);
+		RdtAsset::Play(World, TEXT("cebur"), 0.7f, 0.9f);
+		RaftDipSpeed -= 90.0;
+		House->Jolt += FVector(Event == ESpringEvent::Topple ? 16.0 * FMath::Sign(Sim.GetSwell()) : 0.08 * Sim.RaftV, 0.0, 9.0);
+		RdtPad::Rumble(Damar, 0.8f, 0.35f);
+		RdtPad::Rumble(Kirana, 0.8f, 0.35f);
+		ARdtPuffs::Splash(World, GetDeck(), 110.0f, 20, 9.0f, 220.0f);
 		break;
 	default:
 		break;
@@ -620,7 +634,7 @@ void ARdtSpring::ShowRaft(double Dt)
 	const FVector Off = bStands ? (Damar->GetActorLocation() - World3D(Center)) / RdtSpring::RaftHalf : FVector::ZeroVector;
 	RdtMath::Spring(RaftDip, RaftDipSpeed, bStands ? -4.0 : 0.0, 34.0, 3.4, Dt);
 	// Oleng oleh berat Damar, berat Kirana, dan airnya sendiri.
-	const double Heel = 4.4 * Off.X + (Sim.bAfloat ? 4.4 * Sim.Lean : 0.0) - 0.012 * Sim.RaftV + 0.8 * FMath::Sin(Time * 1.3);
+	const double Heel = 4.4 * Off.X + (Sim.bAfloat ? 4.4 * Sim.Lean + 5.0 * Sim.GetSwell() : 0.0) - 0.012 * Sim.RaftV + 0.8 * FMath::Sin(Time * 1.3);
 	RdtMath::Spring(RaftRoll, RaftRollSpeed, Heel, 26.0, 4.2, Dt);
 	const double Pitch = -2.2 * Off.Y + 0.7 * FMath::Sin(Time * 0.97 + 1.0);
 	const FQuat Rock = FQuat(FVector::YAxisVector, FMath::DegreesToRadians(RaftRoll)) * FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Pitch));

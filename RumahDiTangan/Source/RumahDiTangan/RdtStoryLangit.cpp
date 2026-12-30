@@ -49,10 +49,11 @@ namespace
 		case EStoryBeat::Sumber: return FVector2D(4.85, 5.15);
 		case EStoryBeat::Gorong: return FVector2D(5.15, 5.58);
 		case EStoryBeat::Balai: return FVector2D(5.58, 6.05);
-		case EStoryBeat::Angkot: return FVector2D(6.05, 6.50);
+		case EStoryBeat::Angkot: return FVector2D(6.05, 6.35);
+		case EStoryBeat::Lereng: return FVector2D(6.35, 6.55);
 		case EStoryBeat::Kincir:
 		case EStoryBeat::Air:
-		case EStoryBeat::Sup: return FVector2D(6.50, 6.90);
+		case EStoryBeat::Sup: return FVector2D(6.55, 6.90);
 		case EStoryBeat::Balon: return FVector2D(6.90, 7.10);
 		case EStoryBeat::Kecil: return FVector2D(7.10, 7.35);
 		case EStoryBeat::Bos: return FVector2D(7.35, 7.60);

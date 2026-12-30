@@ -82,6 +82,8 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 	case EStoryBeat::Gorong:
 	case EStoryBeat::Angkot:
 		return {};
+	case EStoryBeat::Lereng:
+		return GetSlopeGoal(bDamar);
 	case EStoryBeat::Kincir:
 		if (M.bInstalled)
 		{
@@ -377,6 +379,8 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 		return GetHallHint();
 	case EStoryBeat::Angkot:
 		return GetRideHint();
+	case EStoryBeat::Lereng:
+		return GetSlopeHint();
 	case EStoryBeat::Kincir:
 		if (!M.bParked)
 		{

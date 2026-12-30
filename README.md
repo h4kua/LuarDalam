@@ -1,4 +1,4 @@
-# Luar Dalam
+# Gendong Rumah
 
 Game teka-teki untuk **dua pemain**, dibuat dengan Unreal Engine 5.9.
 
@@ -8,9 +8,9 @@ Damar menggendong rumah Nenek yang menciut jadi sebesar koper. Kirana, adiknya, 
 
 ## Isinya
 
-Satu cerita, satu malam, tanpa bab. Jam tiga pagi Kirana pulang, mereka ribut, dan rumahnya mengecil dengan Kirana di dalamnya. Kunci cadangannya di pohon seberang jurang. Mereka lewat talang air, lembah, tangga air, kampung, gorong-gorong, balai, angkot, dan terbang dengan balon, sampai matahari sudah tinggi. Langit dan cuacanya berubah pelan sepanjang jalan.
+Satu cerita, satu malam, tanpa bab. Jam tiga pagi Kirana pulang, mereka ribut, dan rumahnya mengecil dengan Kirana di dalamnya. Kunci cadangannya di pohon seberang jurang. Mereka lewat talang air, lembah, tangga air, kampung, gorong-gorong, balai, angkot, lereng longsor, dan terbang dengan balon, sampai matahari sudah tinggi. Langit dan cuacanya berubah pelan sepanjang jalan.
 
-Cerita utuh ini ada di kode di halaman ini. `LuarDalam-Windows.zip` di Releases masih v0.2.1, yang berisi versi lamanya.
+Cerita utuh ini ada di kode di halaman ini. Rilis di Releases masih v0.2.1, yang berisi versi lamanya dan masih memakai nama lama game ini, *Luar Dalam*.
 
 Permainannya baru dites pemain otomatis. Kalau kamu main dan ketemu yang aneh, tulis di Issues: di bagian mana, dan lagi ngapain.
 
@@ -27,7 +27,7 @@ Tombol "Download ZIP" di halaman ini isinya proyek mentah, bukan gamenya. Window
 - Kartu grafis yang mendukung DirectX 12. Diuji di RTX 4060 Laptop
 - Dua orang di satu layar. Boleh satu keyboard berdua, dua stik (Xbox atau PlayStation), atau campuran
 
-Mau main dari rumah masing-masing? Baca [docs/main-online.md](docs/main-online.md). Mau ikut menguji? [docs/panduan-beta.md](docs/panduan-beta.md).
+Mau main dari rumah masing-masing? Bisa lewat Parsec, dan keyboard kalian dipisah sendiri supaya dua-duanya memakai WASD. Caranya di [docs/main-online.md](docs/main-online.md). Mau ikut menguji? [docs/panduan-beta.md](docs/panduan-beta.md).
 
 ## Tombol bawaan
 
@@ -40,7 +40,7 @@ Mau main dari rumah masing-masing? Baca [docs/main-online.md](docs/main-online.m
 | Putar kamera | , dan . | Z dan C |
 | Lewati obrolan | Backspace | Q |
 
-`H` bertanya ke Pak Jago, `F` foto berdua, `F11` layar penuh, `Esc` jeda. Semua tombol bisa diganti di menu Pengaturan.
+`H` bertanya ke Pak Jago, `F` foto berdua, `F11` layar penuh, `Esc` jeda. Semua tombol bisa diganti di menu Pengaturan. Susunan di atas untuk satu keyboard berdua.
 
 ## Membuka proyeknya
 

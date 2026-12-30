@@ -322,7 +322,7 @@ void FRdtStory::PlaySlide()
 	};
 	Shots.Add(MoveTemp(Top));
 	FRdtShot Slide = Film(6.0, {At(-420.0, 210.0, 470.0), At(-380.0, 170.0, 500.0), At(900.0, 0.0, 130.0), At(900.0, 60.0, 110.0), 60.0f, 54.0f},
-		{TEXT("K~Yah. Longsor."), TEXT("D Bang Togar bilang, jam tiga tadi masih bisa lewat."), TEXT("K?Terus kita turun di sini?"), TEXT("D Turun aja. Di bawah situ ada jalan setapak.")});
+		{TEXT("K~Yah. Longsor."), TEXT("D Bang Togar bilang, jam tiga tadi masih bisa lewat."), TEXT("K?Terus kita turun di sini?"), TEXT("D Jalan setapak ke rumah ada di seberang. Itu, yang ada gapuranya.")});
 	Slide.Begin = [Car, World]
 	{
 		Car->Speed = 0.0;
@@ -347,11 +347,8 @@ void FRdtStory::PlaySlide()
 		House.House->AttachToCarrier(Damar, true);
 		Flash(1.2f);
 		RdtAsset::Play(World, TEXT("menyusut"), 0.6f, 1.3f);
-		TakeTrail(ETrail::Home, EStoryBeat::Sup, [this]
-		{
-			Blink(0.6);
-			PlayDawn();
-		});
+		PrepareSlope(0);
+		Enter(EStoryBeat::Lereng);
 	});
 }
 

@@ -3,6 +3,7 @@
 #include "RdtChapters.h"
 #include "RdtGameMode.h"
 #include "RdtPad.h"
+#include "RdtTeman.h"
 #include "RdtSound.h"
 
 FRdtMenu::FRdtMenu(ARdtGameMode& InGame)
@@ -139,6 +140,10 @@ void FRdtMenu::Trade()
 		RdtKeys::Note(true, bHers);
 		RdtKeys::Note(false, bHis);
 	}
+	else if (RdtTeman::IsSplit())
+	{
+		Saved->FriendFor = RdtTeman::Choice == 1 ? 2 : 1;
+	}
 	else
 	{
 		RdtBind::SwapSides();
@@ -272,7 +277,7 @@ const TCHAR* FRdtMenu::GetTitle() const
 	case EMenu::Settings: return TEXT("Pengaturan");
 	case EMenu::Keys: return TEXT("Ganti tombol");
 	case EMenu::Pause: return TEXT("Jeda");
-	default: return TEXT("Luar Dalam");
+	default: return TEXT("Gendong Rumah");
 	}
 }
 
@@ -354,6 +359,7 @@ TArray<FRdtMenuItem> FRdtMenu::GetItems(int32 Sheet, bool bStick) const
 		case 2:
 			return {Keys, Slider(TEXT("Kecepatan kamera"), TEXT("Mouse, stik kanan, dan tombol kamera"), &URdtProgress::LookSpeed, 1),
 				Pick(TEXT("Mouse dipegang"), TEXT("Dipakai kalau kalian berdua di satu keyboard"), &URdtProgress::MouseFor, {TEXT("otomatis"), TEXT("Damar"), TEXT("Kirana")}),
+				Pick(TEXT("Teman online jadi"), TEXT("Lewat Parsec, keyboard kalian dipisah sendiri"), &URdtProgress::FriendFor, {TEXT("otomatis"), TEXT("Damar"), TEXT("Kirana"), TEXT("jangan dipisah")}),
 				Switch(TEXT("Balik atas bawah"), TEXT("Dorong ke atas untuk melihat ke bawah"), &URdtProgress::bInvert, TEXT("ya"), TEXT("tidak")),
 				Switch(TEXT("Kamera ikut miring"), TEXT("Matikan kalau layar Kirana bikin pusing"), &URdtProgress::bFollow, TEXT("ya"), TEXT("tidak")),
 				Switch(TEXT("Getaran stik"), TEXT("Langkah Damar terasa sampai ke stik Kirana"), &URdtProgress::bRumble, TEXT("ya"), TEXT("tidak")),

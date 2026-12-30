@@ -381,30 +381,173 @@ def kecil():
 
 
 def bus():
-    # Bus malam: badan kotak, moncong tumpul ke +X, lampu dalamnya masih menyala.
+    """Bus malam menghadap +X, pintunya di kiri. Atapnya di Z=262, dan kabinnya kelihatan dari jendela: jok, gorden, dan penumpang yang tidur."""
+    from buat_balai import alur, bulat, kulit, prisma
     m = Model("SM_Bus")
-    m.box((-380, -118, 62), (372, 118, 150), "Cat_Biru", grain=0), m.box((-382, -120, 96), (374, 120, 108), "Cat_Putih", grain=0)
-    m.box((-380, -118, 236), (366, 118, 262), "Cat_Biru", grain=0), m.blob((-8, 0, 262), (372, 112, 12), "Cat_Putih", 7, 28, 8)
-    m.box((-370, -112, 150), (356, 112, 236), "Lampion_Nyala", grain=0)
-    for k in range(9):
-        x = -374 + k * 90.5
-        for s in (-1, 1):
-            m.box((x, 111 * s - 5, 148), (x + 13, 111 * s + 5, 238), "Cat_Biru", grain=0)
-    # Kaca belakang dan depan, pintu di sisi kiri dekat depan.
-    m.box((-378, -92, 150), (-368, 92, 156), "Cat_Biru", grain=0), m.box((-378, -5, 150), (-368, 5, 236), "Cat_Biru", grain=0)
-    m.box((356, -112, 146), (368, 112, 154), "Cat_Putih", grain=0), m.box((356, -4, 150), (366, 4, 236), "Hitam", grain=0)
-    m.box((250, 117, 58), (330, 122, 234), "Cat_Putih", grain=0), m.box((258, 121, 142), (286, 124, 226), "Lampion_Nyala", grain=0), m.box((294, 121, 142), (322, 124, 226), "Lampion_Nyala", grain=0)
-    m.box((-392, -112, 56), (-378, 112, 76), "Logam", grain=0), m.box((370, -112, 56), (386, 112, 78), "Logam", grain=0)
+    tau, ring = math.tau, lambda pts: pts + pts[:2]
+    atas = [(-385, 190), (-379, 240), (-362, 258), (-340, 262), (296, 262), (336, 258), (358, 242), (372, 160), (378, 126), (383, 96)]
+    bawah = [(-385, 96), (-380, 68), (-366, 58), (362, 58), (377, 66), (383, 86)]
+    lebar = lambda x: 118 - 15 * max(0, (x - 326) / 57) ** 2.4 - 11 * max(0, (-x - 338) / 47) ** 2.6
+    rapat = lambda z: 1 - 0.075 * max(0, (z - 130) / 132) ** 1.5 - 0.045 * max(0, (84 - z) / 26) ** 2
+
+    def sisi(x, z):
+        lo, hi = alur(x, bawah), alur(x, atas)
+        t = np.clip((z - (lo + hi) / 2) / max((hi - lo) / 2, 1), -1, 1)
+        return lebar(x) * (1 - abs(t) ** 9) ** (1 / 9) * rapat(z)
+
+    muka = lambda y, z, out=0.0: (max([x for x in np.linspace(330, 383, 80) if sisi(x, z) >= abs(y)] or [330]) + out, y, z)
+    kaca = [bulat(-354 + k * 98, -266 + k * 98, 148, 232, 13) for k in range(6)]
+    pintu, sopir = bulat(250, 334, 66, 236, 12), bulat(246, 322, 146, 232, 13)
+    xs = np.unique(np.concatenate([np.linspace(-385, -340, 12), np.linspace(-340, 300, 24), np.linspace(300, 383, 26)]))
+    cuts = [prisma(o, -160, 160, 1) for o in kaca] + [prisma(pintu, -160, -60, 1), prisma(sopir, 60, 160, 1)]
+    cuts += [prisma([(x + 57 * math.cos(a), 46 + 57 * math.sin(a)) for a in np.linspace(0, tau, 44, endpoint=False)], -160, 160, 1) for x in (-236, 214)]
+    cuts += [prisma(bulat(-96, 96, 140, 238, 16), 320, 420, 0), prisma(bulat(-84, 84, 156, 228, 16), -430, -330, 0)]
+    m.extra.append(kulit(xs, atas, bawah, lebar, rapat, cuts, "Cat_Biru"))
     for s in (-1, 1):
-        m.ball((-383, 92 * s, 122), (4, 13, 9), "Cat_Merah", 14, 8), m.ball((376, 84 * s, 122), (6, 15, 15), "Lampion_Nyala", 18, 10)
-        for x in (-236, 226):
-            m.tube([(x, 84 * s, 46), (x, 116 * s, 46)], 46, "Hitam", 26)
-            m.tube([(x, 114 * s, 46), (x, 119 * s, 46)], 22, "Logam", 18)
-    # Barang di atap, diikat.
-    for x, y, w, h, mat in ((-250, -30, 60, 34, "Kardus"), (-170, 40, 48, 42, "Kain_Merah"), (-90, -20, 66, 30, "Kardus"), (0, 30, 50, 38, "Kain_Hijau")):
-        m.box((x - w / 2, y - w / 2, 270), (x + w / 2, y + w / 2, 270 + h), mat, grain=0)
-    m.tube([(-290, -60, 274), (-170, 0, 318), (-60, 0, 312), (40, 50, 274)], 1.6, "Kayu", 6)
-    m.build(2.0)
+        lubang = kaca + ([pintu] if s < 0 else [sopir])
+        for o in lubang:
+            m.tube(ring([(x, s * (sisi(x, z) - 0.6), z) for x, z in o]), 2.1, "Hitam", 8)
+        # Kaca geser: satu rel tegak di tengah tiap jendela.
+        for k in range(6):
+            x = -310 + k * 98
+            m.tube([(x, s * (sisi(x, z) - 2.4), z) for z in np.linspace(149, 231, 6)], 1.3, "Logam", 8)
+        # Pita krem lebar yang menukik ke moncong, dan dua garis merah.
+        line = np.linspace(-378, 372, 76)
+        parts = [line[line < 247], line[line > 337]] if s < 0 else [line]
+        for run in parts:
+            for z0, z1, mat in ((106, 124, "Cat_Putih"), (100, 103.5, "Cat_Merah"), (127, 129, "Cat_Merah")):
+                m.sheet([[(x, s * (sisi(x, z) + 0.5), z) for x in (run if s < 0 else run[::-1])] for z in np.linspace(z0, z1, 3)], mat)
+        # Pintu bagasi di bawah: celahnya, engsel, dan gagang cekung.
+        for x0, x1 in ((-160, -66), (-60, 34), (40, 134)):
+            m.tube(ring([(x, s * (sisi(x, z) + 0.05), z) for x, z in bulat(x0, x1, 66, 96, 5, 3)]), 0.6, "Hitam", 6)
+            m.box(((x0 + x1) / 2 - 7, s * sisi(0, 88) - 1.2, 86), ((x0 + x1) / 2 + 7, s * sisi(0, 88) + 1.2, 90), "Logam", grain=0)
+        # Bibir ceruk roda, talang, lampu samping, dan penahan lumpur.
+        for x in (-236, 214):
+            m.tube([(x + 58 * math.cos(a), s * (sisi(x, 90) + 0.8), 46 + 58 * math.sin(a)) for a in np.linspace(0.2, math.pi - 0.2, 26)], 3.2, "Hitam", 9)
+            m.sheet([[(x - 62, s * 92 + y, z) for y in (-18, 0, 18)] for z in (52, 32, 12)], "Hitam")
+        m.tube([(x, s * (sisi(x, 244) + 0.5), 244) for x in np.linspace(-350, 330, 30)], 1.5, "Logam", 7)
+        for x in (-330, -120, 90, 300):
+            m.blob((x, s * (sisi(x, 252) + 0.6), 252), (5, 2.2, 2.4), "Jeruk", 3, 14, 8)
+    # Kolong, lantai, plafon, dan lampu kabin yang hangat.
+    m.box((-360, -84, 40), (350, 84, 58), "Besi", grain=0), m.box((-366, -106, 84), (340, 106, 90), "Papan", grain=0)
+    m.box((-360, -96, 246), (330, 96, 250), "Cat_Putih", grain=0)
+    for y in (-34, 34):
+        m.box((-330, y - 5, 243), (290, y + 5, 246.4), "Lampion_Nyala", grain=0)
+    seed = np.random.default_rng(8)
+    for k in range(7):
+        x = -318 + k * 82
+        for y in (-86, -46, 46, 86):
+            m.blob((x, y, 118), (22, 18, 8), "Kain_Merah", 4, 20, 9), m.blob((x - 20, y, 152), (7, 18, 36), "Kain_Merah", 4, 20, 14)
+            m.blob((x - 19, y, 184), (7.6, 14, 9), "Kain_Putih", 3.6, 18, 9)
+            if abs(y) > 60 and seed.random() < 0.55:
+                # Penumpang yang tidur bersandar ke jendela.
+                lean = 5 * np.sign(y)
+                m.blob((x - 4, y, 146), (13, 17, 26), ("Kain_Biru", "Kain_Hijau", "Sarung_Tua", "Gorden")[k % 4], 2.6, 20, 12)
+                m.ball((x, y + lean, 183), (12, 11.5, 13), "Kulit", 20, 13), m.ball((x - 3, y + lean, 187), (12.4, 12.4, 12.6), "Rambut", 20, 12)
+    # Gorden yang digeser ke tepi tiap jendela, dengan lipatannya.
+    for s in (-1, 1):
+        for k in range(6):
+            for x0, way in ((-352 + k * 98, 1), (-268 + k * 98, -1)):
+                rows = []
+                for z in np.linspace(236, 150, 9):
+                    tie = 1 - 0.42 * math.exp(-((z - 176) / 16) ** 2)
+                    rows.append([(x0 + way * 24 * u * tie, s * (sisi(x0, z) - 9 + 2.4 * math.sin(u * 19)), z) for u in np.linspace(0, 1, 17)])
+                m.sheet(rows, "Gorden")
+    # Pintu lipat: dua daun yang menjorok sedikit ke dalam, dengan pegangan.
+    for x0, x1 in ((252, 291), (293, 332)):
+        y = -(sisi(300, 150) - 7)
+        m.box((x0, y, 68), (x1, y + 4, 142), "Cat_Biru", grain=0)
+        for a, b in (((x0, 142), (x0 + 5, 234)), ((x1 - 5, 142), (x1, 234)), ((x0, 228), (x1, 234))):
+            m.box((a[0], y, a[1]), (b[0], y + 4, b[1]), "Cat_Biru", grain=0)
+        m.box((x0 + 5, y + 1.4, 142), (x1 - 5, y + 2.4, 228), "Kaca", grain=0)
+    m.tube([(289, y - 1, 104), (287, y - 5, 108), (287, y - 5, 134), (289, y - 1, 138)], 1.3, "Logam", 8)
+    m.box((250, -118, 58), (334, -86, 64), "Logam", grain=0)
+    # Kaca depan: karet, tiang tengah, penyeka, papan jurusan, dasbor, setir, dan sopir.
+    m.tube(ring([muka(y, z, 0.2) for y, z in bulat(-96, 96, 140, 238, 16)]), 2.6, "Hitam", 9)
+    m.tube([muka(0, z, -1.5) for z in np.linspace(141, 237, 8)], 1.8, "Hitam", 8)
+    for y in (-52, 22):
+        m.tube([muka(y, 138, 2.4), muka(y + 14, 152, 2.6), muka(y + 40, 172, 2.2)], 1.0, "Hitam", 7)
+    m.box((338, -46, 214), (344, 46, 232), "Jendela_Senja", grain=0)
+    m.box((312, -98, 100), (352, 98, 136), "Hitam", grain=0)
+    m.tube([(306 + 7 * math.sin(a), 52 + 21 * math.cos(a), 148 + 18 * math.sin(a)) for a in np.linspace(0, tau, 30)], 1.8, "Hitam", 8), m.tube([(306, 52, 148), (330, 52, 122)], 2.4, "Hitam", 8)
+    m.blob((262, 52, 122), (24, 23, 9), "Kain_Merah", 4, 20, 9), m.blob((240, 52, 158), (8, 22, 36), "Kain_Merah", 4, 20, 14)
+    m.blob((262, 52, 150), (14, 19, 27), "Kain_Biru", 2.6, 22, 13), m.ball((268, 52, 188), (12, 11.5, 13), "Kulit", 20, 13), m.ball((264, 52, 193), (13.4, 12.8, 11), "Rambut", 20, 12)
+    for s in (-1, 1):
+        m.tube([(264, 52 + 18 * s, 164), (280, 52 + 22 * s, 146), (300, 52 + 16 * s, 152)], [5.4, 4.6, 3.6], "Kain_Biru", 11), m.ball((303, 52 + 16 * s, 153), (4.4, 4, 4), "Kulit", 12, 8)
+    # Kaca belakang, tangga ke atap, dan lampu merah berbingkai.
+    buntut = lambda y, z, out=0.0: (min([x for x in np.linspace(-385, -330, 80) if sisi(x, z) >= abs(y)] or [-385]) - out, y, z)
+    m.tube(ring([buntut(y, z, 0.2) for y, z in bulat(-84, 84, 156, 228, 16)]), 2.4, "Hitam", 9)
+    for y in (58, 82):
+        m.tube([(-388, y, 74), (-393, y, 90), (-393, y, 236), (-384, y, 266), (-352, y, 280)], 1.9, "Logam", 9)
+    for z in np.linspace(92, 236, 7):
+        m.tube([(-393, 58, z), (-393, 82, z)], 1.5, "Logam", 8)
+    for s in (-1, 1):
+        for z, r, mat in ((134, 9.5, "Cat_Merah"), (112, 8.0, "Jeruk"), (92, 8.0, "Cat_Merah")):
+            x, y = buntut(95 * s, z)[0], 92 * s
+            m.tube([(x + 7, y, z), (x - 3.2, y, z)], r + 2.0, "Logam", 24), m.ball((x - 3.0, y, z), (3.0, r, r), mat, 22, 10)
+    # Muka: kisi krom, lampu ganda, lampu kabut, dan lambang.
+    m.box((366, -56, 82), (379, 56, 122), "Hitam", grain=0)
+    for z in np.linspace(87, 117, 6):
+        m.tube([muka(y, z, 1.4) for y in np.linspace(-55, 55, 13)], 1.3, "Logam", 8)
+    m.tube(ring([muka(y, z, 1.6) for y, z in bulat(-58, 58, 81, 123, 10)]), 2.2, "Logam", 9)
+    m.blob(muka(0, 102, 3.0), (2.0, 11, 8), "Cat_Merah", 2, 22, 12)
+    for s in (-1, 1):
+        for y, r in ((71, 9.6), (91, 8.4)):
+            x = muka(y, 104)[0]
+            m.tube([(x - 8, s * y, 104), (x + 2.2, s * y, 104)], r + 2.0, "Logam", 26), m.ball((x + 1.6, s * y, 104), (3.4, r, r), "Jendela_Senja", 24, 11)
+        m.blob((muka(82, 86)[0] + 0.6, 82 * s, 86), (2.4, 15, 4.2), "Jeruk", 3.4, 18, 8)
+        # Spion besar yang menggantung di depan, seperti tanduk.
+        m.tube([(340, 96 * s, 246), (372, 108 * s, 250), (394, 118 * s, 238), (396, 120 * s, 222)], 1.9, "Hitam", 9)
+        m.blob((396, 120 * s, 202), (5, 10, 19), "Hitam", 3.6, 20, 12), m.blob((391.8, 120 * s, 202), (1.4, 8.4, 17), "Logam", 3.6, 18, 10)
+    # Bemper yang membelok ke samping, pelat nomor, dan knalpot.
+    for end, sign in ((390, 1), (-392, -1)):
+        for z in (62, 72):
+            m.tube([(end - sign * (0 if abs(y) < 78 else 34 * ((abs(y) - 78) / 38) ** 1.8), y, z) for y in np.linspace(-116, 116, 27)], 6.0, "Logam", 12)
+        a, b = sorted((end + sign * 5.4, end + sign * 7.0))
+        m.box((a, -23, 59), (b, 23, 75), "Hitam", grain=0), m.box((a + sign * 0.5, -21.5, 60.5), (b + sign * 0.5, 21.5, 73.5), "Cat_Putih", grain=0)
+        for y in np.linspace(-15.5, 15.5, 7):
+            m.box((a + sign, y - 1.8, 63), (b + sign * 0.9, y + 1.8, 71), "Hitam", grain=0)
+    m.tube([(-300, 62, 44), (-380, 62, 42), (-402, 62, 40)], 4.4, "Besi", 14)
+    # Roda: ban berkembang, pelek dengan lubang, dan mur. Yang belakang ganda.
+    for x in (-236, 214):
+        for s in (-1, 1):
+            for inner in ((0, 27) if x < 0 else (0,)):
+                y = s * (101 - inner)
+                m.lathe([(0, -10), (25, -10), (28, -12.5), (38, -13), (44, -10.5), (46, -6), (46, 6), (44, 10.5), (38, 13), (28, 12.5), (25, 10), (0, 10)], "Hitam", 44, (x, y, 46), 1)
+                for k in range(30):
+                    a = tau * k / 30
+                    for dy, d in ((-6.5, 0.05), (0, -0.05), (6.5, 0.05)):
+                        c, e = math.cos(a + d), math.sin(a + d)
+                        m.beam((x + 45 * c, y + dy - 2.6, 46 + 45 * e), (x + 45 * c, y + dy + 2.6, 46 + 45 * e), 5.6, 3.6, "Hitam", (c, 0, e))
+            y = s * 101
+            m.lathe([(0, 6 * s), (22, 6 * s), (25, 11.5 * s), (24, 12.6 * s), (20, 9.5 * s), (11, 9.0 * s), (9.5, 14 * s), (6, 15.4 * s), (0, 15.8 * s)][::s], "Logam", 32, (x, y, 46), 1)
+            for k in range(8):
+                a = tau * k / 8
+                m.ball((x + 15.5 * math.cos(a), y + 9.8 * s, 46 + 15.5 * math.sin(a)), (3.4, 1.0, 3.4), "Hitam", 12, 7), m.ball((x + 9.6 * math.cos(a + 0.4), y + 11 * s, 46 + 9.6 * math.sin(a + 0.4)), (1.5, 2.2, 1.5), "Besi", 8, 6)
+    # Rak atap dan barang penumpang: koper, karung, kardus, dan terpal yang diikat.
+    for z, w in ((272, 1.5), (282, 2.2)):
+        m.tube(ring([(x, y, z) for x, y in bulat(-340, 120, -92, 92, 16, 5)]), w, "Logam", 9)
+    for x in np.linspace(-324, 104, 6):
+        for y in (-92, 92):
+            m.tube([(x, y * 0.95, 256), (x, y, 282)], 1.8, "Logam", 8)
+        m.tube([(x, -92, 272), (x, 92, 272)], 1.4, "Logam", 8)
+    for x, y, a, b, h, mat in ((-292, -40, 30, 40, 38, "Kardus"), (-296, 44, 26, 36, 30, "Kain_Merah"), (-60, -46, 34, 32, 34, "Kardus"), (-70, 38, 38, 34, 28, "Kayu")):
+        m.blob((x, y, 274 + h / 2), (a, b, h / 2), mat, 9, 30, 14)
+        for d in (-0.45, 0.45):
+            m.tube(ring([(x + a * d, y + u, 274 + h / 2 + v) for u, v in bulat(-b - 0.6, b + 0.6, -h / 2 - 0.6, h / 2 + 0.6, 4, 3)]), 0.8, "Rafia", 7)
+    for x, y, r in ((-6, 10, 30), (40, -34, 28), (44, 42, 30)):
+        m.blob((x, y, 274 + r * 0.55), (r, r * 0.86, r * 0.62), "Karung", 2.5, 28, 14, 0.25), m.blob((x + r * 0.92, y, 274 + r * 0.72), (6, 5, 6), "Karung", 2, 12, 8), m.tube(ring([(x + r * 0.84, y + 5 * math.cos(a), 274 + r * 0.7 + 5 * math.sin(a)) for a in np.linspace(0, tau, 14)]), 0.9, "Rafia", 6)
+    rows = []
+    for u in np.linspace(-1, 1, 19):
+        row = []
+        for v in np.linspace(-1, 1, 23):
+            z = 274 + 44 * (1 - abs(u) ** 5) * (1 - abs(v) ** 5) + 2.6 * math.sin(u * 7 + v * 3) * (1 - v * v) + 1.8 * math.sin(v * 11 - u * 4) + 3
+            row.append((-180 + 62 * u, 84 * v, z))
+        rows.append(row)
+    m.sheet(rows, "Terpal")
+    for x in (-222, -180, -138):
+        m.tube([(x, 92, 274)] + [(x + 3 * math.sin(v * 4), 84 * v, 274 + 44 * (1 - abs((x + 180) / 62) ** 5) * (1 - abs(v) ** 5) + 6.5) for v in np.linspace(1, -1, 15)] + [(x, -92, 274)], 1.1, "Rafia", 7)
+    m.build(1.0)
 
 
 MADE = {"bus": bus, "halaman": halaman, "seberang": seberang, "jurang": jurang, "jembatan": jembatan, "titian": titian, "genteng": genteng, "keranjang": keranjang, "kecil": kecil}

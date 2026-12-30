@@ -1,4 +1,4 @@
-# Luar Dalam
+# Gendong Rumah
 
 Game co-op dua pemain, layar belah, Unreal Engine 5.9 dan C++. Damar (kiri, pemain 0) menggendong rumah. Kirana (kanan, pemain 1) ada di dalamnya. Yang terjadi di luar terasa di dalam, dan sebaliknya. Rilis v0.2.1 memuat pembuka dan Bab 1. Di kode, ceritanya satu perjalanan utuh dari jam tiga pagi sampai jam delapan, tanpa bab dan tanpa "Bersambung"; paruh keduanya memakai bagian Bab 1 lama. Tidak ada kode jaringan.
 
@@ -23,13 +23,13 @@ Semua di `RumahDiTangan/`. Kode di `Source/RumahDiTangan/`.
 | Dunia luar dilihat dari jendela | `OutsideView.*` |
 | Bagian permainan | Tangga `RdtStairs*`, Kincir `RdtValley*` `RdtMend*`, Gua `RdtSpring*`, Titipan `RdtTitip*` `RdtDamarTitip.cpp`, Sup `RdtCellar*` `RdtSoup*`, Balon `RdtBalloon.cpp` (aturan) `RdtSky.*` (yang terlihat di udara), Kebun dan bos `RdtPlaces*` `RdtMemories*` |
 | Tugas di layar dan baris tombolnya | `RdtStoryTugas.cpp`, `GetObjective` di tiap `RdtStory*.cpp` |
-| Perjalanan malam, cerita baru | Pembuka `RdtNight.*`, `RdtStoryMalam.cpp`; Tempuran `RdtConfluence*`, `Rdt*Tempuran.cpp`, `Tools/buat_tempuran.py`; loteng `RdtLampRules.h`; talang `RdtGutter*`, `RdtDamarTalang.cpp`, `RdtStoryTalang.cpp`, `Tools/buat_talang.py`; gorong-gorong `RdtPipe*`, `RdtGuling.cpp`, `RdtStoryGorong.cpp`, `Tools/buat_gorong.py`; balai dan angkot `RdtBalai*`, `RdtAngkot*`, `RdtTukar.cpp`, `RdtHands.h`, `RdtStoryBalai.cpp`, `RdtStoryAngkot.cpp`, `Tools/buat_balai.py`; jalan setapak antar tempat `RdtTrail*`, `RdtStorySetapak.cpp`; Tangga Air `RdtBak*`, `RdtHaul.cpp`, `RdtStoryBak.cpp`, `Tools/buat_bak.py`; kampung sampai tamat `RdtStoryTamat.cpp` |
+| Perjalanan malam, cerita baru | Pembuka `RdtNight.*`, `RdtStoryMalam.cpp`; Tempuran `RdtConfluence*`, `Rdt*Tempuran.cpp`, `Tools/buat_tempuran.py`; loteng `RdtLampRules.h`; talang `RdtGutter*`, `RdtDamarTalang.cpp`, `RdtStoryTalang.cpp`, `Tools/buat_talang.py`; gorong-gorong `RdtPipe*`, `RdtGuling.cpp`, `RdtStoryGorong.cpp`, `Tools/buat_gorong.py`; balai dan angkot `RdtBalai*`, `RdtAngkot*`, `RdtTukar.cpp`, `RdtHands.h`, `RdtStoryBalai.cpp`, `RdtStoryAngkot.cpp`, `Tools/buat_balai.py`; lereng longsor `RdtLereng*`, `RdtSeberang.cpp`, `RdtStoryLereng.cpp`, `Tools/buat_lereng.py`; jalan setapak antar tempat `RdtTrail*`, `RdtStorySetapak.cpp`; Tangga Air `RdtBak*`, `RdtHaul.cpp`, `RdtStoryBak.cpp`, `Tools/buat_bak.py`; kampung sampai tamat `RdtStoryTamat.cpp` |
 | Jam, langit, dan hujan cerita malam | `RdtStoryLangit.cpp`, `RdtRamai.*` |
 | Tumbuhan tepi jalan, hewan kecil, akibat celaka | `RdtRamai.*`, `RdtJalur.inl` (`Tools/buat_jalur.py`), `Tools/buat_ramai.py`; celaka `RdtOut.cpp`, bekasnya `ShowScars` |
 | Aturan murni yang bisa diuji sendiri | `*Rules.h`, `Tests/` |
 | Daftar bab dan titik simpan | `RdtChapters.*`. Pemain hanya melihat satu cerita; bab lama cuma untuk uji |
 | Menu dan tampilan layar | `RdtMenu.*` (isi), `RdtHUDMenu.cpp` (gambar), `RdtGameModeMenu.cpp` (panggung di belakangnya), `RdtHUD.*` |
-| Tombol dan stik | `RdtBind.*`, `RdtPad.*`, `RdtPlayerController.*` |
+| Tombol dan stik | `RdtBind.*`, `RdtPad.*`, `RdtPlayerController.*`; keyboard teman lewat Parsec `RdtTeman.*` |
 | Kartu tutorial | `RdtLessons.*` |
 | Bahasa Inggris | `Tools/inggris/dialog.txt` dan `layar.txt` (terjemahan), `buat_inggris.py`, `RdtWords.*` |
 | Suara dan pencampurnya | `RdtSound.*`, `RdtMixer.*`, `RdtAmbience.*` |
@@ -50,7 +50,7 @@ python periksa_dialog.py                  # kalimat muat di kotaknya
 bash rekam.sh bos 60                      # rekam gameplay ke Saved/Film; disusun video_promosi.py dari video_promosi.json, tegak atau BENTUK=lebar
 ```
 
-Bagian: `tangga kincir sumber air titipan sup balon kecil bos`, dan `malam`, `talang`, `tempuran`, `bak`, `gorong`, `balai`, `angkot`, `tamat`, `utuh` (`BATAS=2900`) untuk cerita baru. Seluruh bab: `BATAS=1900 bash uji.sh selesai`. Lulus kalau tercetak `RDT_HASIL|...|LULUS`.
+Bagian: `tangga kincir sumber air titipan sup balon kecil bos`, dan `malam`, `talang`, `tempuran`, `bak`, `gorong`, `balai`, `angkot`, `lereng`, `tamat`, `utuh` (`BATAS=2900`) untuk cerita baru. Seluruh bab: `BATAS=1900 bash uji.sh selesai`. Lulus kalau tercetak `RDT_HASIL|...|LULUS`.
 
 ## Aturan yang mahal kalau dilanggar
 

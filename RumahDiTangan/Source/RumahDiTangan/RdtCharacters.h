@@ -83,6 +83,8 @@ public:
 	/** Detik lagi sampai bajunya kering: sesudah tercebur atau tenggelam ia menggigil, menetes, dan larinya berat. */
 	double Wet = 0.0;
 	/** Celaka yang mematikan, jadi pasangannya tidak boleh ikut celaka. Pusing kena serempet tidak termasuk. */
+	/** Celaka sambil tetap menjunjung rumahnya, jadi badannya tidak boleh terduduk atau jungkir balik di bawahnya. */
+	virtual bool KeepsHouse() const { return false; }
 	bool IsDown() const { return Out != EOut::None && Out != EOut::Dizzy && !IsLeaping(); }
 	/** Detik yang tersisa sampai bangkit sendiri. */
 	double GetHealLeft() const;
@@ -152,6 +154,8 @@ protected:
 	virtual void Landed(const FHitResult& Hit) override;
 	/** Titik di ruang badan dari tengah kepala, sudah termasuk ukuran tokoh. */
 	FVector NearHead(const FVector& Offset) const;
+	/** Tangan menyangga dagu. */
+	void HoldChin(FRdtActing& Acting, int32 Hand) const;
 	/** Kamera dekat ke tangan, hanya kalau diminta lewat -RdtTangan. */
 	bool WatchHands(FMinimalViewInfo& View) const;
 	FString Who;
@@ -216,6 +220,9 @@ public:
 	/** Tempuran, di RdtDamarTempuran.cpp: geraknya dipegang akar, batang, roda, atau jembatan sampai selesai atau tercebur. */
 	void StartToil();
 	void EndToil();
+	/** Naik dari bergantung di tali ke pijakan ini. */
+	void ClimbTo(const FVector& Feet);
+	virtual bool KeepsHouse() const override;
 	/** Melompat turun ke titik ini, lalu bebas lagi. */
 	void HopDown(const FVector& Feet);
 	bool IsToiling() const { return bToils; }
@@ -326,6 +333,12 @@ private:
 	/** Tangga Air, di RdtHaul.cpp. Benar kalau tangannya sedang di engkol. */
 	bool Haul(const FRdtInput& Input, float DeltaTime);
 	bool ActHaul(struct FRdtActing& Acting);
+	/** Lereng longsor, di RdtSeberang.cpp. */
+	void Cross(const FRdtInput& Input, float DeltaTime);
+	bool ActSlope(struct FRdtActing& Acting) const;
+	/** Detik naiknya dari bergantung, kurang dari nol berarti tidak, dan sisa ayunannya. */
+	double SlopeLift = -1.0, SlopeSway = 0.0, SlopeAir = 0.0;
+	FVector SlopeFrom = FVector::ZeroVector, SlopeTo = FVector::ZeroVector;
 	bool ActSwapped(struct FRdtActing& Acting, float DeltaTime);
 	bool FerryCamera(float DeltaTime, FMinimalViewInfo& View);
 	/** Gorong-gorong, di RdtGuling.cpp. */
@@ -402,6 +415,10 @@ class RUMAHDITANGAN_API AKiranaCharacter : public ARdtCharacter
 	GENERATED_BODY()
 
 public:
+	/** Duduk di bubungan rumahnya, selama menyeberangi longsoran. Dipanggil tiap gambar. */
+	void SitOnRidge(bool bSits);
+	bool IsOnRidge() const { return bOnRidge; }
+
 	explicit AKiranaCharacter(const FObjectInitializer& Initializer);
 
 	virtual void BeginPlay() override;
@@ -474,6 +491,13 @@ private:
 	bool WorkTitip(const FRdtInput& Input, float DeltaTime);
 	/** Jadi bayangan di balai, dan menjaga rumah di atap angkot. Di RdtTukar.cpp. */
 	bool Guard(const FRdtInput& Input, float DeltaTime);
+	/** Duduk di bubungan dan memegang tali kait. Di RdtSeberang.cpp. */
+	bool Ridge(const FRdtInput& Input, float DeltaTime);
+	bool ActRidge(struct FRdtActing& Acting) const;
+	bool RidgeCamera(float DeltaTime, FMinimalViewInfo& View);
+	bool bOnRidge = false;
+	double RidgeTurn = 0.0, RidgePull = 0.0;
+	FVector RidgeEye = FVector::ZeroVector;
 	/** Tangga Air, di RdtHaul.cpp: beratnya untuk rakit, dan gerak menimba serta menarik. */
 	void Bail();
 	bool ActBail(struct FRdtActing& Acting);

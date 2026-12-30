@@ -96,6 +96,11 @@ void FRdtAutopilot::SolveRide(const AKiranaCharacter& Person)
 			Damar.bInteract = FMath::Fmod(Total, 5.0) < FApp::GetDeltaTime();
 		}
 		Shot(TEXT("g1_atap"));
+		// Foto kedua, sesudah layar pindah tempatnya selesai.
+		if (Game.GetStory() && Game.GetStory()->GetBeatTime() > 3.0)
+		{
+			Shot(TEXT("g1_atap_nanti"));
+		}
 		if (House->AngkotNow.bPull)
 		{
 			Shot(FString::Printf(TEXT("g2_tali%d"), On));

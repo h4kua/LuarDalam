@@ -69,7 +69,7 @@ namespace RdtSpring
 	constexpr double RaftHalf = 88.0, RaftY = 70.0, RaftFrom = 2675.0;
 	/** Di bawah tinggi ini rakitnya masih terjepit di antara dua teras. */
 	constexpr double RaftFree = 84.0, RaftLeft = -110.0, RaftRight = -40.0;
-	constexpr double ShaftX = 2750.0, ShaftHalf = 292.0, ShaftTop = 1500.0;
+	constexpr double ShaftX = 2750.0, ShaftHalf = 292.0, ShaftTop = 2772.0;
 	/** Balok penahan sumur: tinggi, sisi dindingnya, dan ujungnya terhadap tengah sumur. */
 	struct FBeam
 	{
@@ -77,11 +77,15 @@ namespace RdtSpring
 		int32 Side;
 		double Tip;
 	};
-	constexpr int32 Beams = 5;
+	constexpr int32 Beams = 11;
 	/** Jarak dari permukaan air sampai ke atas rambut Damar di rakit, dan dari permukaan air sampai rakitnya lewat seluruhnya. */
 	constexpr double HeadRoom = 235.0, BeamPast = 52.0;
-	/** Kiri, kanan, lalu dua balok yang menyisakan celah di tengah, dan terakhir kiri lagi. Jaraknya cukup untuk menyeberang. */
-	inline const FBeam BeamSpots[Beams] = {{430.0, -1, 20.0}, {748.0, 1, -20.0}, {1062.0, -1, -128.0}, {1062.0, 1, 128.0}, {1372.0, -1, 34.0}};
+	/**
+	 * Kiri, kanan, celah di tengah, kiri: di sini mereka belajar. Lalu kanan, celah yang mepet ke kanan, celah yang mepet ke kiri, dan kiri lagi: tiap kali harus menyeberang jauh.
+	 * Samakan dengan SUMBER_SUMUR di denah.py kalau tingginya berubah.
+	 */
+	inline const FBeam BeamSpots[Beams] = {{430.0, -1, 20.0}, {748.0, 1, -20.0}, {1062.0, -1, -128.0}, {1062.0, 1, 128.0}, {1372.0, -1, 34.0},
+		{1690.0, 1, -34.0}, {2008.0, -1, -24.0}, {2008.0, 1, 232.0}, {2326.0, -1, -232.0}, {2326.0, 1, 24.0}, {2644.0, -1, 10.0}};
 
 	/** Tempat Kakek meninggalkan alat, cangkir, dan balsemnya. */
 	inline const FVector Notes[3] = {FVector(92.0, -62.0, 60.0), FVector(1962.0, -44.0, 230.0), FVector(2492.0, -46.0, 60.0)};
@@ -106,6 +110,8 @@ struct FSpringInput
 	bool bPull = false, bTurn = false, bPin = false;
 	/** Kirana menarik tali lampu: mati, atau nyala lagi. */
 	bool bFlash = false;
+	/** Yang sedang pingsan di rakit, dan Kirana sedang berpegangan. */
+	bool bDamarDown = false, bKiranaDown = false, bHold = false;
 };
 
 enum class ESpringEvent : uint8
@@ -130,6 +136,12 @@ enum class ESpringEvent : uint8
 	GateOpens,
 	Afloat,
 	Scrape,
+	/** Airnya naik terus selagi kepala Damar tertahan balok. */
+	Squeeze,
+	/** Rakitnya nyaris terbalik waktu Kirana sendirian menyeimbangkannya. */
+	Topple,
+	/** Rakitnya menghantam dinding dengan laju penuh, dan Kirana tidak berpegangan. */
+	Slam,
 	Out
 };
 
@@ -192,6 +204,18 @@ struct FSpringSim
 	double AfloatTime = 0.0;
 	/** Rakitnya sedang terganjal balok ini, -1 kalau tidak. */
 	int32 Stuck = -1;
+	/** Sudah sekian detik kepala Damar tertahan balok. Baloknya makin ke atas makin tidak sabar. */
+	double StuckTime = 0.0;
+	static constexpr double PatienceLow = 5.0, PatienceHigh = 3.4;
+	static double GetPatience(int32 Beam) { return FMath::Lerp(PatienceLow, PatienceHigh, double(Beam) / (RdtSpring::Beams - 1)); }
+	/** Selagi Damar pingsan rakitnya diayun air. Kirana harus berdiri di sisi yang terangkat. */
+	static constexpr double SwellLong = 6.2, SwellMost = 1.5, TipMost = 1.2, TipLong = 1.0;
+	double SwellTime = 0.0, TipTime = 0.0;
+	double GetSwell() const { return SwellMost * FMath::SmoothStep(0.0, 1.5, SwellTime) * FMath::Sin(UE_DOUBLE_TWO_PI * SwellTime / SwellLong); }
+	/** Lebih cepat dari ini menghantam dinding, yang tidak berpegangan terlempar. Hantaman pertama cuma tanda bahaya. */
+	static constexpr double SlamSpeed = 120.0;
+	int32 Slams = 0;
+	double SlamAge = 100.0;
 	/** Berat gabungan di rakit, -2 sampai 2, dan sudah berapa lama hanya satu orang yang mendorong. */
 	double Heave = 0.0, SoloTime = 0.0;
 	/** Jeda sejak rakitnya terakhir menggesek balok dari samping. */
@@ -205,7 +229,7 @@ struct FSpringSim
 	static double LeanAt(double Spot) { return FMath::Sign(Spot - Middle) * FMath::Clamp((FMath::Abs(Spot - Middle) - 26.0) / 104.0, 0.0, 1.0); }
 
 	/** Miring yang terasa di dalam rumah. Selalu di bawah batas geser. */
-	double GetTilt() const { return bAfloat ? 3.4 * Lean + 1.8 * (Heave - Lean) + 0.7 * FMath::Sin(AfloatTime * 1.7) + 0.012 * RaftV : FMath::Clamp(MostTilt * Lean + Swing, -7.9, 7.9); }
+	double GetTilt() const { return bAfloat ? 3.4 * Lean + 1.8 * (Heave - Lean) + 0.7 * FMath::Sin(AfloatTime * 1.7) + 0.012 * RaftV + 2.6 * GetSwell() : FMath::Clamp(MostTilt * Lean + Swing, -7.9, 7.9); }
 	double GetReach() const { return IsDark() ? DarkGlow : Glow; }
 
 	/** Sedang di atas rakit di sumur. bAfloat sendiri tetap benar sesudah mereka keluar, supaya guanya tidak kembali ke keadaan awal. */
@@ -513,7 +537,15 @@ private:
 		AfloatTime += Dt;
 		GrazeAge += Dt;
 		// Satu orang hanya bisa memiringkannya. Baru bergeser kalau keduanya berat ke sisi yang sama, dan berhenti begitu salah satu pergi.
-		const double His = Now.bOnRaft ? FMath::Clamp((Now.Damar.X - ShaftX - RaftX) / 50.0, -1.0, 1.0) : 0.0;
+		SlamAge += Dt;
+		SwellTime = Now.bDamarDown ? SwellTime + Dt : 0.0;
+		TipTime = Now.bDamarDown && !Now.bKiranaDown && FMath::Abs(GetSwell() + Lean) > TipMost ? TipTime + Dt : FMath::Max(0.0, TipTime - 2.0 * Dt);
+		if (TipTime > TipLong)
+		{
+			TipTime = 0.0;
+			Tell(ESpringEvent::Topple);
+		}
+		const double His = Now.bOnRaft && !Now.bDamarDown ? FMath::Clamp((Now.Damar.X - ShaftX - RaftX) / 50.0, -1.0, 1.0) : 0.0;
 		Heave = His + Lean;
 		const double Over = FMath::Max(0.0, FMath::Abs(Heave) - HeaveNeed) / (2.0 - HeaveNeed);
 		SoloTime = Over <= 0.0 && FMath::Max(FMath::Abs(His), FMath::Abs(Lean)) > 0.8 ? SoloTime + Dt : 0.0;
@@ -543,11 +575,19 @@ private:
 			{
 				GrazeAge = 0.0;
 				Tell(ESpringEvent::Scrape);
+				if (FMath::Abs(RaftV) > SlamSpeed && SlamAge > 3.0)
+				{
+					SlamAge = 0.0;
+					if (++Slams > 1 && !Now.bHold && !Now.bKiranaDown)
+					{
+						Tell(ESpringEvent::Slam);
+					}
+				}
 			}
 			RaftV *= -0.3;
 		}
-		// Airnya menunggu kalau Damar sedang tidak di rakit.
-		if (AfloatTime < 1.6 || !Now.bOnRaft)
+		// Airnya menunggu kalau Damar sedang tidak di rakit, atau sedang pingsan di atasnya.
+		if (AfloatTime < 1.6 || !Now.bOnRaft || Now.bDamarDown)
 		{
 			return;
 		}
@@ -559,14 +599,26 @@ private:
 			Level = BeamSpots[Block].Z - HeadRoom;
 			if (Stuck != Block)
 			{
-				// Baloknya tidak pernah menyerah sendiri: airnya menunggu sampai rakitnya digeser berdua.
+				// Baloknya tidak pernah menyerah sendiri: rakitnya harus digeser berdua.
 				Stuck = Block;
+				StuckTime = 0.0;
 				Tell(ESpringEvent::Scrape);
+			}
+			// Airnya terus naik di badan Damar. Kalau Kirana sedang pingsan, waktunya dua kali lebih longgar.
+			StuckTime += Now.bKiranaDown ? 0.5 * Dt : Dt;
+			if (StuckTime > GetPatience(Block))
+			{
+				// Rakitnya melorot sedikit dari bawah balok, jadi Damar tidak terjepit lagi waktu bangun.
+				StuckTime = 0.0;
+				Stuck = -1;
+				Level -= 24.0;
+				Tell(ESpringEvent::Squeeze);
 			}
 		}
 		else
 		{
 			Stuck = -1;
+			StuckTime = 0.0;
 		}
 		// Sebelum rambut Damar menyentuh bibir sumur dari bawah.
 		if (Level > ShaftTop - 186.0)

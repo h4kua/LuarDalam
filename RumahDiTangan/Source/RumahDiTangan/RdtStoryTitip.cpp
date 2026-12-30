@@ -440,8 +440,8 @@ FRdtShot FRdtStory::PeekShot(TCHAR Who, const TArray<const TCHAR*>& Texts, const
 	Peek.Act = [this, Folk, Poke, bPoked = MakeShared<bool>(false)](double Time)
 	{
 		const double Size = Folk->GetWho() == TEXT('U') ? 0.86 : 1.0;
-		// Datang dari jauh, berhenti begitu hidungnya hampir menempel di kaca.
-		const double Near = FMath::SmoothStep(0.0, 1.9, Time), Away = FMath::Lerp(150.0, 44.0, Near) + 1.2 * FMath::Sin(Time * 1.1);
+		// Datang dari jauh, berhenti begitu hidungnya hampir menempel di kaca. Di jarak ini tiap matanya mengisi satu jendela.
+		const double Near = FMath::SmoothStep(0.0, 1.9, Time), Away = FMath::Lerp(150.0, 19.0 * Size, Near) + 1.2 * FMath::Sin(Time * 1.1);
 		FFolkWish Now = ARdtTitip::AtWindow(House, Away, Size);
 		Now.Pose = Time < 1.0 ? EFolkPose::Cheeks : EFolkPose::Rest;
 		Folk->Stage = Now;

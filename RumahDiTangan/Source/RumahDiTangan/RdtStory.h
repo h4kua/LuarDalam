@@ -444,6 +444,18 @@ private:
 	TPair<FString, FString> GetRideHow(bool bDamar) const;
 	TPair<const TCHAR*, const TCHAR*> GetRideHint() const;
 	double RideWait = 0.0, RideMist = 0.04;
+	/** Lereng longsor, di RdtStoryLereng.cpp. Rest = bongkah diam tempat mulainya, 0 dari jalannya. */
+	void PrepareSlope(int32 Rest);
+	void EnterSlope();
+	void TickSlope(float DeltaTime);
+	void HearSlope(ELerengEvent Event);
+	void PlaySlope();
+	void PlaySlopeDone();
+	FString GetSlopeObjective(bool bDamar) const;
+	TPair<FString, FString> GetSlopeHow(bool bDamar) const;
+	TOptional<FVector> GetSlopeGoal(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetSlopeHint() const;
+	double SlopeWait = 0.0;
 	FString GetGutterObjective(bool bDamar) const;
 	TOptional<FVector> GetGutterGoal(bool bDamar) const;
 	TPair<const TCHAR*, const TCHAR*> GetGutterHint() const;

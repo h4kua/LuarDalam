@@ -235,9 +235,10 @@ void ARdtTitip::BeginPlay()
 	MarkerPaint = Marker->CreateAndSetMaterialInstanceDynamic(0);
 	Blocker->SetWorldLocation(RdtTitip::Gate + FVector(0.0, 0.0, 200.0));
 	Blocker->SetCollisionProfileName(TEXT("InvisibleWall"));
-	// Pak Darto berdiri di samping posnya, tepat di sebelah kait kentongan yang kosong.
+	// Pak Darto berdiri di samping posnya, tepat di sebelah kait kentongan yang kosong. Tanahnya dicari dari bawah cucuran atap, supaya ia tidak berdiri di gentengnya.
 	FHitResult Floor;
-	GuardZ = GetWorld()->LineTraceSingleByChannel(Floor, RdtTitip::Guard + FVector(0.0, 0.0, 260.0), RdtTitip::Guard - FVector(0.0, 0.0, 200.0), ECC_Visibility) ? Floor.ImpactPoint.Z : RdtTitip::Guard.Z;
+	GuardZ = GetWorld()->LineTraceSingleByChannel(Floor, RdtTitip::Guard + FVector(0.0, 0.0, 90.0), RdtTitip::Guard - FVector(0.0, 0.0, 200.0), ECC_Visibility) ? Floor.ImpactPoint.Z : RdtTitip::Guard.Z;
+	UE_LOG(LogRdt, Display, TEXT("RDT_PIJAK|Pak Darto %.1f di %s"), GuardZ, *GetNameSafe(Floor.GetComponent()));
 	Minah = ARdtFolk::Add(GetWorld(), TEXT('M'), {FTransform(FRotator(0.0, RdtTitip::WarungYaw, 0.0), RdtTitip::Warung).TransformPosition(RdtTitip::Minah), RdtTitip::WarungYaw});
 	Ucup = ARdtFolk::Add(GetWorld(), TEXT('U'), {RdtTitip::Ucup, 180.0});
 	Darto = ARdtFolk::Add(GetWorld(), TEXT('R'), {FVector(RdtTitip::Guard.X, RdtTitip::Guard.Y, GuardZ), 66.0});

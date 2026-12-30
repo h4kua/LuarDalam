@@ -1,4 +1,4 @@
-# Luar Dalam: Checklist Uji Versi 0.2.0
+# Gendong Rumah: Checklist Uji Versi 0.2.0
 
 Dibuat 25 Desember 2026, diperbarui 26 Desember 2026. Isinya membandingkan game kita dengan *It Takes Two*, lalu memecahnya jadi hal yang bisa dicentang.
 
@@ -60,7 +60,7 @@ Diperiksa ulang dari pesan pertama. **Jadi** = ada di game dan lolos uji otomati
 | Tiap misi punya alasan, bukan tiba-tiba disuruh | Jadi | Salah satu tokoh punya ide dulu, baru petunjuknya keluar |
 | Tiap tokoh punya alur sendiri | Sebagian | Damar, Kirana, Nenek, Pak Jago, dan Oyen punya. Lanjutannya baru ada di bab berikut |
 | Karakter penengah yang memberi petunjuk | Jadi | Pak Jago, hanya kalau dipanggil dengan tombol tanya |
-| Nama game yang gampang diingat | Jadi | *Luar Dalam* |
+| Nama game yang gampang diingat | Jadi | *Gendong Rumah*, dulu *Luar Dalam* |
 | Bahasa sehari-hari | Jadi | 842 kalimat diperiksa otomatis |
 | Opening, cutscene, dan menu awal | Jadi | Pembuka, adegan di tiap pergantian bagian, menu |
 | Banyak bab, tiap bab beda mainan dan suasana | Sebagian | Baru Bab 1. Rencana bab lain ada di dokumen rancangan |
@@ -317,6 +317,11 @@ Ditemukan dari menonton rekaman seluruh bagian (27 Desember 2026):
 - [x] Dua-duanya bisa celaka dan mengulang berdua di gorong-gorong, balai, angkot, dan balon
 - [x] Tulisan di layar dikurangi
 - [x] Rancangan tiga jam (`rancangan-tiga-jam.md`)
-- [ ] Sembilan tambahannya dibuat di game
+- [ ] Sembilan tambahannya dibuat di game. Satu sudah: lereng longsor
+- [x] Nama baru: Gendong Rumah
+- [x] Menu awal, warga, bus, dan pose tangan Damar dibuat ulang. Pak Darto tidak lagi berdiri di atap
+- [x] Rakit di sumur lebih panjang, dan dua-duanya bisa celaka
+- [x] Keyboard teman di Parsec dipisah, supaya dua-duanya memakai WASD
+- [ ] **Kamu:** coba keyboard teman itu lewat Parsec sungguhan
 - [ ] **Kamu:** main dengan satu teman, lalu kirim `bagian.csv` supaya lamanya terukur
 

@@ -56,7 +56,7 @@ public:
 	static const FVector Eyes;
 
 private:
-	enum EPart : int32 { Body, Head, EyePair, BrowR, BrowL, Smile, Open, ArmR, ArmL, Parts };
+	enum EPart : int32 { Body, Head, EyePair, Lids, BrowR, BrowL, Smile, Open, ArmR, ArmL, Parts };
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Part[Parts];

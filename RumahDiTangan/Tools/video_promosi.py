@@ -167,11 +167,11 @@ def card(frame, age):
     title = Image.new("RGBA", (W, 330))
     d = ImageDraw.Draw(title)
     f, g = font(160), font(160, "Jahit")
-    x = (W - f.getlength("Luar Dalam")) / 2
-    d.text((x + 6, 50), "Luar Dalam", font=f, fill=(20, 8, 4, 160))
-    d.text((x, 42), "Luar Dalam", font=f, fill=(226, 84, 54, 255), stroke_width=10, stroke_fill=CREAM + (255,))
-    d.text((x, 42), "Luar Dalam", font=f, fill=(226, 84, 54, 255))
-    d.text((x, 42), "Luar Dalam", font=g, fill=CREAM + (255,))
+    x = (W - f.getlength("Gendong Rumah")) / 2
+    d.text((x + 6, 50), "Gendong Rumah", font=f, fill=(20, 8, 4, 160))
+    d.text((x, 42), "Gendong Rumah", font=f, fill=(226, 84, 54, 255), stroke_width=10, stroke_fill=CREAM + (255,))
+    d.text((x, 42), "Gendong Rumah", font=f, fill=(226, 84, 54, 255))
+    d.text((x, 42), "Gendong Rumah", font=g, fill=CREAM + (255,))
     paste(frame, title, (W / 2, TITLE_Y), pop(age - 0.05, 9))
     for i, item in enumerate(PLAN["kartu"]):
         paste(frame, patch(item["teks"], item["besar"], turn=item["putar"]), (W / 2, item["y_lebar"] if WIDE else item["y"]), pop(age - item["di"], 9))

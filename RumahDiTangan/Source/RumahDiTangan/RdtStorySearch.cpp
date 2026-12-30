@@ -364,6 +364,7 @@ bool FRdtStory::IsTravel(bool bDamar) const
 	case EStoryBeat::Gorong:
 	case EStoryBeat::Balai:
 	case EStoryBeat::Angkot:
+	case EStoryBeat::Lereng:
 		return true;
 	case EStoryBeat::Kincir:
 		return bDamar ? !M.bParked || M.IsComplete() || M.Blades == FMendSim::All : !House.bAttic || (M.HasChestLanded() && !M.bHasLens);

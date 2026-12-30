@@ -12,7 +12,7 @@ Kamu pilih jadi yang mana? Tag orang yang bakal kamu guncang-guncang rumahnya.
 
 ## Threads
 
-Aku lagi bikin game co-op buat berdua, namanya Luar Dalam.
+Aku lagi bikin game co-op buat berdua, namanya Gendong Rumah.
 
 Satu orang gendong rumahnya, satu lagi ada di dalamnya. Kalau yang di luar lompat, yang di dalam ikut mental.
 

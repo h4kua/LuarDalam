@@ -740,7 +740,7 @@ void FRdtStory::PlayHome()
 	{
 		FRdtScene::Place(Damar, HisStand, 180.0);
 		FRdtScene::Place(Kirana, HerStand, 180.0);
-		Prop(World, TEXT("SM_WargaB"), FTransform(FRotator(0.0, -10.0, 0.0), Surya, FVector(1.06)));
+		Prop(World, TEXT("SM_WargaD"), FTransform(FRotator(0.0, -10.0, 0.0), Surya, FVector(1.06)));
 		Prop(World, TEXT("SM_WargaC"), FTransform(FRotator(0.0, -4.0, 0.0), Ratmi, FVector(0.9)));
 		if (ARdtTitip* Titip = ARdtTitip::Find(World))
 		{

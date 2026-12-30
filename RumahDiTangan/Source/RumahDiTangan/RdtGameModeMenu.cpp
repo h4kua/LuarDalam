@@ -7,33 +7,39 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/PointLight.h"
+#include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HouseCarried.h"
 #include "HouseStateSubsystem.h"
 #include "RdtCharacters.h"
+#include "RdtFolk.h"
 #include "RdtMath.h"
+#include "RdtNight.h"
 #include "RdtScene.h"
 #include "RdtSound.h"
+#include "RdtStory.h"
+#include "RdtTitip.h"
 #include "RumahDiTangan.h"
 
 namespace
 {
-	/** Semua letak dalam cm rumah: X ke kanan muka rumah, Y keluar dari pintu depan, Z dari tanah. */
+	/** Gambaran satu gamenya: Damar di tepi halaman menggendong rumah yang jendelanya menyala, dan pohon baikan di kejauhan. Cm dunia. */
 	struct FTitleLook
 	{
-		FVector Eye{-430.0, 980.0, 165.0}, Aim{-542.0, 250.0, 240.0};
-		float Fov = 50.0f;
-		/** Tengah jendela tempat Kirana bertumpu. */
+		FVector Damar{-6240.0, 150.0, 0.0};
+		/** Rumahnya menghadap ke belakang Damar, jadi kameranya di belakang supaya jendelanya kelihatan. */
+		double DamarYaw = 50.0;
+		/** Kamera dan titik yang dilihatnya, terhadap kaki Damar. */
+		FVector Eye{-392.0, -30.0, 118.0}, Aim{0.0, -62.0, 142.0};
+		float Fov = 46.0f;
+		/** Tengah jendela tempat Kirana bertumpu, cm rumah. */
 		double Window = -430.0;
-		FVector2D Damar{-585.0, 350.0};
-		double DamarYaw = 40.0;
-		float Lamp = 15000.0f;
 		/** Setinggi apa pijakan Kirana di balik dinding. */
 		double Lift = 82.0;
-		/** Lensa besar: pohon di belakang kabur, rumahnya tampak seperti mainan. */
-		float Sensor = 160.0f;
-		/** Matahari hampir tenggelam: halaman mulai biru, dan ruang tamu jadi yang paling hangat. */
-		FRdtAir Air{4.5, 60.0, 7.5f, 3700.0f, 3.6f, 0.013f, FLinearColor(0.8f, 0.5f, 0.42f), FLinearColor(0.96f, 1.0f, 1.08f), 0.95f};
+		float Lamp = 900.0f;
+		float Sensor = 60.0f;
+		/** Jam cerita yang langitnya dipakai: fajar, lampu kampung masih menyala. */
+		double Hour = 4.85;
 	};
 	const FTitleLook Look;
 
@@ -69,9 +75,9 @@ void ARdtGameMode::OpenAlbum()
 		UPointLightComponent* Glow = CastChecked<UPointLightComponent>(Lamp->GetLightComponent());
 		Glow->SetMobility(EComponentMobility::Movable);
 		Glow->SetLightColor(FLinearColor(1.0f, 0.80f, 0.55f));
-		Glow->SetAttenuationRadius(900.0f);
-		Glow->SetSourceRadius(14.0f);
-		Glow->SetCastShadows(Index == 0);
+		Glow->SetAttenuationRadius(260.0f);
+		Glow->SetSourceRadius(6.0f);
+		Glow->SetCastShadows(Index == 1);
 		Glow->SetIntensity(0.0f);
 		AlbumLamps.Add(Lamp);
 	}
@@ -91,6 +97,14 @@ void ARdtGameMode::CloseAlbum()
 	if (AHouseCarried* House = State->House.Get())
 	{
 		House->bAiring = false;
+		if (bTitleSet)
+		{
+			// Rumahnya kembali sebesar semula di tempatnya, sebelum ceritanya mulai.
+			bTitleSet = false;
+			UHouseStateSubsystem* Free = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+			House->GoHome();
+			Free->HouseSize = 1.0;
+		}
 	}
 	for (ARdtCharacter* Person : {static_cast<ARdtCharacter*>(State->Damar.Get()), static_cast<ARdtCharacter*>(State->Kirana.Get())})
 	{
@@ -114,6 +128,7 @@ void ARdtGameMode::TakeStand(EStand Next)
 	const double Front = House->GetActorRotation().Yaw;
 	BackNow = Next;
 	House->bAiring = Next == EStand::Title;
+	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bLightsOn = true;
 	for (ARdtCharacter* Person : {Damar, Kirana})
 	{
 		Person->Pose.Reset();
@@ -128,7 +143,16 @@ void ARdtGameMode::TakeStand(EStand Next)
 		FRdtScene::Place(Kirana, Ground.TransformPosition(FVector(212.0, 1290.0, 0.0)), Front + 90.0);
 		return;
 	}
-	FRdtScene::Place(Damar, Ground.TransformPosition(FVector(Look.Damar, 0.0)), Front + Look.DamarYaw);
+	FRdtScene::Place(Damar, Look.Damar, Look.DamarYaw);
+	if (!bTitleSet)
+	{
+		bTitleSet = true;
+		UHouseStateSubsystem* Free = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+		Free->HouseSize = UHouseStateSubsystem::HouseScale;
+		House->AttachToCarrier(Damar, true);
+		ARdtNight::Build(GetWorld())->ShowRoof(false);
+		ARdtNight::Find(GetWorld())->ShowTree();
+	}
 	if (Next == EStand::Title)
 	{
 		// Ia berdiri di atas sesuatu di balik dinding. Dari luar yang kelihatan cuma badan atasnya.
@@ -143,7 +167,8 @@ void ARdtGameMode::TakeStand(EStand Next)
 	const FTransform Body = House->Tilted->GetComponentTransform();
 	for (int32 Index = 0; Index < AlbumLamps.Num(); ++Index)
 	{
-		AlbumLamps[Index]->SetActorLocation(Body.TransformPosition(Index ? FVector(Look.Window > 0.0 ? -300.0 : 300.0, 0.0, 240.0) : FVector(Look.Window + 40.0, 70.0, 262.0)));
+		// Satu cahaya jendela yang jatuh ke bahu Damar, satu lagi pantulan lembut dari depan supaya wajahnya tidak gelap.
+		AlbumLamps[Index]->SetActorLocation(Index ? Look.Damar + FVector(-170.0, 130.0, 170.0) : Body.TransformPosition(FVector(Look.Window + 260.0, 20.0, 230.0)));
 	}
 }
 
@@ -156,11 +181,11 @@ void ARdtGameMode::PoseTitle()
 	const FTransform Body = House->Tilted->GetComponentTransform();
 	// Kirana ada di ruangan yang sesungguhnya, jadi arah pandangnya dihitung di sana. Yang tampak di jendela adalah kembarannya.
 	const FVector HisFace = Damar->GetActorLocation() + FVector(0.0, 0.0, 50.0);
-	const FVector HerFace = Body.TransformPosition(Kirana->GetActorLocation() - UHouseStateSubsystem::InteriorOrigin);
-	Damar->Watch = HerFace;
+	const double Turn = FMath::Fmod(AlbumTime, 27.0);
+	// Damar memandangi jalan yang harus ditempuh, dan sesekali melirik ke jendela di atasnya.
+	Damar->Watch = Damar->GetActorLocation() + (Turn > 13.0 && Turn < 20.0 ? FVector(20500.0, 8200.0, 900.0) : FVector(-130.0, 260.0, 60.0));
 	Kirana->Watch = Body.InverseTransformPosition(HisFace) + UHouseStateSubsystem::InteriorOrigin;
 	// Drama kecil yang berulang: saling lihat, sama-sama buang muka, lalu akur lagi.
-	const double Turn = FMath::Fmod(AlbumTime, 27.0);
 	Damar->Pose.Reset();
 	Kirana->Pose.Reset();
 	if (Turn > 8.0 && Turn < 13.5)
@@ -179,6 +204,65 @@ void ARdtGameMode::PoseTitle()
 	if (Turn > 19.0 && Turn < 22.5)
 	{
 		Kirana->Pose = EPose::Peace;
+	}
+}
+
+void ARdtGameMode::ShowPoses(double Time, FVector& Eye, FRotator& View)
+{
+	// Uji rupa: Damar, Kirana, lalu ketiga warga memperagakan semua gayanya bergantian, dilihat dari kiri sampai kanan.
+	constexpr double Each = 5.0;
+	constexpr int32 Mine = int32(EPose::Count) + 1;
+	const UHouseStateSubsystem* State = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	ARdtCharacter* People[] = {State->Damar.Get(), State->Kirana.Get()};
+	const int32 Turn = FMath::FloorToInt32(Time / Each);
+	const double Round = FMath::Lerp(-68.0, 68.0, FMath::Clamp((FMath::Fmod(Time, Each) - 1.0) / 3.4, 0.0, 1.0));
+	FVector Middle = Look.Damar + FVector(0.0, 0.0, 104.0), Front = People[0]->GetActorForwardVector();
+	double Far = 330.0;
+	if (Turn < 2 * Mine)
+	{
+		const int32 Which = Turn % Mine;
+		ARdtCharacter* Model = People[Turn / Mine];
+		Model->Pose = Which == 0 ? TOptional<EPose>() : EPose(Which - 1);
+		if (Turn >= Mine)
+		{
+			Model->Watch.Reset();
+			Front = Model->GetActorForwardVector();
+			Middle = Model->GetActorLocation() + FVector(0.0, 0.0, 2.0);
+			Far = 250.0;
+		}
+	}
+	else
+	{
+		const TCHAR Names[] = {TEXT('M'), TEXT('U'), TEXT('R')};
+		const FVector Side = FVector::CrossProduct(FVector::UpVector, Front);
+		for (int32 Index = 0; Index < 3; ++Index)
+		{
+			FFolkWish Wish;
+			Wish.Spot = Look.Damar + Front * 40.0 + Side * (Index - 1) * 125.0;
+			Wish.Yaw = Front.Rotation().Yaw;
+			Wish.Pose = EFolkPose((Turn - 2 * Mine) % (int32(EFolkPose::Spool) + 1));
+			Wish.Look = Wish.Spot + Front * 400.0 + FVector(0.0, 0.0, 130.0);
+			ARdtFolk* Person = ARdtFolk::Find(GetWorld(), Names[Index]);
+			Person = Person ? Person : ARdtFolk::Add(GetWorld(), Names[Index], Wish);
+			Person->Wish = Wish;
+			Person->SetActorHiddenInGame(false);
+		}
+		for (ARdtTitip* Keeper : TActorRange<ARdtTitip>(GetWorld()))
+		{
+			Keeper->SetActorTickEnabled(false);
+		}
+		People[0]->SetActorHiddenInGame(true);
+		const_cast<AHouseCarried*>(State->House.Get())->SetActorHiddenInGame(true);
+		Middle = Look.Damar + Front * 40.0 + FVector(0.0, 0.0, 88.0);
+		Far = 430.0;
+	}
+	Eye = Middle + Front.RotateAngleAxis(Round, FVector::UpVector) * Far + FVector(0.0, 0.0, 12.0);
+	View = (Middle - Eye).Rotation();
+	AlbumCamera->GetCameraComponent()->PostProcessSettings.DepthOfFieldFstop = 32.0f;
+	if (AlbumLamps.Num() > 0)
+	{
+		AlbumLamps[0]->SetActorLocation(Eye + FVector(0.0, 0.0, 70.0));
+		AlbumLamps[0]->GetLightComponent()->SetIntensity(Look.Lamp * 1.4f);
 	}
 }
 
@@ -221,7 +305,7 @@ void ARdtGameMode::TickAlbum(float DeltaTime)
 	if (const double Alpha = FMath::SmoothStep(0.0, 0.9, PageTime); PageTime < 1.2 || bFresh)
 	{
 		AirNow = FRdtAir::Mix(AirFrom, FRdtChapter::All()[Page].Air, Alpha);
-		(BackNow == EStand::Title ? Look.Air : AirNow).Apply(*GetWorld());
+		(BackNow == EStand::Title ? FRdtStory::AirAt(Look.Hour) : AirNow).Apply(*GetWorld());
 	}
 	for (int32 Index = 0; Index < AlbumLamps.Num(); ++Index)
 	{
@@ -249,13 +333,12 @@ void ARdtGameMode::TickAlbum(float DeltaTime)
 	}
 	else if (BackNow == EStand::Title)
 	{
-		const FVector From = Look.Eye + Breath + FVector(0.0, 240.0, 380.0) * Drop;
-		Eye = Ground.TransformPosition(From);
-		Aim = Ground.TransformPosition(Look.Aim + FVector(0.0, 0.0, 420.0 * Drop));
+		Eye = Look.Damar + Look.Eye + Breath * 0.4 + FVector(-120.0, 0.0, 60.0) * Drop;
+		Aim = Look.Damar + Look.Aim + FVector(0.0, 0.0, 190.0 * Drop);
 		const double Push = FMath::Square(FMath::Min(1.0, Dive * 2.0));
 		const FVector Pane = House->Tilted->GetComponentTransform().TransformPosition(FVector(Look.Window, 262.0, 178.0));
 		Aim = FMath::Lerp(Aim, Pane, FMath::SmoothStep(0.0, 0.5, Dive));
-		Eye = FMath::Lerp(Eye, Pane, 0.72 * Push);
+		Eye = FMath::Lerp(Eye, Pane, 0.94 * Push);
 		Fov = FMath::Lerp(Look.Fov, Look.Fov - 6.0f, float(Push));
 		Lens.DepthOfFieldSensorWidth = Look.Sensor;
 		Lens.DepthOfFieldFstop = 1.8f;
@@ -270,6 +353,9 @@ void ARdtGameMode::TickAlbum(float DeltaTime)
 		Eye -= (Aim - Eye).GetSafeNormal() * 34.0 * (1.0 - Land);
 		Fov = FMath::Lerp(Room.Fov + 10.0f, Room.Fov, float(Land));
 		People[1]->Watch = Eye;
+		// Sesekali bergaya, sesekali diam. Tidak pernah merentangkan tangan terus-terusan.
+		const double Turn = FMath::Fmod(AlbumTime, 12.0);
+		People[1]->Pose = Turn < 6.0 ? EPose::Peace : EPose::Keren;
 		Lens.DepthOfFieldSensorWidth = 36.0f;
 		Lens.DepthOfFieldFstop = Room.Stop;
 		Lens.DepthOfFieldFocalDistance = float(FVector::Dist(Eye, People[1]->GetActorLocation()));
@@ -277,10 +363,8 @@ void ARdtGameMode::TickAlbum(float DeltaTime)
 	FRotator View = (Aim - Eye).Rotation();
 	if (const TOptional<double> Close = Autopilot ? Autopilot->GetCloseUp() : TOptional<double>())
 	{
-		const FVector Middle = Ground.TransformPosition(FVector(Look.Window, 262.0, 200.0));
-		Eye = Middle + (Ground.GetUnitAxis(EAxis::Y)).RotateAngleAxis(*Close, FVector::UpVector) * 330.0;
-		View = (Middle - Eye).Rotation();
-		Fov = 52.0f;
+		ShowPoses(*Close, Eye, View);
+		Fov = 46.0f;
 	}
 	AlbumCamera->GetCameraComponent()->SetFieldOfView(Fov);
 	AlbumCamera->SetActorLocationAndRotation(Eye, View);

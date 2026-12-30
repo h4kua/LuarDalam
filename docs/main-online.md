@@ -4,16 +4,61 @@ Game ini dibuat untuk dua orang di satu layar. Belum ada kode jaringan. Tapi sud
 
 ## Sekarang: Parsec
 
-Satu orang menjalankan game, temannya melihat layarnya dan mengirim tombol. Teman tidak perlu punya gamenya atau komputer kencang.
+Satu orang (tuan rumah) menjalankan game, temannya melihat layarnya dan mengirim tombol. Teman tidak perlu punya gamenya atau komputer kencang.
 
-1. Dua-duanya pasang [Parsec](https://parsec.app) dan buat akun. Gratis untuk pribadi.
-2. Tuan rumah membuka game, lalu mengundang temannya dari Parsec.
-3. Teman pakai stik. Bawaannya, tamu Parsec cuma diberi izin stik. Kalau mau keyboard, tuan rumah harus mengizinkannya dulu.
-4. Di layar "Siapa pegang apa?", cek siapa pegang stik mana. Kalau tertukar, tukar di situ.
+### Tuan rumah, sekali saja
 
-Biar lancar: tuan rumah memakai kabel LAN, dan jadi tuan rumah sebaiknya yang internetnya paling bagus untuk mengirim. Izinkan game ini saja lewat "Approved apps", supaya teman tidak bisa menyentuh yang lain di komputermu.
+1. Pasang [Parsec](https://parsec.app), buat akun, dan jadikan temanmu *friend* di sana. Temanmu juga. Gratis untuk pribadi.
+2. Buka gamenya seperti biasa, **jangan** lewat "Run as administrator". Parsec bisa gagal mengirim tombol ke program administrator.
+3. Undang temanmu. Begitu ia masuk, klik foto profilnya di bawah jendela Parsec, lalu nyalakan **Keyboard** dan **Mouse**. Bawaannya tamu cuma boleh memakai stik, dan ini sebab paling sering keyboardnya "tidak jalan".
+4. Kalau "Approved apps" dinyalakan, masukkan game ini ke daftarnya. Selama jendela lain yang di depan, gambar dan tombol temanmu berhenti.
 
-Yang perlu dijajal: jeda tombolnya di bagian yang butuh waktu pas, yaitu tangga, angkot, dan bos.
+### Tiap mau main
+
+1. Buka gamenya, pilih Main Baru sampai muncul "Siapa pegang apa?".
+2. **Suruh temanmu menekan W satu kali.** Gamenya mengenali keyboardnya, dan di bawah salah satu nama muncul "keyboard teman di Parsec".
+3. Kalau tokohnya kebalik, pilih Tukar.
+
+### Tombolnya
+
+Sesudah dikenali, keyboard kalian dipisah. Dua-duanya memakai susunan yang sama dan tidak saling mengganggu, walaupun menekan W bersamaan:
+
+| | Damar | Kirana |
+|---|---|---|
+| Jalan | WASD | WASD |
+| Lompat | Spasi | Spasi |
+| Pakai | E | E |
+| Khusus | Shift kiri: miringkan rumah | Shift kiri: pegangan |
+| Kamera | mouse | mouse |
+
+Tombol persisnya selalu tertulis di layar "Siapa pegang apa?", dan ikut berubah kalau kalian menggantinya. Tombol Esc, H, dan F milik bersama.
+
+| Masalah | Penyebab dan jalan keluarnya |
+|---|---|
+| Tombol teman tidak masuk sama sekali | Izin Keyboard belum dinyalakan, atau jendela game sedang tidak di depan |
+| Tombol teman menggerakkan tokoh yang salah | Pilih Tukar, atau Pengaturan, Tombol, "Teman online jadi" |
+| Tulisan "keyboard teman di Parsec" tidak muncul | Isi "Teman online jadi" dengan Damar atau Kirana, jangan otomatis, lalu suruh teman menekan W lagi. Kalau tetap tidak muncul, pakai cara lama: Kirana WASD, Damar panah |
+| Kamera teman ikut bergerak waktu kamu memakai bantalan sentuh | Windows mencatat sebagian bantalan sentuh sama seperti kiriman Parsec. Pakai mouse biasa |
+| Kursor teman keluar dari layar | Nyalakan *Immersive mode* di Parsec temanmu |
+
+Teman yang memakai stik tidak perlu semua ini. Stiknya langsung dikenali.
+
+### Tidak bisa tersambung (`-6023`)
+
+Parsec harus menyambung langsung antar dua komputer. Yang harus terbuka cukup sisi tuan rumah.
+
+1. Matikan VPN di komputer tuan rumah, lalu buka ulang Parsec. Tamu boleh tetap memakai VPN, malah kadang jalurnya lebih cepat.
+2. Jangan jadi tuan rumah lewat hotspot HP atau jaringan asrama dan kantor. Routernya tidak bisa membukakan jalan.
+3. Nyalakan UPnP di router tuan rumah dan di Parsec (Settings, Network).
+4. Masih gagal: tukar tuan rumahnya. Yang jadi tuan rumah harus punya gamenya.
+
+### Beda negara
+
+Jeda bolak-balik di bawah 100 milidetik masih enak. Di atas 200, lompatan dan bos terasa berat. Ukur dulu dengan `ping`, dengan dan tanpa VPN, lalu pilih yang lebih kecil. Bedanya bisa jauh: satu pengukuran antarnegara memberi 229 milidetik tanpa VPN dan 93 lewat VPN.
+
+Biar lancar: tuan rumah memakai kabel LAN, dan sebaiknya yang jadi tuan rumah adalah yang internetnya paling kencang untuk mengirim. Yang perlu dijajal: jeda tombolnya di bagian yang butuh waktu pas, yaitu tangga, angkot, lereng, dan bos.
+
+Cara kerjanya ada di `RdtTeman.*`. Pemisahannya sudah diuji dengan tombol buatan di satu komputer, belum dengan dua orang lewat Parsec sungguhan.
 
 ## Selain Parsec
 
@@ -58,6 +103,9 @@ Jangan menyuruh pemain menekan "Download ZIP" di halaman repo. Isinya tidak bisa
 
 ## Sumber
 
+- [Parsec: Configure Approved Apps](https://support.parsec.app/hc/en-us/articles/32381776666388-Configure-Approved-Apps)
+- [Parsec: Mouse and Keyboard Isn't Working Correctly](https://support.parsec.app/hc/en-us/articles/32381827815188-Mouse-and-Keyboard-Isn-t-Working-Correctly-When-Connected)
+- [Parsec: Error 6023 and 6024](https://support.parsec.app/hc/en-us/articles/115002601011-Error-Codes-6023-and-6024-Peer-to-Peer-Connection-Failed)
 - [Parsec: Hosting and Permissions](https://support.parsec.app/hc/en-us/articles/32381747079572-Hosting-and-Permissions)
 - [Steamworks: Remote Play](https://partner.steamgames.com/doc/features/remoteplay)
 - [Steamworks: Steam Direct Fee](https://partner.steamgames.com/doc/gettingstarted/appfee)

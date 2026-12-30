@@ -1,4 +1,4 @@
-# Luar Dalam: Cara Membangun dan Menguji
+# Gendong Rumah: Cara Membangun dan Menguji
 
 Semua perintah dijalankan dari `RumahDiTangan/Tools` memakai Git Bash, kecuali disebut lain.
 
@@ -37,7 +37,7 @@ Strip foto berdua tersimpan di `RumahDiTangan/Saved/Foto`.
 .\RumahDiTangan\Tools\paket.ps1 -Engine 'E:\UE_5.9'
 ```
 
-Hasilnya `Paket/LuarDalam-Windows.zip`, bisa dijalankan tanpa Unreal. Alat pemaket hanya membawa aset yang tertaut dari level. Game ini mencari asetnya lewat nama, jadi folder aset baru harus ditulis di `DirectoriesToAlwaysCook` di `Config/DefaultGame.ini`. Kalau lupa, game di editor baik-baik saja, tetapi versi jadinya kehilangan suara atau benda.
+Hasilnya `Paket/GendongRumah-Windows.zip`, bisa dijalankan tanpa Unreal. Alat pemaket hanya membawa aset yang tertaut dari level. Game ini mencari asetnya lewat nama, jadi folder aset baru harus ditulis di `DirectoriesToAlwaysCook` di `Config/DefaultGame.ini`. Kalau lupa, game di editor baik-baik saja, tetapi versi jadinya kehilangan suara atau benda.
 
 ## Urutan membangun
 
@@ -129,7 +129,7 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 
 ## Menguji
 
-- `bash uji.sh unit` untuk 60 uji hitungan.
+- `bash uji.sh unit` untuk 87 uji hitungan.
 - `python periksa_dialog.py` memastikan semua kalimat muat di kotak dialog dan semua hurufnya ada.
 - `bash uji.sh hanyut tabrak jatuh` untuk beberapa skenario sekaligus tanpa gambar. Paling banyak tiga, karena tiap game memakai 2 sampai 3 GB memori.
 - `GAMBAR=1 bash uji.sh selesai` untuk satu skenario dengan tangkapan layar di `Saved/UjiMiring` dan fps yang sebenarnya.
@@ -170,6 +170,9 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 | `menu`, `adegan` | Menu awal, jeda, ulang bagian, dan adegan pembuka |
 | `bos` | Bos Oyen saja |
 | `bos_adegan` | Bos Oyen dengan adegan kemunculan dan penutupnya, supaya muka takut Damar bisa difoto |
+| `lereng`, `lereng_iseng`, `lereng_pingsan` | Lereng longsor, dengan `LAIN="-RdtMalam"` |
+| `tamat_lereng` | Dari longsoran sampai tamat, tanpa `LAIN`, sekitar tujuh menit. Lebih cepat daripada `utuh` untuk memeriksa sambungannya |
+| `lereng_sendiri` | Kirana diam. Damar mencoba melompati celah lebar dari berbagai bibir. Gagal kalau ia sampai seberang |
 | `talang` | Perjalanan malam: loteng, jari di jendela, dan talang tebing lewat cabang yang curam, tanpa adegan |
 | `talang_landai` | Sama, lewat cabang yang landai |
 | `talang_adegan` | Sama, dengan semua adegannya diputar supaya bisa difoto |
@@ -429,3 +432,7 @@ Saat mengukur, jalankan satu skenario saja. Dua permainan sekaligus membuat angk
 - **Yang celaka harus melepas benda yang dipegangnya.** Tiang terpal pernah tetap menempel di tangan Damar yang pingsan, lalu roboh dan menyeret Kirana.
 - **Jalur balon berbelok seketika waktu lingkaran tambahan disisipkan.** Arahnya dihaluskan di `FBalloonSim::Heading`; jangan memakai `WayAt` langsung untuk posisinya.
 - **Uji `_pingsan` memakai kejadian aslinya** (`Rehearse` di aturannya), dan memotret `celaka6D` dan `celaka6K` waktu kena, terduduk, dan hampir pulih. Lihat fotonya: yang kena harus tampak, dan reaksinya harus cocok dengan sebabnya.
+- **Bagian baru yang lulus sendirian belum tentu tersambung.** `lereng` dan `sup` lulus, tetapi sesudah lereng Kirana terkunci di atap dan ceritanya berhenti. Selama jalan setapak babaknya masih yang lama, jadi keadaan khusus (duduk, bergantung, bertukar) harus dilepas dan tidak boleh dipasang lagi dari babak. Tiap bagian baru diuji dengan `tamat_lereng` atau `utuh`.
+- **Kaki di lumpur bukan kaki di bongkah.** `FLerengSim::On` memeriksa tinggi telapaknya juga. Sebelumnya Damar yang sudah jatuh dianggap sampai di bongkah di atasnya, sehingga celah lebarnya terlewati sendirian.
+- **Keyboard Parsec dikenali dari alat yang kosong.** Windows mencatat tombol kiriman program dengan `hDevice` nol (`RdtTeman.cpp`). Program pengubah tombol juga begitu, jadi pilihan otomatis baru memisahkan kalau `parsecd.exe` atau `sunshine.exe` berjalan. `-RdtTeman=2` memaksanya untuk uji. Dengan `-RenderOffscreen` pendengarnya tidak dipasang.
+- **Jangan membuat suara sambil memfoto.** Kartu grafisnya penuh, permainannya melambat, dan ujinya kehabisan waktu.

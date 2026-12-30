@@ -1435,8 +1435,8 @@ K!Naik ke rakit, Dam! Cepat!
 = Get on the raft, Damar! Quick!
 D!Aduh, kepalaku! Kejedot balok!
 = Ow, my head! I hit a beam!
-K?Airnya ikut berhenti. Digeser dong rakitnya?
-= The water stopped too. Can we move the raft over?
+K!Airnya masih naik! Ayo geser bareng!
+= The water's still rising! Push over with me!
 D Ada lori Kakek. Rumahnya kugantung di sini, ya. Aku butuh dua tangan.
 = Here's Grandpa's cart. I'll hang the house on it. I need both hands.
 K?Dam... ini semua ada di bawah halaman kita?
@@ -3875,3 +3875,105 @@ K!Pancinya meluap! Panas!
 = The pot's boiling over! Hot!
 D!Apinya kegedean! Pelan-pelan, Kir!
 = The fire's too big! Easy, Kir!
+D Jalan setapak ke rumah ada di seberang. Itu, yang ada gapuranya.
+= The footpath home is on the other side. There, by the gate.
+D Ada yang satunya lagi, tuh.
+= There's another one, look.
+D Berarti nggak ada yang bisa balik.
+= So nobody can go back.
+D Itu rumahnya.
+= That's the house.
+D Makasih.
+= Thanks.
+D Santai. Jangan sambil merem.
+= Easy. Try it with your eyes open.
+D Udah mundur dari tadi. Klaksonnya kedengeran.
+= He backed off ages ago. I heard his horn.
+D Udah. Tiap hujan nambah dikit.
+= Yeah. A bit more every time it rained.
+D Yang ini nggak sampai kalau cuma lompat.
+= I can't make this one with just a jump.
+D Yang itu kelihatannya diam. Aku lompat-lompat aja.
+= That bit looks steady. I'll just hop across.
+D!Jangan lihat belakang! Kaitnya!
+= Don't look back! The hook!
+D!Kakiku nggak napak!
+= My feet aren't touching anything!
+D!Kasih tahu kalau udah lewat!
+= Tell me when it's gone past!
+D!Retak! Yang ini retak!
+= It's cracking! This one's cracking!
+D?Buat apa?
+= What for?
+D?Kok lantainya geter?
+= Why's the ground shaking?
+D?Talinya udah boleh dilepas.
+= You can let go of the rope now.
+D~Jalannya hilang.
+= The road's gone.
+D~Kalau aku jatuh, lepasin aja talinya. Nanti kamu ikut ketarik.
+= If I fall, just let go of the rope. It'll drag you down too.
+D~Kamu kan segede jempol.
+= You're the size of a thumb.
+D~Kirana.
+= Kirana.
+D~Semua nunggu yang lain duluan.
+= Everyone was waiting for someone else to go first.
+J Kir, kaitnya dulu. Baru Damar lompat, baru kamu tahan. Eh, tahan dulu, baru lompat.
+= Kir, hook first. Then Damar jumps, then you hold. Wait, no. Hold first, then he jumps.
+J Lompat sendirian nggak sampai. Tunggu talinya kencang.
+= You won't make that alone. Wait for the rope to go tight.
+J Tanah yang baru turun nggak suka diinjak lama-lama.
+= Fresh mud doesn't like being stood on for long.
+J Yang satu lihat kakinya, yang satu lihat ke atas.
+= One of you watch your feet. The other one look up.
+K Kulempar ke akar. Kalau kejauhan, kamu kutarik.
+= I throw it at a root. If it's too far, I pull you.
+K Sekali aja cukup, aku ngelepas.
+= I let go once. Once was enough.
+K Tanahnya masih jalan, Dam. Pelan-pelan turun semua.
+= The ground's still moving, Dam. It's all sliding, slowly.
+K Yah, mental.
+= Aw, it bounced off.
+K!Dam! Belakang kita turun semua!
+= Dam! It's all coming down behind us!
+K!Dam, batu! Dari kiri atas!
+= Dam, a boulder! Up on the left!
+K!Kutahan! Naik, cepetan, tanganku panas!
+= I've got you! Climb, quick, my hands are burning!
+K!Lihat, lihat! Turun semua!
+= Look, look! It's all going!
+K!Nggak.
+= No.
+K!Patah! Akarnya patah!
+= It snapped! The root snapped!
+K!Ya jangan didiemin!
+= Well, don't just stand there!
+K+Aku di bubungan aja. Gagang payung Kakek ada kaitnya.
+= I'll sit on the roof ridge. Grandpa's umbrella handle has a hook.
+K+Bentar lagi.
+= In a minute.
+K+Giliranku. Lompatnya pas talinya kutahan, ya!
+= My turn. Jump when I'm holding the rope, okay?
+K+Itu gapuranya! Dikit lagi!
+= There's the gate! Almost there!
+K+Nyangkut! Tinggal kutahan!
+= Got it! Now I just hold on!
+K+Rumahnya nggak makan bakwan tiga.
+= The house didn't eat three fritters.
+K+Talinya kulilit di cerobong. Yang nahan rumahnya, bukan aku.
+= The rope's round the chimney. The house does the holding, not me.
+K?Bang Togar gimana?
+= What about Bang Togar?
+K?Sambil bawa rumah?
+= Carrying a house?
+K?Waktu aku pergi, jalan ini udah retak belum?
+= Was this road already cracked when I left?
+K~Emang kita mau pulang, kan.
+= Well, we're going home anyway.
+K~Jangan sering-sering.
+= Don't make a habit of it.
+K~Kok nggak ada yang nambal?
+= How come nobody patched it?
+K~Tanganku panas semua. Kamu berat banget, Dam.
+= My hands are on fire. You're so heavy, Dam.

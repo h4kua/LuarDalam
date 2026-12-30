@@ -1282,9 +1282,9 @@ void FRdtAutopilot::Tick(float DeltaTime)
 				{
 					Shot(FString::Printf(TEXT("%02d"), FMath::FloorToInt32(Total)));
 				}
-				if (Total > 48.0)
+				if (Total > 124.0)
 				{
-					Finish(true, TEXT("satu putaran gaya di menu"));
+					Finish(true, TEXT("semua tokoh sudah memperagakan gayanya"));
 				}
 				return;
 			}
@@ -1431,7 +1431,9 @@ void FRdtAutopilot::Tick(float DeltaTime)
 			{
 			case EStoryBeat::Balai: Real->Balai.Rehearse(bDamar ? EBalaiEvent::Topple : EBalaiEvent::Burnt); break;
 			case EStoryBeat::Angkot: Real->Angkot.Rehearse(bDamar ? EAngkotEvent::Lurch : EAngkotEvent::Struck); break;
+			case EStoryBeat::Lereng: Real->Lereng.Rehearse(bDamar ? ELerengEvent::Hit : ELerengEvent::Yank); break;
 			case EStoryBeat::Balon: Real->Balloon.Events.Add(bDamar ? FBalloonSim::EEvent::FlockHits : FBalloonSim::EEvent::Boils); break;
+			case EStoryBeat::Sumber: Real->Spring.Tell(bDamar ? ESpringEvent::Squeeze : ESpringEvent::Slam); break;
 			case EStoryBeat::Gorong:
 				if (bDamar)
 				{
@@ -2005,7 +2007,7 @@ void FRdtAutopilot::Play(float DeltaTime)
 		PathBeat = int32(House->Beat);
 		Leg = BrotherLeg = 0;
 	}
-	if (Total > (Scenario.StartsWith(TEXT("malam")) || Scenario.StartsWith(TEXT("tangga")) || Scenario.StartsWith(TEXT("talang")) || Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("sumber")) || Scenario.StartsWith(TEXT("titipan")) || Scenario.StartsWith(TEXT("kincir")) || Scenario.StartsWith(TEXT("sup")) || (Scenario.StartsWith(TEXT("balon")) && !PlaysWholeChapter()) ? (Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) ? 420.0 : 240.0) : Scenario.StartsWith(TEXT("utuh")) ? 2700.0 : TimeLimit) * (PlaysPranks() ? 2.5 : 1.0))
+	if (Total > (Scenario.StartsWith(TEXT("malam")) || Scenario.StartsWith(TEXT("tangga")) || Scenario.StartsWith(TEXT("talang")) || Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("lereng")) || Scenario.StartsWith(TEXT("sumber")) || Scenario.StartsWith(TEXT("titipan")) || Scenario.StartsWith(TEXT("kincir")) || Scenario.StartsWith(TEXT("sup")) || (Scenario.StartsWith(TEXT("balon")) && !PlaysWholeChapter()) ? (Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("lereng")) ? 420.0 : 240.0) : Scenario.StartsWith(TEXT("utuh")) ? 2700.0 : TimeLimit) * (PlaysPranks() ? 2.5 : 1.0))
 	{
 		Finish(false, FString::Printf(TEXT("kehabisan waktu di langkah %d, kancing ke-%d, jalur %d/%d, kaki %s, Damar %s, bufet %.0f"), Step, Hunt, Leg, BrotherLeg, *House->GetKiranaFeet().ToCompactString(), *House->Damar->GetActorLocation().ToCompactString(), Cabinet->GetSim().X));
 	}
@@ -2050,7 +2052,16 @@ void FRdtAutopilot::Play(float DeltaTime)
 	{
 		SolveRide(*Person);
 	}
-	else if (House->Beat == EStoryBeat::Sup && Scenario.StartsWith(TEXT("angkot")))
+	else if (House->Beat == EStoryBeat::Lereng && !Scenario.StartsWith(TEXT("angkot")))
+	{
+		SolveSlope(*Person);
+	}
+	else if (House->Beat == EStoryBeat::Sup && Scenario.StartsWith(TEXT("lereng")))
+	{
+		const FLerengSim& Slope = House->Lereng;
+		Finish(true, FString::Printf(TEXT("sampai seberang dalam %.0f detik, jatuh %d, bergantung %d, lempar %d, meleset %d, kena batu %d"), Total, Slope.Falls, Slope.Hangs, Slope.Throws, Slope.Misses, Slope.Hits));
+	}
+	else if (House->Beat == EStoryBeat::Lereng && Scenario.StartsWith(TEXT("angkot")))
 	{
 		Finish(true, FString::Printf(TEXT("sampai longsoran dalam %.0f detik, jatuh %d, ganjal meleset %d, menghindar %d"), Total, House->Angkot.Falls, House->Angkot.Misses, House->Angkot.Dodges));
 	}
