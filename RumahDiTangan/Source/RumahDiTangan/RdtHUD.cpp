@@ -2150,7 +2150,7 @@ void ARdtHUD::DrawAll()
 		// Sisa tenaga lengannya. Hilang sendiri kalau sudah pulih.
 		DrawMeter(Wide * 0.5, Tall - 330.0, 260.0, House->Balai.Arm, 0.0, 0.0, House->Balai.bSpent ? FLinearColor(FColor(196, 78, 52)) : Mustard);
 	}
-	else if (Kirana && House->IsAtLamp() && !House->bScene)
+	else if (Kirana && House->IsAtLamp() && !Kirana->IsDown() && !House->bScene)
 	{
 		DrawLamp(*House);
 	}

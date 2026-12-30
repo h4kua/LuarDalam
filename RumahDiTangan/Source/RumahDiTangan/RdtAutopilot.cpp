@@ -1440,7 +1440,7 @@ void FRdtAutopilot::Tick(float DeltaTime)
 					Real->Pipe.Rehearse(EPipeEvent::Clang);
 					break;
 				}
-			default: Game.Harm(bDamar, EHurt::Thrown); break;
+			default: Game.Harm(bDamar, Real->Beat == EStoryBeat::Tempuran ? EHurt::Soaked : EHurt::Thrown); break;
 			}
 		};
 		Hit(16.0, true);

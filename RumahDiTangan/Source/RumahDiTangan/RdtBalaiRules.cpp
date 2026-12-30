@@ -3,7 +3,9 @@
 
 void FBalaiSim::Start(int32 AtRound)
 {
+	const bool bKeep = bEasy;
 	*this = FBalaiSim();
+	bEasy = bKeep;
 	Round = FMath::Clamp(AtRound, 0, Rounds - 1);
 	// Rombongan pertama satu anak, untuk belajar. Sesudahnya tiga, dan jalannya tidak sama cepat.
 	const TArray<double> Paces = Round == 0 ? TArray<double>{66.0} : Round == 1 ? TArray<double>{74.0, 58.0, 46.0} : TArray<double>{80.0, 60.0, 50.0};
@@ -77,7 +79,7 @@ void FBalaiSim::Advance(double Dt, const FBalaiInput& Now)
 	Recoil = FMath::Max(0.0, Recoil - Dt);
 	// Rombongan pertama untuk belajar: lampunya cuma mengagetkan dan tiangnya cuma lepas dari tangan.
 	const bool bLearning = Round == 0;
-	if (Near > HotLong)
+	if (Near > HotLong * (bEasy ? 2.0 : 1.0))
 	{
 		Near = 0.0;
 		Recoil = 0.6;
@@ -96,7 +98,7 @@ void FBalaiSim::Advance(double Dt, const FBalaiInput& Now)
 	if (Held >= 0)
 	{
 		const double Wind = 0.55 * FMath::Sin(Time * 1.1 + 2.0 * Held) + 0.35 * FMath::Sin(Time * 0.53 + 1.3);
-		SwaySpeed += (1.8 * Sway + (bLearning ? 0.9 : 1.35) * Wind + 3.2 * FMath::Clamp(Now.Steady, -1.0, 1.0) - 1.8 * SwaySpeed) * Dt;
+		SwaySpeed += (1.8 * Sway + (bLearning || bEasy ? 0.9 : 1.35) * Wind + (bEasy ? 2.3 : 3.2) * FMath::Clamp(Now.Steady, -1.0, 1.0) - 1.8 * SwaySpeed) * Dt;
 		Sway += SwaySpeed * Dt;
 		if (FMath::Abs(Sway) > 1.0)
 		{

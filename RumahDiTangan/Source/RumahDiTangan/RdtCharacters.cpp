@@ -1815,7 +1815,7 @@ void AKiranaCharacter::ApplyInput(const FRdtInput& Given, float DeltaTime)
 		}
 		return;
 	}
-	if (House->IsAtLamp())
+	if (House->IsAtLamp() && !IsDown())
 	{
 		FConfluenceSim& Sim = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Confluence;
 		if (Sim.bLens)
@@ -2459,7 +2459,17 @@ void AKiranaCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 		return;
 	}
 
-	if (House->IsAtLamp() && House->House.IsValid())
+	// Yang tersiram dilihat dari dalam lotengnya, bukan dari lensa atau dari balik kaca lampunya.
+	if (House->IsAtLamp() && IsDown())
+	{
+		const FVector Chest = GetActorLocation() + FVector(0.0, 0.0, 20.0);
+		const FVector Away = (Chest - UHouseStateSubsystem::InteriorOrigin - RdtStairs::Lamp).GetSafeNormal2D(UE_SMALL_NUMBER, FVector(1.0, 0.0, 0.0));
+		OutResult.Location = Chest + Away * 230.0 + FVector(0.0, 0.0, 80.0);
+		OutResult.Rotation = (Chest - OutResult.Location).Rotation();
+		OutResult.FOV = 70.0f;
+		return;
+	}
+	if (House->IsAtLamp() && !IsDown() && House->House.IsValid())
 	{
 		const FConfluenceSim& Sim = House->Confluence;
 		OutResult.Location = ARdtConfluence::At(ARdtConfluence::GetEye(*House));

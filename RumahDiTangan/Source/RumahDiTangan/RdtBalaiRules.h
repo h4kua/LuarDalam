@@ -88,6 +88,8 @@ struct FBalaiSim
 	void Start(int32 AtRound);
 	void Advance(double Dt, const FBalaiInput& Now);
 	bool Take(EBalaiEvent& Event);
+	/** Sudah pernah celaka berdua di sini: anginnya lebih pelan dan lampunya lebih lama panas. */
+	bool bEasy = false;
 	/** Hanya untuk uji: kejadian ini terjadi sekarang. */
 	void Rehearse(EBalaiEvent Event) { Events.Add(Event); }
 

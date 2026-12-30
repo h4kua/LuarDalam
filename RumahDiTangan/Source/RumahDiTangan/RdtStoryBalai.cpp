@@ -59,6 +59,7 @@ void FRdtStory::PrepareHall(int32 Rest)
 	Damar->SetActorLocationAndRotation(ARdtBalai::At(Stand) + FVector(0.0, 0.0, 99.0), FRotator(0.0, 130.0, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 	Damar->GetController()->SetControlRotation(FRotator(-10.0, 130.0, 0.0));
 	House.Kirana->SetActorLocation(Room(-150.0, 60.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
+	House.Balai.bEasy = Game.IsAgain();
 	if (Rest > 0)
 	{
 		// Diulang di tengah: rumahnya sudah di meja, dan rombongan yang sudah keluar tidak diulang.

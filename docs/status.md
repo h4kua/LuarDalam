@@ -92,9 +92,9 @@ Pemain otomatis: `tamat` (dari kampung) lulus dalam 681 detik tanpa jatuh, `bos`
 
   Yang dicari 0,6 sampai 1,6. Balai dan gorong-gorong masih sedikit di luar batas.
 - **Tulisan di layar dikurangi.** Tugas tampil 8 detik lalu hilang, dan muncul lagi tiap 45 detik atau kalau bertanya ke Pak Jago. Tombol yang sudah sembilan detik terlihat tinggal ikonnya. Selama ada yang celaka, tugas dan petunjuk hilang; yang tampak hati dan tombolnya.
-- **Rombongan pertama di balai untuk belajar,** tidak bisa membuat pingsan. Sebelumnya pemain yang berulah mengulang balai 35 kali dalam 560 detik.
+- **Rombongan pertama di balai untuk belajar,** tidak bisa membuat pingsan. Sesudah celaka berdua, angin dan lampunya juga lebih ringan. Sebelumnya pemain yang berulah mengulang balai 35 kali dalam 560 detik tanpa selesai; sekarang tamat dalam 205 detik dengan satu kali ulang.
 - **Lama cerita:** perkiraan 2 jam untuk orang. Rancangan supaya 3 jam ada di `rancangan-tiga-jam.md`, belum dibuat.
-- **Hasil uji:** 84 uji hitungan lulus. Gorong-gorong, balai, angkot, dan balon lulus, begitu juga keempat uji pingsannya. fps angkot sendirian 66, 1 persen paling lambat 61. @@UTUH@@
+- **Hasil uji:** 84 uji hitungan lulus. Gorong-gorong, balai, angkot, dan balon lulus, begitu juga keempat uji pingsannya. fps angkot sendirian 66, 1 persen paling lambat 61. Cerita utuh lulus dalam 1.685 detik tanpa jatuh; sesudahnya cuma balai dan kamera Tempuran yang diubah, dan keduanya diuji lagi. Balon sendirian 67 fps, 1 persen paling lambat 54. Gorong-gorong dan balai belum diukur ulang sendirian sesudah perubahan ini.
 
 ## Yang belum terbukti
 
