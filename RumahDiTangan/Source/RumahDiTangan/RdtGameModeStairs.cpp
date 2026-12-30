@@ -85,8 +85,10 @@ TPair<FString, FString> ARdtGameMode::GetStairPrompt(bool bDamar) const
 	case EStairAct::Pull: return {TEXT("E"), TEXT("tarik talinya")};
 	case EStairAct::Push: return {TEXT("E"), TEXT("dorong jagung")};
 	case EStairAct::Leave: return {TEXT("E"), TEXT("masuk ke loteng")};
-	default: return {};
+	default: break;
 	}
+	const ARdtStairs* Stairs = bDamar ? ARdtStairs::Find(GetWorld()) : nullptr;
+	return Stairs && Stairs->IsOnBed() ? TPair<FString, FString>(TEXT("Enter"), TEXT("lompat pas mendarat")) : TPair<FString, FString>();
 }
 
 TOptional<FVector> ARdtGameMode::DoStairAct(bool bDamar)

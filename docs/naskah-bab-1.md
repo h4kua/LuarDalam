@@ -2,6 +2,8 @@
 
 Dibuat `Tools/buat_naskah.py` dari satu kali main penuh. Jangan diubah tangan: ubah kalimatnya di `RdtStory*.cpp`, lalu buat ulang.
 
+Isinya Bab 1 yang sudah ada di game. Naskah ini belum mengikuti rancangan cerita utuh yang baru di `cerita-lengkap.md` dan `rencana-6-bab.md`.
+
 Kalimat yang bergantung pada ulah pemain (jatuh, salah tempat, bertanya ke Pak Jago) tidak semuanya ada di sini. Carinya di `RdtStory*.cpp`.
 
 Berkas ini membocorkan semua kejutan Bab 1.
@@ -43,6 +45,7 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Damar** (kaget): Kir, kamu nggak kenapa-kenapa? Coba loncat.  
 **Damar** (kaget): Eh! Rumahnya ikut loncat!  
 **Kirana** (kaget): Lho, kerasa sampai luar?  
+**Pak Jago**: Ya kerasa. Di dalam goyang, di luar kena. Kebalikannya juga.  
 **Kirana** (kaget): Eh, eh, eh! Pelan-pelan dong, Dam!  
 **Damar**: Keluar dulu deh, Kir. Buka pintunya.  
 **Kirana** (marah): Nggak bisa. Kuncinya patah di dalam.  
@@ -79,8 +82,7 @@ Berkas ini membocorkan semua kejutan Bab 1.
 ## Tangga Ambruk
 
 **Damar**: Buruan lewat, Kir. Tanganku pegal.  
-**Kirana** (senang): Sampai dapur! Eh, gembok di langit-langit itu jatuh sendiri.  
-**Kirana** (marah): Yah, tangganya rontok. Sisa potongan nempel di dinding.  
+**Damar**: Nomor satu tadi yang rusak dulu, kan? Ya kincir. Gerbang kita kebukanya pakai itu.  
 **Kirana**: Yang itu ketinggian. Nggak nyampe.  
 **Kirana** (senang): Lonceng makan Nenek! Masih nyaring!  
 **Damar** (kaget): Ayamnya pada lari! Dikira mau dikasih makan.  
@@ -90,18 +92,16 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana** (sedih): Dia belum tahu?  
 **Pak Jago** (sedih): Siapa yang tega ngasih tahu ayam.  
 **Kirana**: Bagian sini copot semua. Tapi ada keranjang jemuran, gantung di kawat.  
-**Damar**: Rodanya masih ada, tuh. Kelihatan dari sini.  
+**Kirana** (senang): Mentok! Rak kopernya tinggal sedikit lagi.  
 **Kirana** (senang): Ada lonceng lagi! Ting ting ting!  
 **Damar** (senang): Ayam di kasur pada kabur. Eh, kasurnya masih mantul, lho!  
 **Kirana** (marah): Tinggi bangeeet!  
 **Ucup** (kaget): Mas Damar ngapain mantul-mantul?  
 **Damar**: Olahraga, Cup!  
-**Kirana** (kaget): Siapa?  
 **Kirana** (marah): Dam, diam! Jangan gerak! Lampunya goyang!  
-**Kirana** (senang): Dikit lagi. Pintunya udah kelihatan!  
 **Kirana** (senang): Sampai! Yah, pintunya macet.  
+**Pak Jago**: Rumahnya goyang terus, ya macet. Taruh dulu di batang pohon, Dam.  
 **Damar** (senang): Bangun dia! Langsung nyari jagungnya!  
-**Pak Jago** (marah): Kejauhan! Dia rabun, Dam!  
 **Kirana** (senang): Nih, Mbok! Semuanya!  
 **Pak Jago** (kaget): Lho, lho, dia pindah! Sepuluh tahun nggak pernah jalan sejauh itu!  
 **Kirana** (sedih): Mbok... Nenek udah nggak pulang. Besok aku yang bawain jagungnya, ya.  
@@ -125,6 +125,9 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana**: Ada peti digantung. Tinggi banget, nggak nyampe.  
 **Damar** (senang): Ketapelku! Disita Kakek waktu aku mecahin jendela.  
 **Kirana**: Jendela kamarku.  
+**Pak Jago**: Talinya nyambung ke kakiku. Tapi aku karatan, nggak kuat muter sendiri.  
+**Damar** (senang): Oh. Perlu dibantu muter, ya?  
+**Pak Jago** (kaget): Kenapa lihat-lihat begitu?  
 **Kirana**: Pak Jago, kalau sama Nenek ngobrolin apa, sih?  
 **Pak Jago**: Cuaca. Harga cabai. Kalian.  
 **Damar** (kaget): Kami kenapa?  
@@ -152,11 +155,6 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Damar** (senang): Dua! Satu lagi.  
 **Kirana**: Dam. Dulu waktu ngurus Nenek, siapa yang gantiin kamu kalau malam?  
 **Damar**: ...Satu lagi, Kir. Tebingnya licin nih.  
-**Damar** (kaget): Dingin! Dingin! Dingin!  
-**Kirana** (senang): Hahaha! Mukamu, Dam!  
-**Damar**: Ada kayu hanyut bolak-balik. Nggak capek apa.  
-**Damar**: Dulu kolam ini rasanya segede laut.  
-**Kirana** (senang): Kamu pernah hampir tenggelam di situ. Airnya sedengkul.  
 **Damar** (senang): Lengkap! Tiga-tiganya!  
 **Kirana** (senang): Sini, pulang. Kubikinin teh. ...Eh, nggak bisa, ya.  
 **Kirana** (senang): Paku kayunya dapat satu! Ada tulisan Kakeknya.  
@@ -166,14 +164,12 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana** (senang): Tiga!  
 **Tulisan Kakek**: Ya sudah, ambil saja.  
 **Damar** (senang): Nyerah dia.  
-**Pak Jago**: Lembah sama lotengnya ditutup lagi. Sudah beres di situ.  
 
 ## Mata Air Kakek
 
+**Pak Jago**: Lembah sama lotengnya ditutup lagi. Sudah beres di situ.  
 **Damar** (senang): Tinggal dipasang. Yuk.  
-**Damar** (senang): Kepasang semua! ...Kok nggak muter?  
 **Damar** (kaget): Gemboknya jatuh sendiri. Belum kupegang, lho.  
-**Pak Jago** (senang): Dibukain, itu. Turunnya berdua, ya.  
 **Damar**: Ada lori Kakek. Rumahnya kugantung di sini, ya. Aku butuh dua tangan.  
 **Kirana** (kaget): Dam... ini semua ada di bawah halaman kita?  
 **Kirana** (kaget): Eh, eh! Aku geser dikit, lorinya jalan!  
@@ -183,7 +179,8 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Pak Jago**: Yang gelantungan itu kelelawar. Nggak suka terang.  
 **Damar**: Jalannya batu-batu doang. Depannya gelap lagi.  
 **Kirana** (senang): Tenang, lampunya ada di aku. Bareng jalannya.  
-**Damar**: Teras atasnya ketinggian. Ada papan digantung tali, sih.  
+**Damar**: Ini cangkul Kakek. Cangkir kopinya juga masih di sini.  
+**Kirana**: Cangkirnya satu? Gali sepanjang ini sendirian?  
 **Kirana** (kaget): Lorinya nyangkut tali. Berat!  
 **Damar** (senang): Udah kukunci. Lepas aja.  
 **Kirana**: Fiuh. Kakiku gemetaran.  
@@ -193,9 +190,13 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana** (senang): Hancuuur! Seru banget!  
 **Damar**: Ingetin aku jangan pernah berdiri di depanmu.  
 **Kirana** (kaget): Waaa! Rumahnya ditendang air!  
-**Damar** (marah): Sepatuku basah!  
-**Kirana** (senang): Punyaku kering. Sekali lagi!  
 **Damar** (kaget): Kebuka! Kebuka! ...Kok airnya banyak banget?  
+**Kirana** (marah): Naik ke rakit, Dam! Cepat!  
+**Damar**: Lho. Di sini cangkulnya dua.  
+**Kirana** (kaget): Dua?  
+**Damar**: Yang satu lebih pendek. Gagangnya dibalut kain merah.  
+**Kirana** (kaget): Itu kain Nenek! Nenek ikut gali?!  
+**Damar**: Cangkirnya juga dua, Kir.  
 **Damar** (senang): Hap! Rumahnya kebawa!  
 **Pak Jago**: Itu sumur tua. Airnya nanti ngangkat kalian sampai halaman.  
 **Damar** (kaget): Baloknya melintang semua. Mana muat rakitnya.  
@@ -210,13 +211,21 @@ Berkas ini membocorkan semua kejutan Bab 1.
 ## Keran dan Kincir
 
 **Kirana** (senang): Dapurnya ada airnya lagi! Tangkinya ikut penuh!  
-**Kirana**: Tempat beras. Isinya... beras.  
-**Damar**: Syukurlah.  
+**Damar**: Kincirnya tetap diam, tapi. Talangnya jebol, kita terjang barusan.  
+**Kirana**: Ya udah, pakai air dapur. ...Dam, gagang kerannya mana?  
+**Damar**: Kucopot. Netes mulu tiap malam, siapa yang bisa tidur.  
+**Kirana** (kaget): Terus ditaruh di mana?  
+**Damar**: Di... dapur. Kayaknya.  
 **Damar** (kaget): Eh, dari sini kelihatan! Ada kaleng di atas rak!  
 **Kirana** (senang): Ketemu gagangnya! Eh, ada kertas dilipat. Buat kita.  
 **Catatan Nenek**: Dam, Kir. Kalian habis ribut, ya? Nggak usah ngeles, Nenek hafal.  
 **Kirana** (kaget): Dam, airnya naik! Udah semata kaki!  
 **Damar** (kaget): Airnya di tempatmu, kincirnya di tempatku. Hmm.  
+**Damar** (kaget): Lho, kok tahu.  
+**Catatan Nenek**: Kuncinya sengaja kutaruh jauh. Naiknya santai saja, di jalan ada cabai rawit. Petik, sayang kalau busuk.  
+**Catatan Nenek**: Aku sama Kakekmu sudah bolak-balik ke sana seratus dua belas kali.  
+**Damar** (kaget): Seratus dua belas kali ribut?!  
+**Kirana** (senang): Itu yang dihitung, Dam.  
 **Kirana** (kaget): Eh, lampion di bukit nyala sendiri!  
 **Pak Jago**: Satu lampion, satu kali akur. Kuhitung dari atap, lho.  
 **Kirana** (senang): Berarti tinggal nggak berantem sampai atas.  
@@ -239,7 +248,6 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana**: Berat. Ada tulisannya, Bu Minah.  
 **Kirana**: Kutahan dulu. Kamu yang miringin.  
 **Damar**: Jangan dilepas dulu. Jangan dilepas.  
-**Damar**: Udah lama aku nggak lewat sini.  
 **Bu Minah** (senang): Eh, Damar! Tumben ke... e copot, copot!  
 **Bu Minah** (kaget): Rumahnya kok ditenteng?!  
 **Damar**: Ceritanya panjang, Bu.  
@@ -274,6 +282,7 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Damar**: ...Kentongannya dulu ya, Bu.  
 **Kirana**: Dam. Tadi dia nanya, lho.  
 **Damar**: Iya. Denger.  
+**Kirana**: ...Pos rondanya di ujung jalan, kan?  
 **Kirana** (kaget): Itu Pak Darto? Tidur sambil berdiri?  
 **Damar**: Namanya juga jaga malam.  
 **Pak Darto** (marah): Berhenti! Jangan gerak!  
@@ -287,6 +296,9 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Damar**: Kait di posnya kosong, Pak?  
 **Pak Darto**: Nah, itu juga hilang. Kentongan. Tiga tahun!  
 **Kirana** (sedih): Dam. Itu kan yang di rak kita.  
+**Damar**: Udah lama aku nggak lewat sini.  
+**Kirana** (kaget): Rumahmu kan di sini, Dam.  
+**Damar**: Ya lewat. Nunduk, ngebut, masuk rumah.  
 **Damar**: Tiap malam keliling, nggak ngantuk, Pak?  
 **Kirana**: Ini bulat, gampang gelinding. Miringnya dikit aja, ya.  
 **Damar**: Siap.  
@@ -305,9 +317,9 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Damar**: Punya Ucup. Kamu yang ngomong, ya.  
 **Kirana**: Ini punya Ucup. Dulu dia nitip ke aku.  
 **Kirana** (senang): Dam! Aku di luar! Di ujung papan!  
+**Kirana** (senang): Hhngg! Dapat ikan lele, satu!  
 **Damar** (senang): Aku terbaaang!  
 **Damar** (senang): Lagi! Lagi! Enak banget!  
-**Kirana** (senang): Bayar! Sekali tarik seribu!  
 **Ucup** (senang): Layanganku! Yang hilang!  
 **Kirana** (senang): Pegang yang kencang, Cup!  
 **Ucup** (kaget): Lho. Rumah-rumahannya bisa ngomong.  
@@ -369,10 +381,11 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana**: Barusan ada yang lewat di atas cerobong!  
 **Kirana**: Kamu dulu sering bikin sup ini?  
 **Damar**: Tiap hari. Rasanya beda-beda terus.  
-**Kirana** (kaget): Nenek nggak protes?  
 **Kirana**: Aku kipasin apinya, kamu ngaduk!  
 **Damar** (kaget): Ngaduk gimana? Aku kan di luar.  
 **Pak Jago**: Pancinya ikut rumahnya, Dam.  
+**Kirana** (kaget): Nenek nggak protes?  
+**Damar**: Dikasih nilai. Paling tinggi enam setengah.  
 **Kirana** (marah): Balik arah, Dam! Nempel di pinggir supnya!  
 **Kirana** (senang): Wah, mulai wangi!  
 **Damar** (senang): Terus, terus! Pegal dikit nggak apa-apa!  
@@ -407,7 +420,11 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana** (kaget): Bangun, tuh. ...Dam, kok mukanya gitu?  
 **Damar** (sedih): Anu. Kardus yang biasa dia tidurin, kemarin kubuang.  
 **Kirana** (marah): Dibuang?! Terus barusan kita tinggal, pula!  
-**Pak Jago** (marah): Nanti dulu berantemnya! Pintu kebun kebuka tuh, lari!  
+**Pak Jago** (marah): Nanti dulu berantemnya! Lari ke kebun, Dam!  
+**Damar** (kaget): Kok dia makin gede?!  
+**Kirana** (senang): Dapat! Di dalam panci yang paling bawah!  
+**Damar** (marah): Dapat! Aku ke pintu! Halangin dia, Kir!  
+**Kirana** (marah): Panci masih banyak!  
 **Damar**: Hah... hah... Aman. Nggak muat dia lewat sini.  
 **Kirana** (marah): Aku kelempar sampai ruang tamu, tahu nggak!  
 **Kirana** (marah): Kebiasaan! Kardus dibuang, rumah dijual, aku tahunya belakangan terus!  
@@ -420,24 +437,28 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Damar** (kaget): Kir? Kir! Kamu ke mana?  
 **Kirana** (kaget): Di sini! Di lantai! Aku tinggal segede kancing!  
 **Pak Jago**: Itu kecil hati namanya. Di rumah ini, kena hatinya, ciut badannya.  
+**Damar** (sedih): Kir. Yang tadi itu aku cuma...  
+**Kirana**: Nanti aja. Dam, kancing! Kancing hati, inget nggak?  
+**Damar**: Yang dijahit Nenek tiap ada yang nangis? Biar hatinya nggak copot.  
+**Kirana** (senang): Nah! Terus kita umpetin. Tiga di ruang tamu, satu kamu kalungin ke ayam!  
+**Damar** (senang): Ayamnya masih di sini, tuh. Yang tiga kamu ambil.  
+**Kirana** (marah): Aku segede kancing, Dam! Itu semua ketinggian!  
+**Damar** (kaget): Ya udah. Rumahnya mau kuapain biar kamu nyampe?  
 **Kirana** (senang): Celengannya kebuka! Ada kancing, ada... surat utang?  
 **Kirana** (marah): Damar pinjam lima ribu. Dam! Ini tabunganku!  
 **Damar**: Buat makan ayam! Kamu sendiri yang nangis minta ayamnya jangan dijual.  
 **Kirana**: Oh iya. ...Tetap utang, ya. Lima ribu.  
-**Damar** (senang): Sepeda Kakek! Kakiku udah nyampe pedalnya sekarang.  
 **Kirana** (senang): Kancing sepeda! Ih, helm kuningku masih ada.  
 **Damar**: Aku yang gowes, kamu yang nyanyi. Sumbang.  
 **Kirana**: Kok terus nggak pernah lagi, ya?  
 **Damar**: Kamu kuliah, Kir. Masa kugowes sampai kota.  
-**Damar**: Aku naik ayunan, ya. Di situ ada yang gerak nggak?  
-**Kirana** (senang): Ada! Lampu gantungnya goyang!  
 **Kirana** (senang): Kancing ayunan! Kamu dorong aku sampai nyangkut di pohon.  
 **Damar**: Seingatku kamu jatuh, aku yang dijewer.  
 **Kirana**: Aku udah ngomong ke Nenek kamu nggak sengaja, kok.  
 **Damar** (kaget): Hah? Terus kenapa tetap dijewer?  
 **Damar**: Sumurnya masih ada airnya, nih.  
 **Kirana**: Di sini perahu kertasnya kandas. Kering.  
-**Kirana** (kaget): Eh, ada air dari cerobong! ...Yah, surut lagi.  
+**Damar**: Kutuangin, ya. Awas kepala.  
 **Kirana** (senang): Kancing sumur! Ini perahunya dari rapor jelekku, kan?  
 **Damar**: Raporku itu. Merah tiga. Kamu yang ngajak bikin perahu.  
 **Kirana** (kaget): Masa? Bukannya kamu yang ngajarin ngelipatnya?  
@@ -453,21 +474,32 @@ Berkas ini membocorkan semua kejutan Bab 1.
 **Kirana** (kaget): Dam, kok rumahnya getar?  
 **Damar** (sedih): Itu lututku.  
 **Kirana** (kaget): Ada kaki kucing di jendela! Segede bus!  
+**Kirana** (marah): Dam, cakarnya masuk jendela! Nyangkut di papan!  
+**Kirana** (marah): Yah, lepas! Kurang cepat!  
 **Damar** (marah): Dia minta kardusnya! Aku kabur ya, Kir, aku kabur!  
-**Damar** (marah): Aduduh! Kencang banget ngguncangnya!  
-**Pak Jago** (marah): Tahan, Dam! Jangan mau diseret!  
+**Damar** (marah): Hampir, Kir! Hampir aku ditelan!  
+**Kirana** (marah): Dia dari atas, Dam! Lihat atas!  
+**Kirana** (senang): Rasain! Kucubit kelingkingnya!  
+**Kirana** (marah): Dam! Dam, bangun! Rumahnya hampir diambil!  
+**Pak Jago**: Tarik napas dulu. Dia juga capek. Sekali lagi, ya.  
+**Damar** (senang): Manik gelang Nenek. Oalah, jatuhnya di sini.  
+**Damar** (marah): Dia mau nemplok ke rumahnya! Berat, Kir, berat!  
+**Kirana** (marah): Tahan, Dam! Cakarnya biar aku yang urus!  
 **Kirana** (senang): Dia geli, Dam! Tuh, lupa marahnya!  
+**Damar** (kaget): Eh, eh. Dia ngecil dikit!  
 **Kirana** (kaget): Itu bohongan! Awas yang satunya!  
-**Damar** (marah): Kir, dia ngincar kamu!  
 **Damar** (sedih): Tanganku gemetaran, Kir.  
 **Kirana**: Nggak apa-apa. Sekali lagi, ya?  
-**Damar** (marah): Lho, malah makin gede! Sekarang aku yang diincar!  
+**Damar** (marah): Lho, malah makin gede! Dia mau nerkam!  
 **Kirana** (kaget): Dam, matanya ngikutin bola benang di sini, lho.  
-**Damar** (kaget): Lompat lagi?!  
-**Kirana** (marah): Lari terus, Dam, jangan nengok!  
+**Kirana** (marah): Rak Nenek rontok semua! Awas kepalaku!  
+**Damar** (marah): Dia lompatnya kenceng banget, Kir!  
+**Kirana** (marah): Aduh! Aku bukan mainan, Yen!  
+**Damar**: Ya gimana, kamunya segede mainan.  
 **Damar** (kaget): Ngecil dia. ...Kok mukanya gitu.  
 **Kirana**: Capek, kali. Dari tadi nggak ada tempat tidur.  
 **Damar**: Ada satu kardus lagi di kebun. Isinya baju Nenek. Belum berani kubuang.  
+**Kirana**: Kalau Nenek nyanyi, dia pasti ngantuk. Kucoba, ya.  
 **Kirana**: Tidur dia. ...Dam, yang dipeluk itu daster Nenek.  
 **Damar** (sedih): Yang kubuang kemarin selimutnya Nenek. Nggak kulihat dulu isinya.  
 **Kirana** (sedih): Dia nyari Nenek, Dam.  

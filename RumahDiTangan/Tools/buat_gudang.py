@@ -1,4 +1,4 @@
-"""Membuat benda bagian Sup Wangi dan Balon Kompor: gudang bawah, payung, jamur, kentongan, pohon jeruk, tungku, dan balon perca.
+"""Membuat benda bagian Sup Wangi dan Balon Kompor: gudang bawah, payung, tampah gantung, lemari jamu, kentongan, pohon jeruk, tungku, dan balon perca.
 
 Jalankan: E:/Blender/blender.exe --background --python Tools/buat_gudang.py -- semua   (atau nama fungsinya, dipisah koma)
 Ukuran gudang ada di denah.py dan RdtSoup.h.
@@ -187,8 +187,9 @@ def gudang_isi():
     # Tempat payung di ambang, dan gantungan bawang serta jagung di balok.
     x, y, z = -985, -215, denah.GUDANG_AMBANG[4]
     m.lathe([(20, 0), (22, 3), (22, 52), (24, 55), (20, 55), (19, 6), (0, 5)], "Rotan", 20, (x, y, z))
-    for x in (-880, -440, -220, 220, 440, 880):
-        y = rng.uniform(-150, 40)
+    for x in (-440, -220, 220, 440, 660):
+        # Tidak di jalur tampah gantungnya.
+        y = float(rng.choice((-1, 1))) * rng.uniform(120, 170)
         m.tube([(x, y, HIGH - 34), (x, y, HIGH - 92)], 1.0, "Rafia", 6)
         kind = rng.choice(("Kain_Putih", "Kue", "Kain_Merah"))
         for i in range(9):
@@ -200,16 +201,6 @@ def gudang_isi():
         m.lathe([(7, 12), (9, 22), (6, 34)], "Lampu", 14, (x, y, z))
         m.lathe([(9, 34), (10, 36), (2, 44), (0, 45)], "Besi", 14, (x, y, z))
         m.tube([(x - 9, y, z + 8), (x - 11, y, z + 40), (x, y, z + 54), (x + 11, y, z + 40), (x + 9, y, z + 8)], 1.0, "Besi", 6)
-    # Jamur kecil menyala di sudut dan sela batu.
-    for _ in range(46):
-        edge = rng.random()
-        if edge < 0.55:
-            x, y, z = rng.uniform(-1000, 770), -LY + rng.uniform(80, 130), 0
-        elif edge < 0.8:
-            x, y, z = rng.uniform(800, 1180), rng.uniform(-500, -470), denah.GUDANG_RAK[4]
-        else:
-            x, y, z = rng.uniform(-560, 760), LY - rng.uniform(20, 70), 0
-        mushroom(m, (x, y, z), rng.uniform(5, 13), rng.uniform(8, 22), str(rng.choice(("Nyala_Toska", "Nyala_Toska", "Nyala_Ungu"))))
     # Akar pohon yang menembus dinding di ujung timur.
     for k in range(6):
         x = rng.uniform(300, 1150)
@@ -220,79 +211,165 @@ def gudang_isi():
     return m.build(0.6)
 
 
-def mushroom(m, at, r, tall, mat):
-    x, y, z = at
-    m.lathe([(r * 0.34, 0), (r * 0.24, tall * 0.6), (r * 0.3, tall)], "Kain_Putih", 10, at)
-    m.lathe([(r * 0.3, tall * 0.92), (r, tall * 0.9), (r * 1.02, tall * 0.98), (r * 0.8, tall + r * 0.42), (r * 0.4, tall + r * 0.66), (0, tall + r * 0.72)], mat, 18, at)
+def onion(m, x, y, z, r, mat):
+    """Satu siung bawang dengan pucuk keringnya."""
+    m.lathe([(0, 0), (r * 0.7, r * 0.12), (r, r * 0.6), (r * 0.82, r * 1.15), (r * 0.3, r * 1.6), (r * 0.12, r * 2.1), (0, r * 2.3)], mat, 12, (x, y, z))
 
 
-def jamur_batang():
-    """Batang jamur raksasa. Titik asal di atas topinya, 285 cm dari lantai."""
-    m = Model("SM_JamurBatang")
-    m.lathe([(62, -285), (40, -262), (28, -200), (24, -120), (26, -50), (34, -22)], "Kain_Putih", 28)
-    for i in range(3):
-        a = TAU * i / 3 + 0.4
-        mushroom(m, (58 * math.cos(a), 58 * math.sin(a), -285), 20 + 5 * i, 34 + 14 * i, "Nyala_Toska")
-    m.lathe([(27, -150), (44, -158), (46, -154), (28, -138)], "Kain_Putih", 28)
-    return m.build(0.4)
-
-
-def jamur_topi():
-    """Topi jamur yang membuka kena sinar matahari. Atasnya di z 0, jari-jari 78."""
-    m = Model("SM_JamurTopi")
-    m.lathe([(24, -24), (72, -17), (78, -12), (77, -8), (66, -2), (40, 0), (0, 0.6)], "Nyala_Toska", 44)
-    for i in range(30):
-        a = TAU * i / 30
-        m.beam((24 * math.cos(a), 24 * math.sin(a), -25), (72 * math.cos(a), 72 * math.sin(a), -18.4), 1.2, 3, "Kain_Putih")
-    for r, count, size in ((0, 1, 13), (36, 6, 8), (60, 11, 6)):
-        for i in range(count):
-            a = TAU * i / count + r
-            m.ball((r * math.cos(a), r * math.sin(a), -0.6 if r < 50 else -2.5), (size, size, 2.0), "Kain_Putih", 14, 8)
-    m.hull((-62, -62, -14), (62, 62, 0))
-    m.hull((-76, -34, -14), (76, 34, -1))
-    m.hull((-34, -76, -14), (34, 76, -1))
-    return m.build(0.2)
-
-
-def jamur_nada(name, r, mat):
-    """Jamur dinding yang bernyanyi. Menghadap Y+, titik asal di dinding."""
-    m = Model("SM_JamurNada_" + name)
-    m.tube([(0, 0, -r * 0.9), (0, r * 0.5, -r * 0.8), (0, r * 0.8, -r * 0.3)], [r * 0.34, r * 0.4, r * 0.44], "Kain_Putih", 18)
-    m.lathe([(r * 0.4, -r * 0.34), (r, -r * 0.32), (r * 1.06, -r * 0.12), (r * 0.86, r * 0.42), (r * 0.46, r * 0.74), (0, r * 0.84)], mat, 36, (0, r * 0.8, 0))
-    # Wajah: dua mata dan mulut bulat yang siap bernyanyi.
-    y = r * 0.8 + r * 0.42
+def tampah_gantung():
+    """Tampah anyaman berisi bawang, digantung empat tali sejajar. Titik asal di tengah atasnya."""
+    m = Model("SM_TampahGantung")
+    r, top = 76.0, 0.0
+    for lo, hi in (((-r, -31), (r, 31)), ((-31, -r), (31, r)), ((-55, -55), (55, 55))):
+        m.hull((*lo, top - 8), (*hi, top))
+    m.lathe([(0, top - 6), (r - 4, top - 5), (r, top - 9), (r + 3, top - 2), (r + 2, top + 6), (r - 3, top + 6), (r - 4, top), (0, top)], "Rotan", 48)
+    # Anyaman: bilah menyilang dua arah, bergantian naik turun.
+    n = 11
+    for i in range(n):
+        p = -r + 8 + (i + 0.5) * (2 * r - 16) / n
+        half = math.sqrt(max(0, (r - 6) ** 2 - p * p))
+        m.tint = rng.random() * 0.5
+        for k in range(7):
+            a, b = -half + k * 2 * half / 7, -half + (k + 1) * 2 * half / 7
+            up = 0.5 + 0.5 * ((i + k) % 2)
+            m.box((a + 0.5, p - 5.2, top), (b - 0.5, p + 5.2, top + up), "Bambu" if (i + k) % 2 else "Rotan")
+    m.tint = 0
+    # Bibirnya dililit rotan.
+    for i in range(40):
+        a = TAU * i / 40
+        m.tube([((r - 4) * math.cos(a), (r - 4) * math.sin(a), top + 6.6), ((r + 4) * math.cos(a + 0.05), (r + 4) * math.sin(a + 0.05), top + 1)], 1.1, "Rafia", 5)
+    # Bawangnya menumpuk di dua sisi, tengahnya kosong buat dipijak.
     for s in (-1, 1):
-        m.ball((s * r * 0.17, y, -r * 0.42), (r * 0.06, r * 0.04, r * 0.09), "Hitam", 12, 8)
-        m.ball((s * r * 0.29, y - r * 0.05, -r * 0.56), (r * 0.08, r * 0.03, r * 0.05), "Jepit", 12, 8)
-    m.ball((0, y + 0.5, -r * 0.62), (r * 0.09, r * 0.04, r * 0.1), "Hitam", 14, 8)
+        for i in range(22):
+            x, y = rng.uniform(-44, 44), s * rng.uniform(40, 64)
+            if math.hypot(x, y) < r - 9:
+                onion(m, x, y, top + 0.5, rng.uniform(4.5, 7), "Kain_Merah" if s > 0 else "Kain_Putih")
+    # Simpul talinya di bibir.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.ball((sx * 34, sy * 68, top + 5), (3.8, 3.8, 4.6), "Rotan", 10, 7)
+    return m.build(0.15)
+
+
+def tali_tampah():
+    """Sepasang tali di satu ujung tampah, dengan gandar kayunya. Titik asal di gandar, 298 cm di atas tampah."""
+    m = Model("SM_TaliTampah")
+    m.tube([(0, -80, 0), (0, 80, 0)], 3.6, "Kayu", 12)
+    for s in (-1, 1):
+        m.tube([(0, s * 68, 1), (0.6, s * 68.4, -100), (-0.5, s * 67.7, -200), (0, s * 68, -294)], 1.6, "Rotan", 7)
+        for k in range(4):
+            m.lathe([(3.4, -1.3), (5.2, 0), (3.4, 1.3)], "Rotan", 12, (0, s * 68 - 4 + k * 2.6, 0), 1)
+    # Kait besi ke balok di atasnya.
+    for y in (-8, 24):
+        m.tube([(0, y - 5, -1), (0, y, -5.4), (0, y + 5, -1), (0, y + 4, 16)], 1.2, "Besi", 8)
+    return m.build(0.1)
+
+
+def peti_bawang():
+    """Tumpukan peti kayu berisi bawang, 110 cm persegi dan 290 cm tinggi. Titik asal di lantai."""
+    m = Model("SM_PetiBawang")
+    m.hull((-55, -55, 0), (55, 55, 290))
+    z = 0.0
+    for k, (tall, dx, dy) in enumerate(((104, 2, -1), (98, -2, 2), (88, 0, 0))):
+        w = 53
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.tint = rng.random() * 0.5
+                m.box((dx + sx * w - 4 * (sx > 0) - 0, dy + sy * w - 4 * (sy > 0), z), (dx + sx * w + 4 * (sx < 0), dy + sy * w + 4 * (sy < 0), z + tall - 3), "Kayu")
+        rows = 4
+        for i in range(rows):
+            h0 = z + 4 + i * (tall - 10) / rows
+            h1 = h0 + (tall - 10) / rows - 7
+            for s in (-1, 1):
+                m.tint = rng.random()
+                m.box((dx - w, dy + s * w - 1.6, h0), (dx + w, dy + s * w + 1.6, h1), "Kayu_Muda")
+                m.tint = rng.random()
+                m.box((dx + s * w - 1.6, dy - w, h0), (dx + s * w + 1.6, dy + w, h1), "Kayu_Muda")
+        m.tint = 0
+        m.box((dx - w + 2, dy - w + 2, z + 2), (dx + w - 2, dy + w - 2, z + tall - 14), "Kain_Gelap" if False else "Tanah_Gelap")
+        # Yang mengintip di sela papannya.
+        for i in range(26):
+            s = float(rng.choice((-1, 1)))
+            a, h = rng.uniform(-w + 8, w - 8), z + 8 + rng.integers(0, rows) * (tall - 10) / rows + (tall - 10) / rows - 12
+            onion(m, *((dx + a, dy + s * (w - 6)) if i % 2 else (dx + s * (w - 6), dy + a)), h, rng.uniform(4, 6), ("Kain_Merah", "Kain_Putih", "Kue")[k])
+        z += tall
     for i in range(5):
-        a = -0.2 + i * 0.9
-        m.ball((r * 0.7 * math.cos(a), r * 0.8 + r * 0.7 * math.sin(a), r * 0.5), (r * 0.12, r * 0.12, r * 0.05), "Kain_Putih", 12, 8)
-    return m.build(0.2)
+        m.tint = rng.random()
+        m.box((-55, -55 + i * 22 + 0.6, 286), (55, -55 + i * 22 + 21.4, 290), "Papan")
+    m.tint = 0
+    return m.build(0.7)
 
 
-def jamur_nada_a():
-    return jamur_nada("A", 52, "Nyala_Merah")
+def drawer_face(m, x0, x1, z0, z1, y, label="Kertas"):
+    """Muka satu laci: papan berbingkai, tarikan kuningan, dan kertas nama."""
+    m.tint = rng.random() * 0.6
+    m.box((x0, y, z0), (x1, y + 3.2, z1), "Kayu_Muda")
+    m.box((x0 + 4, y + 3.2, z0 + 4), (x1 - 4, y + 4.6, z1 - 4), "Kayu_Muda")
+    m.tint = 0
+    x, z = (x0 + x1) / 2, (z0 + z1) / 2
+    m.lathe([(0, 3), (3.4, 3), (3.4, 4.6), (1.4, 6), (1.6, 8), (3.4, 10), (2.6, 12.4), (0, 13)], "Logam", 16, (x, y, z - (z1 - z0) * 0.14), 1)
+    m.box((x - 9, y + 4.5, z1 - 12), (x + 9, y + 5.1, z1 - 6), label)
 
 
-def jamur_nada_b():
-    return jamur_nada("B", 42, "Nyala_Kuning")
+def lemari_jamu():
+    """Lemari jamu tiga kolom di dinding belakang. Titik asal di lantai rak, di dinding. Tiga lubangnya untuk laci yang keluar waktu dindingnya diketuk."""
+    m = Model("SM_LemariJamu")
+    half, deep, high = 198.0, 50.0, 232.0
+    m.hull((-half, 0, 0), (half, deep, high))
+    m.box((-half, 0, 0), (half, deep - 6, 9), "Kayu")
+    m.box((-half - 5, 0, high - 9), (half + 5, deep + 5, high), "Kayu")
+    m.box((-half - 2, 0, high - 14), (half + 2, deep + 2, high - 9), "Kayu")
+    for x in (-half, -half + 130, half - 136, half - 6):
+        m.box((x, 0, 9), (x + 6, deep, high - 14), "Kayu")
+    m.box((-half + 2, 0, 9), (half - 2, 6, high - 14), "Tanah_Gelap")
+    # Atas laci yang keluar, dari lantai rak: 48, 96, 144. Sisanya laci kecil yang tidak pernah dibuka.
+    for c, open_top in ((0, 144), (1, 96), (2, 48)):
+        x0, x1 = -half + 7 + c * 130.4, -half + 7 + c * 130.4 + 122
+        z = 11.0
+        while z < high - 20:
+            if abs(z - (open_top - 36)) < 22:
+                if open_top - 37 - z > 6:
+                    m.box((x0, deep - 7, z), (x1, deep - 1, open_top - 38), "Kayu")
+                m.box((x0, 4, open_top - 38), (x1, deep - 2, open_top - 36.6), "Kayu")
+                m.box((x0, 4, open_top + 1), (x1, deep - 2, open_top + 3), "Kayu")
+                z = open_top + 3
+                continue
+            top = min(z + 33, high - 15)
+            if z < open_top - 38 < top:
+                top = open_top - 38.4
+            if top - z < 12:
+                m.box((x0, deep - 7, z), (x1, deep - 1, top), "Kayu")
+            else:
+                for i in range(3):
+                    drawer_face(m, x0 + i * 41 + 0.8, x0 + i * 41 + 40, z + 0.6, top - 0.8, deep - 4)
+                m.box((x0, 6, z), (x1, deep - 4, top), "Tanah_Gelap")
+            z = top
+    # Lumpang, stoples rempah, dan tampah kecil di atasnya.
+    for i, x in enumerate((-160, -118, -80, -20, 30, 90, 150)):
+        jar(m, x, 26, high, rng.uniform(11, 16), ("Kue", "Apel", "Jepit", "Kain_Hijau", "Kuah", "Lakban", "Kue")[i], ("Kain_Merah", "Batik", "Kain_Biru")[i % 3])
+    return m.build(0.5)
 
 
-def jamur_nada_c():
-    return jamur_nada("C", 33, "Nyala_Biru")
-
-
-def jamur_tangga():
-    """Jamur papan yang tumbuh dari dinding. Atasnya di z 0, menjorok ke Y+ dari Y -100."""
-    m = Model("SM_JamurTangga")
-    edge = [(math.cos(a) * 64, -100 + math.sin(a) * 156) for a in np.linspace(0, math.pi, 26)]
-    m.prism([(x, y) for x, y in edge], 2, -9, 0, "Nyala_Toska")
-    m.prism([(x * 0.93, -100 + (y + 100) * 0.94) for x, y in edge], 2, -17, -9, "Kain_Putih")
-    for x, y, s in ((0, -20, 11), (30, -50, 7), (-32, -44, 8), (12, 22, 6), (-20, 14, 5)):
-        m.ball((x, y, -0.4), (s, s, 1.8), "Kain_Putih", 14, 8)
-    m.hull((-56, -100, -12), (56, 20, 0))
-    m.hull((-34, 20, -12), (34, 50, 0))
+def laci_jamu():
+    """Laci lebar berisi rempah, tutup papannya cukup kuat buat dipijak. Titik asal di tengah atasnya, menjulur ke Y+."""
+    m = Model("SM_LaciJamu")
+    x, y = 60.0, 41.0
+    m.hull((-x, -y, -36), (x, y, 0))
+    for s in (-1, 1):
+        m.tint = rng.random() * 0.5
+        m.box((s * x - 3 * (s > 0), -y, -35), (s * x + 3 * (s < 0), y - 3, 0), "Kayu")
+    m.box((-x + 3, -y, -35), (x - 3, -y + 3, 0), "Kayu")
+    m.box((-x + 3, -y + 3, -35), (x - 3, y - 3, -32), "Kayu")
+    drawer_face(m, -x - 0.6, x + 0.6, -36, 0, y - 4)
+    # Papan penutup bercelah: di selanya terlihat kunyit dan jahe.
+    m.box((-x + 3, -y + 3, -12), (x - 3, y - 4, -7), "Kue")
+    for i in range(5):
+        m.tint = rng.random()
+        m.box((-x + 3.4 + i * 22.7, -y + 3, -3.4), (-x + 3.4 + i * 22.7 + 20.6, y - 4.4, 0), "Papan")
+    m.tint = 0
+    for i in range(16):
+        a = rng.uniform(0, TAU)
+        m.blob((-x + 25 + (i % 4) * 22.7 + rng.uniform(-1, 1), rng.uniform(-y + 8, y - 10), -5.4), (4.5, 3.0, 2.6), ("Kue", "Jeruk", "Kayu_Muda")[i % 3], 2.4, 10, 6, 0.2)
     return m.build(0.4)
 
 
@@ -553,11 +630,34 @@ def balon():
     return m.build(0)
 
 
-def cincin():
-    """Cincin uap wangi, jari-jari 100, menghadap X."""
-    m = Model("SM_CincinWangi")
-    path = [((3.5 * math.sin(a * 6)), (100 + 5 * math.sin(a * 5)) * math.cos(a), (100 + 5 * math.sin(a * 5)) * math.sin(a)) for a in np.linspace(0, TAU, 73)]
-    m.tube(path, [7 + 2.6 * math.sin(a * 5) for a in np.linspace(0, TAU, 73)], "Nyala_Wangi", 12)
+def pusaran_daun():
+    """Angin naik yang memutar daun kering, 190 lebar dan 300 tinggi. Titik asal di tengah, sumbu putarnya Z."""
+    m = Model("SM_PusaranDaun")
+    for i in range(54):
+        up = i / 53
+        a, r = i * 2.4 + up * 5, (46 + 46 * up) * rng.uniform(0.75, 1.1)
+        at = np.array((r * math.cos(a), r * math.sin(a), -150 + 300 * up))
+        # Daunnya menghadap arah putarannya, miring sembarang.
+        along = np.array((-math.sin(a), math.cos(a), rng.uniform(-0.2, 0.7)))
+        along /= np.linalg.norm(along)
+        side = np.cross(along, (math.cos(a + 0.8), math.sin(a + 0.8), rng.uniform(-0.8, 0.8)))
+        side /= np.linalg.norm(side)
+        up_way = np.cross(side, along)
+        long, wide = rng.uniform(26, 42), rng.uniform(8.5, 13.5)
+        rows = []
+        for t in np.linspace(0, 1, 6):
+            w = wide * math.sin(math.pi * min(1.0, t * 0.94 + 0.06)) ** 0.8
+            mid = at + along * long * (t - 0.5) + up_way * 3.0 * math.sin(math.pi * t)
+            rows.append([tuple(mid - side * w + up_way * w * 0.3), tuple(mid), tuple(mid + side * w + up_way * w * 0.3)])
+        m.sheet(rows, ("Nyala_Wangi", "Jeruk", "Daun_Terang", "Nyala_Wangi")[i % 4])
+    # Garis angin tipis yang ikut naik.
+    for k in range(3):
+        path, thick = [], []
+        for t in np.linspace(0, 1, 26):
+            a, r = k * TAU / 3 + t * 4.4, 40 + 48 * t
+            path.append((r * math.cos(a), r * math.sin(a), -140 + 280 * t))
+            thick.append(0.2 + 2.6 * math.sin(math.pi * t))
+        m.tube(path, thick, "Nyala_Wangi", 6)
     return m.build(0)
 
 
@@ -617,8 +717,8 @@ def sereh_iris():
     return m.build(0)
 
 
-MADE = (gudang, kulit_gudang, gudang_isi, jamur_batang, jamur_topi, jamur_nada_a, jamur_nada_b, jamur_nada_c, jamur_tangga, toples_garam, sereh, daun_jeruk, payung, payung_tutup, lubang_gudang, tutup_gudang, tutup_loteng,
-        tungku, kuah, api, kentongan_a, kentongan_b, kentongan_c, pohon_jeruk, balon, cincin, kepul, pisau, kipas_anyam, sereh_potong, sereh_iris)
+MADE = (gudang, kulit_gudang, gudang_isi, tampah_gantung, tali_tampah, peti_bawang, lemari_jamu, laci_jamu, toples_garam, sereh, daun_jeruk, payung, payung_tutup, lubang_gudang, tutup_gudang, tutup_loteng,
+        tungku, kuah, api, kentongan_a, kentongan_b, kentongan_c, pohon_jeruk, balon, pusaran_daun, kepul, pisau, kipas_anyam, sereh_potong, sereh_iris)
 if __name__ == "__main__":
     which = sys.argv[-1]
     bentuk.reset()

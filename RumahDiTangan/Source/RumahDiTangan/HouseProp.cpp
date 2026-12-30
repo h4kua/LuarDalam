@@ -176,7 +176,7 @@ void UHouseGravityComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	// Benda yang tidur tidak diberi gaya, supaya tetap tidur dan hemat.
 	const FVector Local = Body->GetComponentLocation() - UHouseStateSubsystem::InteriorOrigin;
 	const double Depth = FWaterShape::Surface(House->Water, House->Tilt, Local.X, Local.Y) - Local.Z;
-	const bool bAfloat = Place == EPlace::Room && Depth > 0.0 && House->Water.bTapOpen;
+	const bool bAfloat = Place == EPlace::Room && Depth > 0.0 && House->Water.IsWet();
 	if (bAfloat)
 	{
 		Body->WakeAllRigidBodies();

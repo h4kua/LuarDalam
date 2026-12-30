@@ -114,6 +114,10 @@ bool FRdtScene::Tick(float DeltaTime)
 	{
 		Shot.Act(Time);
 	}
+	if (Shot.Track)
+	{
+		Shot.Track(Shots[Index].Camera);
+	}
 	Aim(Shot.Share > 0.0 ? 0 : 1, Shot.Camera);
 	if (Shot.Share > 0.0 && Shot.Share < 1.0)
 	{

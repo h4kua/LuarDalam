@@ -30,8 +30,8 @@ class FRdtLessons
 public:
 	static TConstArrayView<FRdtLesson> All();
 
-	/** Dipanggil tiap gambar dengan masukan satu pemain, setelah masukannya dipakai. */
-	void Feed(bool bDamar, const FRdtInput& Input, const UHouseStateSubsystem& House, double Dt);
+	/** Dipanggil tiap gambar dengan masukan satu pemain, setelah masukannya dipakai. Kartu yang tidak kelihatan tidak menua. */
+	void Feed(bool bDamar, const FRdtInput& Input, const UHouseStateSubsystem& House, double Dt, bool bSeen = true);
 	/** Kartu yang sedang tampil untuk pemain ini, atau kosong. */
 	const FRdtLesson* Get(bool bDamar) const;
 	/** 0 sampai 1, lalu detik sejak selesai atau -1 kalau belum. */
@@ -50,6 +50,7 @@ private:
 	};
 	FDesk Desks[2];
 	TSet<int32> Known;
+	void Learn(int32 Index);
 	/** Jalan dan melihat sekitar yang sudah dicoba sendiri tidak perlu diajarkan lagi. */
 	TMap<int32, double> Tried;
 };

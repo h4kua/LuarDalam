@@ -14,14 +14,15 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from buat_bicara import HOME, OUT, bring_back, NOTE, load, save, spoken, wanted
+from buat_bicara import ARGS, CROW, ENGLISH, HOME, OUT, PRE, bring_back, NOTE, load, save, spoken, wanted
 
 STEP = 0.005
 # Lama jeda yang wajar tiap tanda, dalam detik: paling pendek dan paling panjang.
 REST = {",": (0.13, 0.30), ".": (0.30, 0.55), "...": (0.42, 0.95)}
 # Jeda di tengah frasa. Sampai 0,10 detik itu cuma mulut yang menutup untuk huruf p, t, atau k.
 STRAY, CLOSED = 0.10, 0.065
-VOWEL = re.compile(r"[aiueo]+")
+# Huruf e di ujung kata Inggris hampir selalu diam.
+VOWEL = re.compile(r"(?!e\b)[aeiouy]+" if ENGLISH else r"[aiueo]+")
 
 
 def quiet(sound, rate):
@@ -138,7 +139,7 @@ def even(sound, rate, said):
 
 def one(job):
     name, said, write = job
-    path = os.path.join(OUT, f"S_vo_{name}.wav")
+    path = os.path.join(OUT, f"{PRE}{name}.wav")
     sound, rate = load(path)
     before = rhythm(sound, rate, said)
     new = even(sound, rate, said)
@@ -150,7 +151,7 @@ def one(job):
 def main(write):
     todo, _ = wanted()
     note = bring_back()
-    jobs = [(name, said, write) for name, (who, _, said, _) in todo.items() if not said.startswith("KUKU") and not note.get(name, {}).get("jeda") and os.path.exists(os.path.join(OUT, f"S_vo_{name}.wav"))]
+    jobs = [(name, said, write) for name, (who, _, said, _) in todo.items() if not re.match(CROW, said) and not note.get(name, {}).get("jeda") and os.path.exists(os.path.join(OUT, f"{PRE}{name}.wav"))]
     with ProcessPoolExecutor(max(1, min(6, (os.cpu_count() or 2) - 2))) as pool:
         done = list(pool.map(one, jobs, chunksize=20))
     if write:
@@ -167,4 +168,4 @@ def main(write):
 
 
 if __name__ == "__main__":
-    main(len(sys.argv) < 2 or sys.argv[1] != "ukur")
+    main("ukur" not in ARGS)

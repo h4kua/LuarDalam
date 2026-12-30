@@ -76,14 +76,47 @@ bool ADamarCharacter::ActInCave(FRdtActing& Acting, float DeltaTime)
 	auto Local = [&Space](const FVector& Spot) { return Space.InverseTransformPosition(Spot); };
 	const FVector Rail = UHouseStateSubsystem::SpringOrigin + FVector(Sim.X, RdtSpring::RailY, RdtSpring::HouseZ);
 
-	if (Sim.SwarmAge < 0.95)
+	if (Sim.SwarmAge < 1.3)
 	{
-		// Digotong ramai-ramai: tangan dan kakinya mengayuh udara.
-		Acting = FRdtActing();
-		Acting.Flail = 1.0f;
-		Acting.Kick = 1.0f;
-		Acting.Lean = FVector2D(-10.0, 9.0 * FMath::Sin(Time * 13.0));
-		Acting.Gaze = GetActorLocation() + FVector(0.0, 0.0, 260.0) + GetActorForwardVector() * 40.0;
+		// Diserbu: menunduk, dan kedua tangannya mengusir yang terbang di atas rambut.
+		Acting.Crouch += 14.0f;
+		Acting.Straddle += 7.0f;
+		Acting.Flail = 0.9f;
+		Acting.Lean = FVector2D(-6.0, 7.0 * FMath::Sin(Time * 11.0));
+		Acting.Gaze = GetActorLocation() + FVector(60.0 * FMath::Cos(Time * 5.0), 60.0 * FMath::Sin(Time * 5.0), 170.0);
+		return true;
+	}
+	if (Sim.BonkAge < 0.8)
+	{
+		// Terjengkang, lalu mengusap jidatnya.
+		const double Hit = FMath::Exp(-5.0 * Sim.BonkAge);
+		Acting.Crouch += 8.0f;
+		Acting.Straddle += 6.0f;
+		Acting.Lean = FVector2D(-16.0 * Hit, 5.0 * FMath::Sin(Time * 9.0) * Hit);
+		Acting.Press(1, FVector(-6.0, 24.0, 158.0 + 2.0 * FMath::Sin(Time * 12.0)), FVector(-0.2, 0.5, 0.8), FVector(0.0, -1.0, 0.0), 0.3);
+		return true;
+	}
+	if (Sim.IsRiding() && Spring->IsOnPlank())
+	{
+		// Badannya melawan ayunan lorinya. Kalau diam di pinggir, ia berpegangan ke tali di sisi itu.
+		const FVector Ahead = GetActorForwardVector(), Left = -GetActorRightVector();
+		const double Still = 1.0 - FMath::Min(1.0, GetVelocity().Size2D() / 160.0), Lag = FMath::Clamp(1.1 * Sim.Swing, -9.0, 9.0);
+		Acting.Straddle += 6.0f;
+		Acting.Crouch += float(4.0 + 1.5 * FMath::Sin(Time * 1.9) + (Sim.IsDark() ? 7.0 : 0.0));
+		Acting.Lean += FVector2D(-Lag * Ahead.X, -Lag * Left.X);
+		const double Side = GetActorLocation().Y > UHouseStateSubsystem::SpringOrigin.Y + RdtSpring::PlankY ? 1.0 : -1.0;
+		const FVector Rope = Local(Spring->GetRideRope(Side));
+		const int32 Hand = Rope.X > 0.0 ? 0 : 1;
+		if (Still > 0.6 && FMath::Abs(Rope.X) > 8.0 && FMath::Abs(Rope.X) < 62.0 && FMath::Abs(Rope.Y) < 46.0)
+		{
+			Acting.Grab(Hand, Rope, FVector(Hand ? -0.6 : 0.6, 0.6, 0.3), FVector(Hand ? -0.4 : 0.4, 0.8, 0.0), 1.6, FVector::ZAxisVector);
+		}
+		if (Sim.IsDark() && Still > 0.4)
+		{
+			// Gelap: tangan yang satu meraba ke depan.
+			Acting.Hands[1 - Hand] = FVector((Hand ? 1.0 : -1.0) * (24.0 + 9.0 * FMath::Sin(Time * 2.1)), 46.0, 128.0 + 7.0 * FMath::Sin(Time * 1.6));
+		}
+		Acting.Gaze = GetActorLocation() + FVector(220.0, 0.0, Sim.IsDark() ? 40.0 : 90.0);
 		return true;
 	}
 	if (Sim.bAfloat)
@@ -161,14 +194,6 @@ bool ADamarCharacter::ActInCave(FRdtActing& Acting, float DeltaTime)
 			Acting.Grab(1, Lever, FVector(0.0, 1.0, 0.2), FVector(1.0, 0.1, 0.0), 4.6, FVector::ZAxisVector);
 		}
 		Acting.Lean.X += 8.0 * FMath::Sin(UE_DOUBLE_PI * Spring->GetPinAge() / 0.6);
-		return true;
-	}
-	if (Sim.Fear > 0.05 && IsOnGround())
-	{
-		// Kepalanya menunduk di antara bahu, tangannya mengusir yang terbang di atas rambut.
-		Acting.Crouch += 9.0f * float(Sim.Fear);
-		Acting.Flail = FMath::Max(Acting.Flail, float(0.6 * Sim.Fear));
-		Acting.Gaze = GetActorLocation() + FVector(60.0 * FMath::Cos(Time * 3.1), 60.0 * FMath::Sin(Time * 3.1), 170.0);
 		return true;
 	}
 	if (IsOnGround() && GetVelocity().Size2D() < 40.0 && FMath::Fmod(Time, 9.0) < 3.0)

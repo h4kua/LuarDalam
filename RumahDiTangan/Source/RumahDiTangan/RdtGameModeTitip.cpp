@@ -32,12 +32,24 @@ ETitipAct ARdtGameMode::FindTitipAct(bool bDamar) const
 	}
 }
 
+bool ARdtGameMode::CanLean() const
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FTitipSim& Sim = House->Titip;
+	return House->Beat == EStoryBeat::Titipan && !House->bLeaned && !House->bScene && !Sim.bDone && Sim.Now < FTitipSim::Layangan && Sim.Where == ETitip::Plank && House->Damar.IsValid()
+		&& FVector2D::Distance(FVector2D(House->Damar->GetActorLocation()), RdtTitip::Homes[Sim.Now].Stand) < RdtTitip::LeanReach;
+}
+
 TPair<FString, FString> ARdtGameMode::GetTitipPrompt(bool bDamar) const
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	const FTitipSim& Sim = House->Titip;
 	if (bDamar)
 	{
+		if (CanLean())
+		{
+			return {TEXT("P"), TEXT("sandarkan rumahnya")};
+		}
 		return Sim.Mud >= 0.0 ? TPair<FString, FString>(TEXT("Enter"), TEXT("goyang badan!")) : TPair<FString, FString>();
 	}
 	switch (FindTitipAct(bDamar))

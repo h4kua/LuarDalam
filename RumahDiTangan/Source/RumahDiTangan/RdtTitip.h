@@ -158,6 +158,8 @@ private:
 	double MudFree = 0.0, MudSafe = 0.0;
 	/** Selama ditarik keluar lumpur, laju mendatarnya milik tarikan sampai Damar menapak. */
 	TOptional<FVector2D> Haul;
+	/** Titik mendaratnya sesudah ditarik dari lumpur. */
+	double HaulX = 0.0;
 	/** Lantai di bawah tempat Pak Darto berdiri, dicari sekali. */
 	double GuardZ = 0.0;
 };

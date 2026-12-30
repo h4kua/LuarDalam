@@ -22,20 +22,39 @@ MOOD = {" ": "biasa", "!": "marah", "?": "kaget", "+": "senang", "~": "sedih"}
 SPOKEN = {"{P}": "tombol pakai", "{E}": "tombol pakai", "{H}": "tombol tanya", "{IJKL}": "tombol bidik", "{Tembak}": "tombol tembak", "{Kamera}": "tombol kamera", "{Lewati}": "tombol lewati", "{Spasi}": "tombol lompat", "{Shift}": "tombol pegangan",
           "{Enter}": "tombol lompat", "{Panah}": "tombol arah", "{Atas}": "tombol atas", "{AtasBawah}": "tombol atas bawah"}
 
+SPOKEN_EN = {"{P}": "the use button", "{E}": "the use button", "{H}": "the ask button", "{IJKL}": "the aim button", "{Tembak}": "the shoot button", "{Kamera}": "the camera", "{Lewati}": "the skip button", "{Spasi}": "the jump button",
+             "{Shift}": "the grip button", "{Enter}": "the jump button", "{Panah}": "the arrows", "{Atas}": "up", "{AtasBawah}": "up and down"}
+# Potongan kalimat yang cuma dipakai kode untuk mencocokkan, tidak pernah diucapkan.
+PIECES = ("K?Bu, jangan", "R Nah", "J+KUKU")
+
 
 def key(line):
     """Sama dengan FCrc::StrCrc32 di Unreal."""
     return f"{zlib.crc32(line.encode('utf-32-le')):08x}"
 
 
-def script():
+def raw_lines():
+    """Tiap kalimat persis seperti di kode, dengan huruf pembicara dan suasananya, beserta berkasnya."""
     rows = {}
     for path in sorted(glob.glob(os.path.join(CODE, "RdtStory*.cpp"))):
-        for line in re.findall(r'TEXT\("([DKJNCHMUR][ !?+~][^"]{2,})"\)', open(path, encoding="utf-8").read()):
-            said = line[2:]
-            for mark, name in SPOKEN.items():
-                said = said.replace(mark, name)
-            rows.setdefault(key(line), (WHO[line[0]], MOOD[line[1]], said, os.path.basename(path)))
+        for line in re.findall(r'TEXT\("([DKJNCHMUR][ !?+~](?:[^"\\]|\\.){2,})"\)', open(path, encoding="utf-8").read()):
+            rows.setdefault(line.replace('\\"', '"'), os.path.basename(path))
+    return {line: name for line, name in rows.items() if line not in PIECES}
+
+
+def script(english=False):
+    """Yang diucapkan. Dalam bahasa Inggris kuncinya tetap dari kalimat Indonesianya, karena itu yang dipegang permainan."""
+    rows, talk, spoken = {}, {}, SPOKEN
+    if english:
+        from buat_inggris import dialog
+        talk, spoken = dialog(), SPOKEN_EN
+    for line, path in raw_lines().items():
+        said = talk.get(line) if english else line[2:]
+        if not said:
+            continue
+        for mark, name in spoken.items():
+            said = said.replace(mark, name)
+        rows.setdefault(key(line), (WHO[line[0]], MOOD[line[1]], said, path))
     return rows
 
 

@@ -26,10 +26,10 @@ void FRdtStory::SetMist(double Amount)
 		return;
 	}
 	MistNow = Amount;
-	// Mataharinya hanya meredup sedikit: cahayanya masih dipakai untuk membuka jamur di gudang.
+	// Mataharinya hanya meredup sedikit: halaman masih harus terbaca.
 	// Layar yang serba putih membuat mata kamera menyipit, jadi pencahayaannya dinaikkan supaya tokohnya tidak jadi bayangan.
 	static const FRdtAir White{25.0, 57.0, 6.0f, 5400.0f, 2.6f, 0.006f, FLinearColor(0.9f, 0.62f, 0.40f), FLinearColor(1.0f, 0.99f, 0.96f), 1.35f};
-	FRdtAir::Mix(FRdtChapter::All()[1].Air, White, Amount).Apply(*Game.GetWorld());
+	FRdtAir::Mix(GetAir(), White, Amount).Apply(*Game.GetWorld());
 	if (!MistShade.IsValid())
 	{
 		if (UMaterialInterface* Shade = RdtAsset::Material(TEXT("M_Kabut")))
@@ -55,6 +55,11 @@ void FRdtStory::SetMist(double Amount)
 
 void FRdtStory::EnterSoup()
 {
+	if (House.bNight)
+	{
+		Say({TEXT("K Resep sup Nenek ditempel di dinding dapur. Kucari dulu."), TEXT("D?Aku ngapain?"), TEXT("K Perutmu bunyi sampai sini. Itu aja dulu.")});
+		return;
+	}
 	Say({TEXT("D?Lah, jalannya ke mana?"),
 		TEXT("K Airnya dingin, tanahnya masih panas. Ya jadi kabut."),
 		TEXT("D Halah, lurus doang. Trabas."),
@@ -67,7 +72,7 @@ void FRdtStory::TickSoup(float DeltaTime)
 	FSoupSim& Soup = House.Soup;
 	const FVector Below = UHouseStateSubsystem::CellarOrigin, Kitchen = UHouseStateSubsystem::InteriorOrigin;
 	const FVector Damar = House.Damar->GetActorLocation(), Feet = House.GetKiranaFeet();
-	if (!Soup.bCooked)
+	if (!Soup.bCooked && !House.bNight)
 	{
 		SetMist(MistNow < 0.0 ? 0.0 : FMath::FInterpConstantTo(MistNow, 1.0, double(DeltaTime), 0.4));
 	}
@@ -78,54 +83,28 @@ void FRdtStory::TickSoup(float DeltaTime)
 	{
 		switch (Event)
 		{
-		case ESoupEvent::CapOpens:
-			RdtAsset::Play(World, TEXT("mekar"), 0.8f, FMath::FRandRange(0.94f, 1.06f));
-			if (Once(TEXT("jamur mekar")))
+		case ESoupEvent::DrawerOut:
+			RdtAsset::Vary(World, TEXT("geser"), 1, 0.7f, 0.0f, 1.25f);
+			if (Once(TEXT("laci keluar")))
 			{
-				Interrupt({TEXT("K+Jamurnya mekar! Diam di situ, Dam!"), TEXT("D?Aku cuma muter badan.")});
+				Interrupt({TEXT("K!Lacinya keluar sendiri! Dam, itu kamu?"), TEXT("D Aku ngetuk dindingnya. Serangga aja kaget, apalagi laci.")});
 			}
 			break;
-		case ESoupEvent::CapCloses:
-			RdtAsset::Play(World, TEXT("mekar"), 0.4f, 0.6f);
+		case ESoupEvent::DrawerShut:
+			RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.35f, 0.0f, 1.2f);
 			break;
-		case ESoupEvent::Sings:
-			if (const int32 Tone = Soup.Notes[FMath::Clamp(Soup.LastNote, 0, Soup.Notes.Num() - 1)]; Tone == FSoupSim::Clap)
+		case ESoupEvent::DrawerStuck:
+			RdtAsset::Vary(World, TEXT("derit"), 1, 0.5f, 0.0f, 1.3f);
+			if (Once(TEXT("laci seret")))
 			{
-				RdtAsset::Play(World, TEXT("tepuk"), 0.6f, 1.3f);
-			}
-			else
-			{
-				RdtAsset::Play(World, FString::Printf(TEXT("jamur%d"), Tone), 0.8f);
+				Interrupt({TEXT("K Yang itu seret. Nongol dikit doang."), TEXT("D Ketuk lagi, dong?"), TEXT("K Yang keras!")});
 			}
 			break;
-		case ESoupEvent::Claps:
-			RdtPad::Rumble(House.Kirana.Get(), 0.3f, 0.1f);
-			break;
-		case ESoupEvent::Rings:
-			RdtPad::Rumble(House.Damar.Get(), 0.3f, 0.1f);
-			break;
-		case ESoupEvent::Wrong:
-			RdtAsset::Play(World, TEXT("salah"), 0.7f);
-			if (Once(TEXT("nada salah")))
+		case ESoupEvent::Climbs:
+			RdtAsset::Play(World, TEXT("dapat"), 0.5f, 0.9f + 0.1f * Soup.Round);
+			if (Soup.Round == 2 && Once(TEXT("laci dua")))
 			{
-				Say({TEXT("K?Bukan itu. Mereka geleng-geleng."), TEXT("D?Emang urutannya apa?")});
-			}
-			break;
-		case ESoupEvent::StepGrows:
-			RdtAsset::Play(World, TEXT("dapat"), 0.8f, 0.9f + 0.1f * Soup.Round);
-			RdtAsset::Play(World, TEXT("mekar"), 0.8f, 0.8f);
-			ARdtPuffs::Splash(World, Below + RdtCellar::Steps[FMath::Clamp(Soup.Round - 1, 0, RdtCellar::Rounds - 1)], 40.0f, 14, 5.0f, 190.0f);
-			if (Soup.Round == 1)
-			{
-				Say({TEXT("K+Betul! Ih, ada jamur numbuh, jadi tangga!"), TEXT("D+Haha! Naik satu, terus dengerin lagi.")});
-			}
-			else if (Soup.Round == 2)
-			{
-				Say({TEXT("K Dam, ini kan lagu Nenek kalau lagi masak."), TEXT("D Iya. Aku yang mukul panci, kamu yang tepuk. Nggak pernah pas."), TEXT("K+Barusan pas, lho.")});
-			}
-			else
-			{
-				Say({TEXT("K+Udah sampai atas! Kuambil serehnya, ya!")});
+				Say({TEXT("K Nenek ngetuk lemari ini tiap masak. Tak, tak, tak."), TEXT("D Kirain ngusir tikus."), TEXT("K+Ternyata lacinya macet dari dulu.")});
 			}
 			break;
 		case ESoupEvent::StirFlips:
@@ -174,7 +153,7 @@ void FRdtStory::TickSoup(float DeltaTime)
 			}
 			else if (Soup.Leaves == 2)
 			{
-				Say({TEXT("K Kamu dulu sering bikin sup ini?"), TEXT("D Tiap hari. Rasanya beda-beda terus."), TEXT("K?Nenek nggak protes?"), TEXT("D Dikasih nilai. Paling tinggi enam setengah.")});
+				SayKeep({TEXT("K Kamu dulu sering bikin sup ini?"), TEXT("D Tiap hari. Rasanya beda-beda terus."), TEXT("K?Nenek nggak protes?"), TEXT("D Dikasih nilai. Paling tinggi enam setengah.")});
 			}
 			else if (Soup.Leaves == 3)
 			{
@@ -193,26 +172,26 @@ void FRdtStory::TickSoup(float DeltaTime)
 	Soup.bHatch |= Done.Contains(TEXT("resep")) && Lines.Num() <= 1 && !Game.GetScene();
 	if (House.bCellar && Once(TEXT("gudang")))
 	{
-		Interrupt({TEXT("K?Dam, di bawah dapur ada gua! Gelap, jamurnya gede-gede."), TEXT("D?Itu kan gudang bawang."),
-			TEXT("K Dari sini gua, Dam.")});
+		Interrupt({TEXT("K Gudang bawah. Tangganya ambruk sebagian."), TEXT("D?Garamnya kelihatan?"),
+			TEXT("K Kelihatan. Di ujung sana, pas di atas rak.")});
 	}
 	if (Soup.bUmbrella && Once(TEXT("payung")))
 	{
-		Interrupt({TEXT("K+Payung Nenek. Bau minyak kayu putih, hahaha."), TEXT("K Garamnya di seberang. Tapi jamurnya kuncup semua."),
-			TEXT("D?Kuncup? Kayak bunga di lembah?"),
-			TEXT("K Iya. Gelap sih, jendelanya cuma satu, kecil.")});
+		Interrupt({TEXT("K+Payung Nenek. Kubawa, ah. Atapnya masih bocor."), TEXT("K Di tengah ada tampah bawang digantung. Kejauhan buat dilompati."),
+			TEXT("D?Digantung? Kalau rumahnya kumiringin, ikut goyang, dong?"),
+			TEXT("K!Goyang! Pelan-pelan, Dam!")});
 	}
 	if (Soup.bSalt && Once(TEXT("garam")))
 	{
 		Interrupt({TEXT("K+Garam! Dapat, Dam!"), TEXT("K Eh, ada tangga tali turun. Enak, nggak muter."),
-			TEXT("K Serehnya di atas sana. Tinggi."),
-			TEXT("J Jamur di dinding itu suka lagu. Dulu Nenek ngambil bawang sambil nyanyi di situ."),
-			TEXT("D?Di pagar sini ada kentongan tiga warna. Tapi tanganku penuh.")});
+			TEXT("K Serehnya di atas lemari jamu. Tinggi."),
+			TEXT("J Laci lemari itu macet. Nenek ngetuk dindingnya dari luar, baru mau keluar."),
+			TEXT("D Berarti rumahnya kutaruh dulu. Tanganku penuh.")});
 	}
 	if (Soup.bSalt && House.Mend.bParked && Once(TEXT("rumah ditaruh lagi")))
 	{
-		Interrupt({TEXT("D Siap. Merah, kuning, biru. Nyanyi, Kir!"), House.bCellar ? TEXT("K Dengerin, ya. Kusebutin warnanya.") : TEXT("K Bentar, aku turun dulu!"),
-			TEXT("J Kalau Nenek nyanyi, pasti sambil tepuk tangan.")});
+		Interrupt({TEXT("D Udah kutaruh. Ketuk mana, Kir?"), House.bCellar ? TEXT("K Kanan dulu. Yang paling bawah.") : TEXT("K Bentar, aku turun dulu!"),
+			TEXT("D?Kananmu apa kananku?")});
 	}
 	if (Soup.bGrass && Once(TEXT("sereh")))
 	{
@@ -257,6 +236,18 @@ void FRdtStory::TickSoup(float DeltaTime)
 		return;
 	}
 
+	if (House.bNight)
+	{
+		if (Gate.IsValid() && Damar.X > Gate->GetActorLocation().X - 60.0)
+		{
+			House.Damar->SetActorLocation(FVector(Gate->GetActorLocation().X - 60.0, Damar.Y, Damar.Z), false, nullptr, ETeleportType::TeleportPhysics);
+			if (Lines.Num() == 0 && Once(TEXT("jalan longsor")))
+			{
+				Say({TEXT("D Jalannya amblas dari sini. Nggak bisa lewat."), TEXT("K Makanya lewat atas.")});
+			}
+		}
+		return;
+	}
 	// Damar mencoba menembus kabut sendirian: seperti Kakek dulu, ia keluar di tempat yang sama.
 	if (Gate.IsValid() && Damar.X > Gate->GetActorLocation().X + 320.0)
 	{
@@ -304,23 +295,15 @@ FString FRdtStory::GetSoupObjective(bool bDamar) const
 		}
 		if (!Soup.bUmbrella)
 		{
-			return bDamar ? TEXT("Bantu Kirana ambil garam") : TEXT("Cari garam di gudang bawah");
+			return bDamar ? TEXT("Tunggu Kirana di gudang") : TEXT("Cari garam di gudang bawah");
 		}
-		return bDamar ? TEXT("Bantu Kirana ambil garam") : TEXT("Ambil garam di seberang");
+		return bDamar ? TEXT("Miringkan rumah biar tampahnya mendekat ke Kirana") : TEXT("Lewati tampah gantung, ambil garam di seberang");
 	case FSoupSim::EStage::Grass:
 		if (!House.Mend.bParked)
 		{
 			return bDamar ? TEXT("Bantu Kirana ambil sereh") : TEXT("Tunggu rumahnya ditaruh");
 		}
-		if (Soup.Round >= RdtCellar::Rounds)
-		{
-			return bDamar ? TEXT("Tunggu Kirana petik sereh") : TEXT("Petik serehnya");
-		}
-		if (bDamar)
-		{
-			return FString::Printf(TEXT("Bikin jamurnya tumbuh (%d/3)"), Soup.Round);
-		}
-		return !House.bCellar ? FString(TEXT("Ambil sereh di gudang")) : Soup.IsSinging() ? FString(TEXT("Dengerin lagunya!")) : Soup.GetNext() >= 0 ? FString(TEXT("Ulangi lagunya bareng Damar")) : FString::Printf(TEXT("Bikin jamurnya tumbuh (%d/3)"), Soup.Round);
+		return bDamar ? TEXT("Ketuk dinding yang disebut Kirana") : !House.bCellar ? TEXT("Ambil sereh di gudang") : TEXT("Naik ke sereh lewat laci lemari");
 	case FSoupSim::EStage::Leaves:
 		if (House.Mend.bParked)
 		{
@@ -371,7 +354,9 @@ void FRdtStory::TickBalloon(float DeltaTime)
 	}
 	// Di atas, kabutnya tinggal selapis tipis. Begitu mendarat semuanya sudah jernih.
 	const double Length = FMath::Max(1.0, Sky.GetLength());
-	SetMist(FMath::FInterpConstantTo(FMath::Max(0.0, MistNow), Sky.bFlying ? 0.22 * FMath::Clamp(1.3 - Sky.Along / Length * 1.4, 0.0, 1.0) : 0.22, double(DeltaTime), 0.3));
+	// Pagi itu udaranya sudah bersih: dari atas, daun yang berputar harus kelihatan dari jauh.
+	const double Thick = House.bNight ? 0.03 : 0.22;
+	SetMist(FMath::FInterpConstantTo(FMath::Max(0.0, MistNow), Sky.bFlying ? Thick * FMath::Clamp(1.3 - Sky.Along / Length * 1.4, 0.0, 1.0) : Thick, double(DeltaTime), 0.3));
 
 	const TArray<FBalloonSim::EEvent> Events = MoveTemp(Sky.Events);
 	Sky.Events.Reset();
@@ -380,11 +365,11 @@ void FRdtStory::TickBalloon(float DeltaTime)
 		switch (Event)
 		{
 		case FBalloonSim::EEvent::Ring:
-			RdtAsset::Play(World, TEXT("cincin"), 0.7f, 0.9f + 0.05f * (Sky.Taken % 8));
+			RdtAsset::Play(World, TEXT("angin_naik"), 0.8f, 0.95f + 0.03f * (Sky.Taken % 8));
 			ARdtPuffs::Splash(World, Sky.GetSpot() + FVector(0.0, 0.0, 60.0), 40.0f, 10, 6.0f, 190.0f);
 			if (Sky.Taken == 1 && Lines.Num() == 0)
 			{
-				Say({TEXT("D+Wangi supnya jadi cincin-cincin!"), TEXT("J Lewati sembilan. Dia jalannya ikut bau, kayak Kakek.")});
+				Say({TEXT("D+Kir, daunnya muter ke atas! Kita keangkat!"), TEXT("J Itu angin naik. Cari yang daunnya muter. Sembilan kali, baru cukup tinggi.")});
 			}
 			break;
 		case FBalloonSim::EEvent::CrowComes:
@@ -420,7 +405,7 @@ void FRdtStory::TickBalloon(float DeltaTime)
 			RdtAsset::Play(World, TEXT("derit"), 0.6f, 1.1f);
 			if (Sky.Lap == 1)
 			{
-				Interrupt({TEXT("J?Belum cukup! Dia muter sekali lagi!"), TEXT("D Oke. Cincinnya jangan sampai lewat."), TEXT("K Naik turunnya aku. Bilang aja, Dam!")});
+				Interrupt({TEXT("J?Kurang tinggi! Muter sekali lagi!"), TEXT("D Oke. Daun muter jangan sampai lewat."), TEXT("K Naik turunnya aku. Bilang aja, Dam!")});
 			}
 			else
 			{
@@ -437,7 +422,7 @@ void FRdtStory::TickBalloon(float DeltaTime)
 	}
 	if (Sky.bFlying && Sky.Along > Length * 0.40 && Lines.Num() == 0 && Once(TEXT("ngobrol di atas")))
 	{
-		Say({TEXT("D~Kir. Waktu di rumah sakit, Nenek minta sup ini."), TEXT("D~Besok kubikinin, kubilang."),
+		SayKeep({TEXT("D~Kir. Waktu di rumah sakit, Nenek minta sup ini."), TEXT("D~Besok kubikinin, kubilang."),
 			TEXT("K~...Nanti kita taruh semangkuk di teras, ya. Buat dia."), TEXT("D~Iya. Yang nggak asin.")});
 	}
 	if (Sky.bFlying && Sky.Along > Length - 1300.0 && Once(TEXT("turun")))
@@ -468,7 +453,7 @@ FString FRdtStory::GetBalloonObjective(bool bDamar) const
 	}
 	if (bDamar)
 	{
-		return Sky.CanKick() ? FString(TEXT("Usir gagaknya!")) : FString::Printf(TEXT("Kumpulkan cincin wangi (%d/%d)"), FMath::Min(Sky.Taken, FBalloonSim::RingsNeeded), FBalloonSim::RingsNeeded);
+		return Sky.CanKick() ? FString(TEXT("Usir gagaknya!")) : FString::Printf(TEXT("Masuk ke angin yang memutar daun (%d/%d)"), FMath::Min(Sky.Taken, FBalloonSim::RingsNeeded), FBalloonSim::RingsNeeded);
 	}
 	return Sky.bOpen[0] || Sky.bOpen[1] ? TEXT("Panasnya bocor!") : Sky.Heat > 0.85 ? TEXT("Awas, kepanasan!") : TEXT("Jaga rumahnya tetap terbang");
 }

@@ -26,6 +26,8 @@ struct FRdtShot
 	double Share = 1.0;
 	/** Kamera dunia Dalam kalau layarnya terbelah. */
 	FRdtMove Other;
+	/** Mengisi ulang kameranya tiap saat, untuk gambar yang menempel pada benda yang ikut bergerak. */
+	TFunction<void(FRdtMove& Camera)> Track;
 	/** Ucapan dengan tanda yang sama seperti FRdtStory::Say. */
 	TArray<const TCHAR*> Lines;
 	TFunction<void()> Begin;

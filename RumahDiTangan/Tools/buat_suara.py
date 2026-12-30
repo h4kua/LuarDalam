@@ -485,3 +485,27 @@ save("langkah_raksasa", thud(0.55, 41, 10, 40, 420, 0.8) + 0.12 * band(noise(0.5
 t = time(0.42)
 beat_ = lambda at_, g: g * np.sin(2 * np.pi * np.cumsum(46 + 40 * np.exp(-np.maximum(t - at_, 0) * 45)) / RATE) * np.exp(-np.maximum(t - at_, 0) * 24) * (t >= at_)
 save("jantung", beat_(0.0, 1.0) + beat_(0.17, 0.62), 0.75, side=-0.5)
+
+# ---- Angkot Bang Togar ----
+# Klakson tiga nada: dua corong yang tidak pernah pas nadanya.
+t = time(1.05)
+horn = np.zeros(len(t))
+for start, stop, freq in ((0.0, 0.17, 392.0), (0.21, 0.38, 494.0), (0.42, 0.95, 587.0)):
+    on = np.clip((t - start) / 0.012, 0, 1) * np.clip((stop - t) / 0.05, 0, 1)
+    phase = 2 * np.pi * freq * t
+    horn += on * sum(np.sign(np.sin(phase * k + 0.6 * np.sin(2 * np.pi * 7 * t))) * g for k, g in ((1.0, 1.0), (1.262, 0.7)))
+save("klakson", band(horn, 320, 3600), 0.5)
+# Mesin tua yang menggerung, berulang tanpa sambungan: semua getarannya kelipatan dari panjangnya.
+t = time(2.0)
+putt = sum(np.sin(2 * np.pi * 27 * k * t + 1.3 * k) * g for k, g in ((1, 1.0), (2, 0.8), (3, 0.55), (4, 0.4), (6, 0.25), (9, 0.12)))
+rattle = band(noise(2.0), 260, 1500) * (0.55 + 0.45 * np.sin(2 * np.pi * 27 * t))
+rattle = rattle * np.clip(np.minimum(t, 2.0 - t) / 0.06, 0.25, 1)
+save("mesin_angkot", putt * (0.9 + 0.1 * np.sin(2 * np.pi * 3 * t)) + 0.5 * rattle, 0.4)
+
+# ---- Angin naik yang memutar daun: desau yang naik, dengan gemerisik daun kering ----
+t = time(1.5)
+gust = np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 1.6
+rustle = np.zeros(len(t))
+for start in rng.uniform(0.15, 1.15, 34) if "rng" in globals() else np.linspace(0.15, 1.15, 34):
+    rustle += (t >= start) * np.exp(-np.maximum(t - start, 0) * 90)
+save("angin_naik", gust * (band(noise(1.5), 240, 1100) * (1 - t / 1.8) + band(noise(1.5), 700, 2600) * (t / 1.5) * 0.7) + 0.35 * gust * np.minimum(rustle, 1.4) * band(noise(1.5), 2600, 7000), 0.55)

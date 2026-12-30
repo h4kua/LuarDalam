@@ -314,7 +314,7 @@ void ARdtTitip::Aim(const UHouseStateSubsystem& House, const AHouseCarried& Carr
 	const FVector Spot = Lip + Way * FTitipSim::GetReach(Exit, Drop);
 	const FVector2D Off(Spot - Home.At), Across(-Home.Way.Y, Home.Way.X);
 	const double Along = FVector2D::DotProduct(Off, Home.Way), Side = FVector2D::DotProduct(Off, Across);
-	if (bSlides && FMath::Abs(Along) < Home.Long - 12.0 && FMath::Abs(Side) < Home.Wide - 4.0)
+	if (bSlides && FMath::Abs(Along) < Home.Long + (House.bLeaned ? RdtTitip::LeanLong : -12.0) && FMath::Abs(Side) < Home.Wide + (House.bLeaned ? RdtTitip::LeanWide : -4.0))
 	{
 		// Digeser ke garis tengahnya, supaya barangnya berdiri pas di atas bangku.
 		bAimed = true;
@@ -377,7 +377,8 @@ void ARdtTitip::RunRules(double Dt)
 	}
 	else
 	{
-		Sim.bGate = false;
+		// Malam banjir: ia masih di sisi kampung waktu disuruh membuka pintu saluran di halaman.
+		Sim.bGate = House->bNight && House->Beat == EStoryBeat::Sumber && Here.X < -780.0 && Here.X > -2200.0;
 	}
 	bTug = false;
 
@@ -497,7 +498,7 @@ void ARdtTitip::Boost(ADamarCharacter& Damar)
 		const RdtTitip::FBank& Next = RdtTitip::BankSpots[LastBank + 1];
 		const double Up = FTitipSim::BoostUp, Pull = -GetWorld()->GetGravityZ() * FTitipSim::BoostWeight;
 		const double Long = (Up + FMath::Sqrt(FMath::Max(0.0, Up * Up + 2.0 * Pull * (Feet.Z - Next.Top)))) / Pull;
-		Speed = FMath::Clamp((Next.X0 + 66.0 - Feet.X) / Long, 280.0, 470.0);
+		Speed = FMath::Clamp((Next.X0 + 66.0 - Feet.X) / Long, 180.0, 470.0);
 		Push = FVector(Speed, FMath::Clamp((RdtTitip::BankY - Feet.Y) / Long, -90.0, 90.0), 0.0);
 	}
 	Movement->GravityScale = float(FTitipSim::BoostWeight);
@@ -570,6 +571,7 @@ void ARdtTitip::PullOut(ADamarCharacter& Damar)
 	Damar.GetCharacterMovement()->GravityScale = 1.0f;
 	Damar.LaunchCharacter(FVector((To.X - From.X) / Long, (To.Y - From.Y) / Long, (To.Z - From.Z) / Long - 0.5 * GetWorld()->GetGravityZ() * Long), true, true);
 	Haul = FVector2D(To - From) / Long;
+	HaulX = To.X;
 	House->Titip.Mud = -1.0;
 	MudSafe = 0.6;
 	RdtAsset::Play(&Damar, TEXT("ptuih"), 0.9f, 0.7f);
@@ -590,11 +592,13 @@ void ARdtTitip::Wade(ADamarCharacter& Damar, double Dt)
 		// Yang masih menahan maju pernah melayang balik ke lumpur yang sama, berulang tanpa akhir.
 		if (bGround && MudSafe < 0.4)
 		{
+			// Tanpa ini sisa lajunya menyeretnya melewati pematang, lalu tercebur lagi di sisi belakangnya.
+			Movement->Velocity.X = Movement->Velocity.Y = 0.0;
 			Haul.Reset();
 		}
 		else
 		{
-			Movement->Velocity.X = Haul->X;
+			Movement->Velocity.X = (HaulX - Damar.GetActorLocation().X) * Haul->X > 0.0 ? Haul->X : 0.0;
 			Movement->Velocity.Y = Haul->Y;
 		}
 	}
@@ -666,6 +670,10 @@ void ARdtTitip::Tick(float DeltaTime)
 	else if (Damar->GetCharacterMovement()->GravityScale < 1.0f && Damar->IsOnGround())
 	{
 		Damar->GetCharacterMovement()->GravityScale = 1.0f;
+	}
+	if (!bMine && !House->bScene && Sim.bGate)
+	{
+		Hedge(*Damar, Dt);
 	}
 	bWasPeeking = House->bPeeking;
 	RunRules(Dt);
@@ -841,6 +849,14 @@ void ARdtTitip::ShowPeople(const ADamarCharacter& Damar, double Dt)
 	Now.Look = bNear ? Eye : FTransform(FRotator(0.0, RdtTitip::WarungYaw, 0.0), RdtTitip::Warung).TransformPosition(FVector(60.0, 12.0, 90.0));
 	Now.Pose = bFarewell || Loud > 0.3 || (bNear && Far > 430.0) ? EFolkPose::Wave : EFolkPose::Stir;
 	Now.Hop = bFarewell ? 2.0 : 4.0 * Loud;
+	const bool bWaits = bMine && House->bLeaned && Sim.Where >= ETitip::Plank && Sim.Where <= ETitip::Lost;
+	if (bWaits && Sim.Now == FTitipSim::Rantang && !bFarewell)
+	{
+		// Rumahnya sudah disandarkan di bangkunya: ia menunjuk tempat rantangnya, dan matanya mengikuti barangnya.
+		Now.Yaw = Turn(Now.Spot, RdtTitip::Homes[0].At, Rest, 40.0);
+		Now.Look = Sim.Where == ETitip::Flying ? Things[0]->GetComponentLocation() : RdtTitip::Homes[0].At;
+		Now.Pose = EFolkPose::Point;
+	}
 	Minah->Wish = Now;
 
 	// Pak Darto berjaga sambil tidur, sampai ada yang membangunkannya.
@@ -853,6 +869,12 @@ void ARdtTitip::ShowPeople(const ADamarCharacter& Damar, double Dt)
 	if (bAwake && Far < 1100.0)
 	{
 		Now.Look = Eye;
+	}
+	if (bWaits && Sim.Now == FTitipSim::Kentongan && !bFarewell && bAwake)
+	{
+		Now.Yaw = Turn(Now.Spot, RdtTitip::Homes[1].At, 66.0, 90.0);
+		Now.Look = Sim.Where == ETitip::Flying ? Things[1]->GetComponentLocation() : RdtTitip::Homes[1].At;
+		Now.Pose = EFolkPose::Point;
 	}
 	Darto->Wish = Now;
 

@@ -1,6 +1,5 @@
 #include "RdtCellar.h"
 #include "RdtMath.h"
-#include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EngineUtils.h"
 #include "HouseCarried.h"
@@ -16,8 +15,6 @@ namespace
 {
 	/** Cerobong bata di atap, cm rumah. */
 	const FVector Chimney(340.0, -50.0, 590.0);
-	/** Candela lampu matahari di gudang. */
-	constexpr float SunGlare = 260.0f;
 	/** Balon digantung sekian cm di atas bubungan rumah kecil. */
 	const FVector Mouth(120.0, -20.0, 650.0);
 	constexpr double TossLong = 0.5;
@@ -60,20 +57,19 @@ ARdtCellar::ARdtCellar()
 	PrimaryActorTick.TickGroup = TG_PostPhysics;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
 	RootComponent->SetMobility(EComponentMobility::Movable);
-	for (TObjectPtr<UStaticMeshComponent>& Cap : Caps)
+	for (TObjectPtr<UStaticMeshComponent>& Dish : Dishes)
 	{
-		Cap = Add(TEXT("SM_JamurTopi"));
+		Dish = Add(TEXT("SM_TampahGantung"), true);
 	}
-	const TCHAR* Notes[] = {TEXT("SM_JamurNada_A"), TEXT("SM_JamurNada_B"), TEXT("SM_JamurNada_C")};
-	const TCHAR* Drums[] = {TEXT("SM_Kentongan_A"), TEXT("SM_Kentongan_B"), TEXT("SM_Kentongan_C")};
-	for (int32 Index = 0; Index < RdtCellar::Tones; ++Index)
+	for (TObjectPtr<UStaticMeshComponent>& Line : Slings)
 	{
-		Singers[Index] = Add(Notes[Index]);
-		Bells[Index] = Add(Drums[Index], true);
+		Line = Add(TEXT("SM_TaliTampah"));
 	}
-	for (TObjectPtr<UStaticMeshComponent>& Step : Steps)
+	Crates = Add(TEXT("SM_PetiBawang"), true);
+	Chest = Add(TEXT("SM_LemariJamu"), true);
+	for (TObjectPtr<UStaticMeshComponent>& Drawer : Drawers)
 	{
-		Step = Add(TEXT("SM_JamurTangga"));
+		Drawer = Add(TEXT("SM_LaciJamu"));
 	}
 	Salt = Add(TEXT("SM_ToplesGaram"));
 	Grass = Add(TEXT("SM_Sereh"));
@@ -81,14 +77,6 @@ ARdtCellar::ARdtCellar()
 	{
 		Rope = Add(TEXT("SM_TanggaTali"));
 	}
-	Beam = Add(TEXT("SM_Sinar"));
-	Pool = Add(TEXT("SM_SinarAlas"));
-	Lamp = CreateDefaultSubobject<USpotLightComponent>(TEXT("Lampu"));
-	Lamp->SetupAttachment(RootComponent);
-	Lamp->SetAbsolute(true, true, true);
-	Lamp->SetCastShadows(false);
-	Lamp->SetVisibility(false);
-
 	Hatch = Add(TEXT("SM_LubangGudang"));
 	Lid = Add(TEXT("SM_TutupGudang"));
 	LidLock = Add(TEXT("SM_Gembok"));
@@ -115,7 +103,7 @@ ARdtCellar::ARdtCellar()
 	Balloon = Add(TEXT("SM_BalonPerca"));
 	for (TObjectPtr<UStaticMeshComponent>& Hoop : Hoops)
 	{
-		Hoop = Add(TEXT("SM_CincinWangi"));
+		Hoop = Add(TEXT("SM_PusaranDaun"));
 	}
 	Crow = Add(TEXT("SM_Gagak"));
 	for (TObjectPtr<UStaticMeshComponent>& Wing : Wings)
@@ -133,12 +121,9 @@ void ARdtCellar::BeginPlay()
 	}
 	Super::BeginPlay();
 	const FVector Below = UHouseStateSubsystem::CellarOrigin, Kitchen = UHouseStateSubsystem::InteriorOrigin;
-	Dice.Initialize(FMath::Rand());
-	for (int32 Index = 0; Index < RdtCellar::Tones; ++Index)
-	{
-		Bells[Index]->SetWorldLocation(RdtCellar::Bells[Index]);
-		Singers[Index]->SetWorldLocation(Below + RdtCellar::Singers[Index]);
-	}
+	Crates->SetWorldLocation(Below + FVector(RdtCellar::Stack, RdtCellar::Lane, 0.0));
+	Chest->SetWorldLocation(Below + FVector(950.0, -520.0, 270.0));
+	Salt->SetWorldTransform(FTransform(FRotator(0.0, 24.0, 0.0), Below + RdtCellar::Salt));
 	Grass->SetWorldLocation(Below + RdtCellar::Grass);
 	Hatch->SetWorldLocation(Kitchen + RdtCellar::Hatch);
 	Stove->SetWorldLocation(Kitchen + RdtCellar::Stove);
@@ -148,7 +133,7 @@ void ARdtCellar::BeginPlay()
 	{
 		Block->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 	}
-	for (UStaticMeshComponent* Soft : {Beam.Get(), Pool.Get(), MarkIn.Get(), MarkOut.Get(), Fire.Get()})
+	for (UStaticMeshComponent* Soft : {MarkIn.Get(), MarkOut.Get(), Fire.Get()})
 	{
 		Soft->SetCastShadow(false);
 	}
@@ -161,11 +146,6 @@ void ARdtCellar::BeginPlay()
 		Soft->SetCastShadow(false);
 		Soft->SetVisibility(false);
 	}
-	Lamp->SetIntensityUnits(ELightUnits::Candelas);
-	Lamp->SetLightColor(FLinearColor(1.0f, 0.84f, 0.62f));
-	Lamp->SetAttenuationRadius(1500.0f);
-	Lamp->SetInnerConeAngle(6.0f);
-	Lamp->SetOuterConeAngle(11.0f);
 }
 
 void ARdtCellar::Solid(UStaticMeshComponent& Part, bool bSolid)
@@ -197,12 +177,25 @@ void ARdtCellar::Glow(UStaticMeshComponent& Part, float Times)
 	}
 }
 
-void ARdtCellar::Knock(int32 Tone)
+void ARdtCellar::Knock(int32 Drawer, const FVector& Spot)
 {
-	Knocked[Tone] = 0.0;
-	RdtAsset::Play(GetWorld(), FString::Printf(TEXT("kentongan%d"), Tone), 0.9f, FMath::FRandRange(0.99f, 1.01f));
-	ARdtPuffs::Dust(GetWorld(), RdtCellar::Bells[Tone] + FVector(0.0, 24.0, 120.0), FVector(8.0, 4.0, 20.0), 4, 8.0f, 40.0f);
-	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Soup.HitBell(Tone);
+	Thump = 0.0;
+	RdtAsset::Vary(GetWorld(), TEXT("bentur_kayu"), 3, 0.9f, 0.0f, 0.7f);
+	ARdtPuffs::Dust(GetWorld(), Spot, FVector(6.0, 3.0, 5.0), 5, 5.0f, 40.0f);
+	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Soup.Knock(Drawer, GetStanding());
+}
+
+int32 ARdtCellar::GetStanding() const
+{
+	const AKiranaCharacter* Kirana = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Kirana.Get();
+	for (int32 Index = 0; Kirana && Index < RdtCellar::Drawers; ++Index)
+	{
+		if (Kirana->IsOnGround() && Kirana->GetMovementBaseObject() == Drawers[Index])
+		{
+			return Index;
+		}
+	}
+	return -1;
 }
 
 void ARdtCellar::Toss(const FVector& From)
@@ -231,28 +224,14 @@ void ARdtCellar::RunRules(float DeltaTime)
 	{
 		return;
 	}
-	if (Soup.Notes.Num() == 0 || (Soup.Round < RdtCellar::Rounds && Soup.Notes.Num() != FSoupSim::GetLength(Soup.Round)))
-	{
-		Soup.Compose(Dice);
-	}
 	const FVector Feet = House->GetKiranaFeet();
-	int32 Standing = -1;
-	for (int32 Index = 0; Index < RdtCellar::Caps; ++Index)
-	{
-		if (Kirana->IsOnGround() && Kirana->GetMovementBaseObject() == Caps[Index])
-		{
-			Standing = Index;
-		}
-	}
-	// Rumahnya di atas kepala Damar, jadi jendela gudangnya ikut berputar bersamanya.
-	Soup.Shine(House->bCellar && House->bCarried ? FSoupSim::LightAt(Damar->GetActorRotation().Yaw) : TOptional<double>(), Standing, DeltaTime);
-
-	const bool bThere = House->bCellar && House->Mend.bParked && Soup.GetStage() == FSoupSim::EStage::Grass;
-	const bool bHigh = Soup.Round == 0 ? Feet.X > 760.0 && Feet.Z > 200.0 : Feet.Z > RdtCellar::Steps[FMath::Min(Soup.Round, RdtCellar::Rounds) - 1].Z - 20.0;
-	Soup.AdvanceSong(DeltaTime, bThere && bHigh);
+	// Tampahnya tergantung di rumah yang miring: waktu rumahnya miring ke satu sisi, tampahnya ikut ke sana.
+	Soup.Rock(House->bCarried ? House->Tilt.X : 0.0, DeltaTime);
+	Soup.AdvanceDrawers(GetStanding(), DeltaTime);
 
 	Soup.AdvanceLeaf(DeltaTime, FVector2D(GetChimney(*House)), Feet, !House->IsAway());
-	Soup.AdvanceCook(DeltaTime, House->Tilt);
+	Soup.AdvanceCook(DeltaTime);
+	Soup.Stick = FVector2D::ZeroVector;
 }
 
 void ARdtCellar::ShowCellar(float DeltaTime)
@@ -260,82 +239,51 @@ void ARdtCellar::ShowCellar(float DeltaTime)
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	const FSoupSim& Soup = House->Soup;
 	const FVector Below = UHouseStateSubsystem::CellarOrigin;
-	for (int32 Index = 0; Index < RdtCellar::Caps; ++Index)
+	double Fast = 0.0;
+	for (int32 Index = 0; Index < 2; ++Index)
 	{
-		const FSoupSim::FCap& Cap = Soup.Caps[Index];
-		Bloom[Index] = RdtMath::Ease(Bloom[Index], Cap.bOpen ? 1.0 : 0.0, double(DeltaTime), 8.0);
-		// Bergetar dulu sebelum menguncup, dan menggeliat saat mulai hangat.
-		const double Warn = Cap.bOpen && Cap.Left < 2.2 ? 0.05 * FMath::Abs(FMath::Sin(Time * 12.0)) : 0.0;
-		const double Warm = 0.10 * FMath::Sin(FMath::Clamp(Cap.Warm / FSoupSim::WarmTime, 0.0, 1.0) * UE_DOUBLE_PI);
-		const double Wide = FMath::Lerp(0.36 + Warm, 1.0, Bloom[Index]) - Warn;
-		Caps[Index]->SetWorldTransform(FTransform(FRotator(0.0, Index * 47.0, (1.0 - Bloom[Index]) * 5.0 * FMath::Sin(Time * 1.4 + Index)), Below + RdtCellar::CapSpots[Index] - FVector(0.0, 0.0, 10.0 * (1.0 - Bloom[Index])), FVector(Wide, Wide, FMath::Lerp(1.25, 1.0, Bloom[Index]))));
-		Glow(*Caps[Index], float(0.5 + 1.9 * Bloom[Index]));
-		Solid(*Caps[Index], Cap.bOpen);
+		// Empat talinya sejajar, jadi tampahnya tetap datar waktu berayun.
+		const FVector Hang = Below + FVector(RdtCellar::Dishes[Index], RdtCellar::Lane, RdtCellar::Hook);
+		Dishes[Index]->SetWorldLocation(Hang + FSoupSim::Rope * FVector(FMath::Sin(Soup.Lean[Index]), 0.0, -FMath::Cos(Soup.Lean[Index])));
+		for (int32 End = 0; End < 2; ++End)
+		{
+			Slings[Index * 2 + End]->SetWorldLocationAndRotation(Hang + FVector(End ? 34.0 : -34.0, 0.0, 0.0), FQuat(FVector::YAxisVector, -Soup.Lean[Index]));
+		}
+		Fast = FMath::Max(Fast, FMath::Abs(Soup.LeanSpeed[Index]));
 	}
-	for (int32 Index = 0; Index < RdtCellar::Tones; ++Index)
+	Creak -= DeltaTime;
+	if (House->bCellar && Fast > 0.35 && Creak < 0.0)
 	{
-		Sung[Index] = RdtMath::Ease(Sung[Index], Soup.GetSinger() == Index || Soup.GetSinger() == FSoupSim::Clap ? 1.0 : 0.0, double(DeltaTime), 14.0);
-		const double Hum = Sung[Index] * (1.0 + 0.25 * FMath::Sin(Time * 30.0));
-		Singers[Index]->SetWorldTransform(FTransform(FRotator(0.0, 0.0, 2.0 * FMath::Sin(Time * 1.6 + Index * 2.0)), Below + RdtCellar::Singers[Index] + FVector(0.0, 10.0 * Hum, 0.0), FVector(1.0 + 0.14 * Hum, 1.0 + 0.35 * Hum, 1.0 + 0.14 * Hum)));
-		Glow(*Singers[Index], float(1.0 + 34.0 * Sung[Index]));
+		Creak = FMath::FRandRange(0.7, 1.1);
+		RdtAsset::Vary(GetWorld(), TEXT("derit_halus"), 2, float(FMath::Clamp(0.5 * Fast, 0.15, 0.5)), 0.0f, 0.85f);
 	}
-	for (int32 Index = 0; Index < RdtCellar::Rounds; ++Index)
+	Thump += DeltaTime;
+	const FVector Feet = House->GetKiranaFeet();
+	for (int32 Index = 0; Index < RdtCellar::Drawers; ++Index)
 	{
-		const bool bUp = Soup.Round > Index;
-		Grown[Index] = RdtMath::Ease(Grown[Index], bUp ? 1.0 : 0.0, double(DeltaTime), 5.0);
-		const double Pop = 1.0 + 0.12 * FMath::Sin(Grown[Index] * UE_DOUBLE_PI);
-		// Belum tumbuh pun kuncupnya sudah terlihat di dinding, jadi pemain tahu akan ada tangga.
-		const double Size = FMath::Lerp(0.22, 1.0, Grown[Index]) * Pop;
-		Steps[Index]->SetWorldTransform(FTransform(FQuat::Identity, Below + RdtCellar::Steps[Index] + FVector(0.0, -78.0 * (1.0 - Size), 0.0), FVector(Size)));
-		Solid(*Steps[Index], bUp && Grown[Index] > 0.6);
+		const FVector& Step = RdtCellar::Steps[Index];
+		// Orang yang berdiri di jalurnya menahan lacinya, bukan tertembus.
+		const bool bBlocked = Slid[Index] < 0.95 && House->bCellar && FMath::Abs(Feet.X - Step.X) < 80.0 && Feet.Y < Step.Y + 90.0 && Feet.Z < Step.Z - 12.0;
+		const bool bLoose = Index == RdtCellar::Drawers - 1 && Soup.bLoose;
+		const double Goal = Soup.bOut[Index] ? (bBlocked ? 0.22 : 1.0) : bLoose ? 0.16 : 0.0;
+		Slid[Index] = FMath::FInterpConstantTo(Slid[Index], Goal, double(DeltaTime), Goal > Slid[Index] ? 4.2 : 1.6);
+		const double Shiver = 1.6 * FMath::Exp(-7.0 * Thump) * FMath::Sin(Thump * 60.0 + Index);
+		Drawers[Index]->SetWorldLocation(Below + FVector(Step.X + Shiver, -508.0 + 83.0 * FMath::InterpEaseOut(0.0, 1.0, Slid[Index], 2.0), Step.Z));
+		Solid(*Drawers[Index], Slid[Index] > 0.9);
 	}
 	Salt->SetVisibility(!Soup.bSalt);
-	Salt->SetWorldTransform(FTransform(FRotator(0.0, 12.0 * FMath::Sin(Time * 0.8), 0.0), Below + RdtCellar::Salt + FVector(0.0, 0.0, 2.0 + 2.0 * FMath::Sin(Time * 2.0))));
 	Grass->SetVisibility(!Soup.bGrass);
 	Grass->SetWorldRotation(FRotator(0.0, 0.0, 2.5 * FMath::Sin(Time * 1.7)));
 
-	const FVector RopeSpots[] = {FVector(RdtCellar::Climb.X, RdtCellar::Climb.Y, 300.0), RdtCellar::Rope, FVector(560.0, -380.0, RdtCellar::Grass.Z)};
-	const bool bDown[] = {true, Soup.bSalt, Soup.bGrass};
-	for (int32 Index = 0; Index < 3; ++Index)
+	const FVector RopeSpots[] = {FVector(RdtCellar::Climb.X, RdtCellar::Climb.Y, 300.0), RdtCellar::Rope, FVector(560.0, -380.0, RdtCellar::Grass.Z), RdtCellar::Ledge};
+	const bool bDown[] = {true, Soup.bSalt, Soup.bGrass, Soup.bSalt};
+	const double RopeTops[] = {RdtCellar::High - 4.0, RdtCellar::High - 4.0, RdtCellar::High - 4.0, RdtCellar::Salt.Z + 6.0};
+	for (int32 Index = 0; Index < 4; ++Index)
 	{
 		RopeDrop[Index] = FMath::FInterpConstantTo(RopeDrop[Index], bDown[Index] ? 1.0 : 0.0, double(DeltaTime), 1.4);
 		Ropes[Index]->SetVisibility(RopeDrop[Index] > 0.02);
-		const double Long = (RdtCellar::High - 4.0 - RopeSpots[Index].Z) / 318.0 * FMath::InterpEaseOut(0.0, 1.0, RopeDrop[Index], 2.0);
-		Ropes[Index]->SetWorldTransform(FTransform(FRotator(0.0, 0.0, 1.8 * FMath::Sin(Time * 1.5 + Index)), Below + FVector(RopeSpots[Index].X, RopeSpots[Index].Y, RdtCellar::High - 4.0), FVector(1.0, 1.0, FMath::Max(0.05, Long))));
-	}
-
-	// Matahari sore masuk lewat jendela kecil dan bergeser mengikuti arah hadap Damar.
-	const bool bSun = Soup.Light.IsSet() && FMath::Abs(*Soup.Light) < RdtCellar::LX - 60.0;
-	if (bSun)
-	{
-		SunAt = SunShine < 0.05 ? *Soup.Light : RdtMath::Ease(SunAt, *Soup.Light, double(DeltaTime), 20.0);
-	}
-	SunShine = RdtMath::Ease(SunShine, bSun ? 1.0 : 0.0, double(DeltaTime), 8.0);
-	const bool bShow = SunShine > 0.03 && House->bCellar;
-	Beam->SetVisibility(bShow);
-	Lamp->SetVisibility(bShow);
-	Pool->SetVisibility(bShow);
-	if (bShow)
-	{
-		const FVector From = RdtCellar::Window;
-		const FVector To(SunAt, 0.0, RdtCellar::CapSpots[0].Z + 4.0);
-		const FVector Along = To - From;
-		Beam->SetWorldTransform(FTransform(Along.ToOrientationQuat(), Below + From, FVector(Along.Size() / 100.0, 1.5 * SunShine, 1.5 * SunShine)));
-		Lamp->SetWorldLocationAndRotation(Below + From + Along.GetSafeNormal() * 30.0, Along.ToOrientationQuat());
-		Lamp->SetIntensity(float(SunGlare * SunShine));
-		// Tapak cahayanya jatuh di topi jamur kalau tepat, dan di lantai kalau meleset.
-		double Ground = 3.0;
-		FVector2D Spot = FVector2D(From + Along * ((From.Z - 3.0) / (From.Z - To.Z)));
-		for (int32 Index = 0; Index < RdtCellar::Caps; ++Index)
-		{
-			if (FMath::Abs(SunAt - RdtCellar::CapSpots[Index].X) < FSoupSim::LightReach)
-			{
-				Ground = RdtCellar::CapSpots[Index].Z + 6.0;
-				Spot = FVector2D(SunAt, RdtCellar::CapSpots[Index].Y);
-			}
-		}
-		Pool->SetVisibility(FMath::Abs(Spot.Y) < RdtCellar::LY - 40.0);
-		Pool->SetWorldTransform(FTransform(FQuat::Identity, Below + FVector(Spot, Ground), FVector(1.3 * SunShine)));
+		const double Long = (RopeTops[Index] - RopeSpots[Index].Z) / 318.0 * FMath::InterpEaseOut(0.0, 1.0, RopeDrop[Index], 2.0);
+		Ropes[Index]->SetWorldTransform(FTransform(FRotator(0.0, Index == 3 ? 90.0 : 0.0, Index == 3 ? 0.0 : 1.8 * FMath::Sin(Time * 1.5 + Index)), Below + FVector(RopeSpots[Index].X, RopeSpots[Index].Y, RopeTops[Index]), FVector(1.0, 1.0, FMath::Max(0.05, Long))));
 	}
 }
 
@@ -398,7 +346,7 @@ void ARdtCellar::ShowKitchen(float DeltaTime)
 	const bool bHeating = Soup.IsCooking() || (House->Beat == EStoryBeat::Balon && !House->Balloon.bLanded);
 	const double Heat = House->Beat == EStoryBeat::Balon ? House->Balloon.Heat : Soup.Heat;
 	Broth->SetVisibility(Soup.Added > 0);
-	Broth->SetWorldTransform(FTransform(FRotator(1.5 * FMath::Sin(Time * 3.0), Soup.StirAngle * 57.3 + Time * 8.0, 1.5 * FMath::Cos(Time * 2.6)), Pot - FVector(0.0, 0.0, 22.0 - 5.0 * Soup.Added + 0.8 * FMath::Sin(Time * 5.0) * Heat)));
+	Broth->SetWorldTransform(FTransform(FRotator(1.5 * FMath::Sin(Time * 3.0), -FMath::RadiansToDegrees(Soup.StirAngle), 1.5 * FMath::Cos(Time * 2.6)), Pot - FVector(0.0, 0.0, 22.0 - 5.0 * Soup.Added + 0.8 * FMath::Sin(Time * 5.0) * Heat)));
 	Fire->SetVisibility(bHeating);
 	const double Lick = (0.45 + 0.8 * Heat) * (1.0 + 0.10 * FMath::Sin(Time * 17.0) + 0.06 * FMath::Sin(Time * 29.0));
 	Fire->SetWorldTransform(FTransform(FRotator(0.0, 30.0 * FMath::Sin(Time * 3.0), 0.0), Kitchen + RdtCellar::Stove + FVector(0.0, 0.0, 14.0), FVector(0.85 + 0.25 * Heat, 0.85 + 0.25 * Heat, Lick)));
@@ -446,14 +394,6 @@ void ARdtCellar::ShowYard(float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	const FSoupSim& Soup = House->Soup;
-	for (int32 Index = 0; Index < RdtCellar::Tones; ++Index)
-	{
-		Knocked[Index] += DeltaTime;
-		const double Swing = 11.0 * FMath::Exp(-3.2 * Knocked[Index]) * FMath::Sin(Knocked[Index] * 19.0);
-		Bells[Index]->SetWorldRotation(FRotator(0.0, 0.0, Swing));
-		// Yang sudah dipukul benar menyala sampai lagunya selesai.
-		Glow(*Bells[Index], float(1.0 + 20.0 * FMath::Exp(-3.0 * Knocked[Index])));
-	}
 	TreeTime += DeltaTime;
 	const double Shake = FMath::Exp(-2.4 * TreeTime);
 	Tree->SetWorldTransform(FTransform(FRotator(4.0 * Shake * FMath::Sin(TreeTime * 23.0), 0.0, 5.0 * Shake * FMath::Sin(TreeTime * 19.0)), RdtCellar::Tree, FVector(1.0, 1.0, 1.0 - 0.03 * Shake * FMath::Abs(FMath::Sin(TreeTime * 23.0)))));
@@ -548,9 +488,10 @@ void ARdtCellar::ShowBalloon(float DeltaTime)
 		HoopTime[Index] = Ring.bPassed ? HoopTime[Index] + DeltaTime : 0.0;
 		const double Gone = FMath::Clamp(HoopTime[Index] / 0.45, 0.0, 1.0);
 		Hoops[Index]->SetVisibility(Gone < 1.0 && Sky.bFlying && Ring.Along < Sky.Along + 4200.0);
-		// Yang tertangkap mekar lalu lenyap, yang lewat hanya mengecil.
+		// Yang dilewati terhambur ke atas bersama balonnya, yang terlewat reda sendiri.
 		const double Size = 1.35 * (Ring.bTaken ? 1.0 + 0.8 * Gone : 1.0 - Gone) * (1.0 + 0.04 * FMath::Sin(Time * 4.0 + Index));
-		Hoops[Index]->SetWorldTransform(FTransform(FRotator(0.0, Sky.WayAt(Ring.Along).Rotation().Yaw, Time * 40.0), Sky.GetRing(Ring) + FVector(0.0, 0.0, 60.0), FVector(FMath::Max(0.02, Size))));
+		// Daunnya berputar dan naik turun pelan, seperti angin di lereng.
+		Hoops[Index]->SetWorldTransform(FTransform(FRotator(0.0, Time * 150.0 + Index * 47.0, 0.0), Sky.GetRing(Ring) + FVector(0.0, 0.0, 60.0 + 14.0 * FMath::Sin(Time * 1.3 + Index) + 120.0 * Gone), FVector(FMath::Max(0.02, Size))));
 	}
 	MoveCrow(DeltaTime);
 }

@@ -1,10 +1,12 @@
 """Mengukur kapan mulut terbuka di tiap kalimat, dari berkas suaranya sendiri.
 
-    python buat_bibir.py      -> menulis Source/RumahDiTangan/RdtLips.inl
+    python buat_bibir.py            -> menulis Source/RumahDiTangan/RdtLips.inl
+    python buat_bibir.py inggris    -> menulis Source/RumahDiTangan/RdtLipsEn.inl
 
 Jalankan sesudah buat_bicara.py atau sesudah rekaman orang dimasukkan, lalu bangun ulang kodenya.
 """
 import os
+import sys
 import wave
 
 import numpy as np
@@ -35,15 +37,23 @@ def mouth(path):
     return out.rstrip("0")
 
 
-if __name__ == "__main__":
+def main(english):
     rows, shares = [], []
-    for name in sorted(script()):
-        path = os.path.join(HERE, "suara", f"S_vo_{name}.wav")
+    for name in sorted(script(english)):
+        path = os.path.join(HERE, "suara", f"{'S_en' if english else 'S_vo'}_{name}.wav")
         if os.path.exists(path):
             line = mouth(path)
             rows.append(f'\t{{0x{name}u, "{line}"}},\n')
             shares.append((line.count("1") / max(1, len(line)), line.count("01") / max(0.1, len(line) * STEP)))
-    with open(os.path.join(CODE, "RdtLips.inl"), "w", encoding="utf-8", newline="") as file:
-        file.writelines(["// Dibuat oleh Tools/buat_bibir.py. Jangan diubah dengan tangan.\n"] + rows)
+    # Baris kosong di depan: daftar tanpa isi tidak bisa dikompilasi.
+    with open(os.path.join(CODE, "RdtLipsEn.inl" if english else "RdtLips.inl"), "w", encoding="utf-8", newline="") as file:
+        file.writelines(["// Dibuat oleh Tools/buat_bibir.py. Jangan diubah dengan tangan.\n"] + (["\t{0u, \"\"},\n"] if english else []) + rows)
+    if not shares:
+        print("belum ada suaranya")
+        return
     share, beats = np.array(shares).T
     print(f"{len(rows)} kalimat, terbuka {share.mean():.0%} ({share.min():.0%} sampai {share.max():.0%}), {beats.mean():.1f} bukaan tiap detik ({beats.min():.1f} sampai {beats.max():.1f})")
+
+
+if __name__ == "__main__":
+    main("inggris" in sys.argv)

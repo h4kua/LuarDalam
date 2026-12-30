@@ -9,7 +9,7 @@ X="${UE:-/e/UE_5.9}/Engine/Binaries/Win64/UnrealEditor-Cmd.exe"
 export MSYS_NO_PATHCONV=1
 satu() {
   if [ "$1" = unit ]; then
-    "$X" "$P/RumahDiTangan.uproject" -nullrhi -unattended -nosplash -nosound -stdout -abslog="$P/Saved/Logs/Uji_unit.log" "-ExecCmds=Automation RunTests Rdt.; Quit" 2>&1 |
+    "$X" "$P/RumahDiTangan.uproject" -nullrhi -unattended -nosplash -nosound -stdout -abslog="$P/Saved/Logs/Uji_unit.log" "-ExecCmds=Automation RunTests ${UNIT:-Rdt.}; Quit" 2>&1 |
       grep -aoE "Test Completed.*|Fatal error.*" | sed -E 's/Test Completed. Result=\{([A-Za-z]+)\} Name=\{([^}]*)\}.*/UNIT \1 \2/'
     return
   fi

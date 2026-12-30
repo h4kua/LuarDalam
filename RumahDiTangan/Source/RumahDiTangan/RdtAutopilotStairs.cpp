@@ -290,17 +290,27 @@ void FRdtAutopilot::SolveStairsDamar(const AKiranaCharacter& Person)
 		return;
 	}
 	Shot(High > 80.0 ? TEXT("t3_papan") : TEXT("t2_barang"));
+	if (FVector::Dist2D(Here, FVector(Center(RdtStairs::Bed), 0.0)) < 190.0 && High > 60.0)
+	{
+		Shot(TEXT("t3b_kasur"));
+	}
 	const bool bOnBedSide = Here.X > 940.0 && Here.Y > -215.0 && High > 60.0;
 	if (bOnBedSide)
 	{
 		Shot(TEXT("t4_kasur"));
-		// Kalau kasurnya terinjak terlalu pelan untuk memantul, ia melompat sendiri.
-		Damar.bJump = WalkDamar(Center(RdtStairs::Bed)) && bGround && bTap;
+		// Menolak lagi tepat sebelum mendarat. Tanpa itu pantulannya mengecil dan berhenti.
+		Damar.bJump = WalkDamar(Center(RdtStairs::Bed)) && (bGround ? bTap : House->Damar->GetVelocity().Z < -330.0);
 	}
 	else if (High < 34.0 && bGround)
 	{
 		const FVector2D Before(700.0, -40.0);
-		if (Here.Y < -90.0 && Here.X > 640.0 && Here.X < 945.0)
+		if (Here.Y < RdtStairs::Plank.Y && Here.X > 620.0 && Here.X < 1110.0)
+		{
+			// Jatuh ke belakang papan. Celah antara meja dan papan lebih sempit dari badannya, jadi ia memutari meja lewat barat.
+			bWasBehindPlank = true;
+			WalkDamar(FVector2D(Here.Y > -440.0 ? Here.X : 598.0, -462.0));
+		}
+		else if (Here.Y < -90.0 && Here.X > 640.0 && Here.X < 945.0)
 		{
 			// Di antara peti dan lemari: keluar lurus lewat tengah celahnya, supaya tombol empat arah pun tidak menekan lemari terus.
 			const double Gap = 0.5 * (RdtStairs::Crate.Max.X + RdtStairs::Wardrobe.Min.X);
@@ -324,6 +334,11 @@ void FRdtAutopilot::SolveStairsDamar(const AKiranaCharacter& Person)
 	{
 		BedLeg = 0;
 		Up(Center(RdtStairs::Table), 158.0);
+	}
+	else if (Scenario == TEXT("tangga_belakang") && !bWasBehindPlank && Here.X > 800.0 && Here.X < 960.0)
+	{
+		// Sengaja melangkah turun ke belakang papan.
+		WalkDamar(FVector2D(Here.X, -450.0));
 	}
 	else if (Here.X < 960.0)
 	{

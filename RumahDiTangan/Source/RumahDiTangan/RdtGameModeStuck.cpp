@@ -13,12 +13,36 @@ namespace
 {
 	/** Jarak antara dua jejak yang diingat, dan jarak paling dekat untuk dilepas. */
 	constexpr double TrailGap = 80.0, LeastBack = 90.0;
+
+	/** Benar kalau badannya masih bisa bergeser selangkah ke salah satu dari delapan arah. */
+	bool HasWayOut(const ARdtCharacter& Person)
+	{
+		constexpr double Step = 45.0;
+		const UCapsuleComponent* Body = Person.GetCapsuleComponent();
+		// Diangkat setinggi anak tangga, supaya bibir lantai tidak terhitung dinding.
+		const double Rise = Person.GetCharacterMovement()->MaxStepHeight * 0.5;
+		const FCollisionShape Shape = FCollisionShape::MakeCapsule(Body->GetScaledCapsuleRadius() - 1.0f, Body->GetScaledCapsuleHalfHeight() - float(Rise) * 0.5f);
+		const FVector From = Person.GetActorLocation() + FVector(0.0, 0.0, Rise * 0.5 + 1.0);
+		FCollisionQueryParams Query(NAME_None, false, &Person);
+		FCollisionResponseParams Answer;
+		Body->InitSweepCollisionParams(Query, Answer);
+		for (int32 Index = 0; Index < 8; ++Index)
+		{
+			const double Way = Index * 0.25 * UE_DOUBLE_PI;
+			FHitResult Wall;
+			if (!Person.GetWorld()->SweepSingleByChannel(Wall, From, From + FVector(FMath::Cos(Way), FMath::Sin(Way), 0.0) * Step, FQuat::Identity, Body->GetCollisionObjectType(), Shape, Query, Answer))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
 }
 
 void ARdtGameMode::CheckStuck(float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
-	const int32 Place = int32(House->Beat) * 64 + House->bAttic + 2 * House->bCellar + 4 * House->bTiny + 8 * House->Mend.bParked + 16 * House->bStairs + 32 * House->Spring.bInside;
+	const int32 Place = int32(House->Beat) * 128 + 8192 * (int32(House->Confluence.Stage) * 2 + House->Confluence.bBusy) + 64 * House->bOutside + House->bAttic + 2 * House->bCellar + 4 * House->bTiny + 8 * House->Mend.bParked + 16 * House->bStairs + 32 * House->Spring.bInside;
 	for (const bool bDamar : {true, false})
 	{
 		ARdtCharacter* Person = bDamar ? static_cast<ARdtCharacter*>(House->Damar.Get()) : House->Kirana.Get();
@@ -44,7 +68,7 @@ void ARdtGameMode::CheckStuck(float DeltaTime)
 		}
 		const double Moved = FVector::Dist2D(Here, Mine.Last) / FMath::Max(DeltaTime, 0.001f);
 		Mine.Last = Here;
-		const bool bFree = Person->GetOut() == EOut::None && (Movement->IsMovingOnGround() || Movement->IsFalling()) && !Person->GetAttachParentActor() && !(bDamar && (House->Memories.Toy != EToy::None || House->Spring.IsSailing() || House->Spring.SwarmAge < 1.6 || House->Titip.Mud >= 0.0));
+		const bool bFree = Person->GetOut() == EOut::None && (Movement->IsMovingOnGround() || Movement->IsFalling()) && !Person->GetAttachParentActor() && !(bDamar && (House->Memories.Toy != EToy::None || House->Damar->IsToiling() || House->Spring.IsSailing() || House->Spring.SwarmAge < 1.6 || House->Titip.Mud >= 0.0));
 		if (!bFree)
 		{
 			Mine.Held = Mine.Air = 0.0;
@@ -79,8 +103,9 @@ void ARdtGameMode::CheckStuck(float DeltaTime)
 			// Batasnya di arah serong. Kalau tepat di arah lurus, goyangan kecil saat mendorong satu dinding terhitung dua arah.
 			Mine.Sides |= 1 << (FMath::FloorToInt32((FMath::RadiansToDegrees(FMath::Atan2(Push.Y, Push.X)) + 225.0) / 90.0) & 3);
 		}
-		// Mendorong satu dinding itu biasa. Terjepit berarti sudah mencoba tiga arah dan tidak maju ke mana pun, atau menggantung di udara.
-		const bool bWedged = Mine.Held > 1.8 && FMath::CountBits64(Mine.Sides) >= 3;
+		// Mendorong satu dinding itu biasa, dan di pojok yang buntu tiga arah memang mentok semua. Di gua, Kirana malah sengaja menahan di pojok dapur
+		// supaya rumahnya maju. Jadi selama masih ada arah yang lowong, keempat arahnya harus sudah dicoba dulu.
+		const bool bWedged = Mine.Held > 1.8 && FMath::CountBits64(Mine.Sides) >= 3 && (FMath::CountBits64(Mine.Sides) == 4 || !HasWayOut(*Person));
 		if (bWedged || Mine.Air > 1.2)
 		{
 			Release(bDamar, false);
@@ -95,13 +120,14 @@ bool ARdtGameMode::IsOffMap(bool bDamar, float DeltaTime)
 	const FVector Here = Person->GetActorLocation();
 	FStuck& Mine = Stuck[bDamar ? 0 : 1];
 	bool bLost = false;
-	if (bDamar && !House->Spring.bInside && (House->Beat == EStoryBeat::Angkat || House->Beat == EStoryBeat::Intip || House->Beat == EStoryBeat::Jembatan || House->Beat == EStoryBeat::Tangga || House->Beat == EStoryBeat::Sumber || House->Beat == EStoryBeat::Air))
+	if (bDamar && !House->Spring.bInside && ((House->bNight && House->Beat <= EStoryBeat::Tangga) || House->Beat == EStoryBeat::Angkat || House->Beat == EStoryBeat::Intip || House->Beat == EStoryBeat::Jembatan || House->Beat == EStoryBeat::Tangga || House->Beat == EStoryBeat::Sumber || House->Beat == EStoryBeat::Air))
 	{
 		// Di bagian-bagian ini tempat Damar hanya halaman, dengan lorong di gerbang timur dan barat.
 		const bool bLane = FMath::Abs(Here.Y) < 270.0;
 		bLost = FMath::Abs(Here.Y) > 830.0 || Here.X < (bLane ? -1200.0 : -970.0) || Here.X > (bLane ? 2900.0 : 2470.0) || Here.Z < -60.0;
 	}
-	if (!bLost && Person->GetOut() == EOut::None && !Person->GetAttachParentActor() && Person->GetCharacterMovement()->IsFalling())
+	// Di jembatan gantung, jurangnya memang tanpa dasar. Yang terperosok ditolong CheckFall.
+	if (House->Beat != EStoryBeat::Gorong && !bLost && !(House->bOutside && !bDamar) && Person->GetOut() == EOut::None && !Person->GetAttachParentActor() && Person->GetCharacterMovement()->IsFalling())
 	{
 		FHitResult Ground;
 		FCollisionQueryParams Query;
@@ -121,7 +147,7 @@ void ARdtGameMode::Release(bool bDamar, bool bFarBack)
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	ARdtCharacter* Person = bDamar ? static_cast<ARdtCharacter*>(House->Damar.Get()) : House->Kirana.Get();
 	FStuck& Mine = Stuck[bDamar ? 0 : 1];
-	if (!Person || (bDamar && (House->Memories.Toy != EToy::None || House->Spring.IsSailing())) || (!bDamar && House->Kirana->GetPerch() > 0.0))
+	if (!Person || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Angkot || (!bDamar && House->bShade) || (bDamar && House->Damar->IsPersisting()) || (bDamar && (House->Memories.Toy != EToy::None || House->Damar->IsToiling() || House->Spring.IsSailing())) || (!bDamar && House->Kirana->GetPerch() > 0.0))
 	{
 		return;
 	}

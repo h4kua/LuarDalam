@@ -1,92 +1,85 @@
 #include "Misc/AutomationTest.h"
 #include "RdtSoup.h"
+#include "RdtTilt.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #define RDT_TEST(Class, Name) IMPLEMENT_SIMPLE_AUTOMATION_TEST(Class, "Rdt.Sup." Name, EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 
-RDT_TEST(FRdtSoupLight, "CahayaGudang")
-bool FRdtSoupLight::RunTest(const FString&)
+RDT_TEST(FRdtSoupTray, "TampahGantung")
+bool FRdtSoupTray::RunTest(const FString&)
 {
-	TestTrue(TEXT("menghadap matahari berarti cahaya di tengah"), FMath::Abs(FSoupSim::LightAt(RdtCellar::SunYaw).Get(999.0)) < 1.0);
-	TestTrue(TEXT("belok kanan, cahaya ke kanan"), FSoupSim::LightAt(RdtCellar::SunYaw + 40.0).Get(0.0) > 300.0);
-	TestFalse(TEXT("membelakangi matahari"), FSoupSim::LightAt(RdtCellar::SunYaw + 180.0).IsSet());
-	for (const FVector& Cap : RdtCellar::CapSpots)
+	// Lompatan terjauh Kirana dari tempat ke tempat yang sama tinggi.
+	const double Leap = 350.0 * 2.0 * 330.0 / 980.0;
+	auto Hold = [](FSoupSim& Soup, double Tilt, double Seconds, double (&Least)[4])
 	{
-		bool bReached = false;
-		for (double Yaw = -180.0; Yaw < 180.0; Yaw += 1.0)
+		for (int32 Frame = 0; Frame < int32(Seconds * 60.0); ++Frame)
 		{
-			const TOptional<double> At = FSoupSim::LightAt(Yaw);
-			bReached |= At && FMath::Abs(*At - Cap.X) < FSoupSim::LightReach * 0.5;
-		}
-		TestTrue(TEXT("tiap jamur bisa disinari"), bReached);
-	}
-	return true;
-}
-
-RDT_TEST(FRdtSoupCaps, "JamurMembuka")
-bool FRdtSoupCaps::RunTest(const FString&)
-{
-	FSoupSim Soup;
-	for (int32 Frame = 0; Frame < 60; ++Frame)
-	{
-		Soup.Shine(RdtCellar::CapSpots[1].X, -1, 1.0 / 60.0);
-	}
-	TestTrue(TEXT("yang disinari membuka"), Soup.Caps[1].bOpen);
-	TestFalse(TEXT("yang lain tetap tutup"), Soup.Caps[0].bOpen || Soup.Caps[2].bOpen);
-	for (int32 Frame = 0; Frame < 1200; ++Frame)
-	{
-		Soup.Shine({}, 1, 1.0 / 60.0);
-	}
-	TestTrue(TEXT("tidak menutup selagi diinjak"), Soup.Caps[1].bOpen);
-	for (int32 Frame = 0; Frame < 1200; ++Frame)
-	{
-		Soup.Shine({}, -1, 1.0 / 60.0);
-	}
-	TestFalse(TEXT("menutup setelah gelap"), Soup.Caps[1].bOpen);
-	return true;
-}
-
-RDT_TEST(FRdtSoupSong, "LaguKentongan")
-bool FRdtSoupSong::RunTest(const FString&)
-{
-	FSoupSim Soup;
-	FRandomStream Dice(7);
-	Soup.Compose(Dice);
-	auto Listen = [&Soup]
-	{
-		TArray<int32> Sung;
-		for (int32 Frame = 0; Frame < 600; ++Frame)
-		{
-			Soup.AdvanceSong(1.0 / 60.0, true);
-			for (const ESoupEvent Event : Soup.Events)
+			Soup.Rock(Tilt, 1.0 / 60.0);
+			for (int32 From = 0; From < 4; ++From)
 			{
-				if (Event == ESoupEvent::Sings)
-				{
-					Sung.Add(Soup.Notes[Soup.LastNote]);
-				}
+				Least[From] = FMath::Min(Least[From], Soup.GetGap(From));
 			}
-			Soup.Events.Reset();
 		}
-		return Sung;
 	};
-	for (int32 Round = 0; Round < RdtCellar::Rounds; ++Round)
+	FSoupSim Still;
+	double Rest[4] = {1e9, 1e9, 1e9, 1e9};
+	Hold(Still, 0.0, 5.0, Rest);
+	for (int32 From = 0; From < 4; ++From)
 	{
-		TestEqual(TEXT("panjang lagu"), Soup.Notes.Num(), FSoupSim::GetLength(Round));
-		TestTrue(TEXT("yang terdengar sama dengan lagunya"), Listen() == Soup.Notes);
-		Soup.HitBell((Soup.Notes[0] + 1) % 4);
-		TestEqual(TEXT("salah tidak menaikkan tingkat"), Soup.Round, Round);
-		TestTrue(TEXT("lagunya diulang sesudah salah"), Listen() == Soup.Notes);
-		for (const int32 Tone : TArray<int32>(Soup.Notes))
-		{
-			Soup.HitBell(Tone);
-		}
-		TestEqual(TEXT("benar menaikkan tingkat"), Soup.Round, Round + 1);
-		if (Soup.Round < RdtCellar::Rounds)
-		{
-			Soup.Compose(Dice);
-		}
+		TestTrue(TEXT("tanpa Damar semua celah terlalu lebar"), Rest[From] > Leap * 1.2);
 	}
+	// Ditahan ke satu sisi saja: hanya separuh celahnya yang mendekat, jadi Damar harus mengikuti Kirana.
+	for (const double Side : {-1.0, 1.0})
+	{
+		FSoupSim Soup;
+		double Swing[4] = {1e9, 1e9, 1e9, 1e9}, Calm[4] = {1e9, 1e9, 1e9, 1e9};
+		Hold(Soup, Side * RdtTilt::MaxTiltDeg, 8.0, Swing);
+		Hold(Soup, Side * RdtTilt::MaxTiltDeg, 1.0, Calm);
+		for (int32 From = 0; From < 4; ++From)
+		{
+			const bool bComes = (From % 2 == 0) == (Side < 0.0);
+			TestTrue(TEXT("yang didekatkan bisa dilompati"), !bComes || (Calm[From] > Leap * 0.5 && Calm[From] < Leap * 0.8));
+			TestTrue(TEXT("yang menjauh tidak bisa"), bComes || Calm[From] > Leap * 1.6);
+		}
+		AddInfo(FString::Printf(TEXT("miring %+.0f: celah %.0f %.0f %.0f %.0f, lompatan %.0f"), Side * RdtTilt::MaxTiltDeg, Calm[0], Calm[1], Calm[2], Calm[3], Leap));
+	}
+	return true;
+}
+
+RDT_TEST(FRdtSoupDrawer, "LaciDiketuk")
+bool FRdtSoupDrawer::RunTest(const FString&)
+{
+	auto Wait = [](FSoupSim& Soup, int32 Standing, double Seconds)
+	{
+		for (int32 Frame = 0; Frame < int32(Seconds * 60.0); ++Frame)
+		{
+			Soup.AdvanceDrawers(Standing, 1.0 / 60.0);
+		}
+	};
+	FSoupSim Soup;
+	Soup.Knock(0, -1);
+	TestTrue(TEXT("laci pertama keluar"), Soup.bOut[0]);
+	Wait(Soup, -1, FSoupSim::StayTime + 0.5);
+	TestFalse(TEXT("masuk lagi kalau dibiarkan"), Soup.bOut[0]);
+	// Damar mengetuk sembarangan tanpa menunggu Kirana: hanya satu laci yang pernah terbuka.
+	for (int32 Index = 0; Index < 12; ++Index)
+	{
+		Soup.Knock(Index % 3, -1);
+		TestTrue(TEXT("tidak pernah dua sekaligus"), int32(Soup.bOut[0]) + Soup.bOut[1] + Soup.bOut[2] <= 1);
+	}
+	FSoupSim Pair;
+	Pair.Knock(0, -1);
+	Wait(Pair, 0, 1.0);
+	TestEqual(TEXT("pijakan pertama tercatat"), Pair.Round, 1);
+	Pair.Knock(1, 0);
+	TestTrue(TEXT("yang diinjak tetap terbuka"), Pair.bOut[0] && Pair.bOut[1]);
+	Wait(Pair, 1, 1.0);
+	Pair.Knock(2, 1);
+	TestFalse(TEXT("yang terakhir seret"), Pair.bOut[2]);
+	Pair.Knock(2, 1);
+	Wait(Pair, 2, 0.5);
+	TestTrue(TEXT("sampai atas"), Pair.bOut[2] && Pair.Round == RdtCellar::Rounds);
 	return true;
 }
 
@@ -119,11 +112,12 @@ bool FRdtSoupLeaf::RunTest(const FString&)
 RDT_TEST(FRdtSoupCook, "MemasakBerdua")
 bool FRdtSoupCook::RunTest(const FString&)
 {
-	auto Run = [](bool bFan, bool bStir)
+	// First = arah putaran pertama. Kalau bObey salah, Damar tidak pernah berbalik arah.
+	auto Run = [](bool bFan, bool bStir, double First = 1.0, bool bObey = true)
 	{
 		FSoupSim Soup;
 		Soup.Added = 3;
-		double Time = 0.0;
+		double Time = 0.0, Angle = 0.0, Side = First;
 		while (!Soup.bCooked && Time < 200.0)
 		{
 			Time += 1.0 / 60.0;
@@ -131,13 +125,33 @@ bool FRdtSoupCook::RunTest(const FString&)
 			{
 				Soup.Fan();
 			}
-			Soup.AdvanceCook(1.0 / 60.0, bStir ? FVector2D(FMath::Cos(Time * 3.0 * Soup.GetStirWay()), FMath::Sin(Time * 3.0 * Soup.GetStirWay())) * 6.0 : FVector2D::ZeroVector);
+			Angle += Side * 3.0 / 60.0;
+			Soup.Stick = bStir ? FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) : FVector2D::ZeroVector;
+			Soup.AdvanceCook(1.0 / 60.0);
+			// "Balik arah!" berarti kebalikan dari yang sedang dilakukan, siapa pun yang mulai ke mana.
+			if (Soup.Events.Contains(ESoupEvent::StirFlips) && bObey)
+			{
+				Side = -Side;
+			}
+			Soup.Events.Reset();
 		}
 		return Time;
 	};
 	const double Both = Run(true, true);
 	TestTrue(TEXT("berdua cukup sebentar"), Both > 20.0 && Both < 36.0);
 	TestTrue(TEXT("sendirian jauh lebih lama"), Run(true, false) > Both * 2.5 && Run(false, true) > Both * 2.5);
+	TestTrue(TEXT("mulai dari arah mana pun sama cepatnya"), FMath::Abs(Run(true, true, -1.0) - Both) < 0.5);
+	TestTrue(TEXT("yang tidak mau berbalik jauh lebih lama"), Run(true, true, -1.0, false) > Both * 1.4);
+	// Papan ketik: arahnya melompat 45 derajat tiap seperempat detik.
+	FSoupSim Keys;
+	Keys.Added = 3;
+	for (int32 Frame = 0; Frame < 180; ++Frame)
+	{
+		const double Angle = -(Frame / 15) * UE_DOUBLE_PI / 4.0;
+		Keys.Stick = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
+		Keys.AdvanceCook(1.0 / 60.0);
+	}
+	TestTrue(TEXT("papan ketik terbaca sebagai adukan"), Keys.StirWay == -1 && Keys.Stir > 0.6 && !Keys.IsStirredWrong());
 	return true;
 }
 

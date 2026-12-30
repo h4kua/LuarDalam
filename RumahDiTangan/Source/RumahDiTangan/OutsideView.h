@@ -29,7 +29,12 @@ public:
 	/** Kamera adegan untuk layar Kirana yang ikut melihat pemandangan ini. Kosong sebelum pemandangannya siap. */
 	static class ACameraActor* FindEye(UWorld* World);
 
+	/** Benda bertanda Luar yang baru dibuat di tengah permainan ikut terlihat dari jendela. */
+	static void Join(AActor& Actor);
+
 private:
+	/** Sedang diperlihatkan ke Damar, bukan ke Kirana. */
+	bool bLent = false;
 	/** Letak anak-anaknya sama dengan letak benda asli di dunia Luar. */
 	UPROPERTY(Transient)
 	TObjectPtr<USkeletalMeshComponent> GiantDamar;
@@ -49,6 +54,10 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<ACameraActor> SceneEye;
 
+	/** Cahaya jendela rumahnya sendiri, jatuh ke luar. Tanpa ini yang lewat di malam hari cuma hitam. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<class USpotLightComponent>> Panes;
+
 	bool bReady = false;
 	bool bClose = false;
 	/** Menempelkan kedua mata raksasa ke dua jendela depan, tegak lurus ke dalam ruangan. */
@@ -56,5 +65,6 @@ private:
 	bool bShown = true;
 
 	void Copy();
+	void Include(AActor& Actor);
 	void Prepare(UPrimitiveComponent& Part) const;
 };

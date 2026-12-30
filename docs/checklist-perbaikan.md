@@ -1,6 +1,8 @@
-# Luar Dalam: Checklist Perbaikan sebelum Bab 2
+# Luar Dalam: Checklist Uji Versi 0.2.0
 
 Dibuat 25 Desember 2026, diperbarui 26 Desember 2026. Isinya membandingkan game kita dengan *It Takes Two*, lalu memecahnya jadi hal yang bisa dicentang.
+
+Checklist ini mencatat keadaan dan pengujian game versi 0.2.0. Ia bukan peta cerita baru; arah cerita utuh ada di `cerita-lengkap.md` dan `rencana-6-bab.md`.
 
 - `[x]` sudah jadi dan sudah lolos uji otomatis
 - `[ ]` belum
@@ -119,6 +121,30 @@ Diperiksa ulang dari pesan pertama. **Jadi** = ada di game dan lolos uji otomati
 | Suara khas tiap tokoh | Jadi | Tujuh suara berbeda: Damar, Kirana, Pak Jago, Nenek dan Kakek, Bu Minah, Pak Darto, Ucup |
 | Voice over | Jadi, perlu didengar | 980 kalimat dibuat ulang dengan VoxCPM2, jauh lebih mirip manusia daripada suara lama. Tetap suara buatan mesin. Katanya diperiksa otomatis, tetapi **enaknya di telinga hanya kamu yang bisa menilai** |
 | Suasana hidup | Jadi | Suara tiap tempat, angin, burung, musik per bagian. **Belum didengar telinga manusia** |
+
+### Dari permainanmu, 27 sampai 29 Desember
+
+Belum masuk rilis. Rilis terbaru masih v0.2.1.
+
+| Yang kamu temukan | Keadaan | Yang diubah |
+|---|---|---|
+| Disuruh memutar sup ke kiri, stiknya malah kebalikan | Jadi, tunggu stikmu | Stiknya langsung menggerakkan sendok. Arah pertama bebas, dan sesudah itu yang diminta selalu kebalikan dari putaranmu sendiri |
+| Mekanik Damar di kebun tidak masuk akal | Jadi, tunggu nilaimu | Rumahnya yang duduk di mainan. Damar mendorong ayunan, menggowes sepeda, dan memutar engkol sumur, dan tiap geraknya menggerakkan benda di ruang raksasa |
+| Bos cuma menyerang Kirana, Damar diam | Jadi, tunggu nilaimu | Empat babak yang membuat keduanya bekerja bersamaan. Kerepotan Kirana dibanding Damar dulu 1,83, sekarang 0,96 |
+| Dikejar kucing terasa seperti jalan santai | Jadi, tunggu nilaimu | Pintu kebunnya digembok. Damar berlari dan menghindari sabetan sementara Kirana mencari kunci dan melempari Oyen dengan panci. Kameranya mundur, dan bekas cakar muncul di layar |
+| Air masih ada di tempat Kirana sesudah dituang | Jadi | Airnya surut sampai habis |
+| Kasur bisa dipantul terus, dan tidak kelihatan seperti kasur | Jadi | Penyebabnya muka kasurnya terbalik, jadi dari luar tampak seperti kotak kosong. Sekarang kasur lurik berkancing yang tebal di atas dipan. Pantulannya mengecil sendiri kalau tidak ditolak tepat waktu |
+| Kotak obrolan kadang terpisah | Jadi | Satu kotak di tengah untuk seluruh jendela |
+| Suara dialog kurang terdengar dan tidak rata | Jadi, tunggu telingamu | Semua ucapan disamakan di sekitar -18 dB, dari tengah |
+| Alur terasa tiba-tiba, dan dialognya masih ada yang tidak terdengar | Jadi, tunggu telingamu | Celetukan kecil dulu menghapus sisa percakapan di belakangnya, jadi pemain yang cepat tidak pernah mendengar alasannya. Percakapan cerita sekarang disambung lagi sesudah disela, dan dua teriakan tidak saling memotong. Di rekaman kebun, ucapan yang terpotong turun dari 5 menjadi 0 dan yang bertumpuk dari 7 menjadi 0 |
+| Kamera Kirana berputar sendiri waktu klik kiri | Jadi | Klik dua kali di menu ganti tombol dulu terekam sebagai tombol baru. Pengaturan yang telanjur salah dibetulkan sendiri |
+| Main sembarangan supaya bug-nya ketahuan | Jadi | Pemain otomatis yang berulah (`_iseng`) dijalankan di semua bagian. Yang ketemu dan sudah dibetulkan: tripod Damar menarik Kirana ke mode foto tanpa ditanya, yang jatuh ke lantai gudang harus memutar lewat dapur, dan mobil rel butuh setengah menit untuk kembali kalau Kirana jatuh |
+| Bisa pilih bahasa Inggris, suaranya juga | Jadi, tunggu telingamu | Pilihannya di menu judul dan di Pengaturan, bagian Suara. Semua dialog, tugas, tutorial, menu, dan 1.024 suara tokoh berganti. Papan bertulisan di dunia permainan tetap Indonesia |
+| (Ketemu waktu uji) Oyen macet di antara bedeng, bosnya tidak bisa selesai | Jadi | Oyen sekarang memutari bedeng. Dari 56.160 posisi yang dicoba, tidak ada yang macet |
+| (Ketemu waktu uji) Obrolan soal cangkul Nenek tidak pernah terdengar | Jadi | Itu petunjuk kejutan ceritanya. Sekarang terucap walaupun Damar melompat waktu lewat atau adegannya dilewati |
+| (Ketemu waktu uji) Damar bisa melompat keluar kebun di tengah bos, lalu bosnya berhenti | Jadi | Ia memanjat pot di samping pintu yang terkunci. Sekarang tertutup, dan 15 cara keluar dicoba tanpa ada yang lolos |
+| (Ketemu waktu uji) Tiang menutupi Damar waktu mengobrol di kampung | Jadi | Gapura, pos ronda, dan tiang listrik jadi tembus pandang kalau menghalangi, dan badan Damar tidak lagi terpotong tepi layar |
+| Model 3D masih jelek | Sebagian | Kasur dibuat ulang, dan ayunan, sepeda, serta sumur diperbaiki. Sembilan model yang bolong ditambal, antara lain caping warga dan batang hanyut. Bentuk dan bahan model lainnya belum disentuh |
 
 ## Giliranmu
 

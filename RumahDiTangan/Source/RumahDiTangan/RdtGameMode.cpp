@@ -1,8 +1,12 @@
 #include "RdtGameMode.h"
+#include "RdtBalai.h"
+#include "RdtConfluence.h"
+#include "RdtNight.h"
 #include "RdtMath.h"
 #include "GameFramework/WorldSettings.h"
 #include "RdtBind.h"
 #include "RdtPad.h"
+#include "RdtWords.h"
 #include "RdtPlayerController.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -26,6 +30,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "RdtCharacters.h"
+#include "RdtGutter.h"
 #include "RdtHUD.h"
 #include "RdtPlaces.h"
 #include "RdtPlayerController.h"
@@ -134,6 +139,13 @@ void ARdtGameMode::BeginPlay()
 		{
 			Part = Autopilot->GetStart();
 		}
+		FParse::Value(FCommandLine::Get(), TEXT("RdtDudukan="), RestAsked);
+		if (const FString Rest = UGameplayStatics::ParseOption(OptionsString, TEXT("Dudukan")); !Rest.IsEmpty())
+		{
+			RestAsked = FCString::Atoi(*Rest);
+		}
+		const EStoryBeat Asked = FRdtPart::Find(Part).Beat;
+		GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bNight = UGameplayStatics::HasOption(OptionsString, TEXT("Malam")) || FParse::Param(FCommandLine::Get(), TEXT("RdtMalam")) || (Autopilot && Autopilot->PlaysNight()) || Asked == EStoryBeat::Genteng || Asked == EStoryBeat::Talang || Asked == EStoryBeat::Tempuran || Asked == EStoryBeat::Gorong || Asked == EStoryBeat::Balai || Asked == EStoryBeat::Angkot;
 		StartChapter(!Wanted.IsEmpty() ? FCString::Atoi(*Wanted) : Autopilot ? (Autopilot->PlaysIntro() ? 0 : 1) : FRdtPart::Find(Part).Chapter, FRdtPart::Find(Part).Beat);
 	}
 }
@@ -194,15 +206,21 @@ void ARdtGameMode::SetPaused(bool bPause)
 
 void ARdtGameMode::Continue()
 {
-	const FRdtPart& Part = FRdtPart::Find(Progress->Part);
-	Menu->Close();
-	StartChapter(Part.Chapter, Part.Beat);
+	StartNight();
 }
 
 void ARdtGameMode::StartFresh()
 {
+	StartNight(true);
+}
+
+void ARdtGameMode::StartNight(bool bFresh)
+{
 	Menu->Close();
-	StartChapter(0);
+	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bNight = true;
+	// Tempuran panjang, jadi yang dilanjutkan tahapnya, bukan awalnya.
+	RestAsked = !bFresh && (Progress->NightPart == TEXT("tempuran") || Progress->NightPart == TEXT("gorong") || Progress->NightPart == TEXT("balai") || Progress->NightPart == TEXT("angkot")) ? Progress->NightRest : RestAsked;
+	StartChapter(1, bFresh || Progress->NightPart.IsEmpty() ? EStoryBeat::Genteng : FRdtPart::Find(Progress->NightPart).Beat);
 }
 
 void ARdtGameMode::Quit()
@@ -222,6 +240,9 @@ void ARdtGameMode::ApplySettings()
 	FRdtQuality::SetMode(Progress->Quality);
 	RdtPad::bSwapped = Progress->bSwapPads;
 	RdtPad::bRumble = Progress->bRumble;
+	// -RdtInggris dipakai uji otomatis, supaya simpanan pemain tidak ikut berubah.
+	static const bool bForced = FParse::Param(FCommandLine::Get(), TEXT("RdtInggris"));
+	RdtWords::SetEnglish(bForced || Progress->Language == 1);
 	RdtKeys::MouseFor = Progress->MouseFor;
 	RdtBind::Load(Progress->Keys);
 	ARdtPlayerController::LookRise = Progress->bInvert ? -1.0f : 1.0f;
@@ -335,15 +356,22 @@ void ARdtGameMode::NotePart(const FString& Name) const
 void ARdtGameMode::ReachPart(EStoryBeat Beat)
 {
 	const FRdtPart* Part = FRdtPart::At(Beat);
-	if (!Part || LastPart == Part->Key)
+	const bool bNight = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bNight;
+	if (!Part || LastPart == Part->Key || (bNight && Beat == EStoryBeat::Bertengkar))
 	{
 		return;
 	}
 	LastPart = Part->Key;
 	NotePart(LastPart);
-	if (Progress->Part != Part->Key)
+	// Simpanan Bab 1 yang lama tidak ditimpa ceritanya yang sekarang.
+	FString& Kept = bNight ? Progress->NightPart : Progress->Part;
+	if (Kept != Part->Key)
 	{
-		Progress->Part = Part->Key;
+		Progress->NightRest = 0;
+	}
+	if (Kept != Part->Key)
+	{
+		Kept = Part->Key;
 		Progress->Store();
 	}
 }
@@ -574,11 +602,47 @@ void ARdtGameMode::Rescue(bool bDamar)
 		ADamarCharacter* Damar = House->Damar.Get();
 		Damar->GetCharacterMovement()->StopMovementImmediately();
 		Damar->SetBase(static_cast<UPrimitiveComponent*>(nullptr));
+		if (House->Beat == EStoryBeat::Talang)
+		{
+			Damar->SetActorLocation(ARdtGutter::GetYard() + FVector(0.0, 0.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
+			return;
+		}
+		if (House->bSwapped)
+		{
+			Damar->SetActorLocation(UHouseStateSubsystem::InteriorOrigin + FVector(-20.0, 60.0, 99.0), false, nullptr, ETeleportType::TeleportPhysics);
+			return;
+		}
+		if (House->bTrail)
+		{
+			const ETrail Way = Story->GetTrail();
+			const double Along = FMath::Clamp(Damar->GetActorLocation().X - ARdtTrail::At(Way, FVector::ZeroVector).X - 150.0, ARdtTrail::Start, ARdtTrail::End - 100.0);
+			Damar->SetActorLocation(ARdtTrail::At(Way, ARdtTrail::Path(Along)) + FVector(0.0, 0.0, 130.0), false, nullptr, ETeleportType::TeleportPhysics);
+			return;
+		}
+		if (House->Beat == EStoryBeat::Balai)
+		{
+			Damar->SetActorLocation(DamarStand.Get(ARdtBalai::At(FVector(560.0, -480.0, 0.0)) + FVector(0.0, 0.0, 99.0)), false, nullptr, ETeleportType::TeleportPhysics);
+			return;
+		}
+		if (House->Beat == EStoryBeat::Tempuran)
+		{
+			// Ke pijakan terakhirnya, atau ke samping dudukan rumahnya.
+			const bool bTop = House->Confluence.Stage == EConfluence::Roots;
+			const FVector Near = bTop ? FVector(0.0, -300.0, RdtConfluence::RootTop) : FVector(-180.0, RdtConfluence::Cradle.Y + 140.0, 0.0);
+			Damar->SetActorLocation(DamarStand.Get(ARdtConfluence::At(Near) + FVector(0.0, 0.0, 99.0)), false, nullptr, ETeleportType::TeleportPhysics);
+			return;
+		}
 		Damar->SetActorLocation(DamarStand.Get(House->Spring.bInside ? UHouseStateSubsystem::SpringOrigin + RdtSpring::Enter + FVector(0.0, 0.0, 99.0) : House->Beat == EStoryBeat::Titipan ? (Damar->GetActorLocation().X < -866.0 ? FVector(-1060.0, 10.0, 120.0) : FVector(1500.0, 0.0, 98.0)) : House->Beat == EStoryBeat::Kincir && House->Mend.bParked ? FVector(1340.0, -1500.0, RdtMend::Base + 100.0) : FVector(1500.0, 0.0, 98.0)), false, nullptr, ETeleportType::TeleportPhysics);
 		return;
 	}
 	AKiranaCharacter* Kirana = House->Kirana.Get();
 	Kirana->GetCharacterMovement()->StopMovementImmediately();
+	if (House->bOutside)
+	{
+		const ARdtNight* Night = ARdtNight::Find(GetWorld());
+		Kirana->SetActorLocation(Kirana->GetActorLocation().X > FBridgeSim::East ? ARdtNight::Gate + FVector(60.0, 0.0, 99.0) : Night->GetSafe(), false, nullptr, ETeleportType::TeleportPhysics);
+		return;
+	}
 	if (House->bTiny)
 	{
 		Kirana->SetActorLocation(SafeStand, false, nullptr, ETeleportType::TeleportPhysics);
@@ -608,7 +672,7 @@ void ARdtGameMode::Rescue(bool bDamar)
 
 void ARdtGameMode::CheckFall(float DeltaTime)
 {
-	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	AKiranaCharacter* Kirana = House->Kirana.Get();
 	if (!Kirana || (Kirana->GetOut() != EOut::None && Kirana->GetOut() != EOut::Pit))
 	{
@@ -626,11 +690,34 @@ void ARdtGameMode::CheckFall(float DeltaTime)
 	{
 		RememberStand(*Kirana, DeltaTime);
 	}
+	if (House->bOutside)
+	{
+		if (Kirana->GetActorLocation().Z < -430.0)
+		{
+			++FallCount;
+			++House->Night.Slips;
+			Kirana->GoOut(EOut::Pit);
+		}
+		return;
+	}
 	if (House->bTiny ? House->GetKiranaFeet().Z < -60.0 : Kirana->GetActorLocation().Z < UHouseStateSubsystem::InteriorOrigin.Z - 150.0)
 	{
 		++FallCount;
 		Kirana->GoOut(EOut::Pit);
 	}
+}
+
+bool ARdtGameMode::IsNearTable() const
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	return House->Beat == EStoryBeat::Balai && House->bCarried && !House->bScene && FVector::Dist2D(House->Damar->GetActorLocation(), ARdtBalai::At(ARdtBalai::Table)) < 190.0;
+}
+
+int32 ARdtGameMode::GetPoleHere() const
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	return House->Beat == EStoryBeat::Balai && House->bSeated && !House->bScene && !House->Balai.bSpent && !House->Damar->IsPersisting()
+		? ARdtBalai::GetPoleNear(House->Damar->GetActorLocation() - UHouseStateSubsystem::BalaiOrigin) : -1;
 }
 
 bool ARdtGameMode::IsNearSwitch(const FVector& From) const
@@ -692,7 +779,7 @@ void ARdtGameMode::NoteEffort(const ARdtCharacter& Person, const FRdtInput& Inpu
 	Effort.Note(Who, Input, Dt);
 	if (Story)
 	{
-		Story->Lessons.Feed(Who == 0, Input, *House, Dt);
+		Story->Lessons.Feed(Who == 0, Input, *House, Dt, Progress->bLessons && Story->CanTeach());
 	}
 }
 
@@ -709,7 +796,7 @@ bool ARdtGameMode::CanTakePhoto() const
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	const AHouseCarried* Carried = House->House.Get();
-	return !bAlbum && !bFinished && !Scene && Story && House->bCarried && Carried && House->Beat >= EStoryBeat::Jembatan && House->Beat != EStoryBeat::Bos && House->Beat != EStoryBeat::Selesai && House->Beat != EStoryBeat::Balon && (House->Beat != EStoryBeat::Titipan || (House->Titip.Where == ETitip::Rack && House->Titip.Mud < 0.0)) && !House->bCellar && !House->bStairs && !House->Soup.IsCooking()
+	return !bAlbum && !bFinished && !Scene && Story && !House->bNight && House->bCarried && Carried && House->Beat >= EStoryBeat::Jembatan && House->Beat != EStoryBeat::Bos && House->Beat != EStoryBeat::Talang && House->Beat != EStoryBeat::Selesai && House->Beat != EStoryBeat::Balon && (House->Beat != EStoryBeat::Titipan || (House->Titip.Where == ETitip::Rack && House->Titip.Mud < 0.0)) && !House->bCellar && !House->bStairs && !House->Soup.IsCooking()
 		&& !House->IsWashedOut() && House->Memories.Toy == EToy::None && House->Damar->GetOut() == EOut::None && House->Kirana->GetOut() == EOut::None && !Story->IsStaging();
 }
 
@@ -771,7 +858,16 @@ void ARdtGameMode::DamarInteract()
 	{
 		AskPhoto(0);
 	}
+	else if (CanLean() || House->bLeaned)
+	{
+		// Disandarkan di ADamarCharacter::Lean.
+		return;
+	}
 	else if (Story && Story->Rummage(true))
+	{
+		return;
+	}
+	else if (Story && Story->DoNightAct(true))
 	{
 		return;
 	}
@@ -779,9 +875,40 @@ void ARdtGameMode::DamarInteract()
 	{
 		return;
 	}
+	else if (Story && Story->DoEscapeAct(true))
+	{
+		return;
+	}
 	else if (House->Beat == EStoryBeat::Tangga)
 	{
 		DoStairAct(true);
+	}
+	else if (House->bTrail)
+	{
+		// Tidak ada yang dipakai di jalan setapak.
+	}
+	else if (House->Beat == EStoryBeat::Talang)
+	{
+		Damar->EnterGutter();
+	}
+	else if (House->Beat == EStoryBeat::Tempuran)
+	{
+		DoConfluenceAct(true);
+	}
+	else if (House->Beat == EStoryBeat::Balai)
+	{
+		if (IsNearTable())
+		{
+			Story->SeatHouse();
+		}
+		else if (GetPoleHere() >= 0)
+		{
+			Damar->Persist();
+		}
+	}
+	else if (House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Angkot)
+	{
+		// Ketukannya dibaca langsung dari tombolnya, di ADamarCharacter::Ferry.
 	}
 	else if (House->Beat == EStoryBeat::Kincir)
 	{
@@ -805,13 +932,20 @@ void ARdtGameMode::DamarInteract()
 	}
 	else if (House->bTiny && House->Beat == EStoryBeat::Kecil && Damar->IsOnGround())
 	{
-		if (const EToy Toy = ARdtGarden::FindToy(Damar->GetActorLocation()); Toy != EToy::None)
+		if (House->Memories.CanTakeCollar() && ARdtGarden::IsNearCoop(Damar->GetActorLocation()))
+		{
+			House->Memories.Toss = 0.0;
+			Damar->Swat(RdtGarden::CoopDoor + FVector(0.0, 0.0, 30.0));
+			RdtAsset::Play(GetWorld(), TEXT("petok"), 0.9f, 1.1f);
+		}
+		else if (const EToy Toy = ARdtGarden::FindToy(Damar->GetActorLocation()); Toy != EToy::None)
 		{
 			Damar->Mount(Toy);
 		}
 		else if (FVector::Dist2D(Damar->GetActorLocation(), RdtGarden::Camera) < 130.0)
 		{
-			TogglePhoto();
+			// Mengajak, bukan menarik: Kirana bisa sedang memanjat di dalam.
+			AskPhoto(0);
 		}
 	}
 }
@@ -830,7 +964,20 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 	{
 		return {bDamar ? TEXT("P") : TEXT("E"), TEXT("ikut foto")};
 	}
+	if (bDamar && CanLean())
+	{
+		// Barangnya sudah di papan: mengobrolnya nanti.
+		return GetTitipPrompt(true);
+	}
 	if (TPair<FString, FString> Found = Story ? Story->GetNookPrompt(bDamar) : TPair<FString, FString>(); !Found.Key.IsEmpty())
+	{
+		return Found;
+	}
+	if (TPair<FString, FString> Found = Story ? Story->GetEscapePrompt(bDamar) : TPair<FString, FString>(); !Found.Key.IsEmpty())
+	{
+		return Found;
+	}
+	if (TPair<FString, FString> Found = Story ? Story->GetNightPrompt(bDamar) : TPair<FString, FString>(); !Found.Key.IsEmpty())
 	{
 		return Found;
 	}
@@ -844,6 +991,40 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 		{
 			return Found;
 		}
+	}
+	if (House->Beat == EStoryBeat::Talang)
+	{
+		if (!bDamar)
+		{
+			const bool bNear = House->bAttic && (House->Lamps.bPeer || FLampSim::CanPeer(House->GetKiranaFeet()));
+			return bNear ? TPair<FString, FString>(TEXT("E"), House->Lamps.bPeer ? TEXT("berhenti mengintip") : TEXT("intip jendela")) : TPair<FString, FString>();
+		}
+		const bool bMouth = !House->bAttic && !House->bGutter && FVector::Dist2D(Damar->GetActorLocation(), ARdtGutter::GetMouth()) < 190.0;
+		return bMouth ? TPair<FString, FString>(TEXT("P"), TEXT("masuk ke talang")) : TPair<FString, FString>();
+	}
+	if (House->Beat == EStoryBeat::Tempuran)
+	{
+		return GetConfluencePrompt(bDamar);
+	}
+	if (House->Beat == EStoryBeat::Balai)
+	{
+		return !bDamar ? TPair<FString, FString>() : IsNearTable() ? TPair<FString, FString>(TEXT("P"), TEXT("taruh rumah")) : GetPoleHere() >= 0 ? TPair<FString, FString>(TEXT("P"), TEXT("angkat tiang")) : TPair<FString, FString>();
+	}
+	if (House->Beat == EStoryBeat::Gorong)
+	{
+		const FPipeSim& Sim = House->Pipe;
+		using FAsk = TPair<FString, FString>;
+		return bDamar || House->bScene || Sim.bPulls ? FAsk() : Sim.CanPull() ? FAsk(TEXT("E"), TEXT("tarik simpul")) : Sim.CanTakeBar() ? FAsk(TEXT("E"), TEXT("cabut palang")) : Sim.GetBarSpot() >= 0 ? FAsk(TEXT("E"), TEXT("pasang palang")) : FAsk();
+	}
+	if (House->Beat == EStoryBeat::Angkot)
+	{
+		const FAngkotSim& Sim = House->Angkot;
+		if (bDamar || House->bScene)
+		{
+			return {};
+		}
+		const bool bRope = Sim.Stage == EAngkotStage::Ropes && House->AngkotNow.Rope >= 0 && Sim.bLoose[House->AngkotNow.Rope] && !House->AngkotNow.bPull;
+		return bRope ? TPair<FString, FString>(TEXT("E"), TEXT("tarik tali")) : TPair<FString, FString>();
 	}
 	if (House->Beat == EStoryBeat::Kincir)
 	{
@@ -880,13 +1061,17 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 		}
 		if (M.Toy != EToy::None)
 		{
-			return {TEXT("P"), TEXT("turun")};
+			return {TEXT("P"), TEXT("angkat rumahnya")};
+		}
+		if (M.CanTakeCollar() && ARdtGarden::IsNearCoop(Damar->GetActorLocation()))
+		{
+			return {TEXT("P"), TEXT("ambil kancingnya")};
 		}
 		switch (ARdtGarden::FindToy(Damar->GetActorLocation()))
 		{
-		case EToy::Swing: return {TEXT("P"), TEXT("naik ayunan")};
-		case EToy::Well: return {TEXT("P"), TEXT("putar sumur")};
-		case EToy::Bike: return {TEXT("P"), TEXT("naik sepeda Kakek")};
+		case EToy::Swing: return {TEXT("P"), TEXT("dudukkan di ayunan")};
+		case EToy::Well: return {TEXT("P"), TEXT("taruh di bangku")};
+		case EToy::Bike: return {TEXT("P"), TEXT("taruh di boncengan")};
 		default: break;
 		}
 		return FVector::Dist2D(Damar->GetActorLocation(), RdtGarden::Camera) < 130.0 ? TPair<FString, FString>(TEXT("P"), TEXT("ajak foto")) : TPair<FString, FString>();
@@ -905,7 +1090,7 @@ TPair<FString, FString> ARdtGameMode::GetPrompt(bool bDamar) const
 	}
 	if (House->bTiny && House->Beat == EStoryBeat::Bos)
 	{
-		return M.Oyen.CanPoke(Feet) ? TPair<FString, FString>(TEXT("E"), TEXT("kelitiki!"))
+		return M.Oyen.CanPoke(Feet) ? TPair<FString, FString>(TEXT("E"), M.Oyen.Mood == EOyen::Hooked ? TEXT("cubit!") : TEXT("kelitiki!"))
 			: M.Oyen.CanKick(Feet) ? TPair<FString, FString>(TEXT("E"), M.Oyen.IsBallAimed() ? TEXT("tendang!") : TEXT("belum segaris"))
 			: TPair<FString, FString>();
 	}
@@ -942,6 +1127,10 @@ TOptional<FVector> ARdtGameMode::TryInteract(const FVector& From)
 		return Found;
 	}
 	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	if (Story && Story->DoEscapeAct(false))
+	{
+		return UHouseStateSubsystem::InteriorOrigin + FVector(FEscapeSim::WindowX, -240.0, 150.0);
+	}
 	if (House->bTiny)
 	{
 		FRdtMemories& M = House->Memories;
@@ -949,7 +1138,7 @@ TOptional<FVector> ARdtGameMode::TryInteract(const FVector& From)
 		if (House->Beat == EStoryBeat::Bos)
 		{
 			M.bPoke = M.Oyen.CanPoke(Feet) || M.Oyen.CanKick(Feet);
-			return M.bPoke ? House->GetRoomSpace().TransformPosition(M.Oyen.Mood == EOyen::Stuck ? M.Oyen.Paw + FVector(0.0, 0.0, 8.0) : M.Oyen.GetBall()) : TOptional<FVector>();
+			return M.bPoke ? House->GetRoomSpace().TransformPosition(M.Oyen.Mood == EOyen::Peeking ? M.Oyen.GetBall() : M.Oyen.Paw + FVector(0.0, 0.0, 8.0)) : TOptional<FVector>();
 		}
 		if (IsNearDrain())
 		{
@@ -979,6 +1168,30 @@ TOptional<FVector> ARdtGameMode::TryInteract(const FVector& From)
 	{
 		return DoTitipAct(false);
 	}
+	if (House->Beat == EStoryBeat::Tempuran)
+	{
+		return DoConfluenceAct(false);
+	}
+	if (House->bTrail || House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Balai || House->Beat == EStoryBeat::Angkot)
+	{
+		return {};
+	}
+	if (House->Beat == EStoryBeat::Talang)
+	{
+		FLampSim& Lamps = House->Lamps;
+		if (!House->bAttic || (!Lamps.bPeer && !FLampSim::CanPeer(House->GetKiranaFeet())))
+		{
+			return {};
+		}
+		Lamps.bPeer = !Lamps.bPeer;
+		Lamps.View = FVector2D(0.0, -8.0);
+		RdtAsset::Play(GetWorld(), TEXT("ui_buka"), 0.6f, Lamps.bPeer ? 1.1f : 0.85f);
+		if (APlayerController* Player = Cast<APlayerController>(House->Kirana->GetController()); Player && Player->PlayerCameraManager)
+		{
+			Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 0.35f, FLinearColor(0.008f, 0.010f, 0.020f));
+		}
+		return UHouseStateSubsystem::AtticOrigin + FVector(990.0, 0.0, 200.0);
+	}
 	if (FindMendAct(false) != EMendAct::None)
 	{
 		return DoMendAct(false);
@@ -1005,6 +1218,12 @@ void ARdtGameMode::FinishStory()
 		SetShare(1.0);
 		WriteRecord();
 		NotePart(TEXT("tamat"));
+		if (GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bNight)
+		{
+			Progress->NightPart.Reset();
+			Progress->Store();
+			return;
+		}
 		Progress->Finish(Chapter, float(Elapsed - ChapterStart));
 		Progress->Part.Reset();
 		Progress->Store();
@@ -1026,6 +1245,15 @@ void ARdtGameMode::WriteRecord() const
 
 void ARdtGameMode::Restart()
 {
+	if (const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>(); House->bNight)
+	{
+		const FString Rest = !bFinished && House->bGutter ? FString::Printf(TEXT("?Dudukan=%d"), House->Gutter.Rest)
+			: !bFinished && House->Beat == EStoryBeat::Tempuran ? FString::Printf(TEXT("?Dudukan=%d"), int32(House->Confluence.Stage))
+			: !bFinished && (House->Beat == EStoryBeat::Gorong || House->Beat == EStoryBeat::Balai || House->Beat == EStoryBeat::Angkot) ? FString::Printf(TEXT("?Dudukan=%d"), Progress->NightRest) : FString();
+		const FString Key = bFinished || Progress->NightPart.IsEmpty() ? FString(TEXT("genteng")) : Progress->NightPart;
+		UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)), true, FString::Printf(TEXT("Bab=1?Malam=1?Bagian=%s"), *Key) + Rest);
+		return;
+	}
 	const FString Key = bFinished ? (Chapter > 0 ? FString(TEXT("jembatan")) : FString(TEXT("awal"))) : Progress->Part;
 	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)), true, FString::Printf(TEXT("Bab=%d?Bagian=%s"), FRdtPart::Find(Key).Chapter, *Key));
 }

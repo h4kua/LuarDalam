@@ -1,4 +1,5 @@
 #include "RdtHUD.h"
+#include "RdtWords.h"
 #include "Algo/IndexOf.h"
 #include "Engine/Canvas.h"
 #include "Engine/Font.h"
@@ -82,10 +83,20 @@ FSlateFontInfo ARdtHUD::MakeFont(const TCHAR* Style, float Size) const
 
 float ARdtHUD::Measure(const FString& Text, const TCHAR* Style, float Size) const
 {
-	return Text.IsEmpty() ? 0.0f : FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Text, MakeFont(Style, Size)).X / Unit;
+	return MeasureRaw(RdtWords::Say(Text), Style, Size);
 }
 
 void ARdtHUD::Write(const FString& Text, float X, float Top, const TCHAR* Style, float Size, const FLinearColor& Color)
+{
+	WriteRaw(RdtWords::Say(Text), X, Top, Style, Size, Color);
+}
+
+float ARdtHUD::MeasureRaw(const FString& Text, const TCHAR* Style, float Size) const
+{
+	return Text.IsEmpty() ? 0.0f : FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Text, MakeFont(Style, Size)).X / Unit;
+}
+
+void ARdtHUD::WriteRaw(const FString& Text, float X, float Top, const TCHAR* Style, float Size, const FLinearColor& Color)
 {
 	FCanvasTextItem Item(FVector2D(X, Top) * Unit, FText::FromString(Text), MakeFont(Style, Size), Color);
 	Canvas->DrawItem(Item);
@@ -170,41 +181,42 @@ void ARdtHUD::Quilt(const TCHAR* Name, float Left, float Top, float Width, float
 	}
 }
 
-void ARdtHUD::Felt(const FString& Text, float CenterX, float CenterY, float Size, const FLinearColor& Color, double Age, float Alpha)
+void ARdtHUD::Felt(const FString& Said, float CenterX, float CenterY, float Size, const FLinearColor& Color, double Age, float Alpha)
 {
+	const FString Text = RdtWords::Say(Said);
 	struct FLetter
 	{
 		FString Text;
 		float X, Y;
 	};
 	TArray<FLetter> Row;
-	const float Left = CenterX - Measure(Text, Bold, Size) * 0.5f;
+	const float Left = CenterX - MeasureRaw(Text, Bold, Size) * 0.5f;
 	for (int32 Index = 0; Index < Text.Len(); ++Index)
 	{
 		const float Drop = Spring(Age - 0.055 * Index, 8.0);
 		if (Drop > 0.0f)
 		{
-			Row.Add({Text.Mid(Index, 1), Left + Measure(Text.Left(Index), Bold, Size), CenterY - Size * 0.62f - Size * 1.1f * (1.0f - Drop)});
+			Row.Add({Text.Mid(Index, 1), Left + MeasureRaw(Text.Left(Index), Bold, Size), CenterY - Size * 0.62f - Size * 1.1f * (1.0f - Drop)});
 		}
 	}
 	// Tepi krem digambar untuk semua huruf dulu, supaya tidak menimpa huruf tetangganya.
 	const float Edge = FMath::Max(2.0f, Size * 0.055f);
 	for (const FLetter& Letter : Row)
 	{
-		Write(Letter.Text, Letter.X + Edge * 0.8f, Letter.Y + Edge * 2.1f, Bold, Size, FLinearColor(0.02f, 0.01f, 0.005f, 0.45f * Alpha));
+		WriteRaw(Letter.Text, Letter.X + Edge * 0.8f, Letter.Y + Edge * 2.1f, Bold, Size, FLinearColor(0.02f, 0.01f, 0.005f, 0.45f * Alpha));
 	}
 	for (const FLetter& Letter : Row)
 	{
 		for (int32 Side = 0; Side < 12; ++Side)
 		{
 			const float Angle = Side * UE_TWO_PI / 12.0f;
-			Write(Letter.Text, Letter.X + Edge * FMath::Cos(Angle), Letter.Y + Edge * FMath::Sin(Angle), Bold, Size, Faded(Cream, Alpha));
+			WriteRaw(Letter.Text, Letter.X + Edge * FMath::Cos(Angle), Letter.Y + Edge * FMath::Sin(Angle), Bold, Size, Faded(Cream, Alpha));
 		}
 	}
 	for (const FLetter& Letter : Row)
 	{
-		Write(Letter.Text, Letter.X, Letter.Y, Bold, Size, Faded(Color, Alpha));
-		Write(Letter.Text, Letter.X, Letter.Y, Stitch, Size, Faded(Cream, Alpha));
+		WriteRaw(Letter.Text, Letter.X, Letter.Y, Bold, Size, Faded(Color, Alpha));
+		WriteRaw(Letter.Text, Letter.X, Letter.Y, Stitch, Size, Faded(Cream, Alpha));
 	}
 }
 
@@ -442,7 +454,7 @@ TArray<ARdtHUD::FWord> ARdtHUD::Wrap(const FString& Text, float Width, int32& Ro
 	TArray<FString> Parts;
 	Text.ParseIntoArray(Parts, TEXT(" "));
 	TArray<FWord> Words;
-	const float Space = Measure(TEXT(" "), Plain, DialogSize);
+	const float Space = MeasureRaw(TEXT(" "), Plain, DialogSize);
 	float X = 0.0f;
 	int32 First = 0;
 	Rows = 1;
@@ -450,7 +462,7 @@ TArray<ARdtHUD::FWord> ARdtHUD::Wrap(const FString& Text, float Width, int32& Ro
 	{
 		FWord Word{Part, First};
 		Word.bLoud = IsShouted(Part);
-		Word.Width = Measure(Part, Word.bLoud ? Bold : Plain, DialogSize);
+		Word.Width = MeasureRaw(Part, Word.bLoud ? Bold : Plain, DialogSize);
 		if (X > 0.0f && X + Word.Width > Width)
 		{
 			X = 0.0f;
@@ -475,7 +487,7 @@ void ARdtHUD::DrawWord(const FWord& Word, float X, float Top, double Spoken)
 	const FLinearColor& Color = Word.bLoud ? Brick : Ink;
 	if (!Word.bLoud && Spoken >= Word.First + Word.Text.Len() + SettleLetters)
 	{
-		Write(Word.Text, X, Top, Style, DialogSize, Color);
+		WriteRaw(Word.Text, X, Top, Style, DialogSize, Color);
 		return;
 	}
 	for (int32 Index = 0; Index < Word.Text.Len(); ++Index)
@@ -485,13 +497,13 @@ void ARdtHUD::DrawWord(const FWord& Word, float X, float Top, double Spoken)
 		{
 			return;
 		}
-		const float At = X + Measure(Word.Text.Left(Index), Style, DialogSize);
+		const float At = X + MeasureRaw(Word.Text.Left(Index), Style, DialogSize);
 		// Huruf baru muncul membesar lalu mengempis. Kata yang diteriakkan terus bergetar.
 		const float Pop = 1.0f + 0.55f * FMath::Exp(-1.1f * float(Age));
 		const float Shake = Word.bLoud ? 1.0f : 0.0f;
 		const FVector2D Middle(At + DialogSize * 0.28f, Top + DialogSize * 0.7f + Shake * 1.7f * FMath::Sin(Now * 17.0 + Index * 1.3));
 		const FTwist Twist(Canvas, Middle * Unit, Shake * 3.0f * FMath::Sin(Now * 13.0 + Index * 2.1), Pop);
-		Write(Word.Text.Mid(Index, 1), At, Top + Shake * 1.7f * FMath::Sin(Now * 17.0 + Index * 1.3), Style, DialogSize, Color);
+		WriteRaw(Word.Text.Mid(Index, 1), At, Top + Shake * 1.7f * FMath::Sin(Now * 17.0 + Index * 1.3), Style, DialogSize, Color);
 	}
 }
 
@@ -510,21 +522,44 @@ float ARdtHUD::GetHouseLean() const
 }
 
 ARdtHUD::FSpan::FSpan(ARdtHUD& InHud)
-	: Hud(InHud)
+	: Hud(InHud), OldUnit(InHud.Unit), OldWide(InHud.Wide), OldTall(InHud.Tall)
 {
-	Hud.Canvas->Canvas->PushRelativeTransform(FTranslationMatrix(FVector(-Hud.Wide * Hud.Unit, 0.0, 0.0)));
-	Hud.Wide *= 2.0f;
+	// Layar Kirana selalu menempel di tepi kanan jendela.
+	Hud.Canvas->Canvas->PushRelativeTransform(FTranslationMatrix(FVector(Hud.Canvas->ClipX - Hud.ScreenWide, 0.0, 0.0)));
+	Hud.Unit = FMath::Min(Hud.Canvas->ClipY / 1080.0f, Hud.ScreenWide / 1720.0f);
+	Hud.Wide = Hud.ScreenWide / Hud.Unit;
+	Hud.Tall = Hud.Canvas->ClipY / Hud.Unit;
 }
 
 ARdtHUD::FSpan::~FSpan()
 {
-	Hud.Wide *= 0.5f;
+	Hud.Unit = OldUnit;
+	Hud.Wide = OldWide;
+	Hud.Tall = OldTall;
 	Hud.Canvas->Canvas->PopTransform();
 }
 
 bool ARdtHUD::DrawsShared() const
 {
-	return !bWhole && GetOwningPawn()->IsA<AKiranaCharacter>();
+	return Canvas->ClipX > ScreenWide * 0.99f || GetOwningPawn()->IsA<AKiranaCharacter>();
+}
+
+void ARdtHUD::DrawTalk()
+{
+	if (!DrawsShared())
+	{
+		return;
+	}
+	const FSpan Both(*this);
+	const FRdtStory* Story = GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetStory();
+	if (const FRdtLine* Line = Story ? Story->GetLine() : nullptr; Line && Line->bNenek)
+	{
+		// Cerita Nenek ditulis di pita bawah, kata demi kata.
+		constexpr float Size = 38.0f;
+		const float Whole = Measure(Line->Text, Plain, Size);
+		Shade(Story->GetSpoken(), (Wide - Whole) * 0.5f, Tall - 60.0f, Plain, Size, Cream);
+	}
+	DrawDialog();
 }
 
 void ARdtHUD::DrawDialog()
@@ -555,11 +590,12 @@ void ARdtHUD::DrawDialog()
 		{TEXT('U'), TEXT("Ucup"), TEXT("KotakUcup"), Brick, TEXT("PotretUcup"), false}, {TEXT('R'), TEXT("Pak Darto"), TEXT("KotakDarto"), Denim, TEXT("PotretDarto"), false}};
 	const int32 Who = FMath::Max(0, int32(Algo::IndexOfByPredicate(Voices, [Line](const FVoice& One) { return One.Who == Line->Who; })));
 	const FVoice& Said = Voices[Who];
-	if (!bSeenDialog || SeenWho != Who)
+	// Jam dunia kembali ke nol setelah level dimuat ulang.
+	if (!bSeenDialog || SeenWho != Who || Now < BoxStart)
 	{
 		BoxStart = Now;
 	}
-	if (!bSeenDialog || SeenLine != Story->GetLineNumber())
+	if (!bSeenDialog || SeenLine != Story->GetLineNumber() || Now < LineStart)
 	{
 		LineStart = Now;
 	}
@@ -583,7 +619,7 @@ void ARdtHUD::DrawDialog()
 	const float TextTop = Top + QuiltTop + (Rows == 1 ? DialogRow * 0.5f : 0.0f);
 	// Adegan memakai layar penuh dan ditonton dari lebih jauh.
 	constexpr float Sizes[] = {1.0f, 1.18f, 1.36f};
-	const float Zoom = (bWhole ? 1.3f : 1.12f) * Sizes[FMath::Clamp(GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetProgress()->TextSize, 0, 2)];
+	const float Zoom = (GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetScene() ? 1.3f : 1.12f) * Sizes[FMath::Clamp(GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetProgress()->TextSize, 0, 2)];
 	const FTwist Closer(Canvas, FVector2D(Wide * 0.5f, Bottom) * Unit, 0.0f, Zoom);
 
 	// Kain dilempar dari sisi pembicaranya.
@@ -636,21 +672,71 @@ void ARdtHUD::DrawObjective(const FString& Text)
 	{
 		return;
 	}
-	constexpr float Sizes[] = {1.0f, 1.15f, 1.3f};
-	const FTwist Closer(Canvas, FVector2D(Wide * 0.5f, 0.0f) * Unit, 0.0f, Sizes[FMath::Clamp(GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetProgress()->TextSize, 0, 2)]);
-	const float Size = 19.0f, Height = 47.0f, Front = 49.0f, Back = 26.0f;
-	const float Width = Front + Measure(Text, Plain, Size) + Back, Left = (Wide - Width) * 0.5f, Top = 12.0f;
-	// Tergantung di penitinya, jadi berayun setiap kali petunjuknya diganti.
+	const float Size = 23.0f, Height = 56.0f, Front = 56.0f, Back = 28.0f;
+	const float Width = Front + Measure(Text, Bold, Size) + Back, Left = (Wide - Width) * 0.5f, Top = 12.0f;
 	const float Age = float(Now - ObjectiveStart);
-	const float Swing = 5.0f * FMath::Exp(-2.6f * Age) * FMath::Cos(8.0f * Age) + GetHouseLean() * 0.5f;
-	const FTwist Twist(Canvas, FVector2D(Left + 23.0f, Top + 18.0f) * Unit, Swing, 0.9f + 0.1f * Spring(Age, 12.0));
+	// Tugas baru tampil besar dulu supaya terbaca, lalu mengecil ke tempatnya. Aba-aba sekejap tidak perlu.
+	const float Fresh = Text.Contains(TEXT("!")) ? 1.0f : 1.0f + 0.3f * (1.0f - FMath::SmoothStep(2.6f, 3.2f, Age));
+	const FTwist Closer(Canvas, FVector2D(Wide * 0.5f, 0.0f) * Unit, 0.0f, FMath::Min(GetTextScale() * Fresh, (Wide - 24.0f) / Width));
+	// Tergantung di penitinya, jadi berayun setiap kali petunjuknya diganti. Miringnya sedikit saja, supaya tetap enak dibaca.
+	const float Swing = 4.0f * FMath::Exp(-3.0f * Age) * FMath::Cos(8.0f * Age) + GetHouseLean() * 0.12f;
+	const FTwist Twist(Canvas, FVector2D(Left + 27.0f, Top + 21.0f) * Unit, Swing, 0.9f + 0.1f * Spring(Age, 12.0));
 	Ribbon(TEXT("Tugas"), Left, Top, Width, Height, 96.0f, 48.0f);
-	Write(Text, Left + Front, Top + Height * 0.49f - Size * 0.68f, Plain, Size, Ink);
+	Write(Text, Left + Front, Top + Height * 0.49f - Size * 0.68f, Bold, Size, Ink);
+}
+
+float ARdtHUD::GetTextScale() const
+{
+	constexpr float Sizes[] = {1.0f, 1.15f, 1.3f};
+	return Sizes[FMath::Clamp(GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetProgress()->TextSize, 0, 2)];
+}
+
+float ARdtHUD::Teach(const FString& Id, double Long)
+{
+	double& Seen = Taught.FindOrAdd(Id);
+	const float Alpha = 1.0f - FMath::SmoothStep(float(Long) - 0.8f, float(Long), float(Seen));
+	Seen += GetWorld()->GetDeltaSeconds();
+	return Alpha;
+}
+
+void ARdtHUD::DrawHow(const TPair<FString, FString>& How)
+{
+	if (How.Value != SeenHow)
+	{
+		SeenHow = How.Value;
+		HowStart = Now;
+	}
+	if (How.Value.IsEmpty())
+	{
+		return;
+	}
+	// Muncul sesudah tugasnya mengecil, tepat di bawahnya.
+	const float Shown = FMath::SmoothStep(0.0f, 0.35f, float(FMath::Min(Now - HowStart, Now - ObjectiveStart - 0.5)));
+	const float Alpha = Shown > 0.01f ? Shown * Teach(How.Value) : 0.0f;
+	if (Alpha <= 0.01f)
+	{
+		return;
+	}
+	constexpr float Knob = 34.0f, Size = 19.0f, Near = 10.0f, Side = 16.0f, Height = 42.0f;
+	const float Key = How.Key.IsEmpty() ? 0.0f : GlyphWidth(GetGlyphs(How.Key, ShowsPad()), Knob) + Near;
+	const float Width = Side + Key + Measure(How.Value, Bold, Size) + Side, Left = (Wide - Width) * 0.5f;
+	const float Fresh = 1.0f + 0.3f * (1.0f - FMath::SmoothStep(2.6f, 3.2f, float(Now - ObjectiveStart)));
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	// Di bagian yang punya meteran, barisnya turun ke bawah meterannya.
+	const bool bMeter = (House->Beat == EStoryBeat::Sumber && House->Spring.bInside) || House->Beat == EStoryBeat::Titipan || House->Beat == EStoryBeat::Sup || House->Beat == EStoryBeat::Balon;
+	const float Top = FMath::Max(bMeter ? (House->Beat == EStoryBeat::Titipan && House->Titip.Where == ETitip::Sky ? 214.0f : 176.0f) : 0.0f, 12.0f + 56.0f * GetTextScale() * Fresh + 12.0f);
+	const FTwist Closer(Canvas, FVector2D(Wide * 0.5f, Top) * Unit, 0.0f, FMath::Min(GetTextScale(), (Wide - 24.0f) / Width));
+	Paper(FBox2D(FVector2D(Left, Top), FVector2D(Left + Width, Top + Height)), Faded(Ink, 0.72f * Alpha));
+	if (Key > 0.0f)
+	{
+		Button(How.Key, Left + Side, Top + Height * 0.5f, Knob, Alpha);
+	}
+	Write(How.Value, Left + Side + Key, Top + Height * 0.5f - Size * 0.68f, Bold, Size, Faded(Cream, Alpha));
 }
 
 void ARdtHUD::DrawPrompt(const FString& Key, const FString& Text)
 {
-	const float Size = 20.0f, Knob = 50.0f, Y = 700.0f + 4.0f * FMath::Sin(Now * 4.0);
+	const float Size = 20.0f, Knob = 50.0f, Y = (GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Lamps.bPeer || (Cast<AKiranaCharacter>(GetOwningPawn()) && GetWorld()->GetSubsystem<UHouseStateSubsystem>()->IsAtLamp()) ? 840.0f : 700.0f) + 4.0f * FMath::Sin(Now * 4.0);
 	const FString Mark = TEXT("{") + Key + TEXT("}");
 	const float Room = GlyphWidth(GetGlyphs(Mark, ShowsPad()), Knob);
 	const float Width = Measure(Text, Bold, Size), Left = (Wide - Width - Room) * 0.5f;
@@ -668,15 +754,11 @@ bool ARdtHUD::DrawLesson(const FRdtStory& Story, bool bDamar)
 		return false;
 	}
 	// Di awal, bagian atas layarnya kosong dan bagian bawahnya dipakai percakapan. Mulai dari gua, bagian atas dipakai meteran.
-	const bool bLow = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Beat >= EStoryBeat::Sumber;
-	if (bLow && Story.GetLine())
-	{
-		return false;
-	}
+	const bool bLow = Story.TeachesLow();
 	constexpr float TitleSize = 25.0f, WhySize = 19.0f, Knob = 46.0f, Side = 30.0f, Height = 104.0f;
 	const TArray<FGlyph> Caps = GetGlyphs(Lesson->Key, ShowsPad());
 	const float Caps2 = GlyphWidth(Caps, Knob), Words = FMath::Max(Measure(Lesson->Title, Bold, TitleSize), Measure(Lesson->Why, Plain, WhySize));
-	const float Width = Side + Caps2 + 20.0f + Words + Side, Left = (Wide - Width) * 0.5f, Top = bLow ? Tall - Height - 30.0f : 74.0f;
+	const float Width = Side + Caps2 + 20.0f + Words + Side, Left = (Wide - Width) * 0.5f, Top = bLow ? Tall - Height - 30.0f : 92.0f;
 	const float Age = float(Story.Lessons.GetAge(bDamar)), Done = float(Story.Lessons.GetDoneAge(bDamar));
 	const float Leaves = Done < 0.0f ? 0.0f : FMath::SmoothStep(0.6f, 0.9f, Done);
 	const float Open = Spring(Age + FMath::Max(Done, 0.0f), 13.0f);
@@ -708,7 +790,14 @@ void ARdtHUD::DrawControls(bool bKirana)
 	const TPair<FString, FString> Ask(TEXT("H"), TEXT("tanya Pak Jago"));
 	int32 Kind = 0;
 	FHints Hints;
-	if (House->Beat == EStoryBeat::Balon && !bKirana)
+	if (const EToy Toy = House->Memories.Toy; Toy != EToy::None && !bKirana)
+	{
+		Kind = 20 + int32(Toy);
+		Hints = Toy == EToy::Swing ? FHints{{TEXT("{Panah}"), TEXT("dorong kiri kanan")}, {TEXT("{Enter}"), TEXT("tahan: ayunannya diam")}, {TEXT("{P}"), TEXT("angkat rumah")}}
+			: Toy == EToy::Bike ? FHints{{TEXT("{Jalan}"), TEXT("gowes")}, {TEXT("{Enter}"), TEXT("tahan: bel")}, {TEXT("{P}"), TEXT("angkat rumah")}}
+			: FHints{{TEXT("{Jalan}"), TEXT("putar engkol")}, {TEXT("{P}"), TEXT("angkat rumah")}};
+	}
+	else if (House->Beat == EStoryBeat::Balon && !bKirana)
 	{
 		Kind = 1;
 		Hints = {{TEXT("{Jalan}"), TEXT("berayun")}, {TEXT("{Tembak}"), TEXT("lempar jeruk")}, {TEXT("{Kamera}"), TEXT("kamera")}};
@@ -724,10 +813,19 @@ void ARdtHUD::DrawControls(bool bKirana)
 		Hints = bKirana ? FHints{{TEXT("{WASD}"), TEXT("jalan")}, {TEXT("{Spasi}"), TEXT("lompat")}, {TEXT("{Shift}"), TEXT("pegangan")}, {TEXT("{E}"), TEXT("pakai")}, Ask}
 			: FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{Enter}"), TEXT("lompat")}, {TEXT("{IJKL}"), TEXT("miringkan")}, {TEXT("{P}"), TEXT("pakai")}, Ask};
 	}
+	else if (House->Beat == EStoryBeat::Talang)
+	{
+		Kind = bKirana ? 16 : House->bGutter ? 15 : 17;
+		Kind += House->bAttic ? House->Lamps.bPeer ? 40 : 30 : 0;
+		Hints = bKirana && House->bAttic ? House->Lamps.bPeer ? FHints{{TEXT("{WASD}"), TEXT("geser pandangan")}, {TEXT("{E}"), TEXT("berhenti mengintip")}, Ask} : FHints{{TEXT("{WASD}"), TEXT("jalan")}, {TEXT("{Spasi}"), TEXT("lompat")}, {TEXT("{E}"), TEXT("pakai")}, Ask}
+			: bKirana ? FHints{{TEXT("{AD}"), TEXT("jadi pemberat")}, {TEXT("{Shift}"), TEXT("pegangan")}, Ask}
+			: House->bGutter ? FHints{{TEXT("{Jalan}"), TEXT("condong, rem, dorong")}, Ask}
+			: FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{IJKL}"), TEXT("miringkan")}, {TEXT("{P}"), TEXT("pakai")}, Ask};
+	}
 	else if (House->Spring.bInside)
 	{
 		Kind = bKirana ? 11 : 10;
-		Hints = bKirana ? FHints{{TEXT("{AD}"), TEXT("geser rumahnya")}, {TEXT("{E}"), TEXT("sentak tali lampu")}, Ask}
+		Hints = bKirana ? FHints{{TEXT("{AD}"), TEXT("geser rumahnya")}, {TEXT("{E}"), TEXT("tarik tali lampu")}, Ask}
 			: FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{Enter}"), TEXT("lompat")}, {TEXT("{P}"), TEXT("tarik, putar")}, {TEXT("{Kamera}"), TEXT("kamera")}, Ask};
 	}
 	else if (House->Beat == EStoryBeat::Titipan)
@@ -748,6 +846,43 @@ void ARdtHUD::DrawControls(bool bKirana)
 		// Tombolnya sama, gunanya lain: rumahnya sedang tidak di tangan.
 		Kind = 4;
 		Hints = {{TEXT("{Jalan}"), TEXT("lari, panjat")}, {TEXT("{Enter}"), TEXT("lompat")}, {TEXT("{P}"), TEXT("pakai")}, {TEXT("{IJKL}"), TEXT("bidik")}, {TEXT("{Tembak}"), TEXT("tembak")}, Ask};
+	}
+	else if (House->Beat == EStoryBeat::Tempuran)
+	{
+		const FConfluenceSim& Sim = House->Confluence;
+		Kind = bKirana ? Sim.bLens ? 50 : Sim.bValve ? 51 : 52 : Sim.bBusy ? 53 : House->bCarried ? 54 : 55;
+		Hints = bKirana ? Sim.bLens ? FHints{{TEXT("{WASD}"), TEXT("arahkan lampu")}, {TEXT("{E}"), TEXT("lepas kaca")}, Ask}
+				: Sim.bValve ? FHints{{TEXT("{WASD}"), TEXT("buka, tutup")}, {TEXT("{E}"), TEXT("lepas keran")}, Ask} : FHints{{TEXT("{WASD}"), TEXT("jalan")}, {TEXT("{Spasi}"), TEXT("lompat")}, {TEXT("{E}"), TEXT("pakai")}, Ask}
+			: Sim.bBusy ? FHints{{TEXT("{Jalan}"), TEXT("gerak")}, {TEXT("{P}"), TEXT("pakai")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{Enter}"), TEXT("lompat")}, {TEXT("{P}"), TEXT("pakai")}, Ask};
+	}
+	else if (House->Beat == EStoryBeat::Gorong)
+	{
+		Kind = 66 + int32(bKirana) + 2 * int32(House->Pipe.Stage);
+		Hints = bKirana ? FHints{{TEXT("{WASD}"), TEXT("lari")}, {TEXT("{Spasi}"), TEXT("lompat")}, {TEXT("{E}"), TEXT("pakai")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("dorong, gulingkan")}, Ask};
+	}
+	else if (House->Beat == EStoryBeat::Balai)
+	{
+		const bool bHolds = House->BalaiNow.Pole >= 0;
+		Kind = bKirana ? House->bSeated ? 56 : 57 : bHolds ? 58 : 59;
+		Hints = bKirana ? House->bSeated ? FHints{{TEXT("{WASD}"), TEXT("gerakkan bayangan")}, Ask} : FHints{{TEXT("{WASD}"), TEXT("jalan")}, {TEXT("{Spasi}"), TEXT("lompat")}, Ask}
+			: bHolds ? FHints{{TEXT("{IJKL}"), TEXT("tegakkan tiang")}, {TEXT("{Jalan}"), TEXT("lepas tiang")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{P}"), TEXT("pakai")}, Ask};
+	}
+	else if (House->bTrail)
+	{
+		Hints = bKirana ? FHints{{TEXT("{WASD}"), TEXT("jalan")}, {TEXT("{Shift}"), TEXT("pegangan")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{Enter}"), TEXT("lompat")}, Ask};
+	}
+	else if (House->Beat == EStoryBeat::Angkot)
+	{
+		const EAngkotStage Stage = House->Angkot.Stage;
+		Kind = 60 + 2 * int32(Stage) + int32(bKirana);
+		Hints = bKirana ? Stage == EAngkotStage::Fog ? FHints{{TEXT("{WASD}"), TEXT("merebah, condong")}, Ask}
+				: Stage == EAngkotStage::Ropes ? FHints{{TEXT("{WASD}"), TEXT("pindah sisi")}, {TEXT("{E}"), TEXT("tarik tali")}, Ask} : FHints{{TEXT("{WASD}"), TEXT("pindah sisi")}, {TEXT("{E}"), TEXT("lempar ganjal")}, Ask}
+			: Stage == EAngkotStage::Fog ? FHints{{TEXT("{Jalan}"), TEXT("arahkan lampu")}, Ask} : FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{P}"), TEXT("ketuk dinding")}, Ask};
+	}
+	else if (House->Beat == EStoryBeat::Genteng)
+	{
+		Kind = 18;
+		Hints = bKirana ? FHints{{TEXT("{WASD}"), TEXT("jalan")}, {TEXT("{Spasi}"), TEXT("lompat")}, {TEXT("{KameraK}"), TEXT("kamera")}} : FHints{{TEXT("{Jalan}"), TEXT("jalan")}, {TEXT("{P}"), TEXT("pakai")}, {TEXT("{Kamera}"), TEXT("kamera")}};
 	}
 	else if (House->Beat <= EStoryBeat::Angkat)
 	{
@@ -781,10 +916,9 @@ void ARdtHUD::DrawControls(bool bKirana)
 	{
 		IdleStart = Now;
 	}
-	// Di awal sudah ada kartu tutorial, jadi barisan ini hanya untuk yang lama diam.
-	const float Fresh = Kind >= 5 && Kind <= 7 ? 0.0f : 1.0f - FMath::SmoothStep(12.0f, 14.0f, float(Now - KeysStart));
+	// Kartu dan baris caranya sudah mengajarkan tombolnya sekali di awal, jadi barisan ini hanya untuk yang lama diam.
 	const float Idle = FMath::SmoothStep(11.0f, 12.0f, float(Now - IdleStart));
-	const float Alpha = FMath::SmoothStep(0.0f, 0.4f, float(Now - KeysStart)) * FMath::Max(Fresh, Idle);
+	const float Alpha = FMath::SmoothStep(0.0f, 0.4f, float(Now - KeysStart)) * Idle;
 	if (Alpha > 0.01f)
 	{
 		DrawKeys(Hints, Tall - 22.0f, 23.0f, Alpha);
@@ -880,11 +1014,19 @@ void ARdtHUD::DrawEnding()
 		FinishStart = Now;
 	}
 	const double Age = Now - FinishStart;
-	Felt(TEXT("Bersambung"), Wide * 0.5f, 400.0f, 132.0f, Brick, Age);
+	const UHouseStateSubsystem* Over = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const bool bOver = Over->bNight && Over->Beat == EStoryBeat::Selesai;
+	Felt(bOver ? TEXT("Tamat") : TEXT("Bersambung"), Wide * 0.5f, 400.0f, 132.0f, Brick, Age);
 	const float Rest = FMath::Clamp(float(Age - 0.9) / 0.5f, 0.0f, 1.0f);
 	if (Rest > 0.0f)
 	{
 		Center(FString::Printf(TEXT("%.0f menit, jatuh %d kali"), FMath::Max(1.0, FMath::CeilToDouble(Game->GetElapsed() / 60.0)), Game->GetFallCount()), Wide * 0.5f, 520.0f, 30.0f, Faded(Cream, 0.85f * Rest));
+		if (bOver)
+		{
+			Center(TEXT("Terima kasih sudah main berdua"), Wide * 0.5f, 700.0f, 32.0f, Faded(Cream, Rest));
+			DrawKeys({{TEXT("R"), TEXT("main lagi")}, {TEXT("Esc"), TEXT("menu awal")}}, Tall - 90.0f, 52.0f, Rest);
+			return;
+		}
 		DrawRoute(680.0f, 2, Rest);
 		Center(FString::Printf(TEXT("Bab 2, %s, masih dibuat"), FRdtChapter::All()[2].Title), Wide * 0.5f, 780.0f, 32.0f, Faded(Cream, Rest));
 		DrawKeys({{TEXT("R"), TEXT("main lagi")}, {TEXT("Esc"), TEXT("menu awal")}}, Tall - 90.0f, 52.0f, Rest);
@@ -944,7 +1086,7 @@ void ARdtHUD::DrawHearts(const UHouseStateSubsystem& House, bool bDamar)
 	}
 	if (bBoss)
 	{
-		if (M.Oyen.Phase < 2)
+		if (M.Oyen.Phase < FOyenSim::Home)
 		{
 			Label(FString::Printf(TEXT("%d dari %d"), M.Oyen.Hits, FOyenSim::HitsPerPhase), Left + Count * Step * 0.5f, Top + 66.0f, 19.0f, Brick);
 		}
@@ -963,6 +1105,67 @@ void ARdtHUD::DrawHearts(const UHouseStateSubsystem& House, bool bDamar)
 	if (Mine)
 	{
 		Label(FString::Printf(TEXT("manik %d dari %d"), FMath::CountBits(Mine), bDamar ? ARdtGarden::Beads : ARdtGiantRoom::Beads), Left + Count * Step * 0.5f, Top + 66.0f, 19.0f, Leaf);
+	}
+}
+
+void ARdtHUD::DrawPeril(const UHouseStateSubsystem& House, bool bDamar)
+{
+	const FOyenSim& Oyen = House.Memories.Oyen;
+	const FEscapeSim& Escape = House.Memories.Escape;
+	const int32 Who = bDamar ? 0 : 1, Hurt = Oyen.Hurt[Who];
+	TArray<FCanvasUVTri> Pieces;
+	const auto Corner = [this](const FVector2D& Spot) { return FVector2D(FMath::Clamp(Spot.X, 0.0, double(Wide)), FMath::Clamp(Spot.Y, 0.0, double(Tall))) * Unit; };
+	const auto Piece = [&](const FVector2D& A, const FVector2D& B, const FVector2D& C, const FLinearColor& One, const FLinearColor& Two, const FLinearColor& Three)
+	{
+		FCanvasUVTri& New = Pieces.AddDefaulted_GetRef();
+		New.V0_Pos = Corner(A);
+		New.V1_Pos = Corner(B);
+		New.V2_Pos = Corner(C);
+		New.V0_Color = One;
+		New.V1_Color = Two;
+		New.V2_Color = Three;
+	};
+	if (Hurt > 0)
+	{
+		const double Fresh = FMath::Clamp(1.0 - (9.0 - Oyen.Heal[Who]) / 0.35, 0.0, 1.0), Fade = FMath::Clamp(Oyen.Heal[Who] / 1.5, 0.0, 1.0);
+		// Sekali lagi kena berarti direbut: tepi layarnya berdenyut secepat jantung.
+		const double Beat = Hurt >= FOyenSim::MaxHurt - 1 ? 0.75 + 0.25 * FMath::Sin(Now * 10.0) : 1.0;
+		const FLinearColor Edge(0.32f, 0.015f, 0.01f, float((0.30 * Hurt * Beat + 0.35 * Fresh) * (Hurt > 1 ? 1.0 : Fade))), Clear(0.32f, 0.015f, 0.01f, 0.0f);
+		const double Deep = 120.0 + 60.0 * Hurt;
+		const FVector2D A(0.0, 0.0), B(Wide, 0.0), C(Wide, Tall), D(0.0, Tall), In(Deep, Deep), Up(Wide - Deep, Deep), Far(Wide - Deep, Tall - Deep), Low(Deep, Tall - Deep);
+		for (const TTuple<FVector2D, FVector2D, FVector2D, FVector2D>& Side : {MakeTuple(A, B, Up, In), MakeTuple(B, C, Far, Up), MakeTuple(C, D, Low, Far), MakeTuple(D, A, In, Low)})
+		{
+			Piece(Side.Get<0>(), Side.Get<1>(), Side.Get<2>(), Edge, Edge, Clear);
+			Piece(Side.Get<0>(), Side.Get<2>(), Side.Get<3>(), Edge, Clear, Clear);
+		}
+		// Tiga goresan tiap kena, di tepi, supaya tidak menutupi tokohnya.
+		const FVector2D Places[] = {FVector2D(Wide - 96.0, Tall * 0.40), FVector2D(84.0, Tall * 0.55)};
+		for (int32 Index = 0; Index < FMath::Min(Hurt, 2); ++Index)
+		{
+			const double Grow = Index == Hurt - 1 ? 1.0 + 0.35 * Fresh : 1.0, See = Index == Hurt - 1 ? Fade : 1.0, Lean = Index ? 1.0 : -1.0;
+			for (int32 Claw = -1; Claw <= 1; ++Claw)
+			{
+				const FVector2D Mid = Places[Index] + FVector2D(Claw * 34.0, Claw * 10.0) * Grow, Along = FVector2D(0.34 * Lean, 1.0).GetSafeNormal() * (Claw ? 84.0 : 112.0) * Grow, Wides(9.0 * Grow, -2.0 * Lean);
+				for (const TTuple<double, FLinearColor>& Layer : {MakeTuple(1.55, FLinearColor(0.05f, 0.01f, 0.008f, float(0.85 * See))), MakeTuple(0.8, FLinearColor(0.62f, 0.05f, 0.03f, float(See)))})
+				{
+					const FVector2D Half = Wides * Layer.Get<0>(), Tip = Along * (0.86 + 0.09 * Layer.Get<0>());
+					Piece(Mid - Tip, Mid + Half, Mid - Half, Layer.Get<1>(), Layer.Get<1>(), Layer.Get<1>());
+					Piece(Mid + Tip, Mid - Half, Mid + Half, Layer.Get<1>(), Layer.Get<1>(), Layer.Get<1>());
+				}
+			}
+		}
+	}
+	if (Pieces.Num() > 0)
+	{
+		FCanvasTriangleItem Item(Pieces, GWhiteTexture);
+		Item.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Item);
+	}
+	if (bDamar && Escape.bOn && Escape.Work > 0.01 && Escape.Work < 1.0)
+	{
+		const double Middle = Wide * 0.5, Y = Tall * 0.60, Reach = 120.0;
+		Paper(FBox2D(FVector2D(Middle - Reach - 5.0, Y - 11.0), FVector2D(Middle + Reach + 5.0, Y + 11.0)), Ink);
+		Paper(FBox2D(FVector2D(Middle - Reach, Y - 6.0), FVector2D(Middle - Reach + 2.0 * Reach * Escape.Work, Y + 6.0)), Escape.bTurning ? Leaf : Brick);
 	}
 }
 
@@ -1100,6 +1303,62 @@ void ARdtHUD::DrawScope(const UHouseStateSubsystem& House)
 	Ring(Middle, 15.0, 18.0, FLinearColor(1.0f, 0.93f, 0.7f, House.Mend.Light.IsSet() ? 0.75f : 0.25f), 32);
 }
 
+void ARdtHUD::DrawPeer(const UHouseStateSubsystem& House)
+{
+	// Bingkai jendela bundar loteng, dengan palang kayunya.
+	const FLampSim& Lamps = House.Lamps;
+	const FVector2D Middle(Wide * 0.5, Tall * 0.5);
+	const double Glass = FMath::Min(Wide * 0.5 - 22.0, 500.0);
+	const FLinearColor Wood(FColor(104, 64, 34)), Shade(FColor(58, 34, 20));
+	Ring(Middle, Glass + 24.0, 1500.0, FLinearColor(FColor(30, 19, 15)), 144);
+	Ring(Middle, Glass - 3.0, Glass + 30.0, Shade, 72);
+	Ring(Middle, Glass + 2.0, Glass + 24.0, Wood, 72);
+	// Lingkaran jahitan di tengah merapat selagi lampunya ditahan.
+	const double Tight = Lamps.Seen >= 0 ? FMath::Clamp(Lamps.Hold / FLampSim::Long, 0.0, 1.0) : 0.0;
+	const double Size = FMath::Lerp(64.0, 30.0, Tight);
+	Ring(Middle, Size, Size + 3.0 + 3.0 * Tight, FLinearColor(1.0f, 0.93f, 0.7f, 0.28f + 0.6f * float(Tight)), 48);
+	for (int32 Index = 0; Index < FLampSim::Count; ++Index)
+	{
+		const FVector2D Dot(Middle.X + (Index - 1) * 34.0, Middle.Y + Glass + 12.0);
+		Ring(Dot, 0.0, 10.0, Shade, 20);
+		Ring(Dot, 0.0, 7.0, Index < Lamps.GetFound() ? FLinearColor(FColor(255, 214, 120)) : FLinearColor(FColor(38, 23, 17)), 20);
+	}
+}
+
+void ARdtHUD::DrawLamp(const UHouseStateSubsystem& House)
+{
+	const FConfluenceSim& Sim = House.Confluence;
+	const FVector2D Middle(Wide * 0.5, Tall * 0.5);
+	const double Glass = FMath::Min(Wide * 0.5 - 26.0, 500.0);
+	if (Sim.bValve)
+	{
+		// Bukaan kerannya, dan isi ember dengan tanda beratnya Damar di jembatan.
+		DrawMeter(Middle.X, Tall - 330.0, 300.0, Sim.Want, 0.0, 0.0, FLinearColor(FColor(96, 168, 196)));
+		if (Sim.Stage == EConfluence::Scale)
+		{
+			const double Need = FMath::Clamp(FConfluenceSim::GetNeed(Sim.Across), 0.0, 1.0);
+			DrawMeter(Middle.X, Tall - 290.0, 300.0, Sim.Level, FMath::Max(0.0, Need - 0.09), FMath::Min(1.0, Need + 0.09), FMath::Abs(Sim.Level - Need) < 0.09 ? Leaf : Mustard);
+		}
+		return;
+	}
+	Ring(Middle, Glass + 24.0, 1500.0, FLinearColor(FColor(24, 16, 14)), 144);
+	Ring(Middle, Glass - 4.0, Glass + 30.0, FLinearColor(FColor(92, 56, 22)), 72);
+	Ring(Middle, Glass, Glass + 24.0, FLinearColor(FColor(196, 140, 58)), 72);
+	Ring(Middle, Glass + 5.0, Glass + 11.0, FLinearColor(FColor(240, 200, 116)), 72);
+	if (Sim.Stage == EConfluence::Lighthouse)
+	{
+		// Lingkaran jahitan merapat selagi kilaunya ditahan. Yang ketemu menyala di bingkainya.
+		const double Tight = Sim.Staring >= 0 ? FMath::Clamp(Sim.Stare / 0.8, 0.0, 1.0) : 0.0, Size = FMath::Lerp(64.0, 30.0, Tight);
+		Ring(Middle, Size, Size + 3.0 + 3.0 * Tight, FLinearColor(1.0f, 0.93f, 0.7f, 0.25f + 0.6f * float(Tight)), 48);
+		for (int32 Index = 0; Index < FConfluenceSim::Blades; ++Index)
+		{
+			const FVector2D Dot(Middle.X + (Index - 1) * 34.0, Middle.Y + Glass + 12.0);
+			Ring(Dot, 0.0, 10.0, FLinearColor(FColor(92, 56, 22)), 20);
+			Ring(Dot, 0.0, 7.0, Index < FMath::CountBits(uint64(Sim.Found)) ? FLinearColor(FColor(255, 214, 120)) : FLinearColor(FColor(38, 23, 17)), 20);
+		}
+	}
+}
+
 void ARdtHUD::DrawFinder(const UHouseStateSubsystem& House)
 {
 	const AHouseCarried* Carried = House.House.Get();
@@ -1135,8 +1394,6 @@ void ARdtHUD::DrawMeter(double CenterX, double Y, double Width, double Value, do
 void ARdtHUD::DrawSoup(const UHouseStateSubsystem& House, bool bDamar)
 {
 	const FSoupSim& Soup = House.Soup;
-	// Yang keempat tepukan Kirana.
-	const FLinearColor Notes[] = {FLinearColor(FColor(226, 62, 50)), FLinearColor(FColor(250, 192, 50)), FLinearColor(FColor(66, 132, 240)), Cream};
 	const double Middle = Wide * 0.5;
 	const bool bSky = House.Beat == EStoryBeat::Balon;
 	if (bSky)
@@ -1152,60 +1409,9 @@ void ARdtHUD::DrawSoup(const UHouseStateSubsystem& House, bool bDamar)
 	switch (Soup.GetStage())
 	{
 	case FSoupSim::EStage::Salt:
-	{
-		if (!bDamar || !House.bCellar || !Soup.bUmbrella)
-		{
-			return;
-		}
-		// Denah kecil gudang: tiga jamur, mataharinya, dan Kirana. Damar tidak bisa melihat ke dalam.
-		const double Y = 118.0, Reach = 235.0, Long = 900.0;
-		auto Spot = [&](double X) { return FVector2D(Middle + FMath::Clamp(X / Long, -1.0, 1.0) * Reach, Y); };
-		Line(FVector2D(Middle - Reach - 16.0, Y), FVector2D(Middle + Reach + 16.0, Y), 13.0, Ink);
-		Line(FVector2D(Middle - Reach - 13.0, Y), FVector2D(Middle + Reach + 13.0, Y), 7.0, Cream);
-		for (int32 Index = 0; Index < RdtCellar::Caps; ++Index)
-		{
-			const FSoupSim::FCap& Cap = Soup.Caps[Index];
-			const FVector2D At = Spot(RdtCellar::CapSpots[Index].X);
-			const double Size = Cap.bOpen ? 19.0 : 12.0;
-			Ring(At, 0.0, Size + 4.0, Ink, 28);
-			Ring(At, 0.0, Size, Cap.bOpen ? FLinearColor(FColor(70, 205, 180)) : FLinearColor(FColor(120, 96, 88)), 28);
-			if (Cap.bOpen)
-			{
-				Ring(At, 0.0, Size * (1.0 - FMath::Clamp(Cap.Left / FSoupSim::OpenTime, 0.0, 1.0)), Ink, 28);
-			}
-		}
-		const double Off = House.Damar.IsValid() ? FMath::FindDeltaAngleDegrees(RdtCellar::SunYaw, House.Damar->GetActorRotation().Yaw) : 0.0;
-		const FVector2D Sun = (Soup.Light.IsSet() ? Spot(*Soup.Light) : FVector2D(Middle + FMath::Sign(Off) * (Reach + 34.0), Y)) - FVector2D(0.0, 38.0);
-		const FLinearColor Glow = Soup.Light.IsSet() ? Mustard : FLinearColor(FColor(128, 104, 70));
-		for (int32 Index = 0; Index < 8; ++Index)
-		{
-			const double Angle = UE_DOUBLE_TWO_PI * Index / 8.0 + Now * 0.6;
-			const FVector2D Way(FMath::Cos(Angle), FMath::Sin(Angle));
-			Line(Sun + Way * 13.0, Sun + Way * 19.0, 4.0, Glow);
-		}
-		Ring(Sun, 0.0, 13.0, Ink, 24);
-		Ring(Sun, 0.0, 10.0, Glow, 24);
-		const FVector2D Her = Spot(House.GetKiranaFeet().X) + FVector2D(0.0, 34.0);
-		Picture(TEXT("Hati"), FBox2D(Her - FVector2D(12.0, 12.0), Her + FVector2D(12.0, 12.0)), Mustard);
-		return;
-	}
 	case FSoupSim::EStage::Grass:
-	{
-		if (!House.Mend.bParked || Soup.Round >= RdtCellar::Rounds || Soup.Notes.Num() == 0)
-		{
-			return;
-		}
-		// Berapa pukulan yang sudah benar. Lagunya sendiri hanya terlihat di dinding gudang.
-		const double Step = 46.0, Left = Middle - Step * (Soup.Notes.Num() - 1) * 0.5;
-		for (int32 Index = 0; Index < Soup.Notes.Num(); ++Index)
-		{
-			const FVector2D At(Left + Step * Index, 108.0);
-			const bool bDone = Soup.Heard.IsValidIndex(Index);
-			Ring(At, 0.0, 18.0, Ink, 28);
-			Ring(At, 0.0, 14.0, bDone ? Notes[Soup.Heard[Index]] : FLinearColor(FColor(112, 92, 80)), 28);
-		}
+		// Yang satu tidak bisa melihat tempat yang lain, jadi urusan gudang diselesaikan lewat obrolan mereka sendiri.
 		return;
-	}
 	case FSoupSim::EStage::Leaves:
 	case FSoupSim::EStage::Pot:
 	{
@@ -1226,28 +1432,41 @@ void ARdtHUD::DrawSoup(const UHouseStateSubsystem& House, bool bDamar)
 			DrawMeter(Middle + 20.0, 140.0, 320.0, Soup.Heat, FSoupSim::WarmFrom, FSoupSim::HotFrom, Soup.IsHeatGood() ? Mustard : Brick);
 			return;
 		}
-		// Panci dari atas: bola krem berputar memberi contoh, bola merah adalah adukan Damar.
-		const FVector2D At(Middle, 214.0);
-		Ring(At, 0.0, 58.0, Ink, 40);
-		Ring(At, 0.0, 52.0, FLinearColor(FColor(196, 122, 40)), 40);
-		Ring(At, 52.0 - 8.0 * FMath::Clamp(Soup.Stir * 1.6, 0.0, 1.0), 52.0, Leaf, 40);
-		// Ekornya memperlihatkan arah putarannya, juga kalau gambarnya sedang diam.
-		for (int32 Index = 6; Index >= 0; --Index)
+		// Panci dari atas, dengan panah di sekelilingnya. Bola krem memberi contoh, sendok merahnya persis mengikuti stik.
+		constexpr double Big = 76.0;
+		const FVector2D At(Middle, 312.0);
+		const bool bWrong = Soup.IsStirredWrong();
+		Ring(At, 0.0, Big, Ink, 48);
+		Ring(At, 0.0, Big - 7.0, FLinearColor(FColor(196, 122, 40)), 48);
+		Ring(At, Big - 7.0 - 9.0 * FMath::Clamp(Soup.Stir * 1.6, 0.0, 1.0), Big - 7.0, Leaf, 48);
+		const FLinearColor Sign = bWrong ? Brick : Soup.Stir > 0.4 ? Leaf : Cream;
+		const double Beat = Soup.FlipAge < 2.4 ? 1.0 + 0.10 * FMath::Sin(Now * 14.0) : 1.0;
+		for (const double Side : {0.0, UE_DOUBLE_PI})
 		{
-			const double Turn = Now * 3.0 - 0.24 * Index;
-			Ring(At + FVector2D(FMath::Cos(Turn), -Soup.GetStirWay() * FMath::Sin(Turn)) * 38.0, 0.0, 8.5 - 0.95 * Index, Faded(Cream, 1.0f - 0.12f * Index), 16);
+			// Selama Damar belum memilih, kedua panahnya menunjuk ke arah yang berlawanan.
+			const double Way = Soup.StirWay != 0 ? double(Soup.StirWay) : Side > 0.0 ? -1.0 : 1.0;
+			CurveArrow(At, (Big + 18.0) * Beat, Side + Way * (Soup.StirWay != 0 ? Now * 1.6 : 0.0), Way * 1.9, 9.0 * Beat, Sign);
+		}
+		if (Soup.StirWay != 0)
+		{
+			// Ekornya memperlihatkan arah putarannya, juga kalau gambarnya sedang diam.
+			for (int32 Index = 6; Index >= 0; --Index)
+			{
+				const double Turn = Now * 3.0 - 0.24 * Index;
+				Ring(At + FVector2D(FMath::Cos(Turn), -Soup.StirWay * FMath::Sin(Turn)) * 48.0, 0.0, 9.5 - 1.05 * Index, Faded(Cream, 1.0f - 0.12f * Index), 16);
+			}
 		}
 		if (const float Flip = float(FMath::Clamp(2.4 - Soup.FlipAge, 0.0, 1.0)); Flip > 0.0f)
 		{
-			Felt(TEXT("Balik arah!"), float(Middle), 318.0f, 54.0f, Brick, Soup.FlipAge, Flip);
+			Felt(TEXT("Balik arah!"), float(Middle), 448.0f, 54.0f, Brick, Soup.FlipAge, Flip);
 		}
 		else
 		{
-			Label(Soup.GetStirWay() > 0.0 ? TEXT("putar ke kiri") : TEXT("putar ke kanan"), float(Middle), 296.0f, 18.0f, Soup.Stir > 0.4 ? Leaf : Brick);
+			Label(Soup.StirWay == 0 ? TEXT("putar terus, arahnya bebas") : bWrong ? TEXT("kebalik! ikuti panahnya") : Soup.Stir > 0.4 ? TEXT("pas, terus!") : TEXT("ikuti panahnya"), float(Middle), 358.0f, 18.0f, bWrong || Soup.Stir <= 0.4 ? Brick : Leaf);
 		}
-		const FVector2D Spoon = At + FVector2D(House.Tilt.X, -House.Tilt.Y) / 7.0 * 34.0;
-		Ring(Spoon, 0.0, 12.0, Ink, 20);
-		Ring(Spoon, 0.0, 9.0, Brick, 20);
+		const FVector2D Spoon = At + FVector2D(Soup.Spoon.X, -Soup.Spoon.Y) * 48.0;
+		Ring(Spoon, 0.0, 14.0, Ink, 20);
+		Ring(Spoon, 0.0, 10.5, Brick, 20);
 		return;
 	}
 	default:
@@ -1320,13 +1539,23 @@ void ARdtHUD::DrawSpring(const UHouseStateSubsystem& House, bool bDamar)
 	{
 		return;
 	}
-	// Rel dari samping: rumahnya, sejauh mana lampunya, dan Damar. Yang gelap dihuni kelelawar.
+	// Rel dari samping: rumahnya, sejauh mana lampunya, dan Damar. Yang ungu sarang kelelawar.
 	const double Y = 116.0, Reach = 235.0, Long = 1640.0;
 	auto Spot = [&](double X) { return Middle - Reach + 2.0 * Reach * FMath::Clamp((X + 60.0) / Long, 0.0, 1.0); };
 	Paper(FBox2D(FVector2D(Middle - Reach - 14.0, Y - 15.0), FVector2D(Middle + Reach + 14.0, Y + 15.0)), Ink);
 	Paper(FBox2D(FVector2D(Middle - Reach - 8.0, Y - 9.0), FVector2D(Middle + Reach + 8.0, Y + 9.0)), FLinearColor(FColor(120, 108, 104)));
-	Paper(FBox2D(FVector2D(Spot(200.0), Y - 9.0), FVector2D(Spot(1110.0), Y + 9.0)), FLinearColor(FColor(44, 34, 60)));
-	Paper(FBox2D(FVector2D(Spot(Sim.X - Sim.GetReach()), Y - 9.0), FVector2D(Spot(Sim.X + Sim.GetReach()), Y + 9.0)), Lit);
+	Paper(FBox2D(FVector2D(Spot(Sim.X - Sim.GetReach()), Y - 9.0), FVector2D(Spot(Sim.X + Sim.GetReach()), Y + 9.0)), Sim.IsDark() ? FLinearColor(FColor(84, 74, 88)) : Lit);
+	for (const RdtSpring::FRoost& Roost : RdtSpring::RoostSpots)
+	{
+		// Sarangnya baru tergambar sesudah pernah tersorot.
+		if (Roost.From < Sim.Seen && !Sim.bDocked)
+		{
+			Paper(FBox2D(FVector2D(Spot(Roost.From), Y - 9.0), FVector2D(Spot(Roost.To), Y + 9.0)), FLinearColor(FColor(44, 34, 60)));
+			const FVector2D Bat((Spot(Roost.From) + Spot(Roost.To)) * 0.5, Y);
+			Line(Bat + FVector2D(-10.0, -3.0), Bat + FVector2D(0.0, 3.0), 3.5, Cream);
+			Line(Bat + FVector2D(10.0, -3.0), Bat + FVector2D(0.0, 3.0), 3.5, Cream);
+		}
+	}
 	const FVector2D Home(Spot(Sim.X), Y - 26.0);
 	Paper(FBox2D(Home - FVector2D(11.0, 4.0), Home + FVector2D(11.0, 11.0)), Brick);
 	Line(Home + FVector2D(-15.0, -3.0), Home + FVector2D(0.0, -14.0), 5.0, Cream);
@@ -1350,13 +1579,14 @@ void ARdtHUD::DrawTitip(const UHouseStateSubsystem& House, bool bDamar)
 	if (Sim.Where == ETitip::Plank && House.bPeeking)
 	{
 		const bool bAim = Titip->IsAimed(), bSlide = Titip->WillSlide();
-		if (bAim && !Sim.bMoving)
+		if (!Sim.bMoving)
 		{
-			Label(bDamar ? TEXT("TAHAN DI SITU!") : TEXT("LEPAS!"), float(Middle), float(Y), 34.0f * Beat, Leaf);
-		}
-		else if (!Sim.bMoving)
-		{
-			Label(bDamar ? (bSlide ? TEXT("geser dikit") : TEXT("miringkan ke kanan")) : bSlide ? TEXT("belum pas...") : TEXT("tunggu miring"), float(Middle), float(Y), 19.0f, bSlide ? Mustard : Cream);
+			// Hanya di percobaan awal. Sesudah itu lingkaran di bangkunya sudah cukup bercerita.
+			const FString Tip = bAim ? (bDamar ? TEXT("Pas! Tahan di situ") : TEXT("Pas! Lepas barangnya")) : bDamar ? (bSlide ? TEXT("kurangi miringnya") : TEXT("miringkan ke kanan")) : TEXT("tahan dulu");
+			if (const float Seen = Teach(Tip, 5.0); Seen > 0.01f)
+			{
+				Label(Tip, float(Middle), float(Y), bAim ? 26.0f * Beat : 19.0f, bAim ? Leaf : Cream, Seen);
+			}
 		}
 		if (Sim.Now == FTitipSim::Rantang && Sim.Wobble > 0.02)
 		{
@@ -1377,7 +1607,7 @@ void ARdtHUD::DrawTitip(const UHouseStateSubsystem& House, bool bDamar)
 		{
 			Label(TEXT("benang"), float(Middle - 178.0), float(Y), 17.0f, bReady ? Leaf : Cream);
 			DrawMeter(Middle + 20.0, Y, 280.0, Sim.Power, FTitipSim::Enough, 1.0, bReady ? Leaf : Mustard);
-			if (bReady && House.Damar->IsOnGround())
+			if (bReady && House.Damar->IsOnGround() && Teach(TEXT("kencang! lompat"), 7.0) > 0.01f)
 			{
 				Label(TEXT("kencang! lompat"), float(Middle + 20.0), float(Y + 33.0), 19.0f * Beat, Leaf);
 			}
@@ -1401,7 +1631,7 @@ void ARdtHUD::DrawTitip(const UHouseStateSubsystem& House, bool bDamar)
 		Ring(Tip, 0.0, Layer.Key, Layer.Value, 4);
 	}
 	DrawMeter(Middle, Y + 36.0, 2.0 * Reach, Sim.Power, FTitipSim::Enough, 1.0, bReady ? Leaf : Mustard);
-	if (bJump && bReady)
+	if (bJump && bReady && Teach(TEXT("SEKARANG!"), 2.5) > 0.01f)
 	{
 		Label(TEXT("SEKARANG!"), float(Middle), float(Y + 80.0), 36.0f * Beat, Leaf);
 	}
@@ -1409,7 +1639,7 @@ void ARdtHUD::DrawTitip(const UHouseStateSubsystem& House, bool bDamar)
 	{
 		Label(TEXT("nukik..."), float(Middle), float(Y + 74.0), 19.0f, Brick);
 	}
-	else if (bReady && Titip->LastBank >= 2)
+	else if (bReady && Sim.Mud < 0.0 && Titip->LastBank >= 2 && Teach(TEXT("kencang! tunggu Damar lompat"), 7.0) > 0.01f)
 	{
 		Label(TEXT("kencang! tunggu Damar lompat"), float(Middle), float(Y + 74.0), 19.0f, Leaf);
 	}
@@ -1677,15 +1907,7 @@ void ARdtHUD::DrawScene(const FRdtScene& Scene)
 		Label(Shot.CardNote, Wide * 0.5f, Tall - 184.0f - Up, 40.0f, Brick, Out * FMath::Clamp(float(Age - 0.5) * 3.0f, 0.0f, 1.0f));
 	}
 
-	const FRdtStory* Story = GetWorld()->GetAuthGameMode<ARdtGameMode>()->GetStory();
-	if (const FRdtLine* Line = Story ? Story->GetLine() : nullptr; Line && Line->bNenek)
-	{
-		// Cerita Nenek ditulis di pita bawah, kata demi kata.
-		const float Size = !bWhole ? 28.0f : 38.0f;
-		const float Whole = Measure(Line->Text, Plain, Size);
-		Shade(Story->GetSpoken(), (Wide - Whole) * 0.5f, Tall - 60.0f, Plain, Size, Cream);
-	}
-	DrawDialog();
+	DrawTalk();
 	const float Hold = float(Scene.GetHold());
 	const float Hint = FMath::Max(Hold > 0.0f ? 1.0f : 0.0f, FMath::Clamp(5.5f - float(Scene.GetAge()), 0.0f, 0.85f));
 	if (Hint > 0.0f && !GetOwningPawn()->IsA<AKiranaCharacter>())
@@ -1701,6 +1923,30 @@ float ARdtHUD::Fade(double Start, double Length) const
 {
 	const double Time = Now - Start;
 	return FMath::Clamp(FMath::Min(Time, Length - Time) / 0.6, 0.0, 1.0);
+}
+
+void ARdtHUD::CurveArrow(const FVector2D& Center, double Radius, double From, double Sweep, double Width, const FLinearColor& Color)
+{
+	const auto Out = [](double Angle) { return FVector2D(FMath::Cos(Angle), -FMath::Sin(Angle)); };
+	const auto Tri = [&](const FVector2D& A, const FVector2D& B, const FVector2D& C)
+	{
+		// Yang menghadap ke belakang tidak digambar, jadi urutan sudutnya disamakan dulu.
+		const bool bTurned = ((B - A) ^ (C - A)) < 0.0;
+		FCanvasTriangleItem Item(A * Unit, (bTurned ? C : B) * Unit, (bTurned ? B : C) * Unit, GWhiteTexture);
+		Item.SetColor(Color);
+		Item.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Item);
+	};
+	constexpr int32 Bits = 14;
+	const double Inner = Radius - Width * 0.5, Outer = Radius + Width * 0.5;
+	for (int32 Bit = 0; Bit < Bits; ++Bit)
+	{
+		const FVector2D A = Out(From + Sweep * Bit / Bits), B = Out(From + Sweep * (Bit + 1) / Bits);
+		Tri(Center + A * Inner, Center + A * Outer, Center + B * Outer);
+		Tri(Center + A * Inner, Center + B * Outer, Center + B * Inner);
+	}
+	const double End = From + Sweep;
+	Tri(Center + Out(End) * (Radius - Width * 1.5), Center + Out(End) * (Radius + Width * 1.5), Center + Out(End + FMath::Sign(Sweep) * Width * 2.4 / Radius) * Radius);
 }
 
 void ARdtHUD::Star(const FVector2D& Center, double Radius, double Turn, const FLinearColor& Color)
@@ -1803,6 +2049,7 @@ void ARdtHUD::DrawAll()
 	{
 		GEngine->GameViewport->GetViewportSize(Screen);
 	}
+	ScreenWide = FMath::Max(Canvas->ClipX, float(Screen.X));
 	bWhole = Canvas->ClipX > Screen.X * 0.75;
 	Unit = FMath::Min(Canvas->ClipY / 1080.0f, Canvas->ClipX / (bWhole ? 1720.0f : 860.0f));
 	Wide = Canvas->ClipX / Unit;
@@ -1848,7 +2095,20 @@ void ARdtHUD::DrawAll()
 		Felt(Kirana ? TEXT("Kirana") : TEXT("Damar"), Wide * 0.5f, 120.0f, 80.0f, Kirana ? Mustard : Denim, Now - PlayStart - 0.3, Opening);
 	}
 
-	if (Kirana && House->Mend.bScope)
+	if (Kirana && House->Lamps.bPeer)
+	{
+		DrawPeer(*House);
+	}
+	else if (!Kirana && House->Beat == EStoryBeat::Balai && House->bSeated && !House->bScene && House->Balai.Arm < 0.98)
+	{
+		// Sisa tenaga lengannya. Hilang sendiri kalau sudah pulih.
+		DrawMeter(Wide * 0.5, Tall - 330.0, 260.0, House->Balai.Arm, 0.0, 0.0, House->Balai.bSpent ? FLinearColor(FColor(196, 78, 52)) : Mustard);
+	}
+	else if (Kirana && House->IsAtLamp() && !House->bScene)
+	{
+		DrawLamp(*House);
+	}
+	else if (Kirana && House->Mend.bScope)
 	{
 		DrawScope(*House);
 	}
@@ -1882,6 +2142,24 @@ void ARdtHUD::DrawAll()
 		const FSpan Both(*this);
 		DrawObjective(Mine);
 	}
+	if (Mine != SeenObjective)
+	{
+		// Layar yang tugasnya digambar bersama tetap perlu tahu kapan tugasnya berganti.
+		SeenObjective = Mine;
+		ObjectiveStart = Now;
+	}
+	// Satu petunjuk saja sekaligus: selama kartunya tampil, baris caranya menunggu.
+	const bool bLesson = Story && Game->GetProgress()->bLessons && Story->Lessons.Get(!Kirana);
+	if (Story && Story->GetAsks() != SeenAsks)
+	{
+		// Baru bertanya ke Pak Jago: semua petunjuknya boleh tampil sekali lagi.
+		SeenAsks = Story->GetAsks();
+		Taught.Reset();
+	}
+	if (Story && !bQuiet && Opening <= 0.0f && !bLesson)
+	{
+		DrawHow(Story->GetHow(!Kirana));
+	}
 	if (const double Since = Game->GetSecondsSinceCrash(); Since < 0.95 && DrawsShared())
 	{
 		const FSpan Both(*this);
@@ -1894,7 +2172,7 @@ void ARdtHUD::DrawAll()
 
 	if (Kirana && !House->IsWashedOut())
 	{
-		if (Kirana->IsGripping())
+		if (Kirana->IsGripping() && !(House->Beat == EStoryBeat::Titipan && House->Titip.Where == ETitip::Plank))
 		{
 			// Di bawah judul bab dan kartu nama, yang memakai tempat ini lebih dulu.
 			Label(TEXT("Pegangan"), Wide * 0.5f, 200.0f, 17.0f, Leaf);
@@ -1918,6 +2196,10 @@ void ARdtHUD::DrawAll()
 	{
 		DrawTitip(*House, !Kirana);
 	}
+	if (House->Beat == EStoryBeat::Bos || (House->Beat == EStoryBeat::Kecil && !House->bTiny))
+	{
+		DrawPeril(*House, !Kirana);
+	}
 	if (House->bTiny)
 	{
 		DrawHearts(*House, !Kirana);
@@ -1931,7 +2213,7 @@ void ARdtHUD::DrawAll()
 	{
 		KeysStart = Now;
 	}
-	else if (Story && Game->GetProgress()->bLessons && Opening <= 0.0f && Story->GetGoalAge() < 0.0 && DrawLesson(*Story, !Kirana))
+	else if (Story && Game->GetProgress()->bLessons && Opening <= 0.0f && Story->CanTeach() && DrawLesson(*Story, !Kirana))
 	{
 		KeysStart = Now;
 	}
@@ -1945,12 +2227,8 @@ void ARdtHUD::DrawAll()
 		const ARdtCharacter& His = *House->Damar;
 		DrawOut(Kirana ? Hers : His, Kirana ? His : Hers);
 	}
-	if (DrawsShared())
-	{
-		// Percakapannya satu, dibaca berdua, jadi kotaknya juga satu, di tengah kedua layar.
-		const FSpan Both(*this);
-		DrawDialog();
-	}
+	// Percakapannya satu, dibaca berdua, jadi kotaknya juga satu, di tengah kedua layar.
+	DrawTalk();
 	if (const double Open = Game->GetCurtain(); Kirana && Open < 1.0)
 	{
 		// Kain ditarik ke kanan, dengan jahitan di tepinya.

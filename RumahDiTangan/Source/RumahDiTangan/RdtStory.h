@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "HouseStateSubsystem.h"
 #include "RdtLessons.h"
+#include "RdtTrail.h"
 #include "RdtWater.h"
 #include "UObject/StrongObjectPtr.h"
 
@@ -37,6 +38,8 @@ struct FRdtLine
 	FString Raw;
 	/** Huruf pembicaranya: D, K, J, N, C catatan Nenek, H papan Kakek, M Bu Minah, U Ucup, R Pak Darto. */
 	TCHAR Who = TEXT('K');
+	/** Kalimat yang memberi tahu tujuan. Celetukan lain boleh menyela, tetapi tidak menghapusnya. */
+	bool bKeep = false;
 	bool IsKirana() const { return Who == TEXT('K'); }
 };
 
@@ -44,6 +47,11 @@ struct FRdtLine
 class FRdtStory
 {
 public:
+	/** Berapa kali pemain bertanya ke Pak Jago. */
+	int32 GetAsks() const { return JagoAsks; }
+	ETrail GetTrail() const { return Trail; }
+	/** Balai: rumahnya ditaruh di meja depan proyektor, dan Kirana jadi bayangan. */
+	void SeatHouse();
 	FRdtStory(ARdtGameMode& InGame, EStoryBeat InStart);
 
 	void Tick(float DeltaTime);
@@ -53,7 +61,8 @@ public:
 	/** Membuang semua ucapan yang tersisa. */
 	/** Mengosongkan antrean. Kalimat yang sedang terucap diselesaikan dulu, kecuali bNow. */
 	void Hush(bool bNow = false);
-	bool IsMidWord() const { return Lines.Num() > 0 && bVoiced && VoiceLong > 0.0 && LineHold < VoiceLong; }
+	/** Kalimat pertamanya sedang diucapkan. Surat Nenek tidak punya rekaman, jadi dihitung dari hurufnya. */
+	bool IsMidWord() const { return Lines.Num() > 0 && bVoiced && (VoiceLong > 0.0 ? LineHold < VoiceLong : Letters < Lines[0].Text.Len() || LineHold < 0.6); }
 
 	/** Menyelesaikan kalimat yang sedang diucapkan, atau pindah ke kalimat berikutnya. */
 	/** bPlayer = pemain yang menekan tombolnya. Yang lewat sendiri tidak berbunyi, supaya tidak menabrak kalimat berikutnya. */
@@ -71,6 +80,8 @@ public:
 
 	/** Petunjuk singkat untuk satu pemain. */
 	FString GetObjective(bool bDamar) const;
+	/** Tombol yang berguna untuk tugas itu dan akibatnya. Tombolnya boleh kosong. Di RdtStoryTugas.cpp. */
+	TPair<FString, FString> GetHow(bool bDamar) const;
 
 	/** Tempat tujuan berikutnya di dunia, ditunjuk Pak Jago dan penanda di layar. Kosong kalau tugasnya tidak punya tempat. Di RdtStoryGuide.cpp. */
 	TOptional<FVector> GetGoal(bool bDamar) const;
@@ -92,6 +103,12 @@ public:
 	FRdtLessons Lessons;
 	/** Damar menekan tombol pakai di samping rumahnya, di awal cerita. */
 	bool LiftHouse();
+	/** Dikejar di halaman: Damar memutar kunci, Kirana melempar kunci atau panci. Benar kalau ada yang dilakukan. */
+	bool DoEscapeAct(bool bDamar);
+	/** Malam pembuka: memasang papan, menambal genteng, dan memeriksa halaman. */
+	bool DoNightAct(bool bDamar);
+	TPair<FString, FString> GetNightPrompt(bool bDamar) const;
+	TPair<FString, FString> GetEscapePrompt(bool bDamar) const;
 	bool Knows(const TCHAR* Event) const { return Done.Contains(Event); }
 	static constexpr double ListLong = 4.6;
 
@@ -116,6 +133,10 @@ public:
 
 	/** Layarnya sedang dipakai satu hal penting: nama tokoh, tujuan bab, atau obrolan pembuka. Petunjuk lain menunggu giliran. */
 	bool IsQuiet() const;
+	/** Mulai dari gua, bagian atas layar dipakai meteran, jadi kartu tutorialnya di bawah dan bergantian dengan percakapan. */
+	bool TeachesLow() const;
+	/** Kartu tutorialnya boleh tampil sekarang. Yang tidak kelihatan tidak dihitung sudah dibaca. */
+	bool CanTeach() const;
 	/** Lama nama tokoh tampil di awal bermain. */
 	static constexpr double NameLong = 3.8;
 	double GetPlayTime() const { return PlayTime; }
@@ -234,6 +255,12 @@ private:
 	bool Prepare();
 	void Enter(EStoryBeat Beat);
 	void Interrupt(const TArray<const TCHAR*>& Texts);
+	/** Percakapan yang membawa cerita: boleh disela, tetapi sisanya disambung lagi. Count = hanya sekian kalimat pertama, 0 = semuanya. */
+	void InterruptKeep(const TArray<const TCHAR*>& Texts, int32 Count = 0);
+	void SayKeep(const TArray<const TCHAR*>& Texts, int32 Count = 0);
+	/** Yang dibicarakan sudah terjawab, jadi sisanya tidak perlu disambung. */
+	void ReleaseKept();
+	bool HasKept() const { return Lines.ContainsByPredicate([](const FRdtLine& Line) { return Line.bKeep; }); }
 	void StartLine();
 	bool Once(const TCHAR* Name);
 	void Speak(float DeltaTime);
@@ -245,6 +272,17 @@ private:
 	void TickHints(float DeltaTime);
 	void TickFinds();
 	void TickBoss();
+	/** Dikejar di halaman, di RdtStoryEscape.cpp. */
+	void TickEscape(float DeltaTime);
+	bool CanTurnKey() const;
+	FVector FindKeySpot() const;
+	FString GetEscapeObjective(bool bDamar) const;
+	/** Sabetan yang menghantam tanah, Oyen yang tergelincir, dan rumah yang hampir direbut. */
+	void PlaySlash();
+	void PlaySkid();
+	void ShowDowned();
+	/** Kedua layar gelap sekejap. */
+	void Blink(double Seconds) const;
 	void Collect(EMemory Which);
 	/** Bagian Kincir, di RdtStoryMend.cpp. */
 	/** Bagian Tangga Ambruk, di RdtStoryStairs.cpp. */
@@ -254,6 +292,128 @@ private:
 	TOptional<FVector> GetStairsGoal(bool bDamar) const;
 	TPair<const TCHAR*, const TCHAR*> GetStairsHint() const;
 	double StairsWait = 0.0, LastWait = 0.0;
+	/** Bagian talang tebing, di RdtStoryTalang.cpp. */
+	/** Malam pembuka, di RdtStoryMalam.cpp. */
+	void PrepareNight(EStoryBeat Beat);
+	/** Kirana sudah di dalam: atapnya ditutup lagi, dan gerbangnya menahan keduanya. */
+	void Settle();
+	void TickRoof(float DeltaTime);
+	void EnterQuarrel();
+	void TickQuarrel(float DeltaTime);
+	void EnterNightPeek();
+	void TickNightPeek(float DeltaTime);
+	void PlayBus();
+	void PlayMeeting();
+	void PlaySlam();
+	void PlayBroken();
+	void PlayFarTree();
+	void LeaveYard();
+	FString GetNightObjective(bool bDamar) const;
+	TOptional<FVector> GetNightGoal(bool bDamar) const;
+	/** Tempat Kirana di ruang tamu, dipakai sesudah pintunya dibanting. */
+	FTransform NightRoom;
+	double BoardAge = -1.0, HereWait = 0.0;
+	int32 QuarrelLine = -1, QuarrelHits = 0;
+	void PrepareGutter();
+	void EnterGutter();
+	void TickGutter(float DeltaTime);
+	void HearGutter(EGutterEvent Event);
+	void SetNight();
+	/** Dari kampung sampai tamat, di RdtStoryTamat.cpp. */
+	TArray<const TCHAR*> Tonight(const TCHAR* Old);
+	void MarkKept(const TArray<const TCHAR*>& Old, int32 Count);
+	/** Cahaya untuk jam di babak ini. */
+	const struct FRdtAir& GetAir() const;
+	void MendFloor();
+	void PrepareLate(EStoryBeat Beat);
+	void ShowYard(bool bShow);
+	void ShowVillage(bool bShow);
+	void Flood(double Amount);
+	void HoldVillage();
+	void ReachVillage();
+	/** Pemain berjalan sendiri ke tempat berikutnya. Then dijalankan sesudah ujungnya dilewati. */
+	void TakeTrail(ETrail Way, EStoryBeat Next, TFunction<void()> Then);
+	void TickTrail(float DeltaTime);
+	FString GetTrailObjective(bool bDamar) const;
+	TOptional<FVector> GetTrailGoal(bool bDamar) const;
+	ETrail Trail = ETrail(0);
+	TFunction<void()> TrailThen;
+	int32 JagoAsks = 0;
+	double TrailTime = 0.0, TrailFade = -1.0;
+	void SkipCooking();
+	void PlayArrival();
+	void PlayFlood();
+	void PlayDawn();
+	void PlayHome();
+	TArray<TWeakObjectPtr<AActor>> YardThings, VillageLamps, VillageThings;
+	TWeakObjectPtr<class AStaticMeshActor> FloodWater;
+	void PlayNight();
+	void PlayLanding();
+	void Dim(float From, float To, float Seconds) const;
+	/** Tempuran, di RdtStoryTempuran.cpp. Rest = tahap tempat mulainya. */
+	void PrepareConfluence(int32 Rest);
+	void EnterConfluence();
+	void ReachConfluence(EConfluence Stage);
+	void TickConfluence(float DeltaTime);
+	void HearConfluence(EConfluenceEvent Event);
+	void PlayConfluence();
+	void PlayToothless();
+	void PlayFive();
+	void PlayNest();
+	void PlayWheel();
+	void PlayCrossing();
+	FString GetConfluenceObjective(bool bDamar) const;
+	TOptional<FVector> GetConfluenceGoal(bool bDamar) const;
+	TPair<FString, FString> GetTrailHow(bool bDamar) const;
+	TPair<FString, FString> GetConfluenceHow(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetConfluenceHint() const;
+	double ConfluenceWait = 0.0;
+	/** Gorong-gorong, di RdtStoryGorong.cpp. Rest = celah yang sudah lewat. */
+	void PreparePipe(int32 Rest);
+	void EnterPipe();
+	void TickPipe(float DeltaTime);
+	void HearPipe(EPipeEvent Event);
+	void PlayPipe();
+	void PlayBurst();
+	FString GetPipeObjective(bool bDamar) const;
+	TPair<FString, FString> GetPipeHow(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetPipeHint() const;
+	/** Balai, di RdtStoryBalai.cpp. Rest = rombongan yang mulai. */
+	void PrepareHall(int32 Rest);
+	void EnterHall();
+	void TickHall(float DeltaTime);
+	void HearHall(EBalaiEvent Event);
+	void PlayHall();
+	void PlayGiant();
+	void PlaySwap();
+	/** Tertukar atau kembali: Damar di dalam dan Kirana di luar, atau sebaliknya. */
+	void Trade(bool bSwapped, const FVector& Outside);
+	void Flash(float Seconds) const;
+	FString GetHallObjective(bool bDamar) const;
+	TOptional<FVector> GetHallGoal(bool bDamar) const;
+	TPair<FString, FString> GetHallHow(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetHallHint() const;
+	double HallWait = 0.0;
+	double PipeWait = 0.0;
+	/** Angkot, di RdtStoryAngkot.cpp. Rest = tahap tempat mulainya. */
+	void PrepareRide(int32 Rest);
+	void EnterRide();
+	void TickRide(float DeltaTime);
+	void HearRide(EAngkotEvent Event);
+	void SitOnRoof(const FVector& Spot, double Yaw) const;
+	void PlayRide();
+	void PlaySlide();
+	FString GetRideObjective(bool bDamar) const;
+	TPair<FString, FString> GetRideHow(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetRideHint() const;
+	double RideWait = 0.0, RideMist = 0.04;
+	FString GetGutterObjective(bool bDamar) const;
+	TOptional<FVector> GetGutterGoal(bool bDamar) const;
+	TPair<const TCHAR*, const TCHAR*> GetGutterHint() const;
+	double GutterWait = 0.0;
+	void TickLamps(float DeltaTime);
+	void PlayFinger();
+	bool bGutterDark = false;
 	/** Bagian Mata Air Kakek, di RdtStorySpring.cpp. */
 	void EnterSpring();
 	void TickSpring(float DeltaTime);

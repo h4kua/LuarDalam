@@ -1,18 +1,21 @@
 # Status proyek
 
-Terakhir diperbarui 27 Desember 2026, sesudah rilis v0.2.0. Perbarui berkas ini tiap ada rilis.
+Terakhir diperbarui 30 Desember 2026. Rilis terakhir v0.2.1. Perubahan 28 sampai 30 Desember sudah ada di game di komputer ini, tetapi belum dirilis dan belum diunggah.
 
 ## Yang sudah jadi
 
 | Hal | Keadaan |
 |---|---|
 | Pembuka dan Bab 1 | Bisa ditamatkan. Sebelas titik simpan |
+| Perjalanan malam, cerita baru | Bisa ditamatkan dari "Main Baru". Baru dimainkan pemain otomatis |
 | Bab 2 sampai 6 | Baru rancangan. Di menu tampil "Bersambung" dan tidak bisa dibuka |
 | Suara tokoh | Sekitar 980 kalimat, dibuat VoxCPM2 di komputer sendiri |
+| Bahasa Inggris, tulisan dan suara tokoh | Jadi, belum dirilis. Diganti dari menu judul atau Pengaturan |
 | Menu, ganti tombol, stik, foto berdua, album bab | Jadi |
 | Main jarak jauh | Lewat Parsec. Tidak ada kode jaringan. Lihat `main-online.md` |
 | GitHub | https://github.com/h4kua/LuarDalam, publik, hak cipta dilindungi |
-| Rilis | v0.2.0 (terbaru) dan v0.1.0, masing-masing dengan `LuarDalam-Windows.zip` |
+| Rilis | v0.2.1 (terbaru), v0.2.0, dan v0.1.0, masing-masing dengan `LuarDalam-Windows.zip` |
+| Prototipe ukuran dunia malam | Jadi, `Tools/prototipe.sh`. Baru dijalani pemain otomatis |
 | Video promosi | `Promosi/luar-dalam-tegak.mp4` (9:16) dan `luar-dalam-lebar.mp4` (16:9), 30 detik. Tidak ikut di repo |
 
 ## Riwayat
@@ -23,6 +26,8 @@ Terakhir diperbarui 27 Desember 2026, sesudah rilis v0.2.0. Perbarui berkas ini 
 | 25 Des 2026 | Berganti nama dari "Rumah di Tangan" menjadi "Luar Dalam". Pak Jago, kampung, gua, tangga, rencana enam bab, tombol bisa diganti |
 | 26 Des 2026 | Cerita ditulis ulang dari awal. Kejutan, obrolan Pak Jago, warga yang menanggapi, pegangan tangan, pencampur suara, tutorial. Diunggah ke GitHub, v0.1.0 |
 | 27 Des 2026 | Semua suara dibuat ulang, latar menu baru, kamera obrolan, v0.2.0, video promosi dua bentuk |
+| 28 Des 2026 | v0.2.1: percobaan memperbaiki GPU yang macet. Komputer pemilik belum membuktikannya |
+| 28 dan 29 Des 2026 | Belum dirilis. Mainan Damar di kebun dan pertarungan Oyen dirancang ulang, arah aduk sup di stik dibetulkan, pemain otomatis yang berulah dijalankan di semua bagian, model yang bolong ditambal, prototipe ukuran dunia |
 
 Nama folder dan modul kodenya tetap `RumahDiTangan`.
 
@@ -40,19 +45,75 @@ Kerepotan Kirana dibanding Damar menurut pemain otomatis. Yang dicari 0,6 sampai
 |---|---|---|---|---|---|---|---|---|
 | 1,01 | 0,90 | 1,13 | **0,54** | 0,62 | 0,66 | 1,18 | 1,23 | **1,83** |
 
-Dua yang tebal di luar batas: di `air` Kirana kurang kerjaan, di `bos` Damar kurang kerjaan. Belum diperbaiki.
+Dua yang tebal di luar batas: di `air` Kirana kurang kerjaan, di `bos` Damar kurang kerjaan.
+
+Sesudah v0.2.1, `bos` menjadi 0,96 dan `kecil` 1,11. `air` belum diperbaiki. Dari catatan main pemilik sendiri tanggal 27, perbandingannya lebih timpang daripada pemain otomatis: titipan 0,42 dan sup 0,29.
+
+## Hasil uji 29 Desember (belum dirilis)
+
+- 64 uji hitungan lulus. Tiap bagian lulus sendiri-sendiri, begitu juga skenario stik, tombol, titik rawan, dan pemain yang berulah (`_iseng`).
+- 29 cara melompati alur dicoba lagi, 0 berhasil.
+- Main penuh sekali jalan lulus dengan tiga cara (pemain otomatis biasa, stik tiruan, tombol), 0 jatuh. Yang memutar semua dialog selesai dalam 1.781 detik.
+- Uji penuh pertama macet di tangga: Damar jatuh ke belakang papan, dan pemain otomatisnya memaksa lewat celah yang lebih sempit dari badannya. Pemain manusia tinggal memutari meja. Kasusnya sekarang punya uji sendiri, `tangga_belakang`.
+- Sebab alur terasa tiba-tiba: celetukan kecil menghapus sisa percakapan di belakangnya. Pemain yang cepat kehilangan sekitar 140 kalimat dalam satu bab, termasuk alasan masuk gua, alasan mencari gagang keran, kancing hati, dan surat Nenek. Percakapan cerita sekarang disambung lagi (`SayKeep`, `InterruptKeep`).
+- Satu bab penuh berbahasa Inggris lulus, 0 kalimat tanpa suara. Sembilan bagian dimainkan dengan gambar, dan tidak ada tulisan yang belum diterjemahkan. Pembuka dan jembatan belum difoto dalam bahasa Inggris.
+- Main sembarangan (`_iseng`) dengan benih baru lulus di enam bagian: tangga, kincir, air, titipan, kecil, dan bos. Damar pernah bisa keluar kebun dari pot di samping pintunya; sekarang diuji `bos_pagar`.
+- Bos bisa macet selamanya kalau Oyen terjepit di antara bedeng (13 % posisi). Sudah dibetulkan dan punya uji sendiri.
+- Rekaman suara kebun, 45 detik pertama: ucapan terpotong 0, bertumpuk 0, tenggelam 0. Sebelumnya 5, 7, dan 3 dalam 400 detik, hampir semuanya di 45 detik itu.
+
+## Cerita malam sampai tamat (30 Desember, belum dirilis)
+
+Sesudah Tempuran, ceritanya berlanjut ke kampung pukul setengah lima pagi, banjir, saluran di bawah kampung, matahari terbit di halaman sendiri, terbang, kebun dan kuitansi, Oyen, keranjang Kakek, lampion kaleng, lalu pulang dan "Tamat". Isinya di `RdtStoryTamat.cpp`. Bagian mainnya memakai bagian lama dengan kalimat yang diganti lewat daftar `Tonight()`.
+
+Pemain otomatis: `tamat` (dari kampung) lulus dalam 681 detik tanpa jatuh, `bos` dan `balon` dengan `LAIN="-RdtMalam"` lulus. `utuh` (dari menit pertama sampai tamat) lulus dalam 1.092 detik tanpa jatuh. Uji ini menemukan bug yang tidak terlihat di uji per bagian: sesudah talang, kaki Damar tetap mati di awal Tempuran. Sudah dibetulkan di `PrepareConfluence`. Sudah terpasang di proyek asli dengan suara Indonesia dan Inggris; cerita lama (`selesai`) tetap lulus. Belum dimainkan orang.
+
+## Gorong-gorong, balai, angkot, dan jalan setapak (30 Desember, belum dirilis)
+
+- **Bagian baru:** gorong-gorong (rumah digulingkan, Kirana memindahkan palang jendela), balai (Kirana jadi raksasa di layar tancap, Damar mengangkat tiang tratag), dan angkot (bertukar tempat: Damar di dalam, Kirana memikul di atap). Rancangannya di `rancangan-balai-angkot.md`.
+- **Bagian yang dirombak:** sarang kelelawar tidak bisa lagi ditembus Damar sendirian, dan Sup Wangi sekarang bersebab: jalan putus dan longsor, jadi rumahnya diterbangkan dengan panas sup.
+- **Jalan setapak** menyambung talang ke Tempuran, Tempuran ke kampung, dan longsoran ke halaman rumah. Pemain berjalan sendiri, sekitar sepuluh detik kalau lari terus.
+- **Mengantar barang tetangga** tidak lagi menuntut Damar membidik. Rumahnya disandarkan di depan bangku, kemiringannya bertahan waktu dilepas, dan pemiliknya menunjuk tempatnya. Penyebab susahnya dulu: posisi, arah, dan miring harus pas bersamaan, dan miringnya balik rata begitu tombolnya dilepas.
+- **Tiang tratag bisa oleng.** Damar dulu cuma menekan sekali lalu diam (sibuk 20 persen, menganggur sampai 11 detik). Sekarang ia menjaga tiangnya tegak; menganggur paling lama 2 detik.
+- **Hasil uji 30 Desember siang:** `utuh` lulus 1.479 detik tanpa jatuh di proyek asli, `selesai` lulus, 80 uji hitungan lulus. fps sendirian: titipan 74, talang 74, angkot 69, gorong-gorong 89; 1 persen paling lambat 63 ke atas. Terpasang di proyek asli dengan suara dua bahasa. Belum dimainkan orang.
+- **Petunjuk mekanik cuma di awal.** Tiap baris cara main tampil paling lama sembilan detik, lalu tidak muncul lagi kecuali pemain bertanya ke Pak Jago (H).
+- Rangkaian 3 (Tangga Air) dan versi panjang rangkaian 7 dan 8 di `rencana-6-bab.md` masih rancangan.
 
 ## Yang belum terbukti
 
-- **Belum ada catatan Bab 1 ditamatkan manusia.** Target 30 menit untuk main cepat dan 1,5 sampai 2 jam untuk main santai belum pernah diukur.
+- **Belum ada catatan Bab 1 versi 0.2.0 ditamatkan manusia.** Target lama 30 menit untuk main cepat dan 1,5 sampai 2 jam untuk main santai belum pernah diukur; target baru cerita utuh tercatat di bawah.
+- Suara bahasa Inggris juga baru diperiksa mesin, dan belum didengar penutur aslinya.
 - Suara dan musiknya hanya diperiksa mesin (kata, nada, tabrakan bunyi). Enaknya di telinga harus dinilai manusia. Komentar terakhir pemilik game: semuanya terdengar, tetapi jeda antar kata dan nadanya masih kurang.
 - Stik Xbox atau PlayStation sungguhan belum dicoba. Yang diuji stik tiruan.
 - Belum dicoba di komputer lain, dan belum dengan baterai.
 
+## Perjalanan malam (29 Desember, belum dirilis)
+
+Rangkaian 1 dan 2 dari cerita baru bisa dimainkan tersambung dari "Main Baru", mulai menambal genteng sampai menyeberangi jembatan timbang. Sesudahnya ceritanya berlanjut ke kampung.
+
+- Genteng bocor sampai tangga ambruk: Damar menambal, Kirana turun dari bus dan menyeberangi jembatan gantung, mereka ribut, rumahnya mengecil.
+- Loteng, jari di jendela, dan talang: turun ke lembah dengan memiringkan rumah berdua. Kalau Kirana tidak membantu, rumahnya tidak pernah lepas dari dudukan pertama.
+- Tempuran, tujuh tahap: akar beringin, mercusuar, batang hanyut, sarang gagak, teratai, roda kincir, jembatan timbang. Kirana memegang lampu dan keran, tapi tangannya cuma cukup untuk satu.
+- Pemain otomatis menamatkan Tempuran dalam 177 detik dengan adegannya dilewati, 82 fps di RTX 4060 Laptop, 1 persen paling lambat 57 fps. Yang berulah selesai dalam 529 detik dengan 11 kali jatuh dan 13 kali tercebur. Lama bagi manusia belum diketahui.
+- Bug lama yang ikut ketahuan, juga ada di v0.2.1: kartu tutorial sesudah bagian Jembatan tidak pernah muncul. Sudah dibetulkan.
+
+## Arah cerita baru (sebagian besar belum dibuat di game)
+
+- Cerita diarahkan menjadi satu perjalanan tanpa bab yang terlihat pemain. `cerita-lengkap.md` ditulis ulang 29 Desember: lubang waktunya ditutup, ada pertengkaran kedua, dan tiap rahasia punya petunjuk di jalur wajib. Isinya alur penuh, contoh dialog, latar sebelum malam itu, dan jawaban untuk pertanyaan yang pasti muncul. Sepuluh tambahannya sudah disetujui pemilik dan dicatat di `keputusan.md`; `rencana-6-bab.md` memuat geografi, traversal, logika puzzle, pemulihan kegagalan, dan waktu rancangan—bukan daftar bab untuk pemain.
+- Damar akan menjelajahi lembah, kampung, gua dan selokan, pasar pesta, terminal, serta lereng. Setiap lokasi punya masalah yang menghalangi perjalanan dan rangkaian tantangan kooperatif yang bertahap serta berbeda.
+- Perjalanan perlu terasa natural dan lively: tujuan terlihat lebih awal, perpindahan disebabkan hambatan sebelumnya, dan warga punya kegiatan serta reaksi sendiri.
+- Audit alur terakhir menghapus beberapa gerbang yang terasa seperti daftar tugas: rumah tidak lagi menolak bergerak karena barang titipan, air membawa mereka maju ke bawah kampung, dan perjalanan pulang punya alasan serta payoff.
+- Draf cerita sekarang memiliki urutan adegan dan contoh dialog kunci, kontrak puzzle (petunjuk, aksi pasangan, gagal, pulih), serta kronologi rancangan 03.15–08.00. Detail ini masih rancangan tertulis, belum hasil prototipe atau uji manusia.
+- Audit terakhir mencocokkan `.md` aktif dengan draf tersebut. README, panduan main, checklist, naskah Bab 1, dan arsip tetap menjelaskan build lama; penanda konteksnya dipertahankan agar data lama tidak dibaca sebagai canon cerita baru.
+- Kunci patah karena gembok berkarat; rahasia Pak Jago adalah ia merupakan suara rumah dan ikut diam soal amplop Kirana, bukan bahwa ia menyembunyikan kunci. Album menjadi benda keluarga, bukan daftar collectible.
+- Sasaran alur utama 3½–4 jam; batas desain lima jam. Ini belum diuji manusia.
+- Rilis v0.2.1 masih berisi Bab 1 lama. Rangkaian 4 sampai 6 sudah ada versi mainnya di game yang belum dirilis; rangkaian 3 belum.
+
 ## Berikutnya
 
-1. Dua orang memainkan Bab 1 sampai tamat. Catat lamanya dan tempat mereka macet.
-2. Perbaiki yang ditemukan, termasuk keseimbangan `air` dan `bos`.
-3. Bab 2, "Kapal Selam Selokan". Tempatnya memakai lagi kampung, lembah, gudang, dan gua.
+1. Dua orang memainkan Bab 1 yang sekarang sampai tamat, terutama kebun dan Oyen yang baru dirancang ulang. Catat durasi, tempat macet, dan bagian yang terasa datar; hasil ini jadi pembanding untuk rancangan baru.
+2. Dua orang memainkan Perjalanan malam dari menu judul: apakah miring berdua terasa seru, dan apakah tugasnya terbaca tanpa dijelaskan.
+3. Dua orang menjalani `prototipe.sh`: apakah lembah malamnya terasa luas, dan apakah tujuannya terbaca tanpa petunjuk. Sesudah itu prototipe Tangga Air, urutannya di `rancangan-dunia-dan-traversal.md`.
+4. Lanjutkan membangun: rangkaian 3, Tangga Air dan kampung.
+5. Selaraskan naskah, alur, dan implementasi dengan `cerita-lengkap.md`, lalu ukur waktu dan keseimbangan dengan pasangan manusia.
 
-Bab 2 jangan dimulai sebelum nomor 1. Daftar rinci ada di `checklist-perbaikan.md`.
+Daftar uji versi yang ada masih ada di `checklist-perbaikan.md`.

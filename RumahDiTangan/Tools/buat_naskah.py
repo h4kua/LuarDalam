@@ -39,6 +39,7 @@ def main(log):
     names = dict(re.findall(r'\{EStoryBeat::\w+, TEXT\("(\w+)"\), TEXT\("([^"]+)"\)', read(os.path.join(CODE, "RdtChapters.cpp"))))
     out = ["# Naskah Bab 1", "",
            "Dibuat `Tools/buat_naskah.py` dari satu kali main penuh. Jangan diubah tangan: ubah kalimatnya di `RdtStory*.cpp`, lalu buat ulang.", "",
+           "Isinya Bab 1 yang sudah ada di game. Naskah ini belum mengikuti rancangan cerita utuh yang baru di `cerita-lengkap.md` dan `rencana-6-bab.md`.", "",
            "Kalimat yang bergantung pada ulah pemain (jatuh, salah tempat, bertanya ke Pak Jago) tidak semuanya ada di sini. Carinya di `RdtStory*.cpp`.", "",
            "Berkas ini membocorkan semua kejutan Bab 1.", ""]
     said = 0

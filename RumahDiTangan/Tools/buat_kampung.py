@@ -587,7 +587,7 @@ def pisang():
                     faces.append((base, base + 1, base + 2, base + 3))
                     uv0 += [(0.125, 0.25)] * 4
                     uv1 += [(0, tone)] * 4
-    leaf = make_object("SM_Pisang_daun", pts, faces, ["Daun_Pohon"] * len(faces), uv0, uv1)
+    leaf = make_object("SM_Pisang_daun", pts, faces, ["Daun_Semak"] * len(faces), uv0, uv1)
     bentuk.select([solid, leaf], solid)
     bentuk.bpy.ops.object.join()
     solid.name = "SM_Pisang"
@@ -715,7 +715,7 @@ def warga():
             m.ball((27, s * 10, 134), (2.8, 3, 4.4), "Hitam", 10, 7)
         m.ball((29.5, 0, 126), (4.6, 5, 4), "Hidung", 12, 8)
         if hat:
-            m.lathe([(0, 178), (52, 142), (52, 139), (0, 170)], "Rotan", 24)
+            m.lathe([(0, 170), (52, 139), (52, 142), (0, 178)], "Rotan", 24)
         else:
             m.ball((-6, 0, 140), (31, 31, 26), "Rambut", 18, 12)
         m.build(0)

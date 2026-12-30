@@ -6,7 +6,7 @@ Damar menggendong rumah Nenek yang menciut jadi sebesar koper. Kirana, adiknya, 
 
 ![Damar menggendong rumah, Kirana di dalamnya](docs/gambar/layar-belah.jpg)
 
-## Status
+## Status build v0.2.0
 
 | Bab | Judul | Keadaan |
 |---|---|---|
@@ -16,6 +16,8 @@ Damar menggendong rumah Nenek yang menciut jadi sebesar koper. Kirana, adiknya, 
 | 4 | Angkot Keroncong | Bersambung |
 | 5 | Layangan Badai | Bersambung |
 | 6 | Rumah Boneka | Bersambung |
+
+Versi game saat ini masih berisi pembuka dan Bab 1. Rancangan cerita utuh dan peta traversal sudah ditulis, tetapi belum diterapkan ke game; pemain akan menjalaninya sebagai satu perjalanan tanpa bab yang terlihat. Baca [docs/cerita-lengkap.md](docs/cerita-lengkap.md) dan [docs/rencana-6-bab.md](docs/rencana-6-bab.md). Isi tabel album di atas menggambarkan menu build lama, bukan struktur cerita baru.
 
 Permainannya baru dites pemain otomatis. Kalau kamu main dan ketemu yang aneh, tulis di Issues: di bagian mana, dan lagi ngapain.
 

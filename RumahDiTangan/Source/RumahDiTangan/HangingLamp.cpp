@@ -64,7 +64,9 @@ void AHangingLamp::Tick(float DeltaTime)
 		SetActorRotation(FQuat::FindBetweenVectors(FVector::DownVector, Swing) * StartRotation);
 	}
 
-	float Goal = House->bLightsOn ? BrightIntensity : DimIntensity;
+	// Di gua lampunya ditarik mati supaya kelelawarnya tidak bangun. Sisanya cukup untuk melihat perabot yang paling dekat.
+	const bool bOut = House->Spring.bInside && House->Spring.IsDark();
+	float Goal = bOut ? 0.12f * DimIntensity : House->bLightsOn ? BrightIntensity : DimIntensity;
 	if (House->bAngry)
 	{
 		// Berkedip pelan, di bawah tiga kali per detik, supaya aman untuk mata.
@@ -72,5 +74,5 @@ void AHangingLamp::Tick(float DeltaTime)
 		Goal *= 0.55f + 0.45f * FMath::Sin(Time * 2.0f * UE_PI * 1.6f);
 		SwingSpeed += FVector(FMath::Sin(Time * 6.0f), FMath::Cos(Time * 4.7f), 0.0) * DeltaTime * 3.0;
 	}
-	Light->SetIntensity(RdtMath::Ease(Light->Intensity, Goal, DeltaTime, 5.0f));
+	Light->SetIntensity(RdtMath::Ease(Light->Intensity, Goal, DeltaTime, House->Spring.bInside ? 14.0f : 5.0f));
 }

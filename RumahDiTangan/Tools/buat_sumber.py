@@ -196,6 +196,11 @@ def isi_gua():
     m = Model("SM_IsiGua")
     for i, (x, y, a, b, top) in enumerate(denah.SUMBER_PIJAKAN):
         m.tint = 0.25 + 0.1 * (i % 3)
+        if top < 0:
+            # Batu loncatan yang sudah ambruk: tinggal bongkahan yang menyembul dari air.
+            for k in range(4):
+                m.blob((x + rng.uniform(-46, 46), y + rng.uniform(-44, 44), rng.uniform(-26, -4)), (rng.uniform(20, 34), rng.uniform(18, 30), rng.uniform(16, 26)), "Batu", 2.4, 12, 8, 0.24)
+            continue
         tebing_batu(m, x - a, x + a, y - b, y + b, top, "Batu")
         m.hull((x - a, y - b, -60), (x + a, y + b, top))
     m.tint = 0
@@ -291,6 +296,8 @@ def isi_gua():
 
     # Yang menyala sendiri: jamur di pijakan dan dinding, kristal di seberang air.
     for x, y, a, b, top in denah.SUMBER_PIJAKAN[:8]:
+        if top < 0:
+            continue
         for _ in range(3):
             t = rng.uniform(0.15, 0.9) * math.pi if rng.random() < 0.5 else rng.uniform(1.1, 1.9) * math.pi
             px, py = x + (a - 12) * math.cos(t), y + (b - 12) * math.copysign(1, math.sin(t))
@@ -394,6 +401,42 @@ def papan_angkat():
             m.lathe([(3.6, -1.2), (4.8, 0), (3.6, 1.2)], "Besi", 12, (x, y, -2), 1)
     m.hull((-h, -h, -12), (h, h, 0))
     return m.build(0.6)
+
+
+def papan_gantung():
+    """Papan gantung di samping lori. Titik nol di tengah permukaannya, memanjang ke Y."""
+    m = Model("SM_PapanGantung")
+    a, b = 60, 75
+    for k in range(6):
+        m.tint = rng.random()
+        x0 = -a + k * 20
+        m.box((x0, -b + rng.uniform(-3, 2), -5), (x0 + 18.6, b + rng.uniform(-2, 3), rng.uniform(-0.6, 0)), "Papan", grain=1)
+        for y in (-b + 12, b - 12):
+            m.ball((x0 + 9.3 + rng.uniform(-2, 2), y, 0), (1.3, 1.3, 0.7), "Besi", 8, 4)
+    m.tint = 0
+    for y in (-b + 12, b - 12):
+        m.beam((-a - 2, y, -9), (a + 2, y, -9), 8, 7, "Kayu")
+    # Tali melilit di keempat sudutnya, dan bibir depannya dicat merah buatan Kakek.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (a - 6), sy * (b - 4)
+            m.lathe([(3.0, -14), (4.6, -11), (4.6, 2), (3.0, 5)], "Rotan", 12, (x, y, 0))
+            m.ball((x, y, 6), (3.4, 3.4, 3.0), "Rotan", 10, 6)
+    m.box((a - 1.4, -b + 4, -4.4), (a + 0.4, b - 4, 0.3), "Cat_Merah")
+    m.hull((-a, -b, -12), (a, b, 0))
+    return m.build(0.6)
+
+
+def batu_juntai():
+    """Batu runcing yang menjuntai dari langit-langit sampai setinggi kepala, menutup setengah papan gantung. Lebarnya ke arah Y."""
+    for name, seed in (("A", 0), ("B", 1)):
+        m = Model(f"SM_BatuJuntai_{name}")
+        for k, (x, y, low, r) in enumerate(((0, 2, 168, 27), (-13, -21, 214, 19), (10, 22, 196, 18), (16, -9, 252, 15), (-16, 13, 268, 16))):
+            y = y if seed == 0 else -y * 0.9
+            spike(m, (x, y, 612), 612 - low - 9 * seed * (k % 2), r, "Batu_Gua")
+        for k in range(5):
+            m.blob((rng.uniform(-26, 26), rng.uniform(-34, 34), rng.uniform(566, 606)), (rng.uniform(24, 36), rng.uniform(22, 34), rng.uniform(20, 32)), "Batu_Gua", 2.4, 12, 8, 0.24)
+        m.build(0.5)
 
 
 def tali_gua():
@@ -677,7 +720,7 @@ def tali_lampu():
     return m.build(0)
 
 
-MADE = (gua, isi_gua, air_gua, lori, gantungan, papan_angkat, tali_gua, tuas, baji, akar, rantai, pintu_air, roda_keran, rakit, balok_sumur, kelelawar, pintu_tanah, sumur_tua, air_sumur, tali_lampu)
+MADE = (gua, isi_gua, air_gua, lori, gantungan, papan_angkat, papan_gantung, batu_juntai, tali_gua, tuas, baji, akar, rantai, pintu_air, roda_keran, rakit, balok_sumur, kelelawar, pintu_tanah, sumur_tua, air_sumur, tali_lampu)
 ROOM = ("SM_Gua", "SM_IsiGua", "SM_AirGua")
 if __name__ == "__main__":
     import bpy

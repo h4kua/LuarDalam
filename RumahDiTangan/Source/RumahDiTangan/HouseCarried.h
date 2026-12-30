@@ -63,6 +63,10 @@ public:
 	void AttachToCarrier(AActor* Carrier, bool bInstant);
 	/** Turun dari kepala Damar dan duduk di sini. */
 	void Park(const FTransform& Where);
+	/** Kembali ke tanahnya sendiri di halaman. */
+	void GoHome();
+	/** Atapnya bisa diinjak: tubuh kasarnya hanya setinggi dinding, dan bidang atapnya dari ARdtNight. */
+	void OpenRoof(bool bOpen);
 	/** Menggantung di lori gua atau duduk di rakit: tempatnya ditentukan oleh yang membawanya, setiap bingkai. */
 	void Hang(const FTransform& Where, const FQuat& Lean);
 

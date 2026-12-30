@@ -212,6 +212,13 @@ bool FRdtWaterFill::RunTest(const FString&)
 	Run(Sim, FVector2D(35.0, 0.0), true, 15.0);
 	TestEqual(TEXT("kena kincir membuka gerbang"), Sim.Wheel, 1.0);
 	TestTrue(TEXT("air tidak pernah minus saat menuang"), Sim.Level > -5.0);
+
+	Run(Sim, FVector2D::ZeroVector, true, 20.0);
+	Sim.bTapOpen = false;
+	Run(Sim, FVector2D::ZeroVector, false, 3.5);
+	TestTrue(TEXT("keran ditutup: lantainya kering dalam beberapa detik"), Sim.Level < 0.0);
+	Run(Sim, FVector2D::ZeroVector, false, 5.0);
+	TestFalse(TEXT("lalu airnya habis"), Sim.IsWet());
 	return true;
 }
 
@@ -375,6 +382,9 @@ bool FRdtBindTest::RunTest(const FString&)
 	TestTrue(TEXT("bentrok diabaikan"), Get(EAct::HisUse) == EKeys::P);
 	Load({{TEXT("D_Pakai"), TEXT("TombolNgawur")}});
 	TestTrue(TEXT("tombol ngawur diabaikan"), Get(EAct::HisUse) == EKeys::P);
+	// Klik dua kali di menu pernah terekam sebagai pemutar kamera. Yang telanjur tersimpan dibetulkan, dan tombol lainnya tetap.
+	Load({{TEXT("K_KameraKanan"), TEXT("LeftMouseButton")}, {TEXT("D_Lompat"), TEXT("RightControl")}});
+	TestTrue(TEXT("klik bukan pemutar kamera"), Get(EAct::HerTurnRight) == EKeys::C && Get(EAct::HisJump) == EKeys::RightControl);
 	Load(Scramble());
 	for (int32 Index = 0; Index < int32(EAct::Count); ++Index)
 	{

@@ -64,6 +64,13 @@ public:
 	double Shuffle = 0.0;
 	/** Kirana sedang di udara menuju telapak tangan kakaknya. */
 	bool bTumbles = false;
+	/** Yang sedang dipeluk kedua tangannya selama adegan, di dunia, dan setengah lebarnya. */
+	TOptional<FVector> Clasp;
+	double ClaspWide = 20.0;
+	/** Tempatnya di atap angkot, di ruang angkotnya. */
+	FVector RideSpot = FVector::ZeroVector;
+	/** Tergelincir selama adegan, 0 sampai 1. */
+	double Stumble = 0.0;
 
 	void GoOut(EOut Kind);
 	EOut GetOut() const { return Out; }
@@ -108,6 +115,9 @@ protected:
 	double PitView = 0.0;
 	/** Menarik kamera mendekat kalau ada dinding atau tanah di antaranya. */
 	FVector PullIn(const FVector& Focus, const FVector& Wanted, float DeltaTime, bool bOnlyInside = false);
+	/** Kepala, badan, dan kakinya semua tertutup benda lain kalau dilihat dari titik itu. */
+	bool IsBuried(const FVector& Focus, const FVector& Eye) const;
+	double BuriedTime = 0.0;
 	double CameraReach = 1.0;
 	/** Gerak khas tiap tokoh di atas gerak dasar: apa yang dilihat, dipegang, dan ditakuti. */
 	virtual void Act(struct FRdtActing& Acting, float DeltaTime) {}
@@ -121,8 +131,13 @@ protected:
 	virtual bool CanJumpInternal_Implementation() const override;
 	/** Melompat, dengan kelonggaran: boleh sedikit terlambat dari tepi, dan boleh ditekan sedikit sebelum mendarat. */
 	void PressJump();
+	/** Detik sejak tombol lompat terakhir ditekan. Kasur pegas memakainya untuk tahu tolakannya tepat waktu atau tidak. */
+public:
+	double GetPressAge() const { return PressAge; }
+protected:
 	double EdgeTime = 0.0;
 	double JumpWish = 0.0;
+	double PressAge = 10.0;
 	virtual void Landed(const FHitResult& Hit) override;
 	/** Titik di ruang badan dari tengah kepala, sudah termasuk ukuran tokoh. */
 	FVector NearHead(const FVector& Offset) const;
@@ -182,8 +197,25 @@ public:
 	/** Naik atau turun dari mainan di kebun. */
 	/** Naik ke mainan, atau turun kalau None. bAtOnce = tanpa lompatan, untuk pergantian adegan. */
 	void Mount(EToy Toy, bool bAtOnce = false);
+	/** Masuk ke mulut talang di depannya. Salah kalau belum di situ. */
+	bool EnterGutter();
+	void LeaveGutter(const FVector& Feet, double Yaw);
+	/** Tempuran, di RdtDamarTempuran.cpp: geraknya dipegang akar, batang, roda, atau jembatan sampai selesai atau tercebur. */
+	void StartToil();
+	void EndToil();
+	/** Melompat turun ke titik ini, lalu bebas lagi. */
+	void HopDown(const FVector& Feet);
+	bool IsToiling() const { return bToils; }
+	/** Memaku atau menekan tuas terus sampai selesai, atau sampai ia bergerak. */
+	void Persist() { bPersists = true; }
+	bool IsPersisting() const { return bPersists; }
+	/** Tempat berpijaknya kelihatan. Di gelap langkahnya meraba. */
+	bool IsLitHere() const;
+	bool IsShoving() const { return SlideShove > 0.5; }
 	/** Lompatan turunnya dianggap selesai, karena adegan akan menaruhnya di tempat lain. */
 	void EndHop() { if (bHopsOff) { StandDown(); } }
+	/** Detik sejak mulai memakai mainan di kebun. */
+	double GetToyAge() const { return ToyAge; }
 	/** Tanpa rumah di kepala, semuanya di RdtDamarFree.cpp. */
 	bool IsAiming() const { return AimAlpha > 0.5f; }
 	void Shoot();
@@ -228,6 +260,11 @@ private:
 	FVector NudgeSpot = FVector::ZeroVector;
 	/** Takutnya pada Oyen raksasa yang dihaluskan, dan hitungan ke detak jantung berikutnya. */
 	double Fear = 0.0, HeartLeft = 0.0;
+	/** Dikejar Oyen: larinya lebih kencang, dan kameranya dari samping supaya keduanya terlihat. */
+	bool IsFleeing() const;
+	void TurnToFlight(const FVector2D& Look, float DeltaTime);
+	float FlightView = 0.0f;
+	FVector FlightShift = FVector::ZeroVector;
 	float BossView = 0.0f;
 	virtual double GetFear() const override { return Fear; }
 	void Tremble(float DeltaTime);
@@ -243,6 +280,8 @@ private:
 	double FaceLeft = 0.0;
 	/** Tetangga yang sedang diajak bicara: kameranya berputar pelan sampai keduanya terlihat, kecuali pemain memutarnya sendiri. */
 	void FaceTalker(const FRdtInput& Input, float DeltaTime);
+	/** Menyandarkan rumah di depan bangku tetangga. Mengisi OutInput dengan masukan yang berlaku selama disandarkan. */
+	bool Lean(const FRdtInput& Input, float DeltaTime, FRdtInput& OutInput);
 	TWeakObjectPtr<const class ARdtFolk> Talker;
 	double TalkLeft = 0.0, TalkYaw = 0.0, TalkPitch = 0.0, TalkSpeed = 0.0;
 	/** Kameranya menoleh sebanyak ini dari arah kendali, supaya Damar dan lawan bicaranya sama-sama masuk layar. */
@@ -255,6 +294,32 @@ private:
 	void FreeCamera(float DeltaTime, FMinimalViewInfo& View);
 	/** Gua Mata Air Kakek, di RdtDamarCave.cpp. Benar kalau geraknya sudah diurus di situ. */
 	bool WorkInCave(const FRdtInput& Input, float DeltaTime);
+	/** Talang tebing, di RdtDamarTalang.cpp. */
+	void Slide(const FRdtInput& Input, float DeltaTime);
+	bool ActInGutter(struct FRdtActing& Acting, float DeltaTime);
+	void SlideCamera(float DeltaTime, FMinimalViewInfo& View);
+	bool Toil(const FRdtInput& Input, float DeltaTime);
+	bool ActInConfluence(struct FRdtActing& Acting, float DeltaTime);
+	void ToilCamera(float DeltaTime, FMinimalViewInfo& View);
+	/** Mengangkat tiang tratag, dan menumpang di dalam rumah waktu tertukar. Di RdtTukar.cpp. */
+	bool Brace(const FRdtInput& Input, float DeltaTime);
+	void Ferry(const FRdtInput& Input, float DeltaTime);
+	bool ActSwapped(struct FRdtActing& Acting, float DeltaTime);
+	bool FerryCamera(float DeltaTime, FMinimalViewInfo& View);
+	/** Gorong-gorong, di RdtGuling.cpp. */
+	void Shove(const FRdtInput& Input, float DeltaTime);
+	bool ActShove(struct FRdtActing& Acting) const;
+	bool ShoveCamera(float DeltaTime, FMinimalViewInfo& View);
+	double CrawlEye = 0.0;
+	bool bToils = false, bPersists = false;
+	double HopIn = 1.0, ToilStep = 0.0, SwingPush = 0.0, Pace = 1.0;
+	FVector HopGoal = FVector::ZeroVector, ToilFrom = FVector::ZeroVector, ToilAim = FVector::ZeroVector;
+	FVector2D ToilPush = FVector2D::ZeroVector;
+	float ToilView = 0.0f;
+	bool bSliding = false;
+	FVector StepFrom = FVector::ZeroVector, SlideFrom = FVector::ZeroVector, SlideAim = FVector::ZeroVector;
+	double StepIn = 0.0, SlideSit = 0.0, SlideHeel = 0.0, SlideLean = 0.0, SlideShove = 0.0, SlidePull = 3.0;
+	float SlideView = 0.0f;
 	bool ActInCave(struct FRdtActing& Acting, float DeltaTime);
 	/** Di sumur, kameranya di samping: rakit, balok berikutnya, dan rumahnya terlihat sekaligus. */
 	void RaftCamera(float DeltaTime, FMinimalViewInfo& View);
@@ -273,19 +338,36 @@ private:
 	/** Mainan yang baru saja ditinggalkan, untuk melebur kameranya. */
 	EToy LastToy = EToy::None;
 	float ToyView = 0.0f;
+	/** Condong badan saat mendorong ayunan: -1 ke kiri, 1 ke kanan tokoh. */
+	double SwingLean = 0.0;
+	/** Detik sejak mulai memakai mainan: mendekat, menaruh rumah, lalu siap bermain. */
+	double ToyAge = 10.0;
+	static constexpr double SettleNear = 0.30;
+	static constexpr double SettleDown = 0.95;
+	static constexpr double SettleReady = 1.35;
+	FTransform HouseFrom;
+	/** Tepi rumah di kiri (0) dan kanan (1) Damar, di dunia. */
+	FVector GetHouseSide(const AHouseCarried& House, int32 Side) const;
+	/** Langkah ke samping: telapak sekarang, asal langkahnya, dan umurnya 0 sampai 1. */
+	void StepAlong(FRdtActing& Acting, float DeltaTime);
+	FVector Soles[2] = {FVector::ZeroVector, FVector::ZeroVector}, SoleFrom[2] = {FVector::ZeroVector, FVector::ZeroVector};
+	double SoleAge[2] = {1.0, 1.0};
+	FVector LastStand = FVector::ZeroVector;
 	/** Lompatan kecil naik ke mainan dan turun lagi, 0 sampai 1. */
 	void HopOff(float DeltaTime);
 	void StandDown();
 	FTransform HopFrom;
 	/** Letak kedua tangan saat mulai melompat, di ruang badan. */
 	FVector HopHands[2] = {FVector::ZeroVector, FVector::ZeroVector};
-	FVector HopTo = FVector::ZeroVector;
+	FTransform HopTo;
 	double Hop = 1.0;
 	bool bHopsOff = false;
 
 	/** 0 = kamera jalan biasa, 1 = kamera mengintip ke dalam rumah. */
 	float PeekAlpha = 0.0f;
 	float PeekHold = 0.0f;
+	/** Kemiringan rumah yang disandarkan, dan berapa lama stiknya ditarik mundur untuk pergi. */
+	double LeanTilt = 0.0, LeanBack = 0.0;
 	/** 1 = kamera menuang air. */
 	float PourView = 0.0f;
 };
@@ -315,6 +397,8 @@ public:
 	void Fan() { FanTime = 0.0; }
 	double GetFanAge() const { return FanTime; }
 	void Clap() { ClapTime = 0.0; }
+	/** Tangannya meraih benda di titik ini sebentar, misalnya di dalam adegan. */
+	void Fiddle(const FVector& Spot) { TouchTime = 0.0; TouchSpot = Spot; }
 	/** Satu irisan. Salah kalau pisaunya belum sempat naik lagi. */
 	bool Cut();
 	/** Detik sejak irisan terakhir, atau -1 kalau pisaunya sudah diletakkan. */
@@ -365,6 +449,19 @@ private:
 	bool bGripping = false;
 	/** Bagian Titipan Tetangga, di RdtTitipPeople.cpp. */
 	bool WorkTitip(const FRdtInput& Input, float DeltaTime);
+	/** Jadi bayangan di balai, dan menjaga rumah di atap angkot. Di RdtTukar.cpp. */
+	bool Guard(const FRdtInput& Input, float DeltaTime);
+	bool ActSwapped(struct FRdtActing& Acting, float DeltaTime);
+	bool GuardCamera(float DeltaTime, FMinimalViewInfo& View);
+	/** Lorong yang berguling, di RdtGuling.cpp. */
+	bool Scurry(const FRdtInput& Input, float DeltaTime);
+	bool ActScurry(struct FRdtActing& Acting) const;
+	bool ScurryCamera(FMinimalViewInfo& View) const;
+	bool bWasDown = true;
+	/** Tali atau ganjal yang sedang dipegangnya di atap angkot. */
+	int32 RideSide = 0;
+	double RidePull = 0.0, RideThrow = 1.0;
+	bool bRidePulls = false;
 	bool ActInTitip(struct FRdtActing& Acting, float DeltaTime);
 	void TickPerch(float DeltaTime);
 	void PerchCamera(FMinimalViewInfo& View) const;

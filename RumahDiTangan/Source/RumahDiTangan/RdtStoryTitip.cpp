@@ -53,7 +53,7 @@ void FRdtStory::TickTitip(float DeltaTime)
 	if (Once(TEXT("rak titipan")))
 	{
 		Hush();
-		PlayRack();
+		House.bNight ? PlayArrival() : PlayRack();
 		return;
 	}
 	const TArray<ETitipEvent> News = MoveTemp(Sim.Events);
@@ -67,6 +67,8 @@ void FRdtStory::TickTitip(float DeltaTime)
 	{
 		if (Sim.Age > 0.9)
 		{
+			// Yang punya barang sudah di depan mata: sapaan dari jauh tidak perlu disusulkan.
+			ReleaseKept();
 			Hush();
 			Sim.Now == FTitipSim::Rantang ? PlayLetter() : Sim.Now == FTitipSim::Kentongan ? PlayRoster() : PlayPromise();
 		}
@@ -77,7 +79,7 @@ void FRdtStory::TickTitip(float DeltaTime)
 		if (Once(TEXT("pamit")))
 		{
 			Hush();
-			PlayFarewell();
+			House.bNight ? PlayFlood() : PlayFarewell();
 		}
 		return;
 	}
@@ -106,9 +108,10 @@ void FRdtStory::TickTitip(float DeltaTime)
 		PlayGuard();
 		return;
 	}
-	if (bFree && Sim.Now == FTitipSim::Layangan && Here.Y < -560.0 && Here.X < -1100.0 && Once(TEXT("sawah")))
+	// Tidak menunggu obrolan lain selesai: pemain yang cepat dulu tidak pernah berkenalan dengan Ucup.
+	if (Sim.Now == FTitipSim::Layangan && Here.Y < -560.0 && Here.X < -1100.0 && Once(TEXT("sawah")))
 	{
-		Say({TEXT("U?Mas Damar! Itu beli rumah-rumahan di mana?"), TEXT("D Ini rumah beneran, Cup!"), TEXT("U!Bohong!"), TEXT("D Jalannya cuma pematang ini. Selebar kakiku."), TEXT("K+Anginnya kencang di sini! Pas!")});
+		SayKeep({TEXT("U?Mas Damar! Itu beli rumah-rumahan di mana?"), TEXT("D Ini rumah beneran, Cup!"), TEXT("U!Bohong!"), TEXT("D Jalannya cuma pematang ini. Selebar kakiku."), TEXT("K+Anginnya kencang di sini! Pas!")});
 	}
 	// Jurang lumpur pertama yang tidak mungkin dilompati sendiri. Ia mencoba dulu, atau diam cukup lama, baru kata itu keluar.
 	if (Sim.Where == ETitip::Sky && Titip->LastBank == 2 && House.Damar->IsOnGround() && Sim.Mud < 0.0 && Feet.X > RdtTitip::BankSpots[2].X0)
@@ -483,7 +486,7 @@ void FRdtStory::PlayLetter()
 	{
 		Damar->Watch.Reset();
 		House.Titip.Next();
-		Say({TEXT("K Dam. Tadi dia nanya, lho."), TEXT("D Iya. Denger."), TEXT("K ...Pos rondanya di ujung jalan, kan?")});
+		SayKeep({TEXT("K Dam. Tadi dia nanya, lho."), TEXT("D Iya. Denger."), TEXT("K ...Pos rondanya di ujung jalan, kan?")});
 	});
 }
 
@@ -527,7 +530,7 @@ void FRdtStory::PlayRoster()
 	{
 		Damar->Watch.Reset();
 		House.Titip.Next();
-		Say({TEXT("K Tinggal layangan."), TEXT("D Punya Ucup. Kamu yang ngomong, ya."), TEXT("K~...Iya.")});
+		SayKeep({TEXT("K Tinggal layangan."), TEXT("D Punya Ucup. Kamu yang ngomong, ya."), TEXT("K~...Iya.")});
 	});
 }
 
@@ -718,6 +721,6 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetTitipHint() const
 		return Sim.bPlank ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Papannya sudah keluar. Taruh barangnya di situ, Kirana."), TEXT("J Berdiri di depan jendela dapur sebelah kanan, lalu tekan {E}.")}
 			: TPair<const TCHAR*, const TCHAR*>{TEXT("J Di jendela dapur ada papan jemuran. Bisa dijulurkan ke luar."), TEXT("J Bawa barangnya ke jendela di dinding kanan, lalu tekan {E}.")};
 	}
-	return Sim.Now == FTitipSim::Rantang ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Rantang itu tinggi. Kalau kemiringan, dia oleng."), TEXT("J Damar miringkan ke kanan pelan-pelan di depan bangku. Kirana tahan {Shift}, lepas waktu hijau.")}
-		: TPair<const TCHAR*, const TCHAR*>{TEXT("J Kentongan itu bulat. Miring sedikit saja sudah lari."), TEXT("J Damar berdiri di depan tikar. Miring sedikit ke kanan, tunggu hijau, baru Kirana lepas {Shift}.")};
+	return Sim.Now == FTitipSim::Rantang ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Rantang itu tinggi. Kalau kemiringan, dia oleng."), TEXT("J Damar sandarkan rumahnya di depan bangku, miringkan pelan. Kirana tahan {Shift}, lepas waktu hijau.")}
+		: TPair<const TCHAR*, const TCHAR*>{TEXT("J Kentongan itu bulat. Miring sedikit saja sudah lari."), TEXT("J Damar sandarkan rumahnya di depan tikar, miringkan. Tunggu hijau, baru Kirana lepas {Shift}.")};
 }

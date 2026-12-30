@@ -231,7 +231,7 @@ void FRdtStory::TickMend(float DeltaTime)
 	}
 	if (House.bAttic && (Lines.Num() == 0 || BeatTime > 30.0) && Once(TEXT("loteng")))
 	{
-		Interrupt({TEXT("K Ada peti digantung. Tinggi banget, nggak nyampe."),
+		InterruptKeep({TEXT("K Ada peti digantung. Tinggi banget, nggak nyampe."),
 			TEXT("J Talinya nyambung ke kakiku. Tapi aku karatan, nggak kuat muter sendiri."),
 			TEXT("D+Oh. Perlu dibantu muter, ya?"), TEXT("J?Kenapa lihat-lihat begitu?")});
 	}
@@ -311,7 +311,7 @@ FString FRdtStory::GetMendObjective(bool bDamar) const
 	{
 		if (!M.bParked)
 		{
-			return M.IsComplete() ? TEXT("Bawa rumah ke kincir, pasang baling-balingnya") : TEXT("Cari tempat naruh rumah");
+			return M.IsComplete() ? TEXT("Bawa rumah ke kincir, pasang baling-balingnya") : TEXT("Taruh rumah di batang pohon");
 		}
 		if (M.IsComplete())
 		{

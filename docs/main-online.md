@@ -2,6 +2,8 @@
 
 Game ini dibuat untuk dua orang di satu layar. Belum ada kode jaringan. Tapi sudah bisa dimainkan jarak jauh, karena layarnya bisa dikirim ke teman.
 
+Panduan ini berlaku untuk build saat ini dan tidak berubah oleh rancangan cerita utuh baru. Cerita baru masih memerlukan implementasi dan uji co-op sendiri.
+
 ## Sekarang: Parsec
 
 Satu orang menjalankan game, temannya melihat layarnya dan mengirim tombol. Teman tidak perlu punya gamenya atau komputer kencang.
@@ -19,7 +21,7 @@ Yang perlu dijajal: jeda tombolnya di bagian yang butuh waktu pas, yaitu Lempar 
 
 Steam punya Remote Play Together, yang cara kerjanya sama dengan Parsec tetapi menyatu dengan daftar teman. Cukup satu orang yang punya gamenya, dan fiturnya dinyalakan dari halaman pengaturan toko, tanpa menulis kode jaringan. Biayanya 100 dolar AS per game, dan dikembalikan sesudah penjualannya 1.000 dolar.
 
-Waktu yang pas: sesudah ada beberapa pasang orang yang menamatkan Bab 1 tanpa dibantu.
+Waktu yang pas untuk build saat ini: sesudah beberapa pasangan menamatkan Bab 1 tanpa dibantu. Cerita utuh baru perlu direncanakan dan diuji terpisah sebelum rilis konten lanjutannya.
 
 ## Jauh nanti: daring sungguhan
 
@@ -29,7 +31,7 @@ Tiap orang menjalankan gamenya sendiri dan hanya melihat layarnya sendiri. Unrea
 - Rumah di tangan Damar dan ruangan Kirana harus sama persis setiap saat. Miring, benda yang meluncur, dan air dihitung fisika, jadi harus dikirim terus atau dihitung di satu tempat saja.
 - Semua bagian Bab 1 harus diubah dan diuji ulang satu per satu.
 
-Jangan dikerjakan sebelum terbukti ada yang mau main. Kalau jadi, kerjakan sebelum Bab 2, karena tiap bab baru menambah yang harus diubah.
+Jangan dikerjakan sebelum terbukti ada yang mau main. Kalau jadi, kerjakan sebelum konten besar cerita utuh baru, karena setiap lokasi dan mekanik baru menambah sistem yang harus diselaraskan.
 
 ## Membagikan gamenya
 

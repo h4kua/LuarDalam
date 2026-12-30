@@ -183,7 +183,8 @@ bool FRdtTitipPlaceTest::RunTest(const FString&)
 		{
 			TestTrue(TEXT("celah besar mustahil tanpa bantuan Kirana"), Range(Fall) < Gap - 15.0);
 			TestTrue(TEXT("dan pasti sampai kalau ditarik layangan"), Lifted(Fall, 0.0) > Gap + 15.0);
-			TestTrue(TEXT("tarikan yang terlambat tidak melewati pijakannya"), Lifted(Fall, FTitipSim::Late) < Gap + BankSpots[Index + 1].X1 - BankSpots[Index + 1].X0 + 25.0);
+			// Tarikan yang telat dipelankan sampai 180 cm/dtk, lihat ARdtTitip::Boost.
+			TestTrue(TEXT("tarikan yang terlambat tidak melewati pijakannya"), 350.0 * FTitipSim::Late + 180.0 * (Lifted(Fall, FTitipSim::Late) / 350.0 - FTitipSim::Late) < Gap + BankSpots[Index + 1].X1 - BankSpots[Index + 1].X0 + 25.0);
 		}
 		const TOptional<double> Wet = MudAt(FVector(BankSpots[Index].X1 + 90.0, BankY, 0.0));
 		TestTrue(TEXT("di bawah celahnya selalu ada lumpur"), Wet.IsSet() && *Wet < BankSpots[Index + 1].Top - 30.0);

@@ -1,6 +1,7 @@
 #include "OutsideView.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -31,6 +32,54 @@ void AOutsideView::Prepare(UPrimitiveComponent& Part) const
 	Part.SetAffectDynamicIndirectLighting(false);
 }
 
+void AOutsideView::Include(AActor& Actor)
+{
+	TInlineComponentArray<UStaticMeshComponent*> Parts(&Actor);
+	for (UStaticMeshComponent* Source : Parts)
+	{
+		// Tumbuhan tebing digambar sekaligus. Yang seperti itu di halaman terlalu banyak untuk disalin dan tidak kelihatan dari jendela.
+		const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(Source);
+		if (!Source->GetStaticMesh() || (Many && !Source->ComponentHasTag(TEXT("Jendela"))))
+		{
+			continue;
+		}
+		UStaticMeshComponent* Part = Many ? NewObject<UInstancedStaticMeshComponent>(this) : NewObject<UStaticMeshComponent>(this);
+		Part->SetMobility(EComponentMobility::Movable);
+		Part->SetStaticMesh(Source->GetStaticMesh());
+		for (int32 Index = 0; Index < Source->GetNumMaterials(); ++Index)
+		{
+			Part->SetMaterial(Index, Source->GetMaterial(Index));
+		}
+		Prepare(*Part);
+		Part->SetupAttachment(RootComponent);
+		Part->SetRelativeTransform(Source->GetComponentTransform());
+		Part->RegisterComponent();
+		if (Many)
+		{
+			TArray<FTransform> Places;
+			for (int32 Index = 0; Index < Many->GetInstanceCount(); ++Index)
+			{
+				Many->GetInstanceTransform(Index, Places.AddDefaulted_GetRef());
+			}
+			CastChecked<UInstancedStaticMeshComponent>(Part)->AddInstances(Places, false);
+		}
+		Originals.Add(Source);
+		Copies.Add(Part);
+	}
+	Outside.Add(&Actor);
+}
+
+void AOutsideView::Join(AActor& Actor)
+{
+	for (AOutsideView* View : TActorRange<AOutsideView>(Actor.GetWorld()))
+	{
+		if (View->bReady)
+		{
+			View->Include(Actor);
+		}
+	}
+}
+
 void AOutsideView::Copy()
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
@@ -48,28 +97,7 @@ void AOutsideView::Copy()
 		{
 			continue;
 		}
-		TInlineComponentArray<UStaticMeshComponent*> Parts(Actor);
-		for (UStaticMeshComponent* Source : Parts)
-		{
-			if (!Source->GetStaticMesh() || Source->IsA<UInstancedStaticMeshComponent>())
-			{
-				continue;
-			}
-			UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
-			Part->SetMobility(EComponentMobility::Movable);
-			Part->SetStaticMesh(Source->GetStaticMesh());
-			for (int32 Index = 0; Index < Source->GetNumMaterials(); ++Index)
-			{
-				Part->SetMaterial(Index, Source->GetMaterial(Index));
-			}
-			Prepare(*Part);
-			Part->SetupAttachment(RootComponent);
-			Part->SetRelativeTransform(Source->GetComponentTransform());
-			Part->RegisterComponent();
-			Originals.Add(Source);
-			Copies.Add(Part);
-		}
-		Outside.Add(Actor);
+		Include(*Actor);
 	}
 
 	GiantDamar->SetSkeletalMesh(Damar->GetMesh()->GetSkeletalMeshAsset());
@@ -83,6 +111,25 @@ void AOutsideView::Copy()
 			Material = RdtAsset::Material(*(TEXT("MR_") + Damar->GetMesh()->GetMaterialSlotNames()[Index].ToString()));
 		}
 		GiantDamar->SetMaterial(Index, Material);
+	}
+	for (const double Side : {-1.0, 1.0})
+	{
+		USpotLightComponent* Pane = NewObject<USpotLightComponent>(this);
+		Pane->SetMobility(EComponentMobility::Movable);
+		Pane->SetupAttachment(RootComponent);
+		Pane->SetAbsolute(true, true, true);
+		Pane->SetWorldLocationAndRotation(UHouseStateSubsystem::InteriorOrigin + FVector(0.0, 330.0 * Side, 190.0), FRotator(4.0, 90.0 * Side, 0.0));
+		Pane->SetCastShadows(false);
+		Pane->bUseInverseSquaredFalloff = false;
+		Pane->LightFalloffExponent = 1.4f;
+		Pane->SetLightColor(FLinearColor(1.0f, 0.72f, 0.42f));
+		Pane->SetIntensity(5.0f);
+		Pane->SetAttenuationRadius(15000.0f);
+		Pane->SetInnerConeAngle(40.0f);
+		Pane->SetOuterConeAngle(80.0f);
+		Pane->SetVisibility(false);
+		Pane->RegisterComponent();
+		Panes.Add(Pane);
 	}
 	GiantHair = Damar->GetBody()->CopyHair(*GiantDamar, TEXT("MR_"));
 	Prepare(*GiantDamar);
@@ -130,19 +177,31 @@ void AOutsideView::Tick(float DeltaTime)
 
 	// Saat hanyut, Kirana benar-benar berada di Luar dan melihat halaman yang asli.
 	// Begitu juga saat ia melihat keluar lewat kaca pembesar Kakek.
-	const bool bShow = !House->IsWashedOut() && !(House->Mend.bScope && !House->bScene) && !House->bCellar && !House->bStairs;
+	// Tertukar di angkot: yang di dalam sekarang Damar. Di kabut dan tanjakan kameranya ada di luar, jadi tiruannya tidak dipakai.
+	const bool bTraded = House->bSwapped && House->Beat == EStoryBeat::Angkot && (House->Angkot.Stage == EAngkotStage::Ropes || House->bScene);
+	const bool bShow = bTraded || (!House->IsWashedOut() && !((House->Mend.bScope || House->Lamps.bPeer || House->IsAtLamp()) && !House->bScene) && !House->bCellar && !House->bStairs && !House->bOutside && House->Beat != EStoryBeat::Gorong && !(House->bShade && !House->bScene));
+	if (bTraded != bLent)
+	{
+		bLent = bTraded;
+		SceneEye->SetOwner(bTraded ? static_cast<AActor*>(House->Damar.Get()) : House->Kirana.Get());
+		MarkComponentsRenderStateDirty();
+	}
+	for (USpotLightComponent* Pane : Panes)
+	{
+		Pane->SetVisibility(bShow && House->bNight && !House->bAttic && (House->bGutter || House->Beat == EStoryBeat::Tempuran));
+	}
 	if (bShow != bShown)
 	{
 		bShown = bShow;
-		GiantDamar->SetVisibility(bShow);
 	}
+	GiantDamar->SetVisibility(bShow && !bTraded);
 	// Halaman yang asli disembunyikan dari Kirana selama ia di dalam, supaya tidak terlihat dua kali.
 	if (APlayerController* Viewer = Cast<APlayerController>(House->Kirana->GetController()))
 	{
-		Viewer->HiddenActors = bShow ? Outside : TArray<TObjectPtr<AActor>>();
+		Viewer->HiddenActors = bShow && !bTraded ? Outside : TArray<TObjectPtr<AActor>>();
 	}
 
-	FTransform Space = House->GetRoomSpace();
+	FTransform Space = bTraded ? FTransform(UHouseStateSubsystem::InteriorOrigin) : House->GetRoomSpace();
 	if (House->bAttic)
 	{
 		Space.AddToTranslation(FVector(0.0, 0.0, -UHouseStateSubsystem::AtticHeight));
@@ -167,7 +226,7 @@ void AOutsideView::Tick(float DeltaTime)
 	}
 	for (int32 Index = 0; Index < Copies.Num(); ++Index)
 	{
-		Copies[Index]->SetVisibility(bShow && Originals[Index]->IsVisible());
+		Copies[Index]->SetVisibility(bShow && Originals[Index]->IsVisible() && !Originals[Index]->GetOwner()->IsHidden());
 		if (Originals[Index]->Mobility == EComponentMobility::Movable)
 		{
 			Copies[Index]->SetRelativeTransform(Originals[Index]->GetComponentTransform());

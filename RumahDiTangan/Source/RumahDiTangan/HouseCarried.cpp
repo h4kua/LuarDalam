@@ -151,6 +151,17 @@ void AHouseCarried::Park(const FTransform& Where)
 	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bCarried = false;
 }
 
+void AHouseCarried::GoHome()
+{
+	Release();
+	Blocker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Rest.Reset();
+	bHangs = false;
+	SetActorTransform(Home);
+	Tilted->SetRelativeRotation(FQuat::Identity);
+	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bCarried = false;
+}
+
 void AHouseCarried::Hang(const FTransform& Where, const FQuat& Lean)
 {
 	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
@@ -192,6 +203,12 @@ void AHouseCarried::AttachToCarrier(AActor* Carrier, bool bInstant)
 	Lift = bInstant ? 1.0f : 0.0f;
 	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bCarried = true;
 	Place(0.0f);
+}
+
+void AHouseCarried::OpenRoof(bool bOpen)
+{
+	Blocker->SetBoxExtent(FVector(615.0, bOpen ? 255.0 : 265.0, bOpen ? 204.0 : 300.0));
+	Blocker->SetRelativeLocation(FVector(0.0, 0.0, bOpen ? 104.0 : 200.0));
 }
 
 void AHouseCarried::Place(float DeltaTime)
@@ -246,15 +263,12 @@ void AHouseCarried::Place(float DeltaTime)
 	// Mengangkatnya naik dulu di depan badan sampai lewat ubun-ubun, baru digeser ke atas kepala dan diturunkan sedikit ke gelungannya.
 	const double Rise = FMath::SmoothStep(0.0, 0.58, double(Lift)), Over = FMath::SmoothStep(0.40, 1.0, double(Lift));
 	const FVector Arc(FMath::Sin(Rise * UE_DOUBLE_PI) * 22.0, 0.0, FMath::Sin(Over * UE_DOUBLE_PI) * 9.0);
-	// Di ayunan, rumah menghadap ke samping: sisi terbukanya ke kamera, dan sumbu X-nya searah ayunan.
-	const bool bSwings = House->Memories.Toy == EToy::Swing;
 	// Selama layangan di langit, rumahnya berputar di gelungan batik seperti penunjuk angin: jendela dapurnya selalu ke arah layangan.
 	const bool bVane = House->Beat == EStoryBeat::Titipan && House->Titip.Where == ETitip::Sky;
-	const float Aim = bSwings ? 0.0f : bVane ? float(FTitipSim::WindYaw) - float(Carrier->GetActorRotation().Yaw) : 90.0f;
+	const float Aim = bVane ? float(FTitipSim::WindYaw) - float(Carrier->GetActorRotation().Yaw) : 90.0f;
 	Facing = RdtMath::Ease(Facing, Facing + FRotator::NormalizeAxis(Aim - Facing), DeltaTime, bVane ? 5.0f : 7.0f);
 	const FQuat Stand = Sway * FRotator(0.0, Facing, 0.0).Quaternion();
-	// Di ayunan, badan Damar sendiri yang miring.
-	const FQuat Slant = bSwings ? FQuat::Identity : FQuat(RdtTilt::HouseRotation(House->Tilt));
+	const FQuat Slant(RdtTilt::HouseRotation(House->Tilt));
 	// Di atas kepala, rumah yang miring bertumpu pada gelungannya dan terangkat di sisi yang rendah. Kalau berputar di lantainya, dasarnya mengiris rambut.
 	const FVector Down = (Stand * Slant).RotateVector(FVector(0.0, 0.0, Foundation * Size));
 	const double Sine = FMath::Min(0.7, Down.Size2D() / -(Foundation * Size));
@@ -331,8 +345,8 @@ void AHouseCarried::Tick(float DeltaTime)
 	ShowKirana();
 	ShowWater(DeltaTime);
 
-	const float Wanted = House->bAngry ? 6.0f + 5.0f * FMath::Sin(GetWorld()->GetTimeSeconds() * 10.0f) : House->bLightsOn ? (House->Spring.bInside && House->Spring.FlashLeft > 0.0 ? 34.0f : 12.0f) : 0.22f;
-	Glow = RdtMath::Ease(Glow, Wanted, DeltaTime, 6.0f);
+	const float Wanted = House->bAngry ? 6.0f + 5.0f * FMath::Sin(GetWorld()->GetTimeSeconds() * 10.0f) : House->bLightsOn && !(House->Spring.bInside && House->Spring.IsDark()) ? 12.0f : 0.22f;
+	Glow = RdtMath::Ease(Glow, Wanted, DeltaTime, House->Spring.bInside ? 16.0f : 6.0f);
 	WindowMaterial->SetScalarParameterValue(TEXT("Nyala"), Glow);
 }
 
@@ -406,8 +420,8 @@ void AHouseCarried::ShowWater(float DeltaTime)
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	const FWaterSim& Water = House->Water;
-	MiniWater->SetVisibility(Water.bTapOpen);
-	if (Water.bTapOpen && House->WaterShape.Points.Num() > 0)
+	MiniWater->SetVisibility(Water.IsWet());
+	if (Water.IsWet() && House->WaterShape.Points.Num() > 0)
 	{
 		AHouseKitchen::ShowWater(*MiniWater, House->WaterShape);
 	}

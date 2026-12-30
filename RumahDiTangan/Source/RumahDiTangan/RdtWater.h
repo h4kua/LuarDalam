@@ -23,6 +23,8 @@ struct FWaterSim
 	double Wheel = 0.0;
 
 	bool IsPouring() const { return PourRate > 1.0; }
+	/** Masih ada air di rumah, walau kerannya sudah ditutup. */
+	bool IsWet() const { return Level > PitBottom + 1.0; }
 	void Advance(FVector2D TiltDeg, bool bHitsWheel, double Dt);
 
 private:

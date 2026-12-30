@@ -1,211 +1,137 @@
-# Luar Dalam: rencana enam bab
+# Peta produksi cerita utuh
 
-Ditulis 25 Desember 2026. Dokumen ini menjawab dua hal: ke mana ceritanya pergi sampai tamat, dan bagaimana setiap tempat dipastikan berguna. Aturan main, tokoh, dan urusan teknis tetap di `rancangan-rumah-di-tangan.md`.
+Nama berkas dipertahankan supaya tautan lama tidak putus. Isinya ringkasan peta perjalanan, bukan rencana enam bab. Pembagian berikut hanya untuk produksi; pemain memainkan satu alur yang terus bergerak dari subuh sampai pagi. Rincian tiap beat, pilihan pemain, dan cuacanya ada di `rancangan-dunia-dan-traversal.md`, yang disetujui pemilik pada 29 Desember 2026.
 
-## 1. Benang merah: enam kata yang hilang
+## Peta ruang
 
-Damar dan Kirana tidak bertengkar karena rumah. Mereka bertengkar karena sudah bertahun-tahun berhenti memakai enam kata. Setiap bab mengembalikan satu kata. Kata itu dijahit Nenek di halaman album, dan benangnya copot.
+```text
+                          UTARA (tebing dan hutan, buntu)
+                                     |
+   [Mata air + rumah pompa] +44      |        jurang Kali Besar
+              |                      |              ||
+   KAMPUNG ATAS +40           RUMAH NENEK +45       ||      POHON BAIKAN +120
+   warung, pos ronda            (tanjung)           ||      bangku, stasiun atas
+        |     \..jembatan gantung..../ |  keranjang ||      keranjang gantung
+        |        PUTUS             |   \............||............../  |
+        |   anak kali ||           | talang & akar  ||                 | punggungan
+   TERAS SAWAH        ||           |                ||                 |
+   Tangga Air +12     ||       TEMPURAN 0           ||             gubuk kebun +95
+   sampai +38 --- jembatan --- kincir, kolam        ||                 | lereng kebun
+        :          timbang         |                ||                 |
+        : bawah tanah              |  Kali Besar mengalir ke selatan   |
+        : +40 turun ke +10         |                ||             LONGSOR +70
+        :                          |                ||                 | jalan atas
+   BALAI + PASAR +10 ------ TERMINAL +5 ===== JEMBATAN BESAR ===== warung tanjakan +48
+                          (jalan aspal ke kota, ke barat daya)
 
-| Bab | Kata | Yang selama ini terjadi | Yang harus dilakukan pemain supaya katanya kembali |
+   garis utuh = jalur utama    titik dua = jalur bawah tanah    titik-titik = kabel/tali
+   angka = meter di atas Tempuran
+```
+
+Rumah Nenek ada di tanjung, lidah tanah di antara dua kali. Satu-satunya jalan keluarnya jembatan gantung, dan itu yang putus. Pohon baikan cuma 240 meter di seberang jurang, tapi jalannya memutar sekitar 2,8 kilometer.
+
+| Ruas | Panjang jalur | Naik/turun | Cara menempuh |
+|---|---:|---:|---|
+| Halaman ke Tempuran | 180 m | turun 45 m | Menyusuri talang dan akar tebing |
+| Di Tempuran | 250 m | berputar, lalu naik 12 m | Memanjat, menumpang roda |
+| Teras ke kampung atas | 350 m | naik 28 m | Naik rakit lewat bak bertingkat |
+| Bawah tanah ke balai | 450 m | naik 4 m, lalu turun 34 m | Lori, rakit, menggulingkan rumah |
+| Balai ke terminal | 250 m | turun 5 m | Berjalan, memanjat panggung |
+| Terminal ke longsoran | 900 m | naik 65 m | Di atap angkot |
+| Longsoran ke pohon | 400 m | naik 50 m | Memakai angin |
+| Pohon ke rumah | 250 m | turun 75 m | Keranjang gantung |
+| **Jumlah** | **3.030 m** | | Garis lurusnya 240 m |
+
+Semua tujuan terlihat atau terdengar sejak dari atap rumah: tujuh lampion pohon, lampu putih kincir, kedip layar tancap di balai, bohlam merah pos ronda, dan dua lampu angkot yang naik turun lereng.
+
+## Perjalanan dan hambatan
+
+| # | Tempat dan alasan tiba | Yang menghalangi | Damar | Kirana | Yang berubah |
+|---|---|---|---|---|---|
+| 1 | Rumah dan talang. Kunci cadangan ada di pohon seberang jurang | Jembatan gantung putus, pintu macet | Memiringkan rumah, lalu turun lewat talang tebing | Menjelajah rumah, mencocokkan lampu dari loteng, berlari menyeimbangkan | Mereka berangkat bersama tanpa pura-pura akur |
+| 2 | Tempuran. Di seberangnya ada kampung | Bilah kincir hanyut, ember jembatan timbang kosong | Menumpang batang, memanjat di antara gagak, menumpang roda | Menyorot dari loteng, mengatur air rumah | Kincir berbunyi lagi dan jembatan terangkat |
+| 3 | Tangga Air dan kampung. Jalan tanahnya jadi lumpur | Lima bak bertingkat, lalu parit yang meluap | Membuka pintu bak, mendorong rakit | Menimba air supaya rakit tidak miring, menenggelamkan rumah separuh | Pintu bak yang ditutup membuat parit penuh |
+| 4 | Bawah tanah. Sumbatnya ikut mereka perparah, dan salurannya keluar di balai | Kelelawar, akar, sumur, gorong-gorong sempit, sumbat | Memilih wesel, meraba besi merah, menggulingkan rumah | Menjalankan lori, berlari dari lantai ke dinding ke langit-langit | Air kampung surut, matahari terbit |
+| 5 | Balai. Gapura ke terminal tertutup tratag miring | Anak-anak masih tidur di bawah tratag | Memilih barang yang diselipkan, menahan tiang | Membangun jalan dari karcis dan tusuk sate, menjadi raksasa di layar tancap | Tratag berdiri. **Mereka bertukar tempat** |
+| 6 | Angkot. Kirana belum kuat memikul sejauh itu | Kabel rendah, tanjakan yang membuat angkot mundur | Di dalam: menyorot dari kamar Nenek yang ia kunci, mengetuk sisi yang longgar | Di luar: mengikat, merebah, melempar ganjal | Kuitansi terbaca, mereka bertengkar, dan **rumah menciut lagi**. Longsor menutup jalan |
+| 7 | Lereng kebun. Angin pagi mulai naik | Teras yang berjauhan, jembatan bambu, kabut. Mereka tidak saling bicara | Di dalam: mengatur layar. Menemukan uang di kaleng biskuit | Di luar: melompat jauh dibantu angin | **Mereka bertukar lagi**. Sisa tanjakan dipanjat bersama rumah yang melayang |
+| 8 | Pohon, Oyen, keranjang gantung | Pintu tidak bisa dibuka di sini, Oyen panik | Merebut rumah dari Oyen, menyanyikan bagian Nenek, mengerem keranjang | Menyeimbangkan rumah yang digondol, menyanyikan bagian Bu Ratmi, membuka layar sebagai rem | Pulang lewat udara, pintu dibuka di tanahnya |
+
+Tiap rangkaian punya satu kata kerja yang tidak dipinjam rangkaian lain: memiringkan, menyorot, mengapung, menggulingkan, menyelipkan, mengikat, menumpang angin, melepas.
+
+## Tiga aturan rumah
+
+1. **Barang tetap, orang berubah.** Orang di dalam ikut mengecil. Barang selalu seukuran aslinya begitu lewat jendela, ke arah mana pun.
+2. **Satu masuk, satu keluar.** Tangan yang bertemu di jendela dan tidak dilepas menukar tempat mereka. Rumah tidak pernah kosong selama pintunya macet. Kalau jendelanya terlalu kecil untuk tangan, mereka tidak bisa bertukar.
+3. **Pintu melepas semuanya.** Begitu dibuka, rumah kembali sebesar semula di tempat itu juga.
+
+## Petunjuk, solusi, dan pemulihan
+
+Setiap rintangan utama harus bisa dipahami dari dunia tanpa garis panduan. Pemain melihat akibat sebelum mencoba, mendapat umpan balik saat mendekati jawaban, dan pulih dekat tempat gagalnya. Ukuran benda dan kontrol akhirnya ditentukan saat prototipe.
+
+| Rintangan | Yang terlihat atau terdengar | Yang harus dipelajari berdua | Salah dan pulih |
 |---|---|---|---|
-| 1 | **TOLONG** | Damar memikul semuanya sendirian | Memanggil pasangannya. Hampir semua pintu di bab ini hanya terbuka kalau diminta berdua |
-| 2 | **KENAPA** | Kirana menuduh, tidak pernah bertanya | Mencari sebabnya sebelum menarik apa pun. Yang ditarik asal-asalan malah makin kusut |
-| 3 | **YUK** | Mereka lupa caranya bermain | Mengajak. Permainannya baru jalan kalau yang satu mengajak dan yang lain ikut |
-| 4 | **GANTIAN** | Yang kuat selalu Damar | Bertukar tempat. Kirana di luar, Damar di dalam |
-| 5 | **MAAF** | Dua rahasia yang disimpan demi kebaikan | Membuka rahasianya sendiri, bukan rahasia pasangannya |
-| 6 | **KITA** | "Rumahmu", "urusanku" | Memutuskan bersama. Tombolnya ditekan berdua |
+| Talang tebing | Pipa menetes ke bawah, talang berbelok, dudukan berlapis kain | Damar memilih pipa, Kirana berlari ke sisi berlawanan di tiap tikungan | Rumah tergelincir ke dudukan sebelumnya |
+| Bilah di arus | Bilah berputar di pusaran, talang rumah mengarah ke batang hanyut | Air dari keran Kirana mendorong batang tempat Damar berpijak | Batang kembali ke tepi yang sama |
+| Bilah di tebing | Gagak pergi kalau disorot, pijakan gelap kalau sorotnya pindah | Bergantian: usir, lalu terangi | Damar turun ke pijakan terakhir, bilah tetap di tempatnya |
+| Gerobak di teratai | Bunga menutup di gelap | Satu sinar menjaga tiga bunga bergantian | Bunga menutup pelan, Damar mundur ke daun terdekat |
+| Menumpang roda | Bukaan air mengubah kecepatan roda | Kirana mencari bukaan yang pas, Damar memasang bilah sambil bergerak | Terlempar ke kolam dangkal di bawah roda |
+| Tangga Air | Lumut menandai tinggi air, rakit miring ke sisi yang berat | Pintu atas dibuka, pintu bawah ditutup, air di dalam ditimba | Rakit turun satu bak |
+| Jembatan rendah | Bayangan jembatan lebih rendah dari atap rumah | Kirana sengaja memasukkan air supaya rumahnya turun | Rumah terbentur pelan dan mundur |
+| Lorong kelelawar | Kelelawar menyerbu cahaya, besi merah bisa diraba | Lampu cuma sekejap, sisanya suara | Kembali ke ceruk terakhir |
+| Gorong-gorong | Pintu dalam cuma terbuka di posisi tertentu | Damar menggulingkan seperempat putaran, Kirana berlari menyusul | Rumah berhenti di posisi terakhir |
+| Sumbat | Simpul akar lewat di depan jendela tiap putaran | Damar memutar sumbat bersama rumah, Kirana menarik di saat yang benar | Simpul mengencang sedikit |
+| Raksasa di layar | Bayangan membesar kalau Kirana mendekati lampu, anak-anak menoleh ke arahnya | Kirana memberi isyarat dengan bayangan, Damar menggeser ganjal tiang | Tiang turun ke ganjal sebelumnya, tidak pernah menimpa orang |
+| Angkot | Kabel dan dahan muncul di sorot lampu, ganjal terikat di atap | Damar memberi tanda, Kirana merebah atau melempar ganjal | Angkot berhenti di ganjal terakhir |
+| Lompat layang | Pita di pagar menunjukkan embusan | Kirana melompat waktu Damar membuka layar | Mendarat di teras bawah |
+| Oyen | Jejak dan bunyi kaleng sejak awal, telinga menunduk, bereaksi pada lagu | Melawan membuatnya membesar. Lagunya punya dua bagian, dan tiap pemain memegang satu | Kembali ke awal babaknya. Tidak ada nyawa atau kemenangan tempur |
 
-Di halaman terakhir, keenam kata itu dibaca berurutan. Itu surat Nenek yang sebenarnya. Pemain sudah mengumpulkannya sejak Bab 1 tanpa tahu bahwa itu surat.
+### Tanda bahwa pemain memahami aturan
 
-**Aturan dunia yang diajarkan sedikit demi sedikit:** *yang dipulangkan akan besar lagi.* Di Bab 1 pemain melihatnya pada rantang milik tetangga. Di Bab 3 pada mainan. Di Bab 6 pada rumahnya sendiri. Jadi akhir ceritanya bukan kebetulan. Pemain sudah tahu itu mungkin.
+- Ketika gagal, pemain bisa menyebut penyebabnya dari gerak benda atau suara, bukan menebak tombol acak.
+- Setiap mekanik punya satu latihan aman sebelum digabung dengan mekanik lain.
+- Kedua pemain melakukan tindakan yang saling bergantung; satu pemain tidak menjadi penonton lebih dari satu beat.
+- Jalan pintas yang ditemukan lewat eksplorasi boleh mempercepat rute, tetapi tidak boleh melewati pengungkapan cerita yang wajib dipahami.
+- Titik simpan ditempatkan sebelum rangkaian berisiko, tidak sesudah kegagalan yang sama berulang.
 
-## 2. Satu malam, enam suasana
+## Kronologi dan jeda emosi
 
-| Bab | Jam | Cuaca dan warna | Musik |
-|---|---|---|---|
-| 1 | 17.00 | Sore jingga, lalu kabut hangat | Gamelan sayup, kotak musik |
-| 2 | 19.00 | Hujan deras, hijau tua dan lampu jalan | Tetes air jadi irama |
-| 3 | 21.00 | Lampion merah dan ungu, hujan reda | Orkes pasar malam |
-| 4 | 00.00 | Jalan kosong, lampu kuning, embun | Keroncong |
-| 5 | 03.00 | Badai, kilat, lalu bintang | Angin dan gesekan biola |
-| 6 | 05.30 | Biru subuh menjadi emas | Semua lagu sebelumnya menyatu |
+Waktu rancangan: mulai sekitar **03.15** pada hari pesta, tiba kembali sebelum **08.00**. Tidak ada badai: hujannya menipis sejak awal, dan anginnya datang dari matahari pagi.
 
-Pembelinya datang pukul 08.00. Jam itu kelihatan di menu jeda sejak Bab 1.
-
-## 3. Aturan tempat: tidak ada pajangan
-
-Setiap tempat wajib punya tiga guna. Kalau hanya punya satu, tempat itu diberi guna baru atau dibuang.
-
-1. **Dimainkan.** Ada sesuatu yang hanya bisa dilakukan di situ.
-2. **Bercerita.** Ada jejak orang yang pernah memakainya, dan jejak itu menjawab atau memancing satu pertanyaan.
-3. **Kembali lagi.** Tempatnya dipakai lagi nanti dalam keadaan lain: cuaca lain, ukuran lain, atau pemain yang lain.
-
-### Pindah tempat harus ada alasannya
-
-Tidak ada tempat baru yang dibuka hanya karena "sekarang giliran tempat itu". Setiap perpindahan melewati lima langkah ini, dan pemain mengalaminya sendiri sebelum tujuannya muncul di layar.
-
-1. **Sudah pernah terlihat.** Pintunya, bunyinya, atau orangnya sudah ada sejak jauh sebelumnya, tetapi belum bisa dipakai.
-2. **Ada yang kurang.** Rencana yang sedang berjalan mentok karena satu hal yang nyata.
-3. **Tokohnya yang menyimpulkan.** Salah satu dari mereka menghubungkan yang kurang dengan yang pernah terlihat. Pak Jago hanya menambah, tidak menyuruh.
-4. **Rumahnya menjawab.** Gembok lepas atau pintu terbuka karena mereka baru saja bekerja sama, bukan karena waktunya habis.
-5. **Berangkat dengan perasaan.** Satu dari mereka ragu, takut, atau penasaran, dan yang lain menanggapi.
-
-| Pindah ke | Pernah terlihat | Yang kurang | Yang menyimpulkan |
-|---|---|---|---|
-| Ruang tangga | Pintu bergembok di langit-langit dapur | Baling-baling kincir copot, alatnya di loteng | Damar dan Pak Jago |
-| Lembah | Terlihat dari pagar selatan | Tiga bilah terbawa angin | Damar |
-| Gua | Pintu tanah bergembok di dekat gerbang kampung, sejak pembuka | Kincir sudah utuh tetapi kering, kerannya cuma batuk, dan ada ketukan dari bawah tanah | Kirana mendengar ketukannya di pipa, Damar ingat pintunya |
-| Kampung | Lampu dan gamelan sejak pembuka | Gerbang terbuka, tetapi rumahnya mengerem | Kirana menemukan rantang bernama Bu Minah |
-| Gudang bawah | Pintu bergembok di lantai dapur | Kabut, dan garamnya habis | Kirana |
-
-### Tempat di Bab 1
-
-| Tempat | Dimainkan | Bercerita | Kembali lagi | Keadaan |
-|---|---|---|---|---|
-| Ruang tamu | Miring, lemari jadi jembatan | Tempat mereka bertengkar | Jadi kota raksasa saat Kirana mungil | Jadi |
-| Halaman | Lompat bareng, kentongan | Papan DIJUAL, barang yang mau dibuang | Arena bos | Jadi |
-| Ruang tangga | Naik dengan dilempar dari luar | Rumahnya copot karena sakit hati | Bab 5, jalan ke atap waktu badai | Jadi |
-| Loteng | Pasak dan kaca pembesar | Bengkel Kakek | Bab 5, tempat dua rahasia | Jadi |
-| Lembah | Ketapel, teratai, jamur | Kincir buatan Kakek | Bab 2, lembahnya kebanjiran | Jadi |
-| Gua mata air | Rel, kelelawar, rakit | Kakek menggali sendirian tiga tahun dan menyembunyikan sakitnya | Bab 2, jalan keluar dari selokan | Jadi |
-| Gudang bawah | Payung, jamur bernyanyi | Resep sup Nenek | Bab 2, tempat air naik | Jadi |
-| Langit di atas kampung | Balon kompor | Kampungnya kelihatan utuh dari atas | Bab 5, terbang lagi dengan layangan | Jadi |
-| Kebun | Ayunan, sumur, sepeda, foto | Empat kenangan masa kecil | Bab 6, tempat sarapan | Jadi |
-| Kampung | Mengantar tiga titipan: rantang, kentongan, layangan | Ternyata seluruh kampung diam-diam ikut menjaga Nenek | Bab 4, tetangganya muncul lagi | Jadi |
-| Bukit dan pohon oranye | Dilihat di akhir bab | Pohon baikan, dua lampion tiap bab | Bab 6, tempat akhir | Sengaja belum boleh didatangi |
-
-### Bagian baru: Titipan Tetangga
-
-Letaknya sesudah kincir berputar dan sebelum kabut turun.
-
-Gerbang ke bukit sudah terbuka, tetapi rumahnya mengerem. Ia belum pamit. Di kampung ini orang yang mau pergi harus pamit dulu, dan Nenek masih menyimpan tiga barang titipan tetangga.
-
-| Barang | Milik | Cara mengantarnya | Yang ketahuan |
-|---|---|---|---|
-| Rantang | Bu Minah, di warung | Kirana mendorongnya ke pintu, Damar memiringkan rumah tepat di atas rak warung | Bu Minah mengirim makan tiap hari selama Nenek sakit. Damar selalu bilang "tidak usah repot" |
-| Kentongan kecil | Pos ronda | Barangnya bulat dan menggelinding, jadi miringnya harus halus | Orang ronda bergantian menjaga rumah Nenek tiap malam. Damar tidak pernah tahu |
-| Layangan | Anak kecil di sawah | Kirana memegang talinya di jendela, Damar berlari di pematang sampai anginnya dapat | Kirana kecil pernah berjanji mengajari anak itu, lalu pergi ke kota |
-
-Begitu dikembalikan, barangnya **membesar lagi** ke ukuran aslinya. Di situ mereka paham kenapa rumahnya harus dipulangkan. Di situ juga Damar pertama kali bilang "tolong".
-
-## 4. Isi tiap bab
-
-Patokan lama main: **paling sedikit 30 menit untuk orang yang main cepat**. Karena itu tiap bab dibangun dari tujuh bagian. Satu bagian kira-kira 4 sampai 6 menit untuk pemain cepat, dan setiap bagian membawa satu hal baru. Satu bagian tidak pernah hanya jalan kaki.
-
-### Bab 1. Kaleng Biskuit: TOLONG
-
-Urutan akhirnya: Lemari Jembatan, Tangga Ambruk, Kincir Ompong, Mata Air Kakek, Keran dan Kincir, **Titipan Tetangga**, Sup Wangi, Balon Kompor, Kecil Hati, Bos Oyen.
-
-**Yang terbuka:** Pak Jago adalah suara rumahnya, dan rumahnya sendiri yang mematahkan kunci. Gambar terakhir: papan DIJUAL ditulis Nenek. Sebabnya milik Bab 2 sampai 5.
-
-### Bab 2. Kapal Selam Selokan: KENAPA
-
-Jalan ke bukit putus karena hujan. Satu-satunya jalan yang tersisa adalah selokan di bawah kampung.
-
-| Bagian | Damar | Kirana |
+| Waktu kira-kira | Perjalanan | Perubahan suasana |
 |---|---|---|
-| Atap Bocor | Menambal genting dari luar dengan daun pisang | Menadah bocor dengan panci. Tiap panci berbunyi lain dan jadi lagu |
-| Kampung Banjir | Menarik rumah yang mengapung lewat jalan kampung dari Bab 1 | Menimba air dan menjaga rumah tetap rata |
-| Menyelam | Berjalan di dasar selokan memakai helm toples | Memompa udara untuk berdua. Kalau rumahnya terbalik, ia berjalan di langit-langit |
-| Laut Kamar Mandi | Mengatur keran dan arus dari luar | Berlayar di bak mandi, melawan bebek karet yang galak |
-| Dalam Pipa | Memutar sambungan pipa dari luar | Mungil lagi, mencari jalan di labirin pipa |
-| Ruang Tunggu | Menjawab telepon | Menelepon. Dua versi dari malam yang sama |
-| **Bos: Raja Sumbat** | Mengatur arus | Mencari ujung simpul. Asal tarik membuatnya makin besar |
+| 03.15–03.50 | Atap, pertengkaran, rumah mengecil, turun lewat talang | Gerimis terakhir, gelap; canggung berubah jadi panik |
+| 03.50–04.30 | Tempuran dan kincir | Sebentar ada bulan; rumah jadi satu-satunya lampu |
+| 04.30–05.05 | Tangga Air, kampung, pos ronda | Hujan bergelombang; warga belum tidur; mulai bercanda |
+| 05.05–05.50 | Bawah tanah | Gelap rapat; bunyi hujan di atas pelan-pelan hilang |
+| 05.50–06.25 | Balai dan layar tancap | Matahari terbit; ramai, lucu, lalu haru waktu bertukar tempat |
+| 06.25–07.00 | Angkot | Menembus kabut; tertawa, lalu bertengkar |
+| 07.00–07.30 | Lereng dan gubuk | Lereng menghangat, kabut robek; diam, lalu jujur |
+| 07.30–07.50 | Pohon, Oyen, keranjang gantung | Cerah; seluruh lintasan terlihat dari udara |
+| 07.50–08.00 | Pintu dan kedatangan Pak Surya | Janji pagi tiba; percakapan penting tidak dikejar waktu |
 
-**Yang terbuka:** Damar tidak menelepon karena Nenek melarangnya. Ia tidak bilang siapa yang melarang.
+Rentang ini sasaran ritme, bukan penghitung waktu. Kalau pasangan bermain lambat, Pak Surya yang menunggu.
 
-### Bab 3. Pasar Malam Kertas: YUK
+## World building aktif
 
-Selokannya bermuara di belakang balai, tepat di tengah Pesta Panen. Balai yang di Bab 1 hanya terdengar gamelannya sekarang didatangi.
+- **Warga memang belum tidur.** Malam sebelum pesta ada layar tancap dan dapur umum. Hujan menghentikan filmnya, anak-anak tertidur di bawah tratag, ibu-ibu tetap memasak, bapak-bapak menyelamatkan terpal.
+- **Jalur lama punya fungsi.** Kincir mengisi ember jembatan timbang, Tangga Air dulu menaikkan karung padi, saluran bawah tanah mengalirkan limpasan, keranjang gantung menyeberangkan panen.
+- **Warga punya pekerjaan.** Bu Minah menanak nasi, Pak Darto menjaga buku ronda, Ucup mengejar layangan hias, Bang Togar mengantar layangan hias ke pohon baikan. Pekerjaannya terlihat sebelum jadi obrolan.
+- **Landmark dikenali dari lampu dan bunyi.** Sesudah diperbaiki, ketukan kincir terdengar terus di belakang mereka sampai pagi.
+- **Jembatan ditambal warga.** Bambu sisa tratag dipasang di tali jembatan gantung sesudah balai beres. Terlihat dari keranjang, dan dipakai Pak Surya menuntun ibunya.
+- **Pulang lewat udara.** Dari keranjang, semua yang tadi dilewati dalam gelap terlihat dalam terang. Tidak ada tantangan yang diulang.
+- **Isi opsional** ada di tiap wilayah dan tidak pernah mengunci jalan utama.
 
-| Bagian | Damar | Kirana |
-|---|---|---|
-| Loket | Menggambar karcis | Menstempelnya di dalam. Gambar jelek tetap laku, tetapi jalannya pincang |
-| Kota Karton | Menggambar jembatan, kuda, dan payung | Memakai semua gambar itu di kamar mainan |
-| Rumah Hantu | Jadi hantunya, menakuti dari jendela | Melewati lorongnya dengan mata tertutup |
-| Komidi Putar | Memutar rumahnya | Menembak sasaran sambil berputar |
-| Lomba Kampung | Balap karung, tarik tambang, makan kerupuk | Ikut lomba yang sama dari dalam rumah |
-| Tertukar | Tertelan rumah | Terlempar keluar. **Kedua layarnya bertukar** |
-| **Bos: Ondel-ondel Kertas** | Sekarang dari dalam | Sekarang dari luar |
+## Aturan sebab dan akibat untuk penulisan lanjut
 
-**Yang terbuka:** mereka bertukar tempat tepat saat pertama kali tertawa bersama.
+Sebelum menambah tempat atau rintangan, isi kalimat ini:
 
-### Bab 4. Angkot Keroncong: GANTIAN
+> Mereka datang ke **[tempat]** karena **[sebab yang pemain alami]**. Mereka tidak bisa lanjut karena **[hambatan fisik/sosial yang sudah terlihat]**. Damar melakukan **[aksi]** sementara Kirana melakukan **[aksi berbeda]**. Sesudah berhasil, **[perubahan dunia]** membuka jalan ke **[tujuan yang sudah dikenalkan]**.
 
-Kirana yang memikul rumah. Tenaganya kecil, jadi caranya lain: ia menitipkan, menggelindingkan, dan minta tumpangan.
+Kalau jawaban hanya “karena butuh level baru”, “biar ada puzzle”, atau “NPC menyuruh”, rangkaian harus dirancang ulang.
 
-| Bagian | Kirana di luar | Damar di dalam |
-|---|---|---|
-| Berat Juga | Belajar memikul. Miringnya lebih liar | Terguncang seperti yang selama ini ia lakukan ke Kirana |
-| Gang Sempit | Lewat jemuran, tangga, dan atap seng | Menahan perabot supaya tidak pecah |
-| Ruang Musik | Mengetuk dinding rumah jadi gendang | Menyetel alat musik raksasa |
-| Naik Angkot | Menjaga rumah di atap angkot yang ngebut | Menjadi penyeimbang |
-| Bang Togar | Mengumpulkan empat pemain keroncong yang bubar | Menyatukan nadanya |
-| Terminal Kosong | Mendorong angkot mogok | Menemukan tas kerja Damar sendiri: semua kuitansi rumah sakit |
-| **Bos: Angkot Ugal-ugalan** | Menjaga langkah | Menggulung pita kaset pada ketukan yang sama |
+## Batas waktu dan pengujian
 
-**Yang terbuka:** Kirana melihat kuitansinya. Damar melihat betapa kecilnya semua terasa dari dalam.
+Perkiraan alur utama 237 menit: rumah dan talang 31, Tempuran 34, Tangga Air dan kampung 27, bawah tanah 33, balai 30, angkot 25, lereng 27, pohon sampai sarapan 30. Pasangan yang 25 persen lebih lambat butuh 296 menit. Ini perkiraan rancangan, bukan hasil uji. Sasaran nyata 3½–4 jam; batas lima jam.
 
-### Bab 5. Layangan Badai: MAAF
-
-Lereng gunung yang kelihatan di barat laut sejak Bab 1. Keduanya kembali ke tempat semula, dan sekarang mereka tahu rasanya jadi yang lain.
-
-| Bagian | Damar | Kirana |
-|---|---|---|
-| Tali Pertama | Menerbangkan rumah dengan layangan | Mengatur layarnya dari loteng |
-| Cahaya Kilat | Memutar rumah untuk menangkap cahaya | Memantulkannya dengan cermin. Jalannya hanya ada selama terang |
-| Tebing Angin | Memanjat, berlindung di balik rumah | Membuka dan menutup jendela sebagai rem |
-| Ruang Tangga Badai | Menahan rumah | Tangga dari Bab 1, sekarang terbalik |
-| Mata Badai | Diam. Tidak ada tombol selain mendekat | Diam. Kaleng biskuit terbuka |
-| Dua Rahasia | Membacakan rahasianya sendiri | Membacakan rahasianya sendiri |
-| **Bos: Naga Layangan** | Menggulung benang | Menggulung benang ke arah yang sama |
-
-**Yang terbuka:** uang kiriman Kirana utuh di kaleng itu. Nenek menyuruh keduanya diam karena takut mereka saling merasa bersalah, dan justru itu yang memisahkan mereka.
-
-### Bab 6. Rumah Boneka: KITA
-
-Di kamar Nenek ada rumah boneka. Di dalamnya ada puncak bukit, dan di puncak bukit itu ada Damar.
-
-| Bagian | Damar | Kirana |
-|---|---|---|
-| Saling Pegang | Memegang rumah tempat Kirana berada | Memegang dunia tempat Damar berada |
-| Kamar Nenek | Mencari enam halaman album yang tercecer | Menjahitnya kembali |
-| Enam Ruang | Mengulang satu hal kecil dari tiap bab, dengan peran terbalik | Sama |
-| Tetangga Datang | Bu Minah, orang ronda, Bang Togar, dan anak layangan ikut mengangkat | Membuka semua pintu dan jendela |
-| Pak Surya | Mendengar ceritanya. Ia bukan orang jahat | Mengenali ibunya di foto Nenek |
-| **Pukul 08.00** | Memilih kata di papan DIJUAL, bersama | Memilih kata yang sama |
-| Sarapan | Satu layar, tanpa garis di tengah | Satu layar, tanpa garis di tengah |
-
-Akhirnya ada dua, dan keduanya hangat: rumahnya **dijaga**, atau rumahnya **dititipkan** kepada ibu Pak Surya yang memang pernah tinggal di sana.
-
-## 5. Ditanam sekarang, dipetik nanti
-
-| Ditanam di Bab 1 | Dipetik di |
-|---|---|
-| Tujuh kaleng balsem kosong di gua, yang dulu diaku Kakek sebagai minyak rambut | Bab 5: ternyata menyembunyikan sakit itu kebiasaan turun-temurun |
-| Rantang yang membesar setelah dipulangkan | Bab 6: rumahnya |
-| Gamelan sayup dari balai | Bab 3: pestanya |
-| Gunung di barat laut | Bab 5: tempatnya |
-| Kaleng biskuit yang isinya "cuma" gagang keran dan surat | Bab 5: dasar kalengnya ganda |
-| Orang ronda yang tidak pernah dilihat Damar | Bab 6: mereka yang datang membantu |
-| Papan DIJUAL | Bab 6: satu katanya diganti |
-
-## 6. Lama main
-
-| | Sekarang | Sasaran |
-|---|---|---|
-| Bab 1, pemain otomatis yang tidak pernah salah | 16 sampai 19 menit | 18 menit atau lebih |
-| Bab 1, manusia yang main cepat | Belum pernah diukur | 30 menit atau lebih |
-| Enam bab, main cepat | | 3 jam atau lebih |
-| Enam bab, santai | | 9 sampai 12 jam |
-
-Angka manusia baru bisa dipercaya setelah ada orang yang memainkannya sampai tamat sambil dicatat waktunya. Permainan sudah mencatatnya sendiri di `Saved/UjiMiring/catatan.csv`.
-
-## 7. Urutan kerja
-
-1. **Tutup Bab 1.** Gua, Titipan Tetangga, lalu dimainkan dua orang sungguhan sampai tamat. Tidak pindah bab sebelum itu.
-2. **Bab 2.** Dipilih lebih dulu karena memakai lagi kampung, lembah, gudang, dan gua dari Bab 1. Tempatnya sudah ada, yang baru hanya air dan cuacanya.
-3. **Bab 3.** Memakai balai. Di sini peran bertukar, jadi Kirana mendapat semua kemampuan Damar dan sebaliknya.
-4. **Bab 4, 5, 6** berurutan.
-
-Setiap bab dianggap selesai kalau: bisa ditamatkan pemain otomatis dengan tiga jenis tombol, tidak ada tempat yang bisa membuat pemain tersangkut, kerepotan kedua pemain seimbang (antara 0,6 dan 1,6), dan setiap tempat lulus aturan tiga guna di atas.
+Uji dengan pasangan manusia dan catat: waktu, apakah tahu arah, berapa lama satu pemain menunggu, apakah mekanik tiap tempat bisa dibedakan, apakah alasan perjalanan dipercaya, dan bagian yang membuat mereka mengulang tanpa paham sebab. Jangan memperpanjang dari statistik pemain otomatis.

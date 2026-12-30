@@ -1,5 +1,7 @@
 # Tahap 0: Uji Miring - Rencana Kerja
 
+Dokumen ini adalah rencana prototipe historis dari 24 Desember 2026. Ia menjelaskan sistem miring yang sudah menjadi fondasi build; bukan peta dunia atau cerita penuh yang sekarang dirancang.
+
 > **Untuk pelaksana:** kerjakan tugas berurutan di satu sesi (mode "native", superpowers:executing-plans). Tandai langkah dengan kotak centang.
 
 **Tujuan:** satu ruangan polos yang bisa dimiringkan oleh Damar (luar) dan dilewati oleh Kirana (dalam), di satu PC dengan layar terbagi dua.

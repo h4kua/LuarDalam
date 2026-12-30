@@ -29,6 +29,11 @@ void FRdtStory::TickStairs(float DeltaTime)
 	}
 	if (House.bAttic)
 	{
+		if (House.bNight)
+		{
+			LeaveYard();
+			return;
+		}
 		Enter(EStoryBeat::Kincir);
 		return;
 	}
@@ -83,7 +88,16 @@ void FRdtStory::TickStairs(float DeltaTime)
 	// 3. Lampu roda, lalu sisa tangga terakhir.
 	if (Sim.Megas > 0 && Once(TEXT("lempar tinggi")))
 	{
+		if (House.bNight)
+		{
+			Interrupt({TEXT("K!Tinggi bangeeet!"), TEXT("D Ssst! Tetangga pada tidur."), TEXT("K+Yang mantul-mantul siapa?")});
+		}
+		else
 		Interrupt({TEXT("K!Tinggi bangeeet!"), TEXT("U?Mas Damar ngapain mantul-mantul?"), TEXT("D Olahraga, Cup!"), TEXT("K?Siapa?"), TEXT("D Ucup. Anak sebelah. Dulu kamu gendong-gendong, itu.")});
+	}
+	if (Sim.Bounces >= (Sim.Megas > 0 ? 5 : 9) && Lines.Num() == 0 && Once(TEXT("mantul terus")))
+	{
+		Say({TEXT("K!Dam, perabotnya ikut lompat semua!"), TEXT("D+Habis enak, Kir.")});
 	}
 	if (Stairs->GetStand() == ARdtStairs::EStand::Lamp && Once(TEXT("lampu goyang")))
 	{
@@ -155,7 +169,7 @@ void FRdtStory::PlayOldHen()
 	FRdtShot Waits;
 	Waits.Length = 6.0;
 	Waits.Camera = {Nest + FVector(-210.0, 235.0, 92.0), Nest + FVector(-262.0, 292.0, 120.0), Nest + FVector(0.0, 0.0, 14.0), Nest + FVector(20.0, -20.0, 34.0), 48.0f, 54.0f};
-	Waits.Lines = {TEXT("J Tiap sore dia di batang pohon itu. Dulu Nenek datang bawa jagung, disuapin di pangkuan."), TEXT("K~Dia belum tahu?"), TEXT("J~Siapa yang tega ngasih tahu ayam.")};
+	Waits.Lines = {House.bNight ? TEXT("J Tidurnya selalu di situ. Dulu Nenek datang bawa jagung, disuapin di pangkuan.") : TEXT("J Tiap sore dia di batang pohon itu. Dulu Nenek datang bawa jagung, disuapin di pangkuan."), TEXT("K~Dia belum tahu?"), TEXT("J~Siapa yang tega ngasih tahu ayam.")};
 	Shots.Add(MoveTemp(Waits));
 	Game.PlayScene(TEXT("mbok_jum"), MoveTemp(Shots), [this, Damar]
 	{
@@ -207,6 +221,10 @@ void FRdtStory::PlayCorn()
 		Kirana->Watch = Spot;
 	};
 	Vow.Lines = {TEXT("K~Mbok... Nenek udah nggak pulang. Besok aku yang bawain jagungnya, ya."), TEXT("D?Besok? Kamu kan balik ke kota."), TEXT("K ...Taruh dulu rumahnya, sana.")};
+	if (House.bNight)
+	{
+		Vow.Lines = {TEXT("K~Nih, Mbok. Jagung. Dikit dulu."), TEXT("D?Kamu masih inget dia sukanya jagung?"), TEXT("K Ya inget, lah.")};
+	}
 	Shots.Add(MoveTemp(Vow));
 	Game.PlayScene(TEXT("jagung"), MoveTemp(Shots), [Damar, Kirana] { Damar->Watch.Reset(); Kirana->Watch.Reset(); });
 }

@@ -23,13 +23,34 @@ namespace RdtSpring
 	};
 	constexpr int32 Footholds = 10;
 	inline const FFoothold Floor[Footholds] = {
-		{FVector2D(-60.0, 70.0), FVector2D(200.0, 170.0), 60.0}, {FVector2D(350.0, 60.0), FVector2D(62.0, 66.0), 66.0}, {FVector2D(632.0, 150.0), FVector2D(60.0, 62.0), 60.0}, {FVector2D(925.0, 55.0), FVector2D(64.0, 64.0), 70.0},
+		{FVector2D(-60.0, 70.0), FVector2D(200.0, 170.0), 60.0},
+		// Tiga batu loncatan ini sudah ambruk ke air. Menyeberangnya hanya bisa naik papan gantung yang ditarik lori.
+		{FVector2D(350.0, 60.0), FVector2D(62.0, 66.0), -200.0}, {FVector2D(632.0, 150.0), FVector2D(60.0, 62.0), -200.0}, {FVector2D(925.0, 55.0), FVector2D(64.0, 64.0), -200.0},
 		{FVector2D(1290.0, 80.0), FVector2D(140.0, 160.0), 60.0}, {FVector2D(1800.0, 85.0), FVector2D(228.0, 165.0), 230.0}, {FVector2D(2080.0, 95.0), FVector2D(52.0, 130.0), 160.0}, {FVector2D(2175.0, 90.0), FVector2D(50.0, 130.0), 105.0},
 		{FVector2D(2385.0, 85.0), FVector2D(165.0, 165.0), 60.0}, {FVector2D(2925.0, 80.0), FVector2D(125.0, 160.0), 60.0}};
 
+	/** Papan gantung di samping rumah: ikut lorinya dari tepi pertama sampai merapat di teras seberang. */
+	constexpr double RideFrom = 205.0, RideDock = 1085.0, PlankY = -10.0, PlankTop = 60.0;
+	inline const FVector2D PlankHalf(60.0, 75.0);
+	/** Tempat kelelawar tidur. Rumahnya harus gelap selama lewat di bawahnya. */
+	struct FRoost
+	{
+		double From, To;
+	};
+	constexpr int32 Roosts = 3;
+	inline const FRoost RoostSpots[Roosts] = {{360.0, 470.0}, {620.0, 780.0}, {900.0, 1040.0}};
+	/** Batu runcing yang menjuntai sampai setinggi kepala, dan setengah papan yang tertutup olehnya. Dua di antaranya ada di tempat yang harus dilewati gelap-gelapan. */
+	struct FSpike
+	{
+		double X;
+		int32 Side;
+	};
+	constexpr int32 Spikes = 4;
+	inline const FSpike SpikeSpots[Spikes] = {{540.0, 1}, {715.0, -1}, {850.0, 1}, {985.0, -1}};
+
 	/** Rel kerekan Kakek dan lantai rumah yang menggantung di situ. */
 	constexpr double RailY = -135.0, RailZ = 335.0, HouseZ = 258.0;
-	constexpr double RailFrom = -40.0, RailTo = 2700.0;
+	constexpr double RailTo = 2700.0;
 	/** Di antara dua titik ini tali angkatnya tersangkut ke lori: makin ke kanan rumahnya, makin naik papannya. */
 	constexpr double HookFrom = 1250.0, HookTo = 1560.0;
 	inline const FVector Lift(1495.0, 70.0, 0.0);
@@ -79,16 +100,24 @@ struct FSpringInput
 	bool bGround = false;
 	/** Damar berdiri di papan angkat, atau di rakit. */
 	bool bOnLift = false, bOnRaft = false;
+	/** Damar berdiri di papan gantung. */
+	bool bOnPlank = false;
 	/** Damar menekan tombolnya sekali di depan akar, atau di depan roda pintu air. */
 	bool bPull = false, bTurn = false, bPin = false;
-	/** Kirana menyentak saklar lampu. */
+	/** Kirana menarik tali lampu: mati, atau nyala lagi. */
 	bool bFlash = false;
 };
 
 enum class ESpringEvent : uint8
 {
-	/** Kelelawarnya menyeret Damar kembali ke batu sebelumnya. */
+	/** Kelelawarnya bangun dan mendorong lorinya mundur. */
 	Swarm,
+	LampOut,
+	LampBack,
+	/** Damar terbentur batu yang menjuntai. */
+	Bonk,
+	/** Papannya merapat di teras seberang. */
+	Docked,
 	Hooked,
 	Pinned,
 	RootTears,
@@ -111,9 +140,12 @@ struct FSpringSim
 	static constexpr double MostTilt = 7.5;
 	/** Dorongan lori saat Kirana di ujung ruangan, dan gesekannya. Kecepatan paling tingginya sekitar 235 cm per detik. */
 	static constexpr double Push = 210.0, Drag = 0.9, Brake = 4.2;
-	/** Cahaya dari jendela rumah: sejauh ini kelelawarnya tidak berani mendekat, dan sejauh ini saat lampunya disentak. */
-	static constexpr double Glow = 300.0, FlashGlow = 760.0, FlashLong = 1.6, FlashGap = 5.0;
-	static constexpr double FearLong = 1.1;
+	/** Jangkauan cahaya jendela, dan sisanya waktu lampunya dimatikan. */
+	static constexpr double Glow = 330.0, DarkGlow = 70.0;
+	/** Kirana tidak tahan gelap lebih lama dari ini, dan sesudah nyala lampunya butuh jeda sebelum bisa ditarik lagi. */
+	static constexpr double DarkLong = 3.0, DarkGap = 0.9;
+	/** Selama ini disorot, kelelawarnya bangun. */
+	static constexpr double FearLong = 0.5;
 	/** Akarnya hanya putus kalau ditabrak secepat ini selagi ditarik kencang. */
 	static constexpr double RamSpeed = 150.0, Taut = 0.55;
 	static constexpr int32 RootHits = 3;
@@ -128,12 +160,17 @@ struct FSpringSim
 	bool bInside = false;
 	double InsideTime = 0.0;
 
-	double X = 0.0, V = 0.0, Lean = 0.0;
+	double X = RdtSpring::RideFrom, V = 0.0, Lean = 0.0;
 	/** Ayunan rumah di talinya, derajat: tertinggal saat lorinya melaju, terlempar ke depan saat menabrak. */
 	double Swing = 0.0, SwingSpeed = 0.0;
-	double Fear = 0.0, FlashLeft = 0.0, FlashWait = 0.0;
-	/** Sudah sekian detik sejak diseret kelelawar. */
-	double SwarmAge = 100.0;
+	double Fear = 0.0, DarkLeft = 0.0, DarkWait = 0.0;
+	/** Sudah sekian detik sejak diserbu kelelawar, sejak Damar terbentur, dan ke mana lorinya terdorong. */
+	double SwarmAge = 100.0, BonkAge = 100.0, TossTo = 0.0;
+	/** Papannya sudah merapat, Damar sedang di atasnya, dan sejauh mana relnya sudah pernah disorot. */
+	bool bDocked = false, bAboard = false;
+	double Seen = 0.0;
+	bool IsRiding() const { return bInside && !bDocked; }
+	bool IsDark() const { return DarkLeft > 0.0; }
 	bool bHooked = false, bPinned = false;
 	double Tension = 0.0;
 	int32 Tears = 0;
@@ -169,16 +206,70 @@ struct FSpringSim
 
 	/** Miring yang terasa di dalam rumah. Selalu di bawah batas geser. */
 	double GetTilt() const { return bAfloat ? 3.4 * Lean + 1.8 * (Heave - Lean) + 0.7 * FMath::Sin(AfloatTime * 1.7) + 0.012 * RaftV : FMath::Clamp(MostTilt * Lean + Swing, -7.9, 7.9); }
-	double GetReach() const { return FlashLeft > 0.0 ? FlashGlow : Glow; }
+	double GetReach() const { return IsDark() ? DarkGlow : Glow; }
 
 	/** Sedang di atas rakit di sumur. bAfloat sendiri tetap benar sesudah mereka keluar, supaya guanya tidak kembali ke keadaan awal. */
 	bool IsSailing() const { return bInside && bAfloat; }
 
-	/** Bagian gua yang ditinggali kelelawar. */
-	static bool IsBatty(double At) { return At > 200.0 && At < 1110.0; }
+	/** Rumah yang di sini tepat di bawah kelelawar tidur: nomor sarangnya, atau -1. */
+	static int32 GetRoost(double At)
+	{
+		for (int32 Index = 0; Index < RdtSpring::Roosts; ++Index)
+		{
+			if (At > RdtSpring::RoostSpots[Index].From && At < RdtSpring::RoostSpots[Index].To)
+			{
+				return Index;
+			}
+		}
+		return -1;
+	}
+	/** Setengah papan yang aman untuk batu berikutnya: -1 atau 1. */
+	int32 GetSafeSide() const
+	{
+		for (const RdtSpring::FSpike& Spike : RdtSpring::SpikeSpots)
+		{
+			if (X < Spike.X + 4.0)
+			{
+				return -Spike.Side;
+			}
+		}
+		return 0;
+	}
+	/** Untuk penguji: seberapa jauh Kirana ke kanan sekarang, dan apakah lampunya perlu ditarik. */
+	double GetRideWeight() const
+	{
+		if (!bAboard || SwarmAge < 1.6)
+		{
+			return 0.0;
+		}
+		// Belum boleh gelap lagi, tetapi sarangnya sudah dekat: mengerem dulu.
+		for (const RdtSpring::FRoost& One : RdtSpring::RoostSpots)
+		{
+			if (X < One.From && !IsDark() && One.From - X < 26.0 + 0.5 * FMath::Max(V, 0.0) && (DarkWait > 0.0 || V > 60.0))
+			{
+				return V > 25.0 ? -0.6 : 0.0;
+			}
+			if (X < One.From && IsDark() && One.From - X < 60.0 + 0.5 * FMath::Max(V, 0.0) && (One.To - X) / 95.0 > DarkLeft)
+			{
+				return V > 25.0 ? -0.6 : 0.0;
+			}
+		}
+		return 1.0;
+	}
+	bool WantsCord() const
+	{
+		for (const RdtSpring::FRoost& One : RdtSpring::RoostSpots)
+		{
+			if (bAboard && !IsDark() && DarkWait <= 0.0 && X < One.To && One.From - X < 40.0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
 
 	/** Rumahnya baru boleh lewat kalau penghalangnya sudah dibereskan. */
-	double GetLimit() const { return !bPinned ? RdtSpring::HookTo : Tears < RootHits ? RdtSpring::RootX - 60.0 : RdtSpring::RailTo; }
+	double GetLimit() const { return !bDocked ? RdtSpring::RideDock : !bPinned ? RdtSpring::HookTo : Tears < RootHits ? RdtSpring::RootX - 60.0 : RdtSpring::RailTo; }
 
 	/** Tinggi papan angkat, 0 sampai 1. */
 	double GetLifted() const { return bPinned ? 1.0 : FMath::Clamp((X - RdtSpring::HookFrom) / (RdtSpring::HookTo - RdtSpring::HookFrom), 0.0, 1.0); }
@@ -209,20 +300,39 @@ struct FSpringSim
 		PullAge = Now.bPull ? 0.0 : PullAge + Dt;
 		SpitAge += Dt;
 		Lean = RdtMath::Ease(Lean, LeanAt(Now.Kirana), Dt, 7.0);
-		FlashLeft = FMath::Max(0.0, FlashLeft - Dt);
-		FlashWait = FMath::Max(0.0, FlashWait - Dt);
-		if (Now.bFlash && FlashWait <= 0.0)
+		bAboard = Now.bOnPlank;
+		BonkAge += Dt;
+		if (IsDark())
 		{
-			FlashLeft = FlashLong;
-			FlashWait = FlashGap;
+			// Jeda sebentar, supaya tombol yang terpencet dua kali tidak langsung menyalakannya lagi.
+			DarkLeft = (Now.bFlash && DarkLeft < DarkLong - 0.35) || bDocked ? 0.0 : FMath::Max(0.0, DarkLeft - Dt);
+			if (!IsDark())
+			{
+				DarkWait = DarkGap;
+				Tell(ESpringEvent::LampBack);
+			}
 		}
+		else if (DarkWait > 0.0)
+		{
+			DarkWait = FMath::Max(0.0, DarkWait - Dt);
+		}
+		else if (Now.bFlash && !bDocked)
+		{
+			DarkLeft = DarkLong;
+			Tell(ESpringEvent::LampOut);
+		}
+		Seen = IsDark() ? Seen : FMath::Max(Seen, X + Glow);
 		if (bAfloat)
 		{
 			Sail(Dt, Now);
 			return;
 		}
+		if (IsRiding())
+		{
+			Ride(Dt, Now);
+			return;
+		}
 		Roll(Dt);
-		Scare(Dt, Now);
 		if (Now.bPin && !bPinned && GetLifted() > 0.8)
 		{
 			bPinned = true;
@@ -268,7 +378,7 @@ struct FSpringSim
 	/** Untuk mulai dari bagian sesudahnya. */
 	void Finish()
 	{
-		bOpen = bPinned = bChained = bGateOpen = bAfloat = bDone = true;
+		bDocked = bOpen = bPinned = bChained = bGateOpen = bAfloat = bDone = true;
 		bInside = false;
 		Tears = RootHits;
 		GateTurn = 1.0;
@@ -276,6 +386,72 @@ struct FSpringSim
 	}
 
 private:
+	/** Menyeberang: Damar di papan gantung, Kirana di setir dan di tali lampu. Tidak ada jalan lain, jadi tidak ada yang bisa lewat sendirian. */
+	void Ride(double Dt, const FSpringInput& Now)
+	{
+		using namespace RdtSpring;
+		const double Was = V, Before = X;
+		if (SwarmAge < 1.3)
+		{
+			// Didorong ramai-ramai sampai sebelum sarangnya, mulus dari kecepatan yang sedang berjalan.
+			const double Next = RdtMath::Ease(X, TossTo, Dt, 3.2);
+			V = (Next - X) / FMath::Max(Dt, 1.0e-4);
+			X = Next;
+			Fear = 0.0;
+		}
+		else
+		{
+			// Tanpa Damar lorinya ditahan kait di tepian, dan kalau ia jatuh di tengah jalan relnya yang landai membawanya pulang.
+			const double Pull = bAboard ? 0.52 * Push * Lean : -150.0;
+			// Waktu gelap Kirana sering harus ke tengah buat menarik talinya, jadi di tengah lorinya cuma meluncur, tidak mengerem.
+			V += (Pull - V * (bAboard && FMath::Abs(Lean) < 0.04 && !IsDark() ? 2.6 : Drag)) * Dt;
+			X += V * Dt;
+		}
+		for (const FSpike& Spike : SpikeSpots)
+		{
+			if (Before < Spike.X && X >= Spike.X && bAboard && (Now.Damar.Y - PlankY) * Spike.Side > -14.0)
+			{
+				X = Spike.X - 6.0;
+				V = -150.0;
+				BonkAge = 0.0;
+				Tell(ESpringEvent::Bonk);
+				break;
+			}
+		}
+		if (X <= RideFrom)
+		{
+			X = RideFrom;
+			V = FMath::Max(0.0, V);
+		}
+		const int32 Under = GetRoost(X);
+		const bool bLit = bAboard && !IsDark() && Under >= 0 && SwarmAge > 2.0;
+		Fear = FMath::Clamp(Fear + (bLit ? 1.0 / FearLong : -2.2) * Dt, 0.0, 1.0);
+		if (Fear >= 1.0)
+		{
+			Fear = 0.0;
+			SwarmAge = 0.0;
+			TossTo = FMath::Max(RideFrom, RoostSpots[Under].From - 85.0);
+			Tell(ESpringEvent::Swarm);
+		}
+		if (X >= RideDock)
+		{
+			X = RideDock;
+			V *= 0.2;
+			bDocked = true;
+			Fear = 0.0;
+			Tell(ESpringEvent::Docked);
+		}
+		Rock(Dt, Was);
+	}
+
+	/** Bandul: titik gantungnya dipercepat, badan rumahnya tertinggal. */
+	void Rock(double Dt, double Was)
+	{
+		const double Kick = FMath::Clamp((V - Was) / FMath::Max(Dt, 1.0e-4), -4000.0, 4000.0);
+		RdtMath::Spring(Swing, SwingSpeed, 0.0, 12.7, 1.5, Dt);
+		SwingSpeed = FMath::Clamp(SwingSpeed - Kick * Dt * 0.055 * (FMath::Abs(Kick) > 700.0 ? 1.0 : 0.35), -26.0, 26.0);
+	}
+
 	void Roll(double Dt)
 	{
 		using namespace RdtSpring;
@@ -317,13 +493,8 @@ private:
 				V = FMath::Min(0.0, -0.2 * V);
 			}
 		}
-		if (X < RailFrom)
-		{
-			X = RailFrom;
-			V = FMath::Max(0.0, -0.2 * V);
-		}
 		// Yang sudah dilewati bersama tidak perlu diulang: rumahnya tertahan pasak dan akar yang putus.
-		const double Least = Tears >= RootHits ? RootX + 60.0 : bPinned ? HookTo : RailFrom;
+		const double Least = Tears >= RootHits ? RootX + 60.0 : bPinned ? HookTo : RideDock;
 		if (X < Least)
 		{
 			X = Least;
@@ -333,22 +504,7 @@ private:
 		{
 			Tell(ESpringEvent::ChainTaut);
 		}
-		// Bandul: titik gantungnya dipercepat, badan rumahnya tertinggal.
-		const double Kick = FMath::Clamp((V - Was) / FMath::Max(Dt, 1.0e-4), -4000.0, 4000.0);
-		RdtMath::Spring(Swing, SwingSpeed, 0.0, 12.7, 1.5, Dt);
-		SwingSpeed = FMath::Clamp(SwingSpeed - Kick * Dt * 0.055 * (FMath::Abs(Kick) > 700.0 ? 1.0 : 0.35), -26.0, 26.0);
-	}
-
-	void Scare(double Dt, const FSpringInput& Now)
-	{
-		const bool bDark = IsBatty(Now.Damar.X) && FMath::Abs(Now.Damar.X - X) > GetReach() && SwarmAge > 2.0;
-		Fear = FMath::Clamp(Fear + (bDark ? 1.0 / FearLong : -2.2) * Dt, 0.0, 1.0);
-		if (Fear >= 1.0 && Now.bGround)
-		{
-			Fear = 0.0;
-			SwarmAge = 0.0;
-			Tell(ESpringEvent::Swarm);
-		}
+		Rock(Dt, Was);
 	}
 
 	void Sail(double Dt, const FSpringInput& Now)

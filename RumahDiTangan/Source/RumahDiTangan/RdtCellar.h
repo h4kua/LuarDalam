@@ -9,7 +9,7 @@ class UHouseStateSubsystem;
 class USpotLightComponent;
 class UStaticMeshComponent;
 
-/** Semua yang bergerak di bagian Sup dan Balon: gudang bawah, tungku, kentongan, pohon jeruk, balon, cincin wangi, dan gagaknya. */
+/** Semua yang bergerak di bagian Sup dan Balon: gudang bawah, tungku, pohon jeruk, balon, pusaran angin, dan gagaknya. */
 UCLASS()
 class RUMAHDITANGAN_API ARdtCellar : public AActor
 {
@@ -21,7 +21,10 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	/** Kentongan dipukul: berayun dan berbunyi. */
-	void Knock(int32 Tone);
+	/** Damar mengetuk dinding luar rumahnya di titik ini. */
+	void Knock(int32 Drawer, const FVector& Spot);
+	/** Laci yang sedang diinjak Kirana, atau -1. */
+	int32 GetStanding() const;
 	/** Pohon jeruk digoyang. */
 	void Rustle() { TreeTime = 0.0; }
 	/** Jeruk dilempar ke gagak. */
@@ -53,25 +56,23 @@ private:
 	TSet<UStaticMeshComponent*> Blocks;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Caps[RdtCellar::Caps];
+	TObjectPtr<UStaticMeshComponent> Dishes[2];
+	/** Sepasang tali di tiap ujung tampah, berputar di gandarnya. */
 	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Singers[RdtCellar::Tones];
+	TObjectPtr<UStaticMeshComponent> Slings[4];
 	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Steps[RdtCellar::Rounds];
+	TObjectPtr<UStaticMeshComponent> Crates;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Chest;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Drawers[RdtCellar::Drawers];
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Salt;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Grass;
 	/** Tangga tali di ambang masuk, di lantai batu, dan di rak sereh. */
 	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Ropes[3];
-	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Beam;
-	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Pool;
-	UPROPERTY(Transient)
-	TObjectPtr<USpotLightComponent> Lamp;
-
+	TObjectPtr<UStaticMeshComponent> Ropes[4];
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Hatch;
 	/** Tutup lubang dan gemboknya. */
@@ -105,8 +106,6 @@ private:
 	TObjectPtr<UStaticMeshComponent> Steam[6];
 
 	UPROPERTY(Transient)
-	TObjectPtr<UStaticMeshComponent> Bells[RdtCellar::Tones];
-	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Tree;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> LeafOut;
@@ -129,14 +128,11 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Orange;
 
-	FRandomStream Dice;
 	double Time = 0.0;
-	double Bloom[RdtCellar::Caps] = {};
-	double Grown[RdtCellar::Rounds] = {};
-	double Sung[RdtCellar::Tones] = {};
-	double Knocked[RdtCellar::Tones] = {10.0, 10.0, 10.0};
-	double RopeDrop[3] = {};
-	double SunShine = 0.0, SunAt = 0.0;
+	/** Sejauh mana tiap laci menjulur. */
+	double Slid[RdtCellar::Drawers] = {};
+	double Creak = 0.0, Thump = 10.0;
+	double RopeDrop[4] = {};
 	double TreeTime = 10.0;
 	double Open = 0.0;
 	double Swell = 0.0, Drape = 0.0;

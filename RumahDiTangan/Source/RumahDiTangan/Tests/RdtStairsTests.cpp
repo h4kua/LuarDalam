@@ -42,6 +42,22 @@ bool FRdtStairLiftTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtBedBounceTest, "Rdt.Tangga.PantulanKasur", StairFlags)
+bool FRdtBedBounceTest::RunTest(const FString&)
+{
+	TestEqual(TEXT("injakan pertama: penuh"), FStairSim::GetBounce(250.0, true, 10.0), FStairSim::BedJump);
+	TestEqual(TEXT("menolak tepat waktu: penuh"), FStairSim::GetBounce(330.0, false, 0.1), FStairSim::BedJump);
+	TestEqual(TEXT("melangkah naik pelan: tidak memantul"), FStairSim::GetBounce(60.0, true, 10.0), 0.0);
+	// Didiamkan, pantulannya harus berhenti sendiri dalam beberapa kali.
+	int32 Count = 0;
+	for (double Speed = FStairSim::BedJump; Speed > 0.0 && Count < 20; ++Count)
+	{
+		Speed = FStairSim::GetBounce(Speed, false, 10.0);
+	}
+	TestTrue(TEXT("berhenti sendiri"), Count <= 4);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtStairHeightsTest, "Rdt.Tangga.TinggiPijakan", StairFlags)
 bool FRdtStairHeightsTest::RunTest(const FString&)
 {

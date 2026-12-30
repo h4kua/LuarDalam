@@ -1,5 +1,7 @@
 # Caption promosi
 
+Caption ini mempromosikan build Bab 1 v0.2.0 yang tersedia saat ini. Kalau cerita utuh baru sudah diterapkan, tinjau ulang caption agar tidak menjanjikan pengalaman yang belum ada di rilis.
+
 ## TikTok dan Reels
 
 Kakaknya di luar, adiknya kejebak di dalam rumah yang tiba-tiba sekecil koper. Terus kucingnya pengin masuk.

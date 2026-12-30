@@ -32,21 +32,25 @@ public:
 	/** Pintu kebun terbuka atau tertutup. */
 	bool bGateOpen = false;
 
-	/** Mainan yang bisa dinaiki dari sini. */
+	/** Mainan yang bisa dipakai dari sini. */
 	static EToy FindToy(const FVector& From);
+	/** Cukup dekat untuk mengambil kancing di pintu kandang. */
+	static bool IsNearCoop(const FVector& From);
 
-	/** Letak badan Damar di atas mainan. Hip = tinggi pangkal pahanya dari telapak kaki. */
+	/** Letak badan Damar saat memakai mainan. Hip = tinggi pangkal pahanya dari telapak kaki. */
 	FTransform GetRider(EToy Toy, double Hip) const;
-	/** Pegangan tangan. Kosong berarti tangan itu tetap memegang rumah. */
-	TOptional<FVector> GetGrip(EToy Toy, bool bRight) const;
-	/** Arah tali ayunan ke atas. */
+	/** Letak rumah di mainan itu: papan ayunan, boncengan, atau bangku di bawah talang. */
+	FTransform GetSeat(EToy Toy) const;
+	/** Pegangan tangan di dunia. */
+	FVector GetGrip(EToy Toy, bool bRight) const;
+	/** Arah tali ayunan yang digenggam tangan itu. */
+	FVector GetRope(bool bRight) const;
 	/** Tengah pedal di dunia. */
 	FVector GetPedal(bool bRight) const;
-	FVector GetSwingUp() const { return Swing->GetUpVector(); }
 	/** Kamera samping untuk tiap mainan: letak lalu yang dipandang. */
 	static TPair<FVector, FVector> GetCamera(EToy Toy);
-	/** Tempat berdiri setelah turun. */
-	static FVector GetExit(EToy Toy);
+	/** Tempat Damar berdiri saat menaruh rumah dan mengangkatnya lagi, menghadap rumahnya. */
+	static FTransform GetStand(EToy Toy);
 	double GetCrankAngle() const { return BikeTurn; }
 
 	static ARdtGarden* Find(const UWorld* World);
@@ -57,6 +61,14 @@ private:
 	void MoveHens(float DeltaTime);
 	void MoveCat(float DeltaTime);
 	void PourWell(float DeltaTime);
+	void MoveThrown();
+	/** Oyen di halaman terbuka: tertahan benda, melompatinya kalau buntu, dan mengikuti tinggi tanahnya. */
+	void BlockCat(const FVector2D& From, float DeltaTime);
+	/** Sentakan samping badan Damar yang berbelok mendadak. */
+	double FindSway(float DeltaTime);
+	/** Kabel dinamo ke rumah, dan kancing hati di leher ayam. */
+	void DrawWire();
+	void MoveCollar();
 	/** Pohon yang mahkotanya tepat di depan kamera Damar memakai daun yang menipis, supaya pandangannya tidak tertutup. */
 	void ThinLeaves();
 	/** Mendaftar benda yang menipis: pohon, semak, dan gerbang; atau daun pintunya saja. */
@@ -78,6 +90,10 @@ private:
 	TObjectPtr<UStaticMeshComponent> Pedals;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Gate;
+
+	/** Dinding tak terlihat di atas pintu yang terkunci. Tanpa ini Damar melompatinya dari pot di sebelahnya. */
+	UPROPERTY()
+	TObjectPtr<UBoxComponent> GateWall;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Hens[FHerdSim::Count];
 	UPROPERTY(Transient)
@@ -86,6 +102,13 @@ private:
 	TObjectPtr<UStaticMeshComponent> Box;
 	UPROPERTY(Transient)
 	TObjectPtr<UInstancedStaticMeshComponent> Stream;
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> Wire;
+	/** Tali timba dari penggulungnya. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Cord;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Collar;
 
 	UPROPERTY(Transient)
 	TObjectPtr<USceneComponent> Cat;
@@ -102,9 +125,14 @@ private:
 	/** Muka marahnya: telinga rebah dan mulut menganga. Dipasang selama ia besar. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Snarl;
-	/** Bayangan tempat ia akan mendarat. */
+	/** Bayangan tempat ia akan mendarat atau menyabet. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Landing;
+	/** Kunci kebun dan panci yang dilempar Kirana dari jendela dapur. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Key;
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Pot;
 
 	struct FTree
 	{
@@ -130,6 +158,11 @@ private:
 	/** Gerak badan Oyen yang dihaluskan. */
 	double Vault = -1.0;
 	double Stride = 0.0, Climb = 0.0, Pitch = 0.0, Low = 0.0, Hop = 0.0, Shade = 0.0;
+	/** Satu cakarnya terulur ke jendela rumah, dan ayunan sabetannya. */
+	double Hooks = 0.0, Slash = 0.0;
+	double CatFloor = 0.0, StuckTime = 0.0, OverTime = 0.0;
+	FVector LastFlow = FVector::ZeroVector;
+	double Sway = 0.0;
 	FVector CatSpot = FVector::ZeroVector;
 	double CatYaw = 0.0;
 	/** Letak kepala Oyen di dunia, tempat orang menatapnya. */
@@ -162,6 +195,9 @@ private:
 	UStaticMeshComponent* Add(const TCHAR* Mesh, bool bSolid = false, double Scale = RdtGiant::Scale);
 	void Show(bool bShow);
 	void PlayBars(float DeltaTime);
+	void MoveDrops();
+	/** Kaki raksasa yang tergeletak itu padat: Kirana berdiri di sampingnya, bukan di dalamnya. */
+	void KeepOffPaw();
 
 	TArray<TPair<UStaticMeshComponent*, FString>> Wanted;
 
@@ -195,6 +231,14 @@ private:
 	TObjectPtr<UStaticMeshComponent> Aim;
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Face;
+	/** Barang yang jatuh dari rak saat Oyen mendarat, dan bayangannya di lantai. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Drops[4];
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Shadows[4];
+	/** Kabel dinamo dari jendela ke stasiun mobil mainan. */
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> Wire;
 	UPROPERTY(Transient)
 	TObjectPtr<UPointLightComponent> Lights[3];
 	UPROPERTY()

@@ -34,6 +34,10 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 	{
 		return {};
 	}
+	if (House.bTrail)
+	{
+		return GetTrailGoal(bDamar);
+	}
 	const FVector Here = Damar->GetActorLocation();
 	const FMendSim& M = House.Mend;
 	const FRdtMemories& Past = House.Memories;
@@ -45,6 +49,10 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 	if (House.Beat == EStoryBeat::Sup && !House.Soup.bHatch)
 	{
 		return bDamar && !Done.Contains(TEXT("masuk kabut")) && Lines.Num() == 0 ? FVector(2780.0, 0.0, 60.0) : TOptional<FVector>();
+	}
+	if (House.bNight && House.Beat <= EStoryBeat::Intip && House.Beat != EStoryBeat::Angkat)
+	{
+		return GetNightGoal(bDamar);
 	}
 	switch (House.Beat)
 	{
@@ -63,6 +71,15 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 	case EStoryBeat::Titipan:
 		return GetTitipGoal(bDamar);
 
+	case EStoryBeat::Talang:
+		return GetGutterGoal(bDamar);
+	case EStoryBeat::Tempuran:
+		return GetConfluenceGoal(bDamar);
+	case EStoryBeat::Balai:
+		return GetHallGoal(bDamar);
+	case EStoryBeat::Gorong:
+	case EStoryBeat::Angkot:
+		return {};
 	case EStoryBeat::Kincir:
 		if (M.bInstalled)
 		{
@@ -144,7 +161,7 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 		{
 			return Room(House.Handle.Pos);
 		}
-		if (!House.Water.bTapOpen)
+		if (!House.Water.bTapOpen && House.Water.Wheel < 1.0)
 		{
 			return Room(AHouseKitchen::SinkLocation);
 		}
@@ -164,13 +181,13 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 		case FSoupSim::EStage::Grass:
 			if (bDamar)
 			{
-				return !House.Mend.bParked ? RdtMend::Stump : Soup.Round < RdtCellar::Rounds ? RdtCellar::Bells[1] + FVector(0.0, 0.0, 190.0) : TOptional<FVector>();
+				return !House.Mend.bParked ? RdtMend::Stump : TOptional<FVector>();
 			}
 			if (!House.Mend.bParked)
 			{
 				return {};
 			}
-			return Room(!House.bCellar ? RdtCellar::Hatch : Soup.Round >= RdtCellar::Rounds ? RdtCellar::Grass + FVector(0.0, 0.0, 80.0) : Soup.Round == 0 ? RdtCellar::Singers[1] : RdtCellar::Steps[Soup.Round - 1] + FVector(0.0, 0.0, 20.0));
+			return Room(!House.bCellar ? RdtCellar::Hatch : House.GetKiranaFeet().Z < 150.0 ? RdtCellar::Ledge + FVector(0.0, 0.0, 130.0) : RdtCellar::Grass + FVector(0.0, 0.0, 80.0));
 		case FSoupSim::EStage::Leaves:
 			if (bDamar)
 			{
@@ -179,7 +196,7 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 			if (House.bCellar)
 			{
 				const FVector Feet = House.GetKiranaFeet();
-				return Room(Feet.Z > 420.0 ? FVector(560.0, -380.0, RdtCellar::Grass.Z + 70.0) : RdtCellar::Rope + FVector(0.0, 0.0, 70.0));
+				return Room(Feet.Z > 420.0 ? FVector(560.0, -380.0, RdtCellar::Grass.Z + 70.0) : Feet.Z < 150.0 ? RdtCellar::Ledge + FVector(0.0, 0.0, 130.0) : RdtCellar::Rope + FVector(0.0, 0.0, 70.0));
 			}
 			return Soup.Leaf == FSoupSim::ELeaf::Inside ? Room(FVector(Soup.Land, 40.0)) : !Soup.IsSliced() ? Room(RdtCellar::Board + FVector(0.0, 0.0, 34.0)) : TOptional<FVector>();
 		case FSoupSim::EStage::Pot:
@@ -212,7 +229,20 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 		if (!House.bTiny)
 		{
 			const ARdtGarden* Garden = ARdtGarden::Find(Game.GetWorld());
-			return bDamar && Garden && Garden->bGateOpen ? RdtGarden::Gate + FVector(0.0, 60.0, 110.0) : TOptional<FVector>();
+			const FEscapeSim& Escape = Past.Escape;
+			if (!bDamar)
+			{
+				if (Escape.Key == FEscapeSim::EKey::Lost && Escape.bOn)
+				{
+					return GetHuntGoal(false);
+				}
+				return Escape.bOn ? Room(FVector(FEscapeSim::WindowX, FEscapeSim::WindowY, 120.0)) : TOptional<FVector>();
+			}
+			if (Escape.Key == FEscapeSim::EKey::Air || Escape.Key == FEscapeSim::EKey::Ground)
+			{
+				return Escape.KeySpot + FVector(0.0, 0.0, 60.0);
+			}
+			return (Garden && Garden->bGateOpen) || Escape.Key == FEscapeSim::EKey::Held ? RdtGarden::Gate + FVector(0.0, 60.0, 110.0) : TOptional<FVector>();
 		}
 		if (Past.Found == FRdtMemories::AllFound)
 		{
@@ -224,6 +254,10 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 			if (Past.Toy != EToy::None)
 			{
 				return {};
+			}
+			if (Past.CanTakeCollar())
+			{
+				return RdtGarden::CoopDoor + FVector(0.0, 0.0, 60.0);
 			}
 			if (bHerding)
 			{
@@ -278,11 +312,11 @@ TOptional<FVector> FRdtStory::GetGoal(bool bDamar) const
 		{
 			return Oyen.Mood == EOyen::Ticklish || Oyen.Mood == EOyen::Sulking ? FVector(Oyen.Pos, 60.0 + 60.0 * Oyen.Size) : Oyen.Mood == EOyen::Following ? RdtGarden::Box + FVector(0.0, 0.0, 70.0) : TOptional<FVector>();
 		}
-		if (Oyen.Phase == 0)
+		if (Oyen.Phase < FOyenSim::Hunt)
 		{
-			return Oyen.Mood == EOyen::Stuck ? Room(Oyen.Paw + FVector(0.0, 0.0, 14.0)) : TOptional<FVector>();
+			return Oyen.Mood == EOyen::Stuck || (Oyen.Mood == EOyen::Hooked && Oyen.Time > FOyenSim::RakeTime) ? Room(Oyen.Paw + FVector(0.0, 0.0, 14.0)) : TOptional<FVector>();
 		}
-		return Oyen.Phase == 1 ? Room(Oyen.GetBall() + FVector(0.0, 0.0, 14.0)) : Oyen.Mood == EOyen::Asleep || Past.Music.IsPlaying() ? TOptional<FVector>() : Room(Chime);
+		return Oyen.Phase == FOyenSim::Hunt ? Room(Oyen.GetBall() + FVector(0.0, 0.0, 14.0)) : Oyen.Mood == EOyen::Asleep || Past.Music.IsPlaying() ? TOptional<FVector>() : Room(Chime);
 	}
 
 	default:
@@ -297,6 +331,15 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 	if (const TPair<const TCHAR*, const TCHAR*> Hunted = GetHuntHint(); Hunted.Key)
 	{
 		return Hunted;
+	}
+	if (House.bTrail)
+	{
+		return {TEXT("J Ikuti jalannya, Dam. Cuma satu."), TEXT("J Paritnya dangkal. Kecebur juga nggak apa-apa.")};
+	}
+	if (House.bNight && House.Beat < EStoryBeat::Angkat)
+	{
+		// Pak Jago belum bicara.
+		return {nullptr, nullptr};
 	}
 	switch (House.Beat)
 	{
@@ -320,6 +363,16 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 		return GetSpringHint();
 	case EStoryBeat::Titipan:
 		return GetTitipHint();
+	case EStoryBeat::Talang:
+		return GetGutterHint();
+	case EStoryBeat::Tempuran:
+		return GetConfluenceHint();
+	case EStoryBeat::Gorong:
+		return GetPipeHint();
+	case EStoryBeat::Balai:
+		return GetHallHint();
+	case EStoryBeat::Angkot:
+		return GetRideHint();
 	case EStoryBeat::Kincir:
 		if (!M.bParked)
 		{
@@ -358,7 +411,7 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 		{
 			return {TEXT("J Kalengnya di rak atas. Miringkan rumahnya biar jatuh, Dam."), TEXT("J Miringkan ke kiri sampai kalengnya jatuh. Kirana tinggal ambil.")};
 		}
-		if (!House.Water.bTapOpen)
+		if (!House.Water.bTapOpen && House.Water.Wheel < 1.0)
 		{
 			return {TEXT("J Gagangnya buat keran di dapur, Kirana."), TEXT("J Ikuti panah ke keran, Kirana, lalu tekan {E}.")};
 		}
@@ -381,18 +434,17 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 			{
 				return {TEXT("J Payung Nenek ada di dekatmu, Kirana."), TEXT("J Dekati payungnya, Kirana, lalu tekan {E}.")};
 			}
-			return {TEXT("J Jamurnya butuh matahari. Mataharinya ikut arah badan Damar."), TEXT("J Damar putar pakai {Kamera} sampai jamurnya terang. Kirana lompat, tahan {Spasi}.")};
+			return {TEXT("J Tampah itu cuma digantung. Rumahnya miring, dia ikut."), TEXT("J Damar miringkan rumah pakai {IJKL}, Kirana lompat waktu tampahnya paling dekat.")};
 		case FSoupSim::EStage::Grass:
 			if (!House.Mend.bParked)
 			{
-				return {TEXT("J Tanganmu harus kosong buat mukul kentongan, Dam."), TEXT("J Taruh rumahnya di batang pohon, Dam. Ikuti panah, lalu tekan {P}.")};
+				return {TEXT("J Tanganmu harus kosong dulu, Dam."), TEXT("J Taruh rumahnya di batang pohon, Dam. Ikuti panah, lalu tekan {P}.")};
 			}
 			if (!House.bCellar)
 			{
-				return {TEXT("J Jamurnya di gudang, Kirana. Turun dulu."), TEXT("J Ikuti panah kuning ke lubang di lantai, Kirana, lalu tekan {E}.")};
+				return {TEXT("J Serehnya di gudang, Kirana. Turun dulu."), TEXT("J Ikuti panah kuning ke lubang di lantai, Kirana, lalu tekan {E}.")};
 			}
-			return Soup.Round >= RdtCellar::Rounds ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Tangganya sudah jadi. Tinggal naik."), TEXT("J Kirana lompat dari jamur ke jamur sampai ke sereh, lalu tekan {E}.")}
-				: TPair<const TCHAR*, const TCHAR*>{TEXT("J Lagunya buat berdua. Yang berwarna buat Damar, yang nyala bareng buat Kirana."), TEXT("J Kirana sebutkan urutannya. Damar pukul warnanya, Kirana tekan {E} di bagian tepuk.")};
+			return {TEXT("J Lemari itu nempel di dinding yang diketuk Damar. Kananmu kirinya dia."), TEXT("J Kirana sebut lacinya, Damar ketuk dindingnya pakai {P}. Naik satu, baru minta yang berikutnya.")};
 		case FSoupSim::EStage::Leaves:
 			if (House.Mend.bParked)
 			{
@@ -416,11 +468,15 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 	case EStoryBeat::Kecil:
 		if (!House.bTiny)
 		{
-			return {TEXT("J Ke kebun samping, Dam! Cepat!"), TEXT("J Ikuti panah kuning ke pintu kebun, Dam!")};
+			if (Past.Escape.Key == FEscapeSim::EKey::Lost)
+			{
+				return {TEXT("J Kucing sebesar itu susah belok. Belok mendadak, Dam!"), TEXT("J Kirana, panci sebanyak itu belum kamu buka satu-satu. Coba yang paling bawah.")};
+			}
+			return {TEXT("J Kirana, berdiri di jendela dapur, terus lempar!"), TEXT("J Ambil kuncinya, Dam, bawa ke pintu kebun. Kirana lempar panci pas dia dekat.")};
 		}
 		if (Past.Toy == EToy::Swing && !Past.Has(EMemory::Swing))
 		{
-			return {TEXT("J Ayunan di kebun bikin lampu di dalam ikut goyang."), TEXT("J Damar ayun tinggi, lalu tahan {Enter}. Kirana lompat ke lampunya.")};
+			return {TEXT("J Rumahnya diayun, lampu di dalam ikut goyang."), TEXT("J Damar dorong sampai tinggi, lalu tahan {Enter}. Kirana lompat ke lampunya.")};
 		}
 		if (Past.Toy == EToy::Well && !Past.Has(EMemory::Well))
 		{
@@ -429,19 +485,22 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHint() const
 		}
 		if (Past.Toy == EToy::Bike && !Past.Has(EMemory::Bike))
 		{
-			return {TEXT("J Kalau Damar gowes, mobil mainan di dalam ikut jalan."), TEXT("J Kirana naik ke atap mobil. Damar gowes. Ada palang? Bunyikan bel!")};
+			return {TEXT("J Kabel dinamonya nyambung ke rel di dalam. Kakekmu yang masang."), TEXT("J Kirana naik ke atap mobil. Damar gowes. Ada palang? Bunyikan bel!")};
 		}
 		if (!Past.Has(EMemory::Hens) && CountDone() == 3)
 		{
 			return {TEXT("J Ayam-ayam itu suka sekali lagu Nenek."), TEXT("J Kirana injak kayu yang nyala. Damar jalan ke kandang, ayamnya ikut.")};
 		}
-		return {TEXT("J Mainan di kebun nyambung ke kamar Kirana. Coba naiki satu, Dam."), TEXT("J Ikuti panah kuning ke mainannya, Dam, lalu tekan {P}.")};
+		return {TEXT("J Kirana nggak sampai ke atas. Rumahnya coba diajak main, Dam."), TEXT("J Ikuti panah kuning, Dam. Taruh rumahnya di situ, tekan {P}.")};
 	case EStoryBeat::Bos:
 		switch (Past.Oyen.Phase)
 		{
-		case 0:
-			return {TEXT("J Segede apa pun, dia tetap kucing. Pasti geli kalau dikelitikin."), TEXT("J Damar lawan guncangannya. Kirana hindari bayangan, lalu tekan {E} pas kakinya nyangkut. Damar elus.")};
-		case 1:
+		case FOyenSim::Run:
+			return {TEXT("J Jangan lari lurus, Dam. Tanah yang merah itu tempat cakarnya jatuh."),
+				TEXT("J Damar belok, terus tetap lari. Kirana lompati cakarnya, lalu tekan {E} pas nyangkut.")};
+		case FOyenSim::Cling:
+			return {TEXT("J Segede apa pun, dia tetap kucing. Pasti geli kalau dikelitikin."), TEXT("J Damar lawan guncangannya. Kirana tekan {E} berkali-kali pas kakinya nyangkut. Selagi dia geli, Damar elus.")};
+		case FOyenSim::Hunt:
 			return {TEXT("J Oyen nggak pernah tahan lihat benang."), TEXT("J Lari dari bayangannya dulu. Waktu dia ngintip, Damar gelindingkan benang ke matanya. Kirana tendang.")};
 		default:
 			return {TEXT("J Dia cuma mau tidur. Lagu Nenek pasti manjur."), TEXT("J Kirana main piano kayu terus. Damar jalan pelan ke kardus.")};
@@ -458,6 +517,7 @@ int32 FRdtStory::CountDone() const
 
 void FRdtStory::AskJago()
 {
+	++JagoAsks;
 	if (Lines.Num() > 0 || bStaging || Game.GetScene() || Game.GetPhoto())
 	{
 		return;

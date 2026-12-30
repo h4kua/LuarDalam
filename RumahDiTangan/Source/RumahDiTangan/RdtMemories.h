@@ -82,9 +82,11 @@ namespace RdtGarden
 	bool IsInside(const FVector& Point);
 	/** Mendorong titik keluar dari sumur, kandang, ayunan, dan bedeng. */
 	FVector2D KeepClear(FVector2D Point, double Radius);
+	/** Titik yang dituju berikutnya supaya sampai ke To tanpa menabrak bedeng. */
+	FVector2D Around(const FVector2D& From, const FVector2D& To, double Radius);
 }
 
-/** Ayunan di kebun. Sudutnya sama dengan sudut piring gantung di ruang raksasa, dan sama dengan miring rumah di pangkuan Damar. */
+/** Ayunan di kebun. Rumah duduk di papannya, jadi sudutnya sama dengan miring rumah dan sudut piring gantung di ruang raksasa. */
 struct FSwingSim
 {
 	static constexpr double MaxAngle = 21.0;
@@ -96,8 +98,10 @@ struct FSwingSim
 	double Speed = 0.0;
 	bool bHeld = false;
 
-	/** Push = -1..1: ayunan kaki. bHold = kaki menapak dan menahan ayunan di tempatnya. */
+	/** Push = -1..1: dorongan Damar, 1 ke arah Y+. bHold = Damar menahan talinya, jadi ayunannya diam di tempat. */
 	void Advance(double Push, bool bHold, double Dt);
+	/** Rumahnya sudah diangkat: ayunannya ditenangkan sampai tegak lagi. */
+	void Rest(double Dt);
 	static FVector PlateAt(double Angle);
 
 private:
@@ -145,7 +149,8 @@ struct FRailSim
 	double GateOpen = 0.0;
 	bool bBlocked = false;
 
-	void Advance(double Pedal, bool bBell, double Dt);
+	/** bEmpty: Kirana tidak di mobilnya. Mobil kosong meluncur pulang cepat, supaya yang jatuh tidak menunggu setengah menit. */
+	void Advance(double Pedal, bool bBell, double Dt, bool bEmpty = false);
 	static double GetLength();
 	/** Letak dan arah di sepanjang rel. */
 	static FTransform At(double Along);
@@ -186,6 +191,8 @@ struct FHerdSim
 		double Wait = 0.0;
 	};
 	static constexpr int32 Count = 3;
+	/** Ayam yang dulu dikalungi kancing hati. */
+	static constexpr int32 Collared = 1;
 	FHen Hens[Count];
 
 	FHerdSim();
@@ -201,18 +208,22 @@ enum class EOyen : uint8
 {
 	/** Duduk mengamati dari balik pagar. */
 	Waiting,
-	/** Babak 1: cakar masuk lewat jendela, mengincar, menghantam, lalu tersangkut. */
+	/** Babak kejar: lari di belakang Damar, menyabet, lalu cakarnya tersangkut di jendela dan ia terseret. */
+	Chasing,
+	Swiping,
+	Hooked,
+	/** Babak nemplok: cakar masuk lewat jendela, mengincar, menghantam, lalu tersangkut. */
 	Aiming,
 	Slamming,
 	Stuck,
 	Ticklish,
-	/** Babak 2: mengendap, bersiap, menerkam, lalu melongok ke jendela. */
+	/** Babak terkam: mengendap, bersiap, menerkam, lalu melongok ke jendela. */
 	Stalking,
 	Crouching,
 	Pouncing,
 	Peeking,
 	Tangled,
-	/** Babak 3: merajuk, dan mengikuti lagu ke kardusnya. */
+	/** Babak pulang: merajuk, dan mengikuti lagu ke kardusnya. */
 	Sulking,
 	Following,
 	Asleep
@@ -233,8 +244,22 @@ enum class EOyenEvent : uint8
 	/** Mendarat sesudah menerkam, dan tanahnya ikut berguncang. */
 	Land,
 	Bonk,
-	PhaseTwo,
-	PhaseThree,
+	/** Sabetannya menghantam tanah, dan kalau meleset cakarnya masuk ke jendela. */
+	Slash,
+	Hook,
+	/** Kirana mencubit cakar yang tersangkut. */
+	Pinched,
+	/** Cakarnya lepas sebelum dicubit. */
+	Freed,
+	/** Berbelok terlalu tajam: ia tergelincir. */
+	Skid,
+	/** Barang dari rak jatuh ke lantai ruang raksasa. */
+	Crash,
+	/** Kena tiga kali: rumahnya sempat direbut, dan babaknya mundur satu langkah. */
+	Downed,
+	PhaseCling,
+	PhaseHunt,
+	PhaseHome,
 	Sleep
 };
 
@@ -252,15 +277,32 @@ struct FOyenInput
 	/** Damar menahan badannya: -1 ke kiri, 1 ke kanan. bUp salah selagi ia pusing. */
 	double Steer = 0.0;
 	bool bUp = true;
+	/** Sentakan samping badan Damar yang berbelok mendadak, cm per detik kuadrat. Bola benang ikut terlempar. */
+	double Sway = 0.0;
 };
 
-/** Oyen si penagih kardus. Ia tidak dikalahkan, tetapi ditenangkan. Tiap babak butuh satu orang membuka jalan dan satu orang bertindak. */
+/**
+ * Oyen si penagih kardus. Ia tidak dikalahkan, tetapi ditenangkan.
+ * Di tiap babak kedua pemain bekerja pada saat yang sama, dan kerja yang satu menentukan nasib yang lain:
+ * lari Damar menahan cakar yang dicubit Kirana, gelitik Kirana memberi waktu Damar mengelus, dan terkaman yang dihindari Damar menjatuhkan barang di dekat Kirana.
+ */
 struct FOyenSim
 {
-	static constexpr int32 HitsPerPhase = 4;
+	/** Urutan babaknya. */
+	static constexpr int32 Run = 0;
+	static constexpr int32 Cling = 1;
+	static constexpr int32 Hunt = 2;
+	static constexpr int32 Home = 3;
+	static constexpr int32 HitsPerPhase = 3;
+	/** Elusan yang dibutuhkan selama ia kegelian. */
+	static constexpr int32 StrokesNeeded = 3;
+	/** Lari Damar yang ketakutan, cm per detik. */
+	static constexpr double Flee = 455.0;
+	/** Sekian kali kena, rumahnya direbut. */
+	static constexpr int32 MaxHurt = 3;
 	/** Seukuran kucing biasa sampai seukuran truk. */
 	static constexpr double Biggest = 3.4;
-	static constexpr double PokeReach = 26.0;
+	static constexpr double PokeReach = 28.0;
 	/** Jalur bola benang di lantai. */
 	static constexpr double BallY = -25.0, BallMin = -470.0, BallMax = -128.0;
 
@@ -306,9 +348,49 @@ struct FOyenSim
 	double ShoveLeft = 0.0, ClingTime = 0.0;
 	static constexpr double SteerPush = 3.4;
 	bool IsClinging() const { return ClingTime > 0.35; }
+	/** Damar bisa mengelus sekarang: jedanya sudah lewat. */
+	bool IsPetReady() const { return PetWait <= 0.0; }
+	/** Dikejar di halaman, sebelum pintu kebun terbuka. Di sini cakarnya belum bisa masuk ke jendela. */
+	bool bYard = false;
+	/** Sisa jeda sebelum sabetan berikutnya, dan sisa pusingnya sesudah kena lemparan bantal. */
+	double Rest = 0.0, Daze = 0.0;
+	/** Sisa detik sebelum cakar yang tersangkut lepas. Cepat habis kalau Damar berhenti lari. */
+	double Grip = 0.0;
+	/** Jalur sapuan cakar di lantai ruang raksasa. */
+	double RakeFrom = 0.0, RakeTo = 0.0;
+	/** Sisa tawanya dalam detik, dan berapa kali ia sudah dielus selama kegelian. */
+	double Giggle = 0.0;
+	int32 Strokes = 0;
+	/** Barang yang jatuh dari rak: tempatnya, dan sisa detik sebelum sampai di lantai. Kurang dari nol berarti sudah tergeletak. */
+	struct FDrop
+	{
+		FVector2D Spot = FVector2D::ZeroVector;
+		double Left = -100.0;
+	};
+	static constexpr double DropFall = 1.0;
+	FDrop Drops[4];
+	/** Berapa kali Damar (0) dan Kirana (1) kena. Pulih satu per satu kalau lama tidak kena. */
+	int32 Hurt[2] = {0, 0};
+	double Heal[2] = {0.0, 0.0};
+	/** Selama sabetan atau sapuan berjalan, cakarnya terlihat di dalam. */
+	bool IsRaking() const { return (Mood == EOyen::Swiping && !bYard && Time > SwipeLock) || Mood == EOyen::Hooked; }
+	static constexpr double SwipeLock = 0.15, RakeTime = 0.5;
+	double GetSwipeTell() const { return bYard ? 0.85 : 0.74 - 0.05 * Hits; }
+	/** Terkaman susulan ancang-ancangnya lebih singkat. */
+	bool bChained = false;
+	double GetLock() const { return bChained ? 0.5 : 0.75; }
+	/** Sasaran di tanah sudah terkunci: di situ jangan berdiri. */
+	bool IsLocked() const { return Mood == EOyen::Pouncing || (Mood == EOyen::Swiping && Time > SwipeLock) || (Mood == EOyen::Crouching && Time > GetLock()); }
+	bool ShowsMark() const { return Mood == EOyen::Crouching || Mood == EOyen::Pouncing || Mood == EOyen::Swiping; }
+	/** Sedang memburu Damar: ia harus lari. */
+	bool IsHunting() const { return Mood == EOyen::Chasing || Mood == EOyen::Swiping || Mood == EOyen::Hooked || Mood == EOyen::Stalking || Mood == EOyen::Crouching || Mood == EOyen::Pouncing; }
 	TArray<EOyenEvent> Events;
 
 	void Begin();
+	/** Mulai mengejar di halaman. */
+	void Prowl();
+	/** Damar sudah aman di balik pintu kebun. */
+	void Calm();
 	void Advance(const FOyenInput& Input, double Dt);
 	bool IsWatching() const { return Mood == EOyen::Waiting; }
 	bool CanPoke(const FVector& Feet) const;
@@ -330,13 +412,70 @@ private:
 	void KeepOff(const FVector2D& Damar, double Gap, double Speed, double Dt);
 	void Score();
 	void Balance(const FOyenInput& Input, double Far, double Dt);
+	/** Berlari dengan badan besar: cepat di jalan lurus, melebar di tikungan. */
+	void Gallop(const FVector2D& Goal, double Speed, double Dt);
+	void Chase(const FOyenInput& Input, double Far, double Dt);
+	void AimRake(const FVector& Feet);
+	void Tumble(const FOyenInput& Input, double Dt);
+	/** Benar kalau rumahnya sampai direbut dan babaknya mundur. */
+	bool Hit(int32 Who, EOyenEvent Event);
+	FVector2D Clear(const FVector2D& Spot) const { return bYard ? FVector2D(Spot.X, FMath::Min(Spot.Y, 640.0)) : RdtGarden::KeepClear(Spot, GetGirth()); }
+	EOyen GetFirst() const { return Phase == Run ? EOyen::Chasing : Phase == Cling ? EOyen::Aiming : EOyen::Stalking; }
 	int32 Shoves = 0;
+	/** Kecepatan Damar dan Kirana, dihitung dari perpindahannya. */
+	FVector2D Flow = FVector2D::ZeroVector, LastDamar = FVector2D::ZeroVector;
+	FVector LastKirana = FVector::ZeroVector;
+	double KiranaSpeed = 0.0, Touch = 0.0, PokeWait = 0.0, PetWait = 0.0;
+	bool bSeen = false, bRaked = false, bSkids = false;
+	int32 Rakes = 0;
+};
+
+/**
+ * Dikejar di halaman, sebelum pintu kebun terbuka. Damar tidak bisa berhenti lari, jadi kuncinya harus dicari Kirana.
+ * Panci yang dilempar Kirana dari jendela dapur membuat Oyen pusing sebentar, dan itu waktu Damar memungut kunci dan membuka gembok.
+ */
+struct FEscapeSim
+{
+	enum class EKey : uint8 { Lost, Found, Air, Ground, Held };
+	static constexpr double KeyFlies = 0.8, PotFlies = 0.42, PotRest = 3.4, DazeLong = 2.3, WorkLong = 1.7;
+	/** Tempat Kirana melempar: di depan jendela dapur, cm rumah. */
+	static constexpr double WindowX = 430.0, WindowY = -172.0;
+
+	bool bOn = false;
+	EKey Key = EKey::Lost;
+	double KeyAge = 0.0;
+	FVector KeyFrom = FVector::ZeroVector, KeySpot = FVector::ZeroVector;
+	/** Sisa jeda sebelum panci berikutnya, dan umur panci yang sedang melayang. Kurang dari nol = tidak ada. */
+	double PotWait = 0.0, PotAge = -1.0;
+	FVector PotFrom = FVector::ZeroVector;
+	int32 Pots = 0;
+	/** Gembok yang sedang diputar, 0 sampai 1. */
+	bool bTurning = false;
+	double Work = 0.0;
+
+	bool IsAtWindow(const FVector& Feet) const { return bOn && FVector2D::Distance(FVector2D(Feet), FVector2D(WindowX, WindowY)) < 85.0; }
+	bool CanThrowKey(const FVector& Feet) const { return Key == EKey::Found && IsAtWindow(Feet); }
+	bool CanThrowPot(const FVector& Feet) const { return Key != EKey::Found && PotWait <= 0.0 && IsAtWindow(Feet); }
+	void ThrowKey(const FVector& From, const FVector& To);
+	void ThrowPot(const FVector& From);
+	FVector GetKey() const;
+	/** Benar tepat saat gemboknya terbuka. bNear = Damar masih di depan pintu dan masih berdiri. */
+	bool Advance(const FVector& Damar, bool bNear, FOyenSim& Oyen, double Dt);
 };
 
 /** Semua keadaan Bab 1 bagian 3 dan 4 yang dibaca kedua dunia. */
 struct FRdtMemories
 {
+	/** Mainan yang sedang dipakai Damar. */
 	EToy Toy = EToy::None;
+	/** Mainan tempat rumahnya duduk. Kosong berarti rumahnya di kepala Damar atau sedang dipindahkan. */
+	EToy Seat = EToy::None;
+	/** Detik sejak kancing dari leher ayam dilempar ke cerobong. Kurang dari nol = belum. */
+	double Toss = -1.0;
+	/** Lama melayang ke cerobong, lalu lama jatuh di dalam. */
+	static constexpr double TossFly = 0.75, TossFall = 0.55;
+	bool CanTakeCollar() const { return !Has(EMemory::Hens) && Toss < 0.0 && Herd.CountInside() == FHerdSim::Count; }
+	bool HasLanded() const { return Toss > TossFly + TossFall; }
 
 	/** Masukan kedua pemain untuk mainan, dibaca lalu dikosongkan oleh kebun tiap langkah. */
 	double Push = 0.0, Pedal = 0.0, Steer = 0.0;
@@ -348,6 +487,7 @@ struct FRdtMemories
 	FMusicSim Music;
 	FHerdSim Herd;
 	FOyenSim Oyen;
+	FEscapeSim Escape;
 	/** Satu bit untuk tiap kancing hati yang sudah ditemukan. */
 	uint8 Found = 0;
 	/** Manik kenangan yang tersembunyi. */

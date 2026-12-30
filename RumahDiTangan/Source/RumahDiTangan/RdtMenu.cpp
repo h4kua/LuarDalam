@@ -229,7 +229,11 @@ void FRdtMenu::Hear(const FKey& Key)
 	const RdtBind::FInfo& Info = RdtBind::Info(Act);
 	FString Why;
 	ListenTime = Now();
-	if (!RdtBind::IsAllowed(Key, Info.bPad, Why))
+	if (RdtBind::IsSlip(Act, Key))
+	{
+		Why = TEXT("Mouse sudah memutar kamera. Pilih tombol di keyboard, ya.");
+	}
+	if (!Why.IsEmpty() || !RdtBind::IsAllowed(Key, Info.bPad, Why))
 	{
 		Tell(Why);
 		Sound(TEXT("ui_buka"), 0.5f, 0.7f);
@@ -284,12 +288,18 @@ TArray<FRdtMenuItem> FRdtMenu::GetItems(int32 Sheet, bool bStick) const
 	{
 	case EMenu::Title:
 	{
-		const bool bSaved = !Saved->Part.IsEmpty();
+		// Pemain hanya melihat satu cerita. Bab 1 yang lama tinggal dibuka uji otomatis dan -RdtMulai=.
+		const bool bSaved = !Saved->NightPart.IsEmpty();
 		return {
-			{TEXT("Lanjutkan"), bSaved ? FRdtPart::Find(Saved->Part).Title : TEXT("Belum pernah main"), -1, FString(), bSaved, [Mode] { Mode->Continue(); }},
-			{TEXT("Main Baru"), TEXT("Mulai dari sore Kirana pulang"), -1, FString(), true, [Self, bSaved] { Self->Open(bSaved ? EMenu::Fresh : EMenu::Ready); }},
-			{TEXT("Pilih Bab"), TEXT("Buka album Nenek"), -1, FString(), true, [Self] { Self->Close(); }},
+			{TEXT("Lanjutkan"), bSaved ? FRdtPart::Find(Saved->NightPart).Title : TEXT("Belum pernah main"), -1, FString(), bSaved, [Mode] { Mode->Continue(); }},
+			{TEXT("Main Baru"), TEXT("Mulai dari malam Kirana pulang"), -1, FString(), true, [Self, bSaved] { Self->Open(bSaved ? EMenu::Fresh : EMenu::Ready); }},
 			Settings, Keys,
+			// Ditulis dalam bahasa tujuannya, supaya yang tidak paham bahasa sekarang tetap menemukannya.
+			{Saved->Language == 1 ? TEXT("Bahasa Indonesia") : TEXT("English"), Saved->Language == 1 ? TEXT("Ganti tulisan dan suaranya ke bahasa Indonesia") : TEXT("Switch to English, text and voices"), -1, FString(), true, [Saved, Mode]
+			{
+				Saved->Language = Saved->Language == 1 ? 0 : 1;
+				Mode->ApplySettings();
+			}},
 			{TEXT("Keluar"), TEXT("Tenang, sudah tersimpan"), -1, FString(), true, [Mode] { Mode->Quit(); }}};
 	}
 	case EMenu::Fresh:
@@ -358,7 +368,8 @@ TArray<FRdtMenuItem> FRdtMenu::GetItems(int32 Sheet, bool bStick) const
 				Return};
 		default:
 			return {Slider(TEXT("Semua suara"), TEXT("Musik, tokoh, dan suara sekitar sekaligus"), &URdtProgress::Volume, 0), Slider(TEXT("Musik"), TEXT("Musiknya saja"), &URdtProgress::Music, 0),
-				Slider(TEXT("Suara tokoh"), TEXT("Damar, Kirana, Pak Jago, dan Nenek"), &URdtProgress::Voice, 0), Return};
+				Slider(TEXT("Suara tokoh"), TEXT("Damar, Kirana, Pak Jago, dan Nenek"), &URdtProgress::Voice, 0),
+				Pick(TEXT("Bahasa"), TEXT("Tulisan dan suara tokohnya ikut berganti"), &URdtProgress::Language, {TEXT("Indonesia"), TEXT("English")}), Return};
 		}
 	}
 	case EMenu::Keys:

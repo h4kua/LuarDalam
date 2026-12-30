@@ -1,4 +1,5 @@
 #include "RdtHUD.h"
+#include "RdtWords.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/Texture2D.h"
@@ -60,17 +61,17 @@ void ARdtHUD::Sheet(const FBox2D& Area, double Age)
 float ARdtHUD::Flow(const FString& Text, float X, float Y, float Width, const TCHAR* Style, float Size, const FLinearColor& Color)
 {
 	TArray<FString> Words;
-	Text.ParseIntoArray(Words, TEXT(" "));
+	RdtWords::Say(Text).ParseIntoArray(Words, TEXT(" "));
 	FString Row;
 	auto Put = [&]
 	{
-		Write(Row, X, Y - Size * 0.68f, Style, Size, Color);
+		WriteRaw(Row, X, Y - Size * 0.68f, Style, Size, Color);
 		Y += Size * 1.34f;
 	};
 	for (const FString& Word : Words)
 	{
 		const FString Longer = Row.IsEmpty() ? Word : Row + TEXT(" ") + Word;
-		if (!Row.IsEmpty() && Measure(Longer, Style, Size) > Width)
+		if (!Row.IsEmpty() && MeasureRaw(Longer, Style, Size) > Width)
 		{
 			Put();
 			Row = Word;
@@ -337,6 +338,29 @@ void ARdtHUD::DrawReady(FRdtMenu& Menu)
 	}
 }
 
+namespace
+{
+	/** Ke mana mereka sekarang, dan kenapa. Dibaca waktu dijeda. */
+	const TCHAR* NightGoal(EStoryBeat Beat)
+	{
+		switch (Beat)
+		{
+		case EStoryBeat::Tempuran:
+		case EStoryBeat::Kincir:
+			return TEXT("Nyalakan kincir Kakek lagi, biar embernya penuh dan jembatannya bisa dilewati.");
+		case EStoryBeat::Titipan: return TEXT("Pohon baikan ada di seberang kampung. Sambil lewat, pulangkan barang tetangga yang masih di rumah.");
+		case EStoryBeat::Sumber:
+		case EStoryBeat::Air: return TEXT("Kampungnya kebanjiran gara-gara kincir kita. Buka pintu airnya di bawah tanah.");
+		case EStoryBeat::Gorong: return TEXT("Airnya mampet di gorong-gorong. Tembus sampai ke belakang balai.");
+		case EStoryBeat::Balai: return TEXT("Anak-anak masih di bawah tratag yang mau ambruk. Bawa mereka keluar.");
+		case EStoryBeat::Angkot: return TEXT("Bang Togar mau lewat dekat pohon baikan. Numpang sampai sana.");
+		case EStoryBeat::Sup: return TEXT("Jalannya longsor, tinggal lewat atas. Masak sup Nenek, uapnya buat ngangkat rumah.");
+		case EStoryBeat::Balon: return TEXT("Terbang melewati longsoran, sampai ke kebun di bawah pohon baikan.");
+		default: return TEXT("Pohon baikannya sudah dekat. Kuncinya ada di sana.");
+		}
+	}
+}
+
 void ARdtHUD::DrawPlace()
 {
 	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
@@ -346,9 +370,13 @@ void ARdtHUD::DrawPlace()
 	const float Left = 96.0f, Width = Wide - 190.0f;
 	const FLinearColor Quiet = Faded(Cream, 0.66f);
 	float Y = 262.0f;
-	Write(Chapter ? TEXT("Bab 1") : TEXT("Pembuka"), Left, Y - 26.0f * 0.68f, Bold, 26.0f, Mustard);
-	Y = Flow(Part ? Part->Title : FRdtChapter::All()[Chapter].Title, Left, Y + 56.0f, Width, Bold, 52.0f, Cream);
-	Y = Flow(FRdtChapter::All()[Chapter].Goal, Left, Y + 6.0f, Width, Plain, 28.0f, Quiet) + 44.0f;
+	const bool bNight = House->bNight;
+	if (!bNight)
+	{
+		Write(Chapter ? TEXT("Bab 1") : TEXT("Pembuka"), Left, Y - 26.0f * 0.68f, Bold, 26.0f, Mustard);
+	}
+	Y = Flow(Part && (!bNight || House->Beat != EStoryBeat::Bertengkar) ? Part->Title : bNight ? TEXT("Rumah yang Ngambek") : FRdtChapter::All()[Chapter].Title, Left, Y + 56.0f, Width, Bold, 52.0f, Cream);
+	Y = Flow(bNight ? (House->Beat < EStoryBeat::Angkat ? TEXT("Jam tiga pagi. Kirana pulang, Damar masih nambal genteng.") : House->Beat < EStoryBeat::Talang ? TEXT("Kuncinya patah, jembatannya putus. Kunci cadangannya di pohon baikan.") : House->Beat < EStoryBeat::Tempuran ? TEXT("Jembatannya putus. Turun ke lembah, lalu cari jalan memutar ke pohon baikan.") : NightGoal(House->Beat)) : FRdtChapter::All()[Chapter].Goal, Left, Y + 6.0f, Width, Plain, 28.0f, Quiet) + 44.0f;
 	for (const bool bDamar : {true, false})
 	{
 		if (const FString Task = Story ? RdtKeys::Fill(Story->GetObjective(bDamar)) : FString(); !Task.IsEmpty())
@@ -356,6 +384,10 @@ void ARdtHUD::DrawPlace()
 			Write(bDamar ? TEXT("Damar") : TEXT("Kirana"), Left, Y - 26.0f * 0.68f, Bold, 26.0f, Mustard);
 			Y = Flow(Task, Left, Y + 40.0f, Width, Plain, 30.0f, Cream) + 26.0f;
 		}
+	}
+	if (bNight)
+	{
+		return;
 	}
 	if (Story && House->Beat >= EStoryBeat::Jembatan && Y + 220.0f < Tall - 190.0f)
 	{
@@ -471,13 +503,22 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 
 	Menu.TabBoxes.Reset();
 	const TArray<FRdtMenuItem> Items = Menu.GetItems();
-	const float Left = bTitle ? 130.0f : 96.0f, Row = Items.Num() > 5 ? 74.0f : 82.0f;
+	const float Left = bTitle ? 130.0f : 96.0f;
+	float Row = Items.Num() > 5 ? 74.0f : 82.0f;
 	const float Show = Page == EMenu::Title ? FMath::Clamp(float(Game.GetAlbumTime() - 2.4) * 2.0f, 0.0f, 1.0f) : 1.0f;
 	float Y = 480.0f;
 	if (Page == EMenu::Title)
 	{
 		Felt(TEXT("Luar"), Left + 196.0f, 150.0f, 172.0f, Denim, Game.GetAlbumTime() - 1.2);
 		Felt(TEXT("Dalam"), Left + 330.0f, 306.0f, 172.0f, Mustard, Game.GetAlbumTime() - 1.6);
+		// Barisnya merapat kalau pilihannya banyak, supaya keterangannya tidak menimpa petunjuk tombol di bawah.
+		int32 Count = 0;
+		for (const FRdtMenuItem& Item : Items)
+		{
+			Count += Item.bEnabled ? 1 : 0;
+		}
+		Y = 456.0f;
+		Row = FMath::Min(Row, (Tall - 124.0f - Y) / FMath::Max(1, Count));
 	}
 	else
 	{
@@ -502,7 +543,7 @@ void ARdtHUD::DrawMenu(FRdtMenu& Menu, bool bTitle)
 		Menu.Boxes[Index] = FBox2D(Corner + FVector2D(Left - 20.0f, Y - Row * 0.48f) * Unit, Corner + FVector2D(Left + 560.0f, Y + Row * 0.48f) * Unit);
 		if (bHere)
 		{
-			Thread(Left, Left + Measure(Item.Text, Bold, 48.0f), Y + 35.0f, Menu.GetMoveAge(), Mustard, Show);
+			Thread(Left, Left + Measure(Item.Text, Bold, 48.0f), Y + FMath::Min(35.0f, Row * 0.5f), Menu.GetMoveAge(), Mustard, Show);
 		}
 		Y += Row;
 	}

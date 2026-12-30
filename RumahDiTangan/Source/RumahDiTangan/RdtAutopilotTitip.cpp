@@ -244,7 +244,7 @@ void FRdtAutopilot::SolveTitipDamar()
 	if (Sim.Now < FTitipSim::Layangan)
 	{
 		const FHome& Home = RdtTitip::Homes[Sim.Now];
-		if (const double Off = FVector2D::Distance(Flat, Home.Stand); Off > (House->bPeeking ? 60.0 : 26.0))
+		if (const double Off = FVector2D::Distance(Flat, Home.Stand); !House->bLeaned && Off > 110.0)
 		{
 			TitipTilt = 9.0;
 			WalkDamar(Route(Village, Flat, Sim.Now == FTitipSim::Rantang ? 7 : 10));
@@ -268,18 +268,18 @@ void FRdtAutopilot::SolveTitipDamar()
 		{
 			return;
 		}
-		Damar.bPeek = true;
 		if (Sim.Where != ETitip::Plank || Sim.Age < 0.8)
 		{
 			TitipTilt = 9.0;
 			return;
 		}
-		// Miringnya ditambah pelan sampai lingkarannya hijau, lalu ditahan.
-		if (!Titip->IsAimed() && !Sim.bMoving)
+		if (!House->bLeaned)
 		{
-			TitipTilt = TitipTilt > 31.0 ? 9.0 : TitipTilt + 7.0 * FApp::GetDeltaTime();
+			Damar.bInteract = FMath::Fmod(Total, 0.5) < 0.1;
+			return;
 		}
-		Damar.Tilt = FVector2D(PressesKeys() && !Scenario.EndsWith(TEXT("stik")) ? (House->Tilt.X < TitipTilt ? 1.0 : 0.0) : TitipTilt / 35.0, 0.0);
+		// Miringnya ditambah sampai lingkarannya hijau, lalu tangannya diam.
+		Damar.Tilt.X = !Titip->IsAimed() && !Sim.bMoving ? (Titip->WillSlide() && House->Tilt.X > 24.0 ? -1.0 : 1.0) : 0.0;
 		return;
 	}
 	const int32 Bank = BankAt(Feet, 30.0);
@@ -302,7 +302,7 @@ void FRdtAutopilot::SolveTitipDamar()
 		return;
 	}
 	const FBank& Here = BankSpots[FMath::Min(On, Banks - 1)];
-	if (On >= 2 && On < Banks - 1 && bGround && (Sim.Power < 0.72 || Sim.Stall > 0.0) && Feet.X < Here.X1 - 95.0)
+	if (On >= 2 && On < Banks - 1 && bGround && (Sim.Power < 0.72 || Sim.Stall > 0.0 || House->Kirana->GetPerch() < 1.0) && Feet.X < Here.X1 - 95.0)
 	{
 		WalkDamar(FVector2D(Here.X0 + 40.0, BankY));
 		return;

@@ -1,11 +1,15 @@
 """Mencari bongkah yang terbalik dalam-luarnya di semua model. Bongkah seperti itu tampak bolong dari luar.
+Baris PUNGGUNG: sinar dari luar, dari atas dan samping, yang pertama kali mengenai punggung sebuah muka. Itu lubang yang terlihat pemain.
 Pakai: blender -b -P periksa_model.py -- [nama model ...]   (tanpa nama = semua)"""
 import glob
 import os
 import sys
+from collections import Counter
 
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 here = os.path.dirname(os.path.abspath(__file__))
 names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -20,7 +24,42 @@ INSIDE = ("SM_Kulit_", "SM_Gua.", "SM_Ruang.", "SM_RuangTangga.")
 # Daun dan kelopak bahannya dua sisi.
 BOTH = ("Daun", "Bunga_")
 # Sudah dilihat satu per satu: cekungan yang memang dilihat dari dalam, atau bidang yang memang menghadap ke bawah.
-KNOWN = {("SM_KameraTua", "Kaca"), ("SM_Dapur", "Keramik"), ("SM_Loteng", "Papan"), ("SM_RumahTutup", "Kayu"), ("SM_AtapBuka", "Kayu")}
+KNOWN = {("SM_KameraTua", "Kaca"), ("SM_Dapur", "Keramik"), ("SM_Loteng", "Papan"), ("SM_RumahTutup", "Kayu"), ("SM_AtapBuka", "Kayu"), ("SM_PiringGantung", "Cat_Biru")}
+# Punggung yang memang menempel ke badan, ke dinding, atau baru terlihat dari sisi yang tidak pernah didatangi pemain.
+HIDDEN = ("SM_Dapur", "SM_FondasiBuka", "SM_Gudang", "SM_Loteng", "SM_RumahLuar", "SM_RumahTutup", "SM_RumahJendela", "SM_PintuLoteng", "SM_OyenMata", "SM_Jago", "SM_Padi", "SM_Rumput_", "SM_Sinar", "SM_Isi",
+          "SM_Sawah")
+RAYS = 24
+
+
+def backs(mesh, co, tri, face, mat):
+    """Bagian sinar dari luar yang mendarat di punggung muka, per bahan."""
+    tree = BVHTree.FromPolygons(co.tolist(), tri.tolist())
+    # Kain dua sisi: tiap mukanya punya kembaran yang menghadap ke sebaliknya di tempat yang sama.
+    _, same = np.unique(np.round(co, 4), axis=0, return_inverse=True)
+    same = same.reshape(-1)
+    keys = [tuple(sorted({int(same[i]) for i in item.vertices})) for item in mesh.polygons]
+    twins = Counter(keys)
+    mid, reach = (co.max(0) + co.min(0)) / 2, float(np.linalg.norm(co.max(0) - co.min(0))) / 2 + 0.01
+    seen, wrong = 0, {}
+    for up in (12, 35, 65):
+        for turn in range(0, 360, 45):
+            e, a = np.radians(up), np.radians(turn + 11)
+            d = -np.array((np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)))
+            side = np.cross(d, (0, 0, 1.0))
+            side /= np.linalg.norm(side)
+            top = np.cross(side, d)
+            for u in np.linspace(-1, 1, RAYS):
+                for v in np.linspace(-1, 1, RAYS):
+                    hit, normal, index, _ = tree.ray_cast(Vector(mid - d * reach * 2 + side * u * reach + top * v * reach), Vector(d))
+                    if hit is None:
+                        continue
+                    seen += 1
+                    if normal.dot(Vector(d)) > 0.02 and twins[keys[face[index]]] < 2:
+                        name = mesh.materials[mat[face[index]]].name.split(".")[0]
+                        wrong[name] = wrong.get(name, 0) + 1
+    return seen, wrong
+
+
 bad = 0
 for file in files:
     base = os.path.basename(file)
@@ -44,6 +83,10 @@ for file in files:
         mesh.loop_triangles.foreach_get("polygon_index", face)
         mat = np.empty(len(mesh.polygons), int)
         mesh.polygons.foreach_get("material_index", mat)
+        seen, wrong = backs(mesh, co, tri, face, mat)
+        for name, count in wrong.items():
+            if count > max(3, seen * 0.012) and not base.startswith(HIDDEN) and not name.startswith(BOTH) and (base[:-4], name) not in KNOWN:
+                print(f"PUNGGUNG {base[:-4]:22} {name:16} {100 * count / seen:5.1f} persen dari yang terlihat")
         # Pulau: titik yang tersambung.
         _, same = np.unique(np.round(co, 5), axis=0, return_inverse=True)
         same = same.reshape(-1)

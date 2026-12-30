@@ -1,6 +1,6 @@
 """Memeriksa semua kalimat di RdtStory.cpp: muat di kotak dialog (paling banyak 3 baris) dan semua hurufnya ada di font Perca.
 
-Jalankan: python Tools/periksa_dialog.py
+Jalankan: python Tools/periksa_dialog.py, atau dengan kata inggris di belakangnya untuk terjemahannya
 """
 import os
 import re
@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 from buat_huruf import G
 
 CODE = os.path.join(HERE, "..", "Source", "RumahDiTangan")
-story = "".join(open(os.path.join(CODE, name), encoding="utf-8").read() for name in ("RdtStoryStairs.cpp", "RdtStorySpring.cpp", "RdtStoryTitip.cpp", "RdtStory.cpp", "RdtStoryScenes.cpp", "RdtStoryMend.cpp", "RdtStoryGuide.cpp", "RdtStorySoup.cpp", "RdtStoryLook.cpp", "RdtStoryTalk.cpp", "RdtStorySearch.cpp"))
+story = "".join(open(os.path.join(CODE, name), encoding="utf-8").read() for name in sorted(n for n in os.listdir(CODE) if n.startswith("RdtStory") and n.endswith(".cpp")))
 hud = open(os.path.join(CODE, "RdtHUD.cpp"), encoding="utf-8").read()
 number = lambda name: float(re.search(name + r" = ([\d.]+)f", hud).group(1))
 SIZE, WIDE = number("DialogSize"), number("DialogWide") - number("PortraitRoom") - number("QuiltSide")
@@ -45,6 +45,11 @@ fill = open(os.path.join(HERE, "..", "Source", "RumahDiTangan", "RdtPad.cpp"), e
 unknown = {m for m in MARKS if m not in fill}
 
 lines = re.findall(r'TEXT\("([DKJNCHMUR][ !?+~])([^"]+)"\)', story)
+if "inggris" in sys.argv:
+    from buat_inggris import dialog
+    # Nama tombol Inggris yang paling panjang.
+    keys = {"{P}": "Triangle", "{E}": "Triangle", "{Tembak}": "Triangle", "{Enter}": "Cross", "{IJKL}": "Right Shift + the arrow keys", "{Shift}": "Shift", "{Atas}": "left stick up", "{Lewati}": "Backspace", "{Kamera}": "Comma and Period", "{Spasi}": "Cross", "{Panah}": "the left and right arrows"}
+    lines = [(line[:2], re.sub(r"\{\w+\}", lambda m: keys[m.group()], said)) for line, said in dialog().items()]
 bad = 0
 for who, text in lines:
     count, longest = rows(text)

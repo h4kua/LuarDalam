@@ -52,16 +52,28 @@ private:
 	bool bWhole = false;
 	double Now = 0.0;
 
-	int32 SeenLine = -1;
-	int32 SeenWho = -1;
-	bool bSeenDialog = false;
-	double BoxStart = 0.0, LineStart = 0.0;
+	// Dipakai bersama oleh kedua layar: waktu tugas menggambarnya berpindah, kotaknya tidak muncul ulang.
+	inline static int32 SeenLine = -1;
+	inline static int32 SeenWho = -1;
+	inline static bool bSeenDialog = false;
+	inline static double BoxStart = 0.0;
+	inline static double LineStart = 0.0;
 	FString SeenObjective;
 	double ObjectiveStart = 0.0;
+	/** Petunjuk mekanik hanya tampil di awal: sesudah terlihat selama Long detik, ia memudar dan tidak kembali sampai pemainnya bertanya ke Pak Jago. */
+	float Teach(const FString& Id, double Long = 9.0);
+	TMap<FString, double> Taught;
+	double TaughtAt = 0.0;
+	int32 SeenAsks = 0;
+	FString SeenHow;
+	double HowStart = 0.0;
 	double FinishStart = -1.0;
 
 	FSlateFontInfo MakeFont(const TCHAR* Style, float Size) const;
+	/** Measure dan Write menerjemahkan dulu. Yang berakhiran Raw memakai tulisannya apa adanya, untuk potongan kata dan huruf. */
 	float Measure(const FString& Text, const TCHAR* Style, float Size) const;
+	float MeasureRaw(const FString& Text, const TCHAR* Style, float Size) const;
+	void WriteRaw(const FString& Text, float X, float Top, const TCHAR* Style, float Size, const FLinearColor& Color);
 	void Write(const FString& Text, float X, float Top, const TCHAR* Style, float Size, const FLinearColor& Color);
 
 	/** Potongan gambar: Source dalam piksel gambar. */
@@ -101,6 +113,8 @@ private:
 	void DrawGlyphs(const TArray<FGlyph>& Row, float Left, float CenterY, float Height, float Alpha);
 	/** Kancing dengan nama tombolnya. Hasilnya lebar kancing. */
 	float Button(const FString& Key, float Left, float CenterY, float Height, float Alpha = 1.0f);
+	/** Panah melengkung. Sudutnya radian, Sweep positif = berlawanan jarum jam di layar. */
+	void CurveArrow(const FVector2D& Center, double Radius, double From, double Sweep, double Width, const FLinearColor& Color);
 	/** Bintang lima gemuk, untuk orang yang pusing. */
 	void Star(const FVector2D& Center, double Radius, double Turn, const FLinearColor& Color);
 	/** Garis lurus setebal Thick dalam piksel rancangan. */
@@ -129,17 +143,26 @@ private:
 	/**
 	 * Selama hidup, gambarnya memakai seluruh jendela, bukan separuhnya. Dipakai untuk yang dibaca berdua, seperti percakapan.
 	 * Hanya layar Kirana yang boleh memakainya, karena layarnya digambar terakhir dan menimpa layar Damar.
+	 * Ukurannya dihitung dari jendela, jadi tetap benar walau kedua layar tidak sama lebar.
 	 */
 	struct FSpan
 	{
 		ARdtHUD& Hud;
+		float OldUnit, OldWide, OldTall;
 		explicit FSpan(ARdtHUD& InHud);
 		~FSpan();
 	};
-	/** Benar kalau layar inilah yang bertugas menggambar yang dibaca berdua. */
+	/** Benar kalau layar inilah yang bertugas menggambar yang dibaca berdua. Selalu tepat satu layar. */
 	bool DrawsShared() const;
+	/** Kotak percakapan dan cerita Nenek: satu untuk seluruh jendela, juga selama adegan yang layarnya terbelah. */
+	void DrawTalk();
+	/** Lebar seluruh jendela dalam piksel. */
+	float ScreenWide = 0.0f;
 	void DrawDialog();
 	void DrawObjective(const FString& Text);
+	/** Baris kedua tugas: tombol yang berguna sekarang, per layar. */
+	void DrawHow(const TPair<FString, FString>& How);
+	float GetTextScale() const;
 	void DrawPrompt(const FString& Key, const FString& Text);
 	void DrawControls(bool bKirana);
 	/** Kartu tutorial: tombolnya, namanya, gunanya, dan benang yang memanjang selagi dicoba. Hasilnya false kalau tidak ada kartu. */
@@ -170,9 +193,11 @@ private:
 	void DrawAlbum();
 	/** Empat kancing hati dan jumlah manik, atau seberapa luluh Oyen. */
 	void DrawHearts(const class UHouseStateSubsystem& House, bool bDamar);
+	/** Bekas cakar di tepi layar tiap kali kena, dan gembok yang sedang diputar. */
+	void DrawPeril(const UHouseStateSubsystem& House, bool bDamar);
 	/** Kirana mungil hampir tidak terlihat dari Luar, jadi letaknya ditandai di layar Damar. */
 	void DrawFinder(const UHouseStateSubsystem& House);
-	/** Bagian Sup dan Balon: letak matahari di gudang, nada kentongan, api, dan adukan. */
+	/** Bagian Sup dan Balon: irisan, api, dan adukan. */
 	void DrawSoup(const UHouseStateSubsystem& House, bool bDamar);
 	/** Gua Mata Air Kakek: denah rel, kencangnya akar, putaran roda, dan balok di sumur. */
 	void DrawSpring(const UHouseStateSubsystem& House, bool bDamar);
@@ -202,6 +227,9 @@ private:
 	/** Bidikan ketapel di layar Damar, bingkai kaca pembesar di layar Kirana. */
 	void DrawAim(const class UHouseStateSubsystem& House);
 	void DrawScope(const class UHouseStateSubsystem& House);
+	void DrawPeer(const class UHouseStateSubsystem& House);
+	/** Bingkai kaca pembesar atau bukaan keran Kirana di Tempuran. */
+	void DrawLamp(const class UHouseStateSubsystem& House);
 	/** Kertas foto polos. */
 	/** Bayangan lembut dari kiri, atau dari bawah. */
 	void Shadow(const FBox2D& Area, const FLinearColor& Color, float Strength, bool bBottom);

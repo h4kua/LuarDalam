@@ -65,7 +65,7 @@ PADAT = (
 )
 
 # ---- Mainan di kebun, dalam cm dunia Luar. Angka yang sama ada di Source/RumahDiTangan/RdtMemories.h.
-AYUNAN = (1355.0, 2230.0)   # kerangkanya memanjang sumbu X, Damar duduk menghadap Y-
+AYUNAN = (1355.0, 2230.0)   # kerangkanya memanjang sumbu X. Rumahnya yang duduk di papan, Damar mendorong dari Y+
 SEPEDA = (2250.0, 1330.0)   # menghadap X-
 ORANGAN = (730.0, 1185.0)
 KARDUS = (1650.0, 1080.0)   # tempat tidur baru Oyen
@@ -208,11 +208,9 @@ def ke_jalan_lembah(x, y):
 RUANG_GUDANG = (50000.0, 90000.0, -10000.0)
 GUDANG = (1200.0, 520.0, 620.0)          # setengah panjang, setengah lebar, tinggi
 GUDANG_AMBANG = (-1200.0, -900.0, -260.0, 230.0, 300.0)  # lantai atas tempat Kirana masuk: x0, x1, y0, y1, tinggi
-GUDANG_JAMUR = ((-515.0, -40.0, 285.0), (-55.0, 60.0, 285.0), (405.0, -40.0, 285.0))  # atas topinya
 GUDANG_RAK = (790.0, 1200.0, -520.0, 230.0, 270.0)       # lantai batu tempat garam
 GUDANG_TANGGA = ((1080.0, -420.0, 318.0), (950.0, -420.0, 366.0), (820.0, -420.0, 414.0))
 GUDANG_SEREH = (520.0, 720.0, -520.0, -340.0, 458.0)     # rak gantung tempat sereh
-GUDANG_NADA = ((860.0, -512.0, 545.0), (985.0, -512.0, 545.0), (1110.0, -512.0, 545.0))
 GUDANG_JENDELA = (0.0, -520.0, 480.0)
 LUBANG_GUDANG = (470.0, -110.0)          # di lantai dapur
 TUNGKU = (350.0, -205.0)                 # tungku tanah liat dan panci sup
@@ -252,7 +250,7 @@ SUMBER_SUMUR = (2458.0, 3042.0, 1500.0)          # x0, x1, dan tinggi air saat r
 SUMBER_PINTU = (-620.0, -330.0)                  # pintu tanah di halaman
 SUMBER_KELUAR = (2130.0, -330.0)                 # sumur tua di sebelah kincir
 # Pijakan: tengah x, tengah y, setengah panjang, setengah lebar, tinggi.
-SUMBER_PIJAKAN = ((-60, 70, 200, 170, 60), (350, 60, 62, 66, 66), (632, 150, 60, 62, 60), (925, 55, 64, 64, 70), (1290, 80, 140, 160, 60),
+SUMBER_PIJAKAN = ((-60, 70, 200, 170, 60), (350, 60, 62, 66, -200), (632, 150, 60, 62, -200), (925, 55, 64, 64, -200), (1290, 80, 140, 160, 60),
                   (1800, 85, 228, 165, 230), (2080, 95, 52, 130, 160), (2175, 90, 50, 130, 105), (2385, 85, 165, 165, 60), (2925, 80, 125, 160, 60))
 SUMBER_REL = (-135.0, 335.0)                     # y dan tinggi rel kerekan
 SUMBER_GALIAN = ((92.0, -62.0, 60.0), (1962.0, -44.0, 230.0), (2492.0, -46.0, 60.0))  # tempat Kakek menaruh alat dan cangkirnya: x, y, z

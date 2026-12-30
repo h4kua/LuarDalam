@@ -28,7 +28,9 @@ void FRdtAutopilot::Roam(float DeltaTime)
 	}
 	// Halaman dibatasi pagar, dan bagian ini tidak punya jalan keluar.
 	// Kirana boleh jatuh ke lubang dapur: di bawahnya ada gudang, dan ia naik lagi sendiri.
-	const bool bOut = Here.X < -930.0 || Here.X > 2430.0 || FMath::Abs(Here.Y) > 790.0 || Here.Z < 60.0 || Here.Z > 700.0 || FMath::Abs(Hers.X) > 640.0 || FMath::Abs(Hers.Y) > 290.0 || Hers.Z < -260.0 || Hers.Z > 520.0;
+	// Di cerita malam, sesudah sumur mereka langsung terbang. Batas halaman berlaku hanya selama kakinya di tanah.
+	const bool bFlies = House->bNight && House->Beat >= EStoryBeat::Balon;
+	const bool bOut = (!bFlies && (Here.X < -930.0 || Here.X > 2430.0 || FMath::Abs(Here.Y) > 790.0 || Here.Z < 60.0 || Here.Z > 700.0)) || FMath::Abs(Hers.X) > 640.0 || FMath::Abs(Hers.Y) > 290.0 || Hers.Z < -260.0 || Hers.Z > 520.0;
 	if (bOut && ++Strays < 6)
 	{
 		UE_LOG(LogRdt, Display, TEXT("RDT_JATUH|%s|KELUAR MAP detik %.2f: Damar %s, Kirana %s"), *Scenario, RoamTime, *Here.ToCompactString(), *Hers.ToCompactString());
@@ -52,9 +54,9 @@ void FRdtAutopilot::SolveSpring(const AKiranaCharacter& Person)
 	const FSpringSim& Sim = House->Spring;
 	const FVector Local = Person.GetActorLocation() - UHouseStateSubsystem::InteriorOrigin;
 	const bool bTap = FMath::Fmod(Total, 0.5) < 0.1;
-	if (FMath::Fmod(Total, 2.0) < FApp::GetDeltaTime())
+	if (FMath::Fmod(Total, Sim.IsRiding() ? 0.4 : 2.0) < FApp::GetDeltaTime())
 	{
-		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f gua X %.0f V %.0f berat %.2f takut %.2f akar %d kencang %.2f roda %.2f air %.0f rakit %.0f balok %d Kirana %s Damar %s"), Total, Sim.X, Sim.V, Sim.Lean, Sim.Fear, Sim.Tears, Sim.Tension, Sim.GateTurn, Sim.Level, Sim.RaftX,
+		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f gua X %.0f V %.0f berat %.2f takut %.2f gelap %.1f/%.1f akar %d kencang %.2f roda %.2f air %.0f rakit %.0f balok %d Kirana %s Damar %s"), Total, Sim.X, Sim.V, Sim.Lean, Sim.Fear, Sim.DarkLeft, Sim.DarkWait, Sim.Tears, Sim.Tension, Sim.GateTurn, Sim.Level, Sim.RaftX,
 			Sim.NextBeam(), *Local.ToCompactString(), *(House->Damar->GetActorLocation() - UHouseStateSubsystem::SpringOrigin).ToCompactString());
 	}
 	SolveSpringDamar();
@@ -76,7 +78,7 @@ void FRdtAutopilot::SolveSpring(const AKiranaCharacter& Person)
 	}
 	else if (!Sim.bPinned)
 	{
-		Weight = Brother < 1420.0 ? Steer(FMath::Min(RdtSpring::Floor[FMath::Min(CaveSpot + 1, 4)].At.X, 1230.0)) : 1.0;
+		Weight = Sim.IsRiding() ? Sim.GetRideWeight() : Brother < 1420.0 || (Brother < 1575.0 && House->Damar->GetActorLocation().Z - UHouseStateSubsystem::SpringOrigin.Z < 120.0) ? Steer(1230.0) : 1.0;
 	}
 	else if (Sim.Tears < FSpringSim::RootHits)
 	{
@@ -98,7 +100,13 @@ void FRdtAutopilot::SolveSpring(const AKiranaCharacter& Person)
 		Weight = FMath::Sin(Total * 2.6) > 0.0 ? 1.0 : -1.0;
 	}
 	WalkTo(Person, Local, FVector2D(FSpringSim::Middle + FMath::Sign(Weight) * (FMath::Abs(Weight) > 0.06 ? 26.0 + 112.0 * FMath::Abs(Weight) : 0.0), -8.0));
-	Kirana.bInteract = Sim.Fear > 0.4 && bTap;
+	Kirana.bInteract = false;
+	if (Sim.IsRiding() && Sim.WantsCord() && Scenario != TEXT("sumber_terang"))
+	{
+		// Talinya di tengah dapur: lari ke sana, tarik, lalu balik ke kanan.
+		WalkTo(Person, Local, FVector2D(FSpringSim::Middle + 60.0, -8.0));
+		Kirana.bInteract = FMath::Fmod(Total, 0.16) < 0.06;
+	}
 }
 
 void FRdtAutopilot::SolveSpringDamar()
@@ -116,7 +124,9 @@ void FRdtAutopilot::SolveSpringDamar()
 	}
 	if (!Sim.bInside)
 	{
-		Damar.bInteract = WalkDamarPath({FVector2D(1900.0, 0.0), FVector2D(0.0, -40.0), FVector2D(-520.0, -110.0), FVector2D(-620.0, -190.0)}) && FMath::Fmod(Total, 0.5) < 0.1;
+		const bool bNight = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>()->bNight;
+		const bool bThere = bNight ? WalkDamarPath({FVector2D(-790.0, -20.0), FVector2D(-620.0, -190.0)}) : WalkDamarPath({FVector2D(1900.0, 0.0), FVector2D(0.0, -40.0), FVector2D(-520.0, -110.0), FVector2D(-620.0, -190.0)});
+		Damar.bInteract = bThere && FMath::Fmod(Total, 0.5) < 0.1;
 		if (Sim.bOpen)
 		{
 			Shot(TEXT("g0_pintu_tanah"));
@@ -124,10 +134,19 @@ void FRdtAutopilot::SolveSpringDamar()
 		CaveSpot = 0;
 		return;
 	}
-	if (Sim.SwarmAge < 1.8)
+	if (Sim.IsRiding())
 	{
-		CaveSpot = 0;
-		Shot(TEXT("g2b_digotong"));
+		if (Sim.SwarmAge < 1.0)
+		{
+			Shot(TEXT("g2b_diserbu"));
+		}
+		if (!Sim.bAboard)
+		{
+			WalkDamar(Origin + FVector2D(Sole.X < 80.0 ? 110.0 : Sim.X, PlankY));
+			return;
+		}
+		WalkDamar(Origin + FVector2D(Sim.X, PlankY + 42.0 * Sim.GetSafeSide()));
+		Shot(FString::Printf(TEXT("g1_papan%d%s"), FMath::FloorToInt32((Sim.X - RideFrom) / 180.0), Sim.IsDark() ? TEXT("_gelap") : TEXT("")));
 		return;
 	}
 	if (Sim.bAfloat)
@@ -144,8 +163,8 @@ void FRdtAutopilot::SolveSpringDamar()
 		Shot(FString::Printf(TEXT("g9_sumur%d"), FMath::FloorToInt32(Sim.Level / 170.0)));
 		return;
 	}
-	// Tempat berpijak yang terakhir diinjak.
-	for (int32 Index = CaveSpot; Index < Footholds; ++Index)
+	// Tempat berpijak yang terakhir diinjak. Boleh mundur, karena ulah iseng bisa membawanya balik ke pijakan yang sudah lewat.
+	for (int32 Index = 0; Index < Footholds; ++Index)
 	{
 		const FFoothold& One = Floor[Index];
 		if (bGround && FMath::Abs(Sole.X - One.At.X) < One.Half.X + 18.0 && FMath::Abs(Sole.Z - One.Top) < 26.0)
@@ -165,30 +184,35 @@ void FRdtAutopilot::SolveSpringDamar()
 		Jump(FVector2D(RaftFrom, RaftY), Floor[9].At.X - Floor[9].Half.X);
 		return;
 	}
+	if (CaveSpot >= 8 && Sim.bPinned && Sim.Tears < FSpringSim::RootHits && Sole.X > Floor[8].At.X + Floor[8].Half.X - 10.0)
+	{
+		// Terlanjur menyeberang sebelum akarnya putus. Rodanya belum berguna, jadi balik lewat rakit.
+		if (Sole.X > RaftFrom + RaftHalf)
+		{
+			Jump(FVector2D(RaftFrom, RaftY), Floor[9].At.X - Floor[9].Half.X);
+		}
+		else
+		{
+			Jump(FVector2D(Floor[8].At.X + 100.0, Floor[8].At.Y), RaftFrom - RaftHalf);
+		}
+		return;
+	}
 	switch (CaveSpot)
 	{
 	case 0:
 	case 1:
 	case 2:
 	case 3:
-	{
-		const FFoothold& Here = Floor[CaveSpot];
-		const FFoothold& Next = Floor[CaveSpot + 1];
-		const bool bLit = CaveSpot == 0 ? Sim.X > Next.At.X - 120.0 : FMath::Abs(Sim.X - Next.At.X) < 230.0 && Sim.X > Next.At.X - 130.0;
-		const FVector2D Goal(FMath::Min(Next.At.X, Next.At.X - Next.Half.X + 62.0), Next.At.Y);
-		if (!bGround || bLit)
-		{
-			Jump(Goal, Here.At.X + Here.Half.X);
-			Shot(FString::Printf(TEXT("g1_batu%d"), CaveSpot));
-		}
-		else
-		{
-			// Mengambil ancang-ancang di sisi kiri pijakannya selama menunggu cahaya.
-			WalkDamar(Origin + FVector2D(CaveSpot == 0 ? 20.0 : Here.At.X - 34.0, FMath::Lerp(Here.At.Y, Next.At.Y, 0.3)));
-		}
+		// Papannya sudah merapat: turun ke teras.
+		WalkDamar(Origin + Floor[4].At);
 		return;
-	}
 	case 4:
+		if (Sole.X < 1425.0 && Sim.GetLifted() > 0.12)
+		{
+			// Papannya masih di atas. Tunggu di teras sampai lorinya mundur.
+			WalkDamar(Origin + FVector2D(1350.0, Lift.Y));
+			return;
+		}
 		WalkDamar(Origin + FVector2D(Sole.X > 1430.0 && Sim.GetLifted() > 0.9 ? 1690.0 : Lift.X, Sim.GetLifted() > 0.9 ? 40.0 : Lift.Y));
 		Shot(Sim.GetLifted() > 0.5 ? TEXT("g3b_naik") : TEXT("g3_papan"));
 		return;

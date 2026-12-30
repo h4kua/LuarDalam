@@ -7,6 +7,9 @@ Jalankan dengan Python di alat-suara, bukan Python biasa:
     ../../alat-suara/venv/Scripts/python buat_bicara.py seru           -> seruan pendek (loncat, kaget, bergumam) dengan suara yang sama
     ../../alat-suara/venv/Scripts/python buat_bicara.py contoh         -> satu berkas contoh tiap tokoh di Tools/rekaman
 
+Tambahkan kata inggris di belakangnya untuk suara Inggris: berkasnya S_en_<id>.wav, catatannya bicara_en.json, kalimatnya dari inggris/dialog.txt.
+Id-nya tetap dari kalimat Indonesianya. Suara tiap tokoh ditiru dari acuan yang sama, jadi orangnya tetap orang yang sama.
+
 Urutannya: acuan sekali saja, lalu kalimat dan periksa bergantian sampai tidak ada yang ditandai. Sesudah itu buat_bibir.py, kompilasi, dan impor.
 Suara tiap tokoh ditiru dari satu klip acuannya, jadi warna suaranya tetap sama di semua kalimat. Suasananya diatur per kalimat.
 Kalau Tools/rekaman/<id>.* ada (rekaman orang sungguhan), kalimat itu dilewati: rekaman selalu menang.
@@ -27,7 +30,10 @@ from buat_suara_tokoh import HERE, HOME, script
 
 OUT = os.path.join(HERE, "suara")
 REF = os.path.join(HOME, "acuan")
-NOTE = os.path.join(HOME, "bicara.json")
+ENGLISH = "inggris" in sys.argv
+ARGS = [word for word in sys.argv[1:] if word != "inggris"]
+PRE = "S_en_" if ENGLISH else "S_vo_"
+NOTE = os.path.join(HOME, "bicara_en.json" if ENGLISH else "bicara.json")
 MODEL = os.path.join(HERE, "..", "..", "alat-suara", "VoxCPM2")
 RATE = 44100
 
@@ -52,10 +58,14 @@ CAST = {
                   "Selamat malam. Ini siapa, malam-malam begini masih di luar? Saya catat dulu, ya. Nama, alamat, sama keperluannya apa."),
 }
 MOOD = {"biasa": "natural casual conversation", "marah": "annoyed, raised voice", "kaget": "surprised, startled", "senang": "happy, smiling voice, playful", "sedih": "quiet, sad, holding back"}
+# Kokoknya diambil dari rekaman ayam, bukan diucapkan.
+CROW = r"(?:KUKU\w+|COCK-A-DOODLE-DOO)[!.,]*\s*"
 ONES = "nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas".split()
 
 
 def number(n):
+    if ENGLISH:
+        return str(n)
     if n < 12:
         return ONES[n]
     if n < 20:
@@ -67,11 +77,17 @@ def number(n):
     return ONES[n // 100] + " ratus" + (" " + number(n % 100) if n % 100 else "") if n < 1000 else " ".join(ONES[int(c)] for c in str(n))
 
 
+# Nama Indonesia ditulis menurut bunyinya, karena pengucapnya membaca seperti orang Inggris.
+NAMES = {r"\bUcup": "Oochoop", r"\bMbok Jum": "Embock Joom", r"\bMbok\b": "Embock", r"\bBu Minah": "Boo Meenah", r"\bPak\b": "Pahk", r"\bKiii+r": "Keeer"}
+
+
 def spoken(text):
     """Yang diucapkan: angka jadi kata, huruf besar yang berteriak jadi biasa, dan titik-titik pembuka dibuang."""
     text = re.sub(r"\d+", lambda m: number(int(m.group())), text)
-    text = re.sub(r"\b[A-Z]{2,}\b", lambda m: m.group().lower(), text).replace("&", "dan")
+    text = re.sub(r"\b[A-Z]{2,}\b", lambda m: m.group().lower(), text).replace("&", "and" if ENGLISH else "dan")
     text = re.sub(r"^[.\s]+", "", text).strip()
+    for name, sound in NAMES.items() if ENGLISH else ():
+        text = re.sub(name, sound, text)
     return text[:1].upper() + text[1:]
 
 
@@ -228,7 +244,7 @@ class Ear:
         self.torch, self.words = torch, Tokenizer.from_file(words)
         self.model = model.half().cuda().eval()
         self.mel = WhisperFeatureExtractor(feature_size=80)
-        self.start = [self.words.token_to_id(t) for t in ("<|startoftranscript|>", "<|id|>", "<|transcribe|>", "<|notimestamps|>")]
+        self.start = [self.words.token_to_id(t) for t in ("<|startoftranscript|>", "<|en|>" if ENGLISH else "<|id|>", "<|transcribe|>", "<|notimestamps|>")]
         self.end = self.words.token_to_id("<|endoftext|>")
 
     def hear(self, sounds):
@@ -316,7 +332,9 @@ def references(only):
 
 
 def wanted():
-    rows = {name: row for name, row in script().items() if re.search("[A-Za-z]", row[2])}
+    rows = {name: row for name, row in script(ENGLISH).items() if re.search("[A-Za-z]", row[2])}
+    if ENGLISH:
+        return rows, rows
     real = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(HOME, "*.*"))}
     return {name: row for name, row in rows.items() if name not in real}, rows
 
@@ -324,30 +342,30 @@ def wanted():
 def lines():
     todo, every = wanted()
     note = bring_back()
-    for path in glob.glob(os.path.join(OUT, "S_vo_*.wav")):
+    for path in glob.glob(os.path.join(OUT, PRE + "*.wav")):
         if os.path.basename(path)[5:-4] not in every:
             os.remove(path)
     note = {name: one for name, one in note.items() if name in every}
-    todo = [(name, row) for name, row in todo.items() if note.get(name, {}).get("alat") != "voxcpm2" or note[name].get("ulang")]
+    todo = [(name, row) for name, row in todo.items() if note.get(name, {}).get("alat") != "voxcpm2" or note[name].get("ulang") or (ENGLISH and note[name].get("kalimat") != row[2])]
     print(len(todo), "kalimat dari", len(every), flush=True)
     if not todo:
         return
     voice, began, total = Voice(), time.time(), 0.0
     for count, (name, (who, mood, said, _)) in enumerate(sorted(todo, key=lambda one: one[1][0])):
-        take = note.get(name, {}).get("ke", -1) + 1
+        take = note.get(name, {}).get("ke", -1) + 1 if not ENGLISH or note.get(name, {}).get("kalimat") == said else 0
         text, lead = said, None
-        crow = who == "Pak Jago" and re.match(r"KUKU\w+[!.,]*\s*", text)
+        crow = who == "Pak Jago" and re.match(CROW, text)
         if crow:
             raw, rate = load(os.path.join(OUT, "S_kokok.wav"))
             lead = np.interp(np.arange(int(len(raw) * voice.rate / rate)) * rate / voice.rate, np.arange(len(raw)), raw)
-            text = text[crow.end():] or "Pagi!"
+            text = text[crow.end():] or ("Morning!" if ENGLISH else "Pagi!")
         text = spoken(text)
-        # Dua kali tidak jelas dengan petunjuk suasana berarti petunjuknya yang mengganggu.
-        lines_ = f"({MOOD[mood]}){text}" if take < 2 else text
+        # Tidak jelas atau nadanya melompat dengan petunjuk suasana berarti petunjuknya yang mengganggu. Dalam bahasa Inggris sekali saja sudah cukup jadi tanda.
+        lines_ = f"({MOOD[mood]}){text}" if take < (1 if ENGLISH else 2) else text
         sound = voice.say(lines_, zlib.crc32(name.encode()) % 100000 + 7919 * take, os.path.join(REF, f"{who.replace(' ', '')}.wav"))
-        tidy(sound, voice.rate, os.path.join(OUT, f"S_vo_{name}.wav"), lead)
+        tidy(sound, voice.rate, os.path.join(OUT, f"{PRE}{name}.wav"), lead)
         total += len(sound) / voice.rate
-        note[name] = {"alat": "voxcpm2", "ke": take}
+        note[name] = {"alat": "voxcpm2", "ke": take, **({"kalimat": said} if ENGLISH else {})}
         if count % 20 == 19 or count == len(todo) - 1:
             json.dump(note, open(NOTE, "w", encoding="utf-8"))
             print(f"{count + 1}/{len(todo)} | {total / 60:.1f} menit suara dalam {(time.time() - began) / 60:.1f} menit", flush=True)
@@ -361,13 +379,13 @@ def check():
     bad = 0
     for at in range(0, len(names), 12):
         some = names[at:at + 12]
-        sounds = [load(os.path.join(OUT, f"S_vo_{name}.wav")) for name in some]
+        sounds = [load(os.path.join(OUT, f"{PRE}{name}.wav")) for name in some]
         for name, (sound, rate), heard in zip(some, sounds, ear.hear([thin(*one) for one in sounds])):
             who, _, said, _ = todo[name]
-            said = re.sub(r"^KUKU\w+[!.,]*\s*", "", said) if who == "Pak Jago" else said
+            said = re.sub("^" + CROW, "", said) if who == "Pak Jago" else said
             wrong, tone, long = apart(said, heard), pitch(sound, rate), len(sound) / rate
             count = max(1, len(letters(said)))
-            slow, far = long > 1.1 + count / 6.5 + 0.35 * said.count("..."), tone > 0 and not 0.55 < tone / base[who] < 1.75
+            slow, far = long > 1.1 + count / 6.5 + 0.35 * said.count("..."), tone > 0 and not 0.55 < tone / base[who] < (1.45 if ENGLISH and base[who] < 180 else 1.75)
             # Kata pendek dan seruan memang sering ditulis lain oleh Whisper, jadi batasnya lebih longgar.
             fail = wrong > (0.34 if count > 14 else 0.75) or slow or far
             one = note[name]
@@ -377,6 +395,36 @@ def check():
                 print(f"{name} {who} ke-{one['ke']} salah {wrong:.0%} nada {tone:.0f}/{base[who]:.0f} {long:.1f} dtk | {said} | {heard}", flush=True)
     json.dump(note, open(NOTE, "w", encoding="utf-8"))
     print(f"{len(names)} diperiksa, {bad} kurang jelas, {sum(bool(one.get('ulang')) for one in note.values())} akan diulang", flush=True)
+
+
+def stubborn():
+    """Kalimat yang nadanya tetap melompat atau katanya tetap meleset: enam percobaan tanpa petunjuk suasana, separuhnya tanpa tanda seru, lalu diambil yang terbaik."""
+    todo, _ = wanted()
+    note, voice, ear = bring_back(), Voice(), Ear()
+    base = {who: pitch(*load(os.path.join(REF, f"{who.replace(' ', '')}.wav"))) for who in CAST}
+    top = lambda who: 1.45 if base[who] < 180 else 1.75
+    score = lambda who, said, sound, rate, heard: (min(1.0, apart(said, heard)), max(0.0, pitch(sound, rate) / base[who] - top(who)))
+    for name, (who, _, said, _) in todo.items():
+        one = note.get(name, {})
+        # Teriakan tanpa kata membuat pengucapnya berputar tanpa henti.
+        if one.get("alat") != "voxcpm2" or one.get("ke") == 4 or re.search(r"(.)\1{3}", said) or who == "Pak Jago" and re.match(CROW, said) or one.get("salah", 0) <= 0.34 and one.get("nada", 0) / base[who] <= top(who):
+            continue
+        path, tries = os.path.join(OUT, f"{PRE}{name}.wav"), []
+        for k in range(6):
+            text = spoken(said)
+            sound = voice.say(text.replace("!", ".") if k % 2 else text, 104729 + 7919 * k + zlib.crc32(name.encode()) % 100000, os.path.join(REF, f"{who.replace(' ', '')}.wav"))
+            tidy(sound, voice.rate, path + ".coba.wav")
+            tries.append(load(path + ".coba.wav"))
+        os.remove(path + ".coba.wav")
+        old = load(path)
+        heard = ear.hear([thin(*x) for x in [old] + tries])
+        marks = [score(who, said, *x, h) for x, h in zip([old] + tries, heard)]
+        best = min(range(7), key=lambda i: marks[i][0] + 1.5 * marks[i][1])
+        if best:
+            save(path, *tries[best - 1])
+            note[name] = {**{key: one[key] for key in ("kalimat",) if key in one}, "alat": "voxcpm2", "ke": 4, "salah": round(marks[best][0], 3), "dengar": heard[best], "nada": round(pitch(*tries[best - 1])), "ulang": False}
+        print(f"{name} {who} {marks[0][0]:.0%} +{marks[0][1]:.2f} -> {marks[best][0]:.0%} +{marks[best][1]:.2f} | {said} | {heard[best][:70]}", flush=True)
+        json.dump(note, open(NOTE, "w", encoding="utf-8"))
 
 
 # Seruan pendek: kata yang diucapkan, lama terpendek dan terpanjang dalam detik, lalu keras puncaknya.
@@ -420,12 +468,12 @@ def samples():
     for who, moods in by.items():
         parts = []
         for name in moods.values():
-            sound, rate = load(os.path.join(OUT, f"S_vo_{name}.wav"))
+            sound, rate = load(os.path.join(OUT, f"{PRE}{name}.wav"))
             parts += [sound, np.zeros(rate // 2)]
         save(os.path.join(HOME, f"contoh_{who.replace(' ', '')}.wav"), np.concatenate(parts), RATE)
         print(who, [todo[name][2] for name in moods.values()])
 
 
 if __name__ == "__main__":
-    word = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"acuan": lambda: references(sys.argv[2] if len(sys.argv) > 2 else None), "periksa": check, "contoh": samples, "seru": cries}.get(word, lines)()
+    word = ARGS[0] if ARGS else ""
+    {"acuan": lambda: references(ARGS[1] if len(ARGS) > 1 else None), "periksa": check, "bandel": stubborn, "contoh": samples, "seru": cries}.get(word, lines)()

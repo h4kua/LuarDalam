@@ -24,7 +24,7 @@ void FRdtStory::EnterSpring()
 		// Lampunya sudah dinyalakan pemain dari tadi, jadi tidak perlu dirayakan.
 		Done.Add(TEXT("lampu gua"));
 	}
-	Say({TEXT("D+Kepasang semua! ...Kok nggak muter?"),
+	SayKeep({TEXT("D+Kepasang semua! ...Kok nggak muter?"),
 		TEXT("K Selokannya kering. Keran dapur juga cuma batuk."),
 		TEXT("K?Eh, dengar nggak? Pipanya bunyi. Tok, tok, tok."),
 		TEXT("J Dari mata air Kakek, di bawah halaman. Pintu airnya jatuh nutup waktu rumahnya ciut."),
@@ -38,7 +38,7 @@ void FRdtStory::SetCave(bool bIn)
 {
 	// Di bawah tanah tidak ada matahari. Yang menerangi hanya lentera, jamur, dan jendela rumah.
 	static const FRdtAir Under{25.0, 57.0, 0.0f, 4900.0f, 0.06f, 0.0f, FLinearColor(0.10f, 0.16f, 0.20f), FLinearColor::White, 0.15f};
-	(bIn ? Under : FRdtChapter::All()[1].Air).Apply(*Game.GetWorld());
+	(bIn ? Under : GetAir()).Apply(*Game.GetWorld());
 }
 
 void FRdtStory::TickSpring(float DeltaTime)
@@ -87,6 +87,9 @@ void FRdtStory::TickSpring(float DeltaTime)
 	if (Once(TEXT("turun ke gua")))
 	{
 		SetCave(true);
+		// Obrolan soal ketukan dan pintunya basi begitu mereka sudah di dalam.
+		ReleaseKept();
+		Hush();
 		PlayCave();
 		return;
 	}
@@ -110,7 +113,10 @@ void FRdtStory::TickSpring(float DeltaTime)
 	const TCHAR* const Marks[] = {TEXT("cangkul Kakek"), TEXT("kaleng balsem"), TEXT("cangkul kedua")};
 	for (int32 Index = 0; Index < 3; ++Index)
 	{
-		if (!bFree || Done.Contains(Marks[Index]) || FVector::Dist2D(Local, RdtSpring::Notes[Index]) > 190.0 || FMath::Abs(Local.Z - 96.0 - RdtSpring::Notes[Index].Z) > 70.0 || (Index == 2 && Sim.Tears < FSpringSim::RootHits && Sim.PullAge < 3.0))
+		// Kedua cangkul adalah petunjuk rahasia Nenek, jadi tidak menunggu obrolan lain selesai, dan tetap terlihat walaupun Damar melompat waktu lewat.
+		const bool bClue = Index != 1, bNear = Index == 2 ? Sim.Tears >= FSpringSim::RootHits && Local.X > 2300.0 && Local.X < 2900.0
+			: FVector::Dist2D(Local, RdtSpring::Notes[Index]) < (bClue ? 260.0 : 190.0) && FMath::Abs(Local.Z - 96.0 - RdtSpring::Notes[Index].Z) < (bClue ? 170.0 : 70.0);
+		if ((!bFree && !bClue) || Done.Contains(Marks[Index]) || !bNear)
 		{
 			continue;
 		}
@@ -125,15 +131,19 @@ void FRdtStory::TickSpring(float DeltaTime)
 		}
 		else
 		{
-			Say({TEXT("D Lho. Di sini cangkulnya dua."), TEXT("K?Dua?"), TEXT("D Yang satu lebih pendek. Gagangnya dibalut kain merah."), TEXT("K?Itu kain Nenek! Nenek ikut gali?!"), TEXT("D Cangkirnya juga dua, Kir.")});
+			SayKeep({TEXT("D Lho. Di sini cangkulnya dua."), TEXT("K?Dua?"), TEXT("D Yang satu lebih pendek. Gagangnya dibalut kain merah."), TEXT("K?Itu kain Nenek! Nenek ikut gali?!"), TEXT("D Cangkirnya juga dua, Kir.")});
 		}
 		return;
 	}
 	if (Sim.Fear > 0.35 && Once(TEXT("kelelawar")))
 	{
-		Interrupt({TEXT("D!Kelelawar! Banyak banget!"), TEXT("K?Kok nggak ada yang berani dekat-dekat rumah?")});
+		Interrupt({TEXT("D!Kelelawarnya melek! Silau, kayaknya!")});
 	}
-	if (bFree && Sim.X > 1180.0 && Local.X > 1160.0 && Local.Z < 200.0 && Once(TEXT("papan angkat")))
+	if (Sim.IsDark() && Sim.DarkLeft < 2.4 && Done.Contains(TEXT("digotong")) && Once(TEXT("ngobrol gelap")))
+	{
+		InterruptKeep({TEXT("D Masih di situ?"), TEXT("K!Ngomong terus, jangan berhenti."), TEXT("D?Ngomong apa?"), TEXT("K!Apa aja!"), TEXT("D Cabai naik lagi.")});
+	}
+	if (bFree && !Sim.bPinned && Sim.X > 1180.0 && Local.X > 1160.0 && Local.Z < 200.0 && Once(TEXT("papan angkat")))
 	{
 		Say({TEXT("D Teras atasnya ketinggian. Ada papan digantung tali, sih."), TEXT("K Talinya panjang, lho. Ujungnya sampai rel sini.")});
 	}
@@ -182,8 +192,23 @@ void FRdtStory::HearSpring(ESpringEvent Event)
 	case ESpringEvent::Swarm:
 		if (Once(TEXT("digotong")))
 		{
-			Interrupt({TEXT("D?Lho, lho, aku digotong!"), TEXT("K+Hahaha! Dianterin pulang kamu!"), TEXT("D!Lampunya sini, Kir!")});
+			InterruptKeep({TEXT("D!Aduh, aduh! Kita didorong balik!"), TEXT("K?Mereka benci lampuku, ya?"), TEXT("D Coba kamu tidur jam segini terus disorot senter.")});
 		}
+		break;
+	case ESpringEvent::LampOut:
+		if (Once(TEXT("lampu mati")))
+		{
+			Interrupt({TEXT("K!Gelap banget, Dam. Aku nggak suka gelap."), TEXT("D Bentar aja. Aku di sini.")});
+		}
+		break;
+	case ESpringEvent::Bonk:
+		if (Once(TEXT("kejedot batu")))
+		{
+			Interrupt({TEXT("D!Aduh, jidatku! Ada batu gantung!"), TEXT("K?Kok nggak minggir?"), TEXT("D Kan gelap!")});
+		}
+		break;
+	case ESpringEvent::Docked:
+		InterruptKeep({TEXT("D+Nyampe. Aku turun, ya."), TEXT("K?Lampunya boleh nyala terus sekarang?"), TEXT("D Boleh. Makasih, Kir.")});
 		break;
 	case ESpringEvent::Hooked:
 		if (Once(TEXT("tali angkat")))
@@ -258,7 +283,8 @@ void FRdtStory::PlayCave()
 	Drive.Lines = {TEXT("K?Eh, eh! Aku geser dikit, lorinya jalan!"), TEXT("D+Berarti kamu yang nyetir, Kir. Dari dalam."), TEXT("K?Ngeremnya gimana?!")};
 	Drive.Begin = [this, Damar, Kirana, Room]
 	{
-		House.Spring.X = House.Spring.V = 0.0;
+		House.Spring.X = RdtSpring::RideFrom;
+		House.Spring.V = 0.0;
 		FRdtScene::Place(Kirana, Room + FVector(FSpringSim::Middle, -8.0, 0.0), -90.0);
 	};
 	Drive.Act = [this, Damar, Kirana, Room, Last = 0.0](double Time) mutable
@@ -266,7 +292,8 @@ void FRdtStory::PlayCave()
 		FSpringSim& Sim = House.Spring;
 		if (Time > 100.0)
 		{
-			Sim.X = Sim.V = Sim.Lean = 0.0;
+			Sim.X = RdtSpring::RideFrom;
+			Sim.V = Sim.Lean = 0.0;
 			FRdtScene::Place(Kirana, Room + FVector(FSpringSim::Middle, -8.0, 0.0), -90.0);
 			return;
 		}
@@ -276,7 +303,7 @@ void FRdtStory::PlayCave()
 		const double Weight = FSpringSim::LeanAt((Kirana->GetActorLocation() - Room).X);
 		Sim.Lean = RdtMath::Ease(Sim.Lean, Weight, Step, 7.0);
 		Sim.V += (FSpringSim::Push * 0.55 * Sim.Lean - Sim.V * (FMath::Abs(Sim.Lean) < 0.04 ? FSpringSim::Brake : FSpringSim::Drag)) * Step;
-		Sim.X = FMath::Clamp(Sim.X + Sim.V * Step, 0.0, 240.0);
+		Sim.X = FMath::Clamp(Sim.X + Sim.V * Step, RdtSpring::RideFrom, RdtSpring::RideFrom + 120.0);
 		Damar->Watch = Cave(Sim.X, RdtSpring::RailY, RdtSpring::RailZ);
 	};
 	Shots.Add(MoveTemp(Drive));
@@ -284,13 +311,13 @@ void FRdtStory::PlayCave()
 	FRdtShot Along;
 	Along.Length = 7.0;
 	Along.Camera = {Cave(260.0, 250.0, 330.0), Cave(2350.0, 215.0, 285.0), Cave(900.0, 0.0, 260.0), Cave(3040.0, -30.0, 120.0), 70.0f, 52.0f};
-	Along.Lines = {TEXT("J Mata airnya di ujung, di balik pintu besi yang jatuh itu."), TEXT("J Yang gelantungan itu kelelawar. Nggak suka terang.")};
+	Along.Lines = {TEXT("J Mata airnya di ujung, di balik pintu besi yang jatuh itu."), TEXT("J Yang gelantungan itu kelelawar. Lagi pada tidur. Pelan-pelan.")};
 	Shots.Add(MoveTemp(Along));
 	Game.PlayScene(TEXT("gua"), MoveTemp(Shots), [this, Damar]
 	{
 		Damar->Watch.Reset();
 		House.Spring.V = 0.0;
-		Say({TEXT("D Jalannya batu-batu doang. Depannya gelap lagi."), TEXT("K+Tenang, lampunya ada di aku. Bareng jalannya.")});
+		Say({TEXT("D Batu pijakannya udah ambruk semua. Tinggal papan gantung di samping lori."), TEXT("K+Naik, Dam! Biar aku yang nganterin, sekali-sekali.")});
 	});
 }
 
@@ -319,6 +346,15 @@ void FRdtStory::PlayWell()
 {
 	ADamarCharacter* Damar = House.Damar.Get();
 	ARdtSpring* Spring = ARdtSpring::Find(Game.GetWorld());
+	if (House.bNight)
+	{
+		// Malam ini sumurnya tertutup papan. Jalan keluarnya gorong-gorong, ke belakang balai.
+		Game.LeaveSpring();
+		PrepareLate(EStoryBeat::Gorong);
+		PreparePipe(0);
+		Enter(EStoryBeat::Gorong);
+		return;
+	}
 	SceneSong = 0.5f;
 	TArray<FRdtShot> Shots;
 	FRdtShot Out;
@@ -393,9 +429,13 @@ FString FRdtStory::GetSpringObjective(bool bDamar) const
 	}
 	if (!Sim.bPinned)
 	{
+		if (Sim.IsRiding())
+		{
+			return bDamar ? (Sim.bAboard ? TEXT("Awas batu yang menjuntai") : TEXT("Naik ke papan gantung")) : Sim.bAboard ? TEXT("Antar Damar lewat sarang kelelawar") : TEXT("Tunggu Damar naik ke papan");
+		}
 		if (Sole.X < 1110.0)
 		{
-			return bDamar ? TEXT("Cari mata air Kakek") : TEXT("Temani Damar ke mata air");
+			return bDamar ? (House.bNight ? TEXT("Cari saluran buangan Kakek") : TEXT("Cari mata air Kakek")) : (House.bNight ? TEXT("Temani Damar ke saluran buangan") : TEXT("Temani Damar ke mata air"));
 		}
 		if (Sole.Z > 150.0)
 		{
@@ -431,6 +471,10 @@ TOptional<FVector> FRdtStory::GetSpringGoal(bool bDamar) const
 	{
 		return {};
 	}
+	if (Sim.IsRiding())
+	{
+		return Sim.bAboard ? TOptional<FVector>() : UHouseStateSubsystem::SpringOrigin + FVector(Sim.X, RdtSpring::PlankY, RdtSpring::PlankTop + 40.0);
+	}
 	if (Sim.bGateOpen)
 	{
 		const ARdtSpring* Spring = ARdtSpring::Find(Game.GetWorld());
@@ -441,7 +485,7 @@ TOptional<FVector> FRdtStory::GetSpringGoal(bool bDamar) const
 		return UHouseStateSubsystem::SpringOrigin + RdtSpring::Wheel + FVector(0.0, 0.0, 80.0);
 	}
 	// Selalu pijakan berikutnya, bukan ujungnya sekaligus.
-	for (int32 Index = 1; Index < RdtSpring::Footholds; ++Index)
+	for (int32 Index = 4; Index < RdtSpring::Footholds; ++Index)
 	{
 		if (Sole.X < RdtSpring::Floor[Index].At.X - RdtSpring::Floor[Index].Half.X)
 		{
@@ -485,9 +529,9 @@ TPair<const TCHAR*, const TCHAR*> FRdtStory::GetSpringHint() const
 	}
 	if (!Sim.bPinned)
 	{
-		if (House.Damar->GetActorLocation().X - UHouseStateSubsystem::SpringOrigin.X < 1110.0)
+		if (Sim.IsRiding())
 		{
-			return {TEXT("J Kelelawar takut lampu rumah. Jalan bareng-bareng."), TEXT("J Kirana ke kanan: maju. Di tengah: ngerem. Tekan {E} buat nyalain lampu terang sebentar.")};
+			return {TEXT("J Selama gelap, kelelawarnya tidur. Batunya dihafalkan dulu sebelum gelap."), TEXT("J Kirana ke kanan: maju. Dekat sarang, tarik tali lampu pakai {E}. Damar geser ke sisi papan yang kosong.")};
 		}
 		return {TEXT("J Papan itu naik kalau rumahnya maju."), TEXT("J Damar berdiri di papan. Kirana jalan ke kanan terus sampai Damar menarik tuasnya pakai {P}.")};
 	}

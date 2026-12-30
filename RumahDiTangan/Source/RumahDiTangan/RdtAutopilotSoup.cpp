@@ -46,9 +46,8 @@ void FRdtAutopilot::SolveSoup(const AKiranaCharacter& Person)
 	const bool bGround = Person.IsOnGround();
 	if (FMath::Fmod(Total, 2.0) < 0.017)
 	{
-		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f sup %d kaki %s Damar %s hadap %.0f cahaya %.0f jamur %d%d%d lagu %d nada %d/%d daun %d panas %.2f aduk %.2f masak %.2f gudang %d"), Total, int32(Soup.GetStage()),
-			*Feet.ToCompactString(), *Here.ToCompactString(), Brother->GetActorRotation().Yaw, Soup.Light.Get(9999.0), Soup.Caps[0].bOpen, Soup.Caps[1].bOpen, Soup.Caps[2].bOpen, Soup.Round, Soup.Heard.Num(), Soup.Notes.Num(),
-			Soup.Leaves, Soup.Heat, Soup.Stir, Soup.Cook, House->bCellar);
+		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f sup %d kaki %s Damar %s miring %.0f celah %.0f %.0f %.0f %.0f laci %d%d%d naik %d daun %d panas %.2f aduk %.2f masak %.2f gudang %d"), Total, int32(Soup.GetStage()), *Feet.ToCompactString(),
+			*Here.ToCompactString(), House->Tilt.X, Soup.GetGap(0), Soup.GetGap(1), Soup.GetGap(2), Soup.GetGap(3), Soup.bOut[0], Soup.bOut[1], Soup.bOut[2], Soup.Round, Soup.Leaves, Soup.Heat, Soup.Stir, Soup.Cook, House->bCellar);
 	}
 	if (Soup.GetStage() != FSoupSim::EStage(SoupStage))
 	{
@@ -93,7 +92,7 @@ void FRdtAutopilot::SolveSoup(const AKiranaCharacter& Person)
 			return;
 		}
 		Shot(TEXT("s2_gudang"));
-		if (Feet.Z < 200.0)
+		if (Feet.Z < 200.0 || (bGround && Feet.Z < 294.0 && Feet.X < -880.0) || (Leg >= 10 && Leg < 13))
 		{
 			// Jatuh ke lantai: naik lagi lewat tangga batu.
 			// Tergelincir dari tangganya sendiri: mulai lagi dari anak tangga pertama.
@@ -111,43 +110,49 @@ void FRdtAutopilot::SolveSoup(const AKiranaCharacter& Person)
 			WalkTo(Person, Feet, FVector2D(RdtCellar::Stand) + FVector2D(30.0, 45.0));
 			return;
 		}
-		// Jamur berikutnya di depan Kirana.
-		int32 Next = 0;
-		while (Next < RdtCellar::Caps && Feet.X > RdtCellar::CapSpots[Next].X - (bGround ? 125.0 : 90.0))
-		{
-			++Next;
-		}
 		Leg = 0;
-		if (Next < RdtCellar::Caps)
-		{
-			const double Off = FMath::RadiansToDegrees(FMath::Atan2(RdtCellar::CapSpots[Next].X, 480.0));
-			TurnDamar(RdtCellar::SunYaw + Off);
-		}
-		const FVector Goal = Next < RdtCellar::Caps ? RdtCellar::CapSpots[Next] : RdtCellar::Salt;
-		if (!bGround)
-		{
-			GlideTo(Person, Feet, FVector2D(Goal));
-			if (Kirana.bHold && Person.GetVelocity().Z < -30.0)
-			{
-				Shot(FString::Printf(TEXT("s3_melayang%d"), Next));
-			}
-			return;
-		}
-		const double Edge = Next == 0 ? -935.0 : RdtCellar::CapSpots[Next - 1].X + 42.0;
 		if (Feet.X > 780.0)
 		{
 			Kirana.bInteract = bTap && Hers == ESoupAct::TakeSalt;
 			WalkTo(Person, Feet, FVector2D(RdtCellar::Salt) + FVector2D(-50.0, 20.0));
 			return;
 		}
-		if (Feet.X < Edge)
+		// Pijakan ke-n: 0 ambang, 1 tampah, 2 peti, 3 tampah. Sesudahnya rak garam.
+		const double Ends[] = {RdtCellar::LedgeEnd, Soup.GetDish(0) + RdtCellar::Dish, RdtCellar::Stack + RdtCellar::Crate, Soup.GetDish(1) + RdtCellar::Dish}, Middles[] = {-960.0, Soup.GetDish(0), RdtCellar::Stack, Soup.GetDish(1), 850.0};
+		int32 On = 0;
+		while (On < 3 && Feet.X > Ends[On] + 12.0)
 		{
-			WalkTo(Person, Feet, FVector2D(Edge + 26.0, Next == 0 ? 0.0 : RdtCellar::CapSpots[Next - 1].Y));
+			++On;
 		}
-		else if (Next == RdtCellar::Caps || (Soup.Caps[Next].bOpen && Soup.Caps[Next].Left > 3.6))
+		if (bGround)
 		{
-			WalkTo(Person, Feet, FVector2D(Goal));
-			Kirana.bJump = Person.GetVelocity().Size2D() > 60.0;
+			SoupFrom = On;
+		}
+		// Kirana bilang "ke sini", Damar memiringkannya ke arah itu.
+		if (Scenario != TEXT("sup_sendiri"))
+		{
+			Damar.Tilt.X = SoupFrom % 2 == 0 ? -1.0 : 1.0;
+		}
+		Shot(FString::Printf(TEXT("s3_pijak%d"), SoupFrom));
+		if (!bGround)
+		{
+			GlideTo(Person, Feet, FVector2D(Middles[SoupFrom + 1], RdtCellar::Lane));
+			if (Person.GetVelocity().Z < 60.0)
+			{
+				Shot(FString::Printf(TEXT("s3_lompat%d"), SoupFrom));
+			}
+			return;
+		}
+		const double Edge = Ends[On] - 16.0;
+		if (Scenario == TEXT("sup_nekat") || (Soup.GetGap(On) < 185.0 && FMath::Abs(Feet.Y - RdtCellar::Lane) < 20.0))
+		{
+			// Ambil ancang-ancang, lalu melompat di tepinya.
+			WalkTo(Person, Feet, FVector2D(Middles[On + 1], RdtCellar::Lane));
+			Kirana.bJump = Feet.X > Edge - 8.0;
+		}
+		else
+		{
+			WalkTo(Person, Feet, FVector2D(On == 0 ? -970.0 : Middles[On] - 30.0, RdtCellar::Lane));
 		}
 		return;
 	}
@@ -167,64 +172,69 @@ void FRdtAutopilot::SolveSoup(const AKiranaCharacter& Person)
 		}
 		else if (Soup.Round < RdtCellar::Rounds)
 		{
-			const bool bListen = Soup.IsSinging() || Soup.SingWait > 0.0;
-			// Selagi Kirana menepuk, Damar sudah berjalan ke kentongan sesudahnya.
-			int32 Tone = 1;
-			for (int32 Index = Soup.Heard.Num(); Index < Soup.Notes.Num(); ++Index)
+			// Kirana minta laci berikutnya sesudah berdiri di yang sebelumnya. Sekali sengaja salah sisi, seperti pemain sungguhan.
+			const int32 Want = Scenario == TEXT("sup_ketuk") ? int32(Total / 1.3) % 3 : Soup.Round;
+			const bool bCalls = House->bCellar && (Scenario == TEXT("sup_ketuk") || (!Soup.bOut[Want] && bGround && (Want == 0 ? Feet.Z > 260.0 : Feet.Z > RdtCellar::Steps[Want - 1].Z - 12.0)));
+			if (WalkDamar(FVector2D(RdtMend::Stump.X + (Want - 1) * 52.0, RdtMend::Stump.Y + 78.0)))
 			{
-				if (Soup.Notes[Index] != FSoupSim::Clap)
+				Damar.bInteract = bCalls && FMath::Fmod(Total, 0.9) < 0.1;
+				if (House->bCellar)
 				{
-					Tone = Soup.Notes[Index];
-					break;
+					Shot(TEXT("s5_ketuk"));
 				}
 			}
-			if (WalkDamar(FVector2D(RdtCellar::Bells[Tone].X, -535.0)) && !bListen && House->bCellar && Soup.GetNext() == Tone)
-			{
-				// Sekali sengaja salah, seperti pemain sungguhan.
-				Damar.bInteract = FMath::Fmod(Total, 0.7) < 0.1;
-				Shot(TEXT("s5_kentongan"));
-			}
 		}
-		if (Soup.IsSinging() && Soup.SingTime > 0.8)
-		{
-			Shot(TEXT("s4_nyanyi"));
-		}
-		const FVector Goal = Soup.Round == 0 ? FVector(985.0, -250.0, 270.0) : Soup.Round >= RdtCellar::Rounds && Leg >= 3 ? RdtCellar::Grass + FVector(20.0, 10.0, 0.0) : RdtCellar::Steps[FMath::Clamp(Leg, 0, FMath::Min(Soup.Round, RdtCellar::Rounds) - 1)];
+		Leg = FMath::Min(Leg, RdtCellar::Rounds);
+		const FVector Goal = Leg >= RdtCellar::Rounds ? RdtCellar::Grass + FVector(20.0, 10.0, 0.0) : Soup.bOut[Leg] ? RdtCellar::Steps[Leg] : Leg == 0 ? FVector(1080.0, -300.0, 270.0) : RdtCellar::Steps[Leg - 1];
 		if (!House->bCellar)
 		{
 			return;
 		}
-		Kirana.bInteract = bTap && (Hers == ESoupAct::TakeGrass || (Hers == ESoupAct::Clap && Soup.GetNext() == FSoupSim::Clap));
-		if (!Soup.Heard.IsEmpty() && Soup.Heard.Last() == FSoupSim::Clap)
+		if (Feet.Z < 200.0)
 		{
-			Shot(TEXT("s5b_tepuk"));
-		}
-		const bool bThere = WalkTo(Person, Feet, FVector2D(Goal));
-		if (Soup.Round == 0)
-		{
+			// Jatuh dari raknya: panjat tangga tali di tepinya.
+			bWasInMist = true;
 			Leg = 0;
+			if (Hers == ESoupAct::Scale)
+			{
+				Shot(TEXT("s6c_tangga_tali"));
+			}
+			Kirana.bInteract = WalkTo(Person, Feet, FVector2D(RdtCellar::Ledge.X - 60.0, RdtCellar::Ledge.Y)) && bTap && Hers == ESoupAct::Scale;
 			return;
 		}
-		if (bGround && Leg > 0 && Feet.Z < RdtCellar::Steps[Leg - 1].Z - 40.0)
+		if (Scenario == TEXT("sup_turun") && !bWasInMist)
 		{
+			// Sengaja melangkah turun dari rak batunya, lalu harus bisa naik lagi tanpa memutar lewat dapur.
+			WalkTo(Person, Feet, FVector2D(600.0, 60.0));
+			return;
+		}
+		Kirana.bInteract = bTap && Hers == ESoupAct::TakeGrass;
+		if (Scenario == TEXT("sup_ketuk"))
+		{
+			return;
+		}
+		if (bGround && Leg > 0 && Feet.Z < RdtCellar::Steps[Leg - 1].Z - 14.0)
+		{
+			// Lacinya keburu masuk. Mulai lagi dari yang masih bisa dipijak.
 			Leg = 0;
 		}
+		WalkTo(Person, Feet, FVector2D(Goal));
 		if (bGround && Goal.Z > Feet.Z + 15.0)
 		{
-			if (Leg == 0 && Feet.Y < -330.0 && Feet.Z < 300.0)
+			if (Leg == 0 && Feet.Y < -340.0)
 			{
-				WalkTo(Person, Feet, FVector2D(Goal.X, -255.0));
+				WalkTo(Person, Feet, FVector2D(Goal.X, -270.0));
 			}
 			else
 			{
-				Kirana.bJump = FVector::Dist2D(Goal, Feet) < 150.0 && (!PressesKeys() || FMath::Fmod(Total, 0.24) < 0.1);
+				Kirana.bJump = FVector::Dist2D(Goal, Feet) < 128.0 && (!PressesKeys() || FMath::Fmod(Total, 0.24) < 0.1);
 			}
 		}
 		Kirana.bHold = !bGround;
-		if (bThere && bGround && Feet.Z > Goal.Z - 14.0 && Leg < FMath::Min(Soup.Round, RdtCellar::Rounds) - (Soup.Round >= RdtCellar::Rounds ? 0 : 1))
+		if (Leg < RdtCellar::Rounds && Soup.bOut[Leg] && bGround && FMath::Abs(Feet.Z - RdtCellar::Steps[Leg].Z) < 12.0)
 		{
+			Shot(FString::Printf(TEXT("s6_laci%d"), Leg));
 			++Leg;
-			Shot(TEXT("s6_tangga_jamur"));
 		}
 		return;
 	}
@@ -268,8 +278,9 @@ void FRdtAutopilot::SolveSoup(const AKiranaCharacter& Person)
 		}
 		if (House->bCellar)
 		{
-			Kirana.bInteract = bTap && Hers == ESoupAct::GoUp;
-			WalkTo(Person, Feet, FVector2D(575.0, -395.0));
+			const bool bFell = Feet.Z < 200.0;
+			Kirana.bInteract = bTap && Hers == (bFell ? ESoupAct::Scale : ESoupAct::GoUp);
+			WalkTo(Person, Feet, bFell ? FVector2D(RdtCellar::Ledge.X - 60.0, RdtCellar::Ledge.Y) : Feet.Z > 420.0 ? FVector2D(575.0, -395.0) : FVector2D(RdtCellar::Rope));
 		}
 		else if (Soup.Leaf == FSoupSim::ELeaf::Inside)
 		{
@@ -304,7 +315,7 @@ void FRdtAutopilot::SolveSoup(const AKiranaCharacter& Person)
 		Kirana.bInteract = Soup.IsCooking() ? Soup.Heat < 0.62 && FMath::Fmod(Total, 0.4) < 0.1 : bTap;
 		if (Soup.IsCooking())
 		{
-			const double Angle = Total * 3.0 * Soup.GetStirWay();
+			const double Angle = Total * 3.0 * (Soup.StirWay < 0 ? -1.0 : 1.0);
 			Damar.Tilt = FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
 			if (Soup.Cook > 0.3)
 			{

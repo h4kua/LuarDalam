@@ -169,7 +169,7 @@ def batang():
     m = Model("SM_BatangHanyut")
     m.tube([(-105, 0, 0), (-60, 1, 1), (0, -1, 0), (60, 1, 1), (105, 0, 0)], [27, 29, 30, 29, 27], "Kulit_Kayu", 20)
     for s in (-1, 1):
-        m.lathe([(0, s * 105.4), (25, s * 105.4), (26, s * 105)][::s], "Kayu_Muda", 20, axis=0)
+        m.lathe([(0, s * 105.4), (25, s * 105.4), (26, s * 105)][::-s], "Kayu_Muda", 20, axis=0)
         for r in (8, 16):
             m.tube([(s * 105.8, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, TAU, 20)], 0.6, "Kayu", 5)
     m.tube([(40, 18, 18), (52, 30, 36), (50, 34, 48)], [7, 5, 3], "Kulit_Kayu", 9)
@@ -331,7 +331,7 @@ def lensa():
     """Kaca pembesar Kakek di atas kaki tiga. Menghadap X+, titik asal di lantai."""
     m = Model("SM_LensaKakek")
     top = 116
-    m.lathe([(27, -3), (32, -3), (33, 0), (32, 3), (27, 3)], "Logam", 40, (0, 0, top), 0)
+    m.lathe([(27, -3), (32, -3), (33, 0), (32, 3), (27, 3), (27, -3)], "Logam", 40, (0, 0, top), 0)
     m.lathe([(27, 1), (14, 3.2), (0, 3.8)], "Kaca_Toples", 40, (0, 0, top), 0)
     m.lathe([(27, -1), (14, -3.2), (0, -3.8)][::-1], "Kaca_Toples", 40, (0, 0, top), 0)
     m.tube([(0, 0, 58), (0, 0, top - 33)], 2.2, "Logam", 12)

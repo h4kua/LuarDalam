@@ -1,5 +1,6 @@
 #include "RdtPad.h"
 #include "RdtBind.h"
+#include "RdtWords.h"
 #include "Async/Async.h"
 #include "Features/IModularFeatures.h"
 #include "GameFramework/Pawn.h"
@@ -631,6 +632,11 @@ TArray<EAct> RdtKeys::Acts(const FString& Mark, bool bDamar, bool bPad)
 
 FString RdtKeys::Fill(const FString& Text)
 {
+	return Marks(RdtWords::Say(Text));
+}
+
+FString RdtKeys::Marks(const FString& Text)
+{
 	if (!Text.Contains(TEXT("{")))
 	{
 		return Text;
@@ -640,12 +646,13 @@ FString RdtKeys::Fill(const FString& Text)
 	FString Out = Text;
 	for (const TCHAR* Mark : His)
 	{
-		Out.ReplaceInline(Mark, *Say(Mark, true));
+		Out.ReplaceInline(Mark, *RdtWords::Say(Say(Mark, true)));
 	}
 	for (const TCHAR* Mark : Hers)
 	{
-		Out.ReplaceInline(Mark, *Say(Mark, false));
+		Out.ReplaceInline(Mark, *RdtWords::Say(Say(Mark, false)));
 	}
+	RdtWords::Keep(Out);
 	return Out;
 }
 

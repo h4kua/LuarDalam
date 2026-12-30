@@ -12,6 +12,8 @@ export MSYS_NO_PATHCONV=1
   -windowed -ResX=${LEBAR:-2160} -ResY=${TINGGI:-960} -ForceRes -RenderOffscreen -unattended -nosplash -abslog="$P/Saved/Logs/Rekam_$1${NAMA}.log" $LAIN "-ExecCmds=r.VSync 0, r.DynamicRes.OperationMode 0, r.ScreenPercentage 100" > /dev/null 2>&1 &
 GAME=$!
 python film.py "$G" "$K/$1${NAMA}.mp4" $(($2 - ${DARI:-0}))
-for i in $(seq 1 60); do [ -s "$P/Saved/BouncedWavFiles/$1.wav" ] && break; sleep 0.5; done
-sleep 2; kill $GAME 2>/dev/null; wait; rm -rf "$G"
+# Rekaman panjang suaranya ratusan MB, jadi ditunggu sampai ukurannya tidak bertambah lagi.
+W="$P/Saved/BouncedWavFiles/$1.wav"; B=0
+for i in $(seq 1 120); do U=$(stat -c %s "$W" 2>/dev/null || echo 0); [ "$U" -gt 0 ] && [ "$U" = "$B" ] && break; B=$U; sleep 2; done
+kill $GAME 2>/dev/null; wait; rm -rf "$G"
 mv -f "$P/Saved/BouncedWavFiles/$1.wav" "$K/$1${NAMA}.wav"; ls -la "$K/$1${NAMA}".*

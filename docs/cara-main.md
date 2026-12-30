@@ -1,6 +1,6 @@
 # Cara main
 
-Dicocokkan dengan kode versi 0.2.0. Rancangan awal di `rancangan-rumah-di-tangan.md` memuat beberapa hal yang tidak jadi dibuat, misalnya mengetuk rumah tiga kali untuk minta petunjuk dan mengguling rumah 90 derajat. Kalau berbeda, berkas ini yang berlaku.
+Dicocokkan dengan kode versi 0.2.0. Ini panduan untuk build lama, bukan desain cerita baru. Cerita baru dan rencana level ada di `cerita-lengkap.md` serta `rencana-6-bab.md`. Rancangan awal di `rancangan-rumah-di-tangan.md` memuat beberapa hal yang tidak jadi dibuat, misalnya mengetuk rumah tiga kali untuk minta petunjuk dan mengguling rumah 90 derajat. Untuk cara main yang sudah ada di build v0.2.0, berkas ini yang berlaku.
 
 ## Inti
 
@@ -33,13 +33,28 @@ Kunci di kolom pertama dipakai untuk uji otomatis: `bash uji.sh <kunci>`.
 | `kincir` | Kincir Ompong | Menaruh rumah. Memanjat, meluncur, menumpang kayu hanyut, menembak ketapel, mencari 3 baling-baling | Di loteng: memasang kaca pembesar, mengarahkan cahaya, mencari 3 paku kayu | Tidak ada baling-baling yang bisa diambil Damar sendirian |
 | `sumber` | Mata Air Kakek | Menyusuri gua, mengunci rem, memutus akar, memutar pintu air | Menjalankan lori dengan berat badannya, menyentak lampu | Rakit di sumur baru bergeser kalau keduanya berat ke sisi yang sama |
 | `air` | Keran dan Kincir | Menuang air dapur ke kincir | Mencari gagang keran, membuka keran, naik supaya tidak hanyut | Airnya di dalam, kincirnya di luar |
-| `titipan` | Titipan Tetangga | Berjalan ke tiga rumah, memiringkan rumah pas di atas tempatnya, menyeberangi sawah | Mengeluarkan barang lewat papan jemuran, menerbangkan layangan | Barangnya hanya Kirana yang bisa keluarkan, tempatnya hanya Damar yang bisa datangi |
+| `titipan` | Titipan Tetangga | Berjalan ke tiga rumah, menyandarkan rumah di depan bangkunya lalu mengatur miringnya, menyeberangi sawah | Mengeluarkan barang lewat papan jemuran, menerbangkan layangan | Barangnya hanya Kirana yang bisa keluarkan, tempatnya hanya Damar yang bisa datangi |
 | `sup` | Sup Wangi | Memutar badan untuk memindahkan cahaya, memukul kentongan sesuai lagu, menangkap daun dengan cerobong, mengaduk | Melayang dengan payung, menyebutkan warna lagu jamur, menangkap daun, mengipasi api | Lagunya hanya terdengar dan terlihat oleh Kirana, kentongannya hanya ada di tempat Damar |
 | `balon` | Balon Kompor | Berayun lewat 18 cincin, melempar jeruk ke 6 gagak | Mengipasi api, menutup jendela | Tinggi dari api, arah dari ayunan |
-| `kecil` | Kecil Hati | Ayunan, sumur, sepeda, menuntun ayam | Empat kancing di ruang raksasa | Tiap mainan di kebun menggerakkan benda di ruang raksasa |
-| `bos` | Raja Kardus | Bertahan, mengelus, menghindar, memiringkan bola benang, menuntun Oyen | Menghindari cakar, mengelitik, menendang bola benang, memainkan lagu | Satu orang membuka jalan, yang lain bertindak |
+| `kecil` | Kecil Hati | Lari dari Oyen dan membuka gembok kebun. Lalu mendorong ayunan, memutar engkol sumur, menggowes sepeda, menuntun ayam | Mencari kunci kebun di dapur sambil melempari Oyen dengan panci. Lalu empat kancing di ruang raksasa | Damar tidak bisa berhenti lari untuk mencari kunci. Rumah yang duduk di mainan kebun menggerakkan benda di ruang raksasa |
+| `bos` | Raja Kardus | Lari dan berbelok, menahan guncangan, mengelus, menghindari terkaman, memiringkan bola benang, menuntun Oyen | Melompati sapuan cakar, mencubit, mengelitik terus-menerus, menghindari barang jatuh, menendang bola benang, memainkan lagu | Keduanya bekerja pada saat yang sama, dan kerja yang satu menentukan nasib yang lain |
 
-Bos punya tiga babak: cakar, terkam, lalu pulang mengikuti lagu. Babak satu dan dua masing-masing butuh empat kali berhasil. Oyen paling besar 3,4 kali ukuran biasanya. Ia memancing dulu sebelum benar-benar lengah.
+### Dikejar di halaman (awal `kecil`)
+
+Pintu kebun digembok, dan Oyen lebih cepat dari Damar di jalan lurus tetapi melebar di tikungan. Tanah yang memerah itu tempat cakarnya akan jatuh. Kuncinya ada di panci paling bawah, di lemari yang dulu sudah dibuka Kirana ("Panci. Panci. Panci lagi."). Kirana melemparnya dari jendela dapur, Damar memungutnya sambil lari, lalu butuh 1,7 detik di depan gembok. Panci yang kena hidung Oyen memberi waktu 2,3 detik.
+
+### Empat babak Oyen
+
+Aturan pemilik: **bos ini harus membuat Damar dan Kirana sama-sama sibuk.** Tiap babak kecuali yang terakhir butuh tiga kali berhasil. Angkanya di `FOyenSim`.
+
+| Babak | Damar | Pada saat yang sama, Kirana | Kaitannya |
+|---|---|---|---|
+| Kejar | Lari, dan berbelok waktu tanahnya merah | Melompati cakar yang menyapu lantai, lalu mencubitnya | Cakar hanya tetap tersangkut selama Damar terus lari |
+| Nemplok | Melangkah menahan rumah yang diguncang, lalu maju mengelus tiga kali | Memancing cakar sampai tersangkut, lalu mengelitik tanpa henti | Oyen bisa dielus hanya selama ia tertawa. Damar yang oleng membuat cakarnya cepat lepas |
+| Terkam | Menghindari terkaman, lalu memiringkan bola benang ke jendela | Menghindari barang yang rontok dari rak, menahan bola dengan badan, lalu menendangnya | Belokan mendadak Damar menggelindingkan bolanya |
+| Pulang | Menuntun Oyen pelan ke kardus | Memainkan lagu Nenek | Lagunya berhenti, Oyen ikut berhenti |
+
+Tiap kali kena, bekas cakar muncul di tepi layar dan pulih sesudah sekitar sembilan detik. Kena tiga kali berturut-turut berarti rumahnya hampir direbut: layar gelap sekejap dan kemajuannya mundur satu langkah, bukan dari awal. Oyen paling besar 3,4 kali ukuran biasanya, dan di babak nemplok dan terkam ia memancing dulu sebelum benar-benar lengah.
 
 ## Petunjuk dan pengarah
 

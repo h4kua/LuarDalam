@@ -22,19 +22,17 @@ namespace
 		return FVector::Dist2D(Feet, Spot) < Reach && FMath::Abs(Feet.Z - Spot.Z) < 60.0;
 	}
 
-	int32 NearestBell(const FVector& Here)
+	/** Bagian dinding gudang di depan Damar, atau -1. Kolom pertama Kirana ada di sebelah kiri Damar: mereka berhadapan di dinding yang sama. */
+	int32 NearestWall(const FVector& Here)
 	{
-		int32 Best = -1;
-		double Least = 112.0;
-		for (int32 Index = 0; Index < RdtCellar::Tones; ++Index)
-		{
-			if (const double Far = FVector::Dist2D(Here, RdtCellar::Bells[Index]); Far < Least)
-			{
-				Least = Far;
-				Best = Index;
-			}
-		}
-		return Best;
+		const double Off = Here.X - RdtMend::Stump.X;
+		return FMath::Abs(Off) > 105.0 || Here.Y < RdtMend::Stump.Y + 20.0 || Here.Y > RdtMend::Stump.Y + 150.0 ? -1 : Off < -26.0 ? 0 : Off > 26.0 ? 2 : 1;
+	}
+
+	/** Titik yang diketuk di fondasi rumahnya. */
+	FVector KnockSpot(int32 Wall)
+	{
+		return RdtMend::Stump + FVector(22.0 * (Wall - 1), 15.0, 11.0);
 	}
 
 	int32 NearestWindow(const FBalloonSim& Sky, const FVector& Feet)
@@ -97,7 +95,7 @@ ESoupAct ARdtGameMode::FindSoupAct(bool bDamar) const
 		{
 			return FVector::Dist2D(Here, RdtMend::Stump) < 200.0 ? ESoupAct::PickUp : ESoupAct::None;
 		}
-		return NearestBell(Here) >= 0 ? ESoupAct::Knock : ESoupAct::None;
+		return NearestWall(Here) >= 0 ? ESoupAct::Knock : ESoupAct::None;
 	}
 
 	if (!House->bCellar)
@@ -125,17 +123,17 @@ ESoupAct ARdtGameMode::FindSoupAct(bool bDamar) const
 	{
 		return ESoupAct::TakeSalt;
 	}
-	if (Soup.bSalt && !Soup.bGrass && Soup.Round >= RdtCellar::Rounds && Near(Feet, RdtCellar::Grass, 95.0))
+	if (Soup.bSalt && !Soup.bGrass && Near(Feet, RdtCellar::Grass, 95.0))
 	{
 		return ESoupAct::TakeGrass;
+	}
+	if (Soup.bSalt && Near(Feet, RdtCellar::Ledge, 115.0))
+	{
+		return ESoupAct::Scale;
 	}
 	if ((Soup.bUmbrella && Near(Feet, RdtCellar::Climb, 80.0)) || (Soup.bSalt && Near(Feet, RdtCellar::Rope, 80.0)) || (Soup.bGrass && Near(Feet, GrassRope, 90.0)))
 	{
 		return ESoupAct::GoUp;
-	}
-	if (Stage == FSoupSim::EStage::Grass && House->Mend.bParked && Soup.Round < RdtCellar::Rounds && Feet.X > 760.0 && Feet.Z > 200.0 && !Soup.IsSinging() && Soup.SingWait <= 0.0)
-	{
-		return ESoupAct::Clap;
 	}
 	return ESoupAct::None;
 }
@@ -149,8 +147,8 @@ TPair<FString, FString> ARdtGameMode::GetSoupPrompt(bool bDamar) const
 	case ESoupAct::PickUp: return {TEXT("P"), TEXT("angkat rumah")};
 	case ESoupAct::Knock:
 	{
-		const TCHAR* Names[] = {TEXT("pukul yang merah"), TEXT("pukul yang kuning"), TEXT("pukul yang biru")};
-		return {TEXT("P"), Names[NearestBell(GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Damar->GetActorLocation())]};
+		const TCHAR* Names[] = {TEXT("ketuk kiri"), TEXT("ketuk tengah"), TEXT("ketuk kanan")};
+		return {TEXT("P"), Names[NearestWall(GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Damar->GetActorLocation())]};
 	}
 	case ESoupAct::Shake: return {TEXT("P"), TEXT("goyang pohon")};
 	case ESoupAct::Toss: return {TEXT("P"), TEXT("lempar jeruk!")};
@@ -158,8 +156,8 @@ TPair<FString, FString> ARdtGameMode::GetSoupPrompt(bool bDamar) const
 	case ESoupAct::GoUp: return {TEXT("E"), TEXT("naik ke dapur")};
 	case ESoupAct::TakeUmbrella: return {TEXT("E"), TEXT("ambil payung")};
 	case ESoupAct::TakeSalt: return {TEXT("E"), TEXT("ambil garam")};
+	case ESoupAct::Scale: return {TEXT("E"), TEXT("panjat tangga tali")};
 	case ESoupAct::TakeGrass: return {TEXT("E"), TEXT("petik sereh")};
-	case ESoupAct::Clap: return {TEXT("E"), TEXT("tepuk tangan")};
 	case ESoupAct::Chop: return {TEXT("E"), TEXT("iris sereh")};
 	case ESoupAct::Add: return {TEXT("E"), Soup.Added == 0 ? TEXT("masukkan garam") : Soup.Added == 1 ? TEXT("masukkan sereh") : TEXT("masukkan daun jeruk")};
 	case ESoupAct::Fan: return {TEXT("E"), TEXT("kipas apinya")};
@@ -180,9 +178,8 @@ TOptional<FVector> ARdtGameMode::DoSoupAct(bool bDamar)
 	switch (FindSoupAct(bDamar))
 	{
 	case ESoupAct::Park:
-		Carried->Park(FTransform(FRotator(0.0, -90.0, 0.0), RdtMend::Stump - FVector(0.0, 0.0, AHouseCarried::Foundation * UHouseStateSubsystem::HouseScale)));
+		Carried->Park(FTransform(FRotator(0.0, 180.0, 0.0), RdtMend::Stump - FVector(0.0, 0.0, AHouseCarried::Foundation * UHouseStateSubsystem::HouseScale)));
 		House->Mend.bParked = true;
-		Damar->LookToward(RdtCellar::Bells[1] + FVector(0.0, 0.0, 60.0));
 		RdtAsset::Play(GetWorld(), TEXT("bentur_kayu0"), 0.7f, 0.7f);
 		RdtAsset::Play(GetWorld(), TEXT("derit"), 0.5f, 1.2f);
 		break;
@@ -197,11 +194,13 @@ TOptional<FVector> ARdtGameMode::DoSoupAct(bool bDamar)
 		break;
 	case ESoupAct::Knock:
 	{
-		const int32 Bell = NearestBell(Damar->GetActorLocation());
-		Damar->Swat(RdtCellar::Bells[Bell] + FVector(0.0, 20.0, 125.0));
+		const int32 Wall = NearestWall(Damar->GetActorLocation());
+		Damar->Swat(KnockSpot(Wall));
+		RdtPad::Rumble(Damar, 0.35f, 0.1f);
+		RdtPad::Rumble(Kirana, 0.4f, 0.15f);
 		if (Cellar)
 		{
-			Cellar->Knock(Bell);
+			Cellar->Knock(Wall, KnockSpot(Wall));
 		}
 		break;
 	}
@@ -229,6 +228,9 @@ TOptional<FVector> ARdtGameMode::DoSoupAct(bool bDamar)
 	case ESoupAct::GoUp:
 		MoveToCellar(false);
 		break;
+	case ESoupAct::Scale:
+		MoveToCellar(true);
+		break;
 	case ESoupAct::TakeUmbrella:
 		Soup.bUmbrella = true;
 		RdtAsset::Play(GetWorld(), TEXT("dapat"), 0.8f);
@@ -245,11 +247,6 @@ TOptional<FVector> ARdtGameMode::DoSoupAct(bool bDamar)
 		RdtAsset::Play(GetWorld(), TEXT("dapat"), 0.9f);
 		ARdtPuffs::Splash(GetWorld(), Below + RdtCellar::Grass + FVector(0.0, 0.0, 40.0), 16.0f, 12, 4.0f, 190.0f);
 		return Below + RdtCellar::Grass + FVector(0.0, 0.0, 45.0);
-	case ESoupAct::Clap:
-		Soup.HitBell(FSoupSim::Clap);
-		Kirana->Clap();
-		RdtAsset::Vary(GetWorld(), TEXT("tepuk"), 1, 0.9f, 0.05f, FMath::FRandRange(0.96f, 1.05f));
-		return {};
 	case ESoupAct::Chop:
 		if (Kirana->Cut())
 		{

@@ -60,8 +60,19 @@ def cells(count, seed, jitter=0.9):
     return best, second, which
 
 
-def save(name, tone, rough, height, strength, tint=None):
-    """tone = pengali terang (1 = warna asli). tint = geseran warna per kanal."""
+def hollow(height, size):
+    """Cekungan negatif, tonjolan positif, kira-kira -1 sampai 1."""
+    d = height - blur(height, size)
+    return np.clip(d / (2.2 * d.std() + 1e-9), -1.4, 1.4)
+
+
+def save(name, tone, rough, height, strength, tint=None, dirt=0.0):
+    """tone = pengali terang (1 = warna asli). tint = geseran warna per kanal. dirt = kotoran di cekungan dan aus di tonjolan."""
+    if dirt:
+        near, far = hollow(height, 5), hollow(height, 34)
+        low = np.minimum(near, 0) * 0.55 + np.minimum(far, 0) * 0.45
+        tone = tone * (1 + dirt * (1.25 * low + 0.45 * np.maximum(near, 0)))
+        rough = rough - 0.18 * dirt * low
     rgb = np.repeat(tone[..., None], 3, 2)
     if tint is not None:
         rgb = rgb * tint
@@ -75,6 +86,24 @@ def save(name, tone, rough, height, strength, tint=None):
     print(f"TEKSTUR {name} terang={tone.mean():.2f} kasar={rough.mean():.2f}")
 
 
+def facets(count, seed, wobble, tilt=1.0):
+    """Permukaan seperti dipahat: tiap sel satu bidang miring, garis selnya dibengkokkan supaya tidak terlihat sebagai jaring."""
+    r = np.random.default_rng(seed)
+    pts = (np.stack(np.meshgrid(np.arange(count), np.arange(count)), -1) + 0.5 + (r.random((count, count, 2)) - 0.5) * 0.95) / count
+    lean, lift = r.normal(0, tilt, (count, count, 2)), r.random((count, count))
+    px = (X + wobble * noise(1, 9, seed=seed + 1) + 0.12 * wobble * noise(20, 120, seed=seed + 3)) % 1.0
+    py = (Y + wobble * noise(1, 9, seed=seed + 2) + 0.12 * wobble * noise(20, 120, seed=seed + 4)) % 1.0
+    ix, iy = (px * count).astype(int) % count, (py * count).astype(int) % count
+    top = np.full((N, N), -9.0)
+    for dy in (-2, -1, 0, 1, 2):
+        for dx in (-2, -1, 0, 1, 2):
+            jx, jy = (ix + dx) % count, (iy + dy) % count
+            p = pts[jy, jx]
+            ex, ey = ((px - p[..., 0] + 0.5) % 1 - 0.5) * count, ((py - p[..., 1] + 0.5) % 1 - 0.5) * count
+            top = np.maximum(top, lift[jy, jx] + (ex * lean[jy, jx, 0] + ey * lean[jy, jx, 1]) * 0.45 - 0.75 * (ex * ex + ey * ey))
+    return top
+
+
 def grain(seed, knots=5):
     """Serat kayu sepanjang sumbu X, membelok di sekitar mata kayu."""
     r = np.random.default_rng(seed)
@@ -86,9 +115,14 @@ def grain(seed, knots=5):
         g = np.exp(-(dx / (s * 3.2)) ** 2 - (dy / s) ** 2)
         y = y + g * dy * 0.75
         knot = np.maximum(knot, np.exp(-(dx / (s * 0.9)) ** 2 - (dy / (s * 0.55)) ** 2))
-    rings = 0.5 + 0.5 * np.sin(2 * np.pi * (y * 19 + 2.2 * noise(1, 9, (6, 1), seed + 1)))
+    # Tiap lingkar tahun terang di awal dan berakhir di garis gelap yang tajam. Lebarnya tidak sama.
+    phase = (y * 19 + 2.6 * noise(1, 9, (6, 1), seed + 1) + 0.35 * noise(20, 90, (9, 1), seed + 5)) % 1.0
+    rings = 1.0 - smooth(0.35, 0.93, phase) * (1 - smooth(0.95, 1.0, phase))
     fiber = noise(30, 420, (14, 1), seed + 2)
     pores = np.clip(noise(60, 500, (22, 1), seed + 3) - 0.28, 0, 1) * 2.2
+    # Retak kering: sedikit, panjang, tipis.
+    split = noise(3, 160, (26, 1), seed + 6)
+    pores = np.maximum(pores, smooth(0.50, 0.62, split) * 0.9)
     return rings, fiber, pores, knot
 
 
@@ -96,7 +130,7 @@ def grain(seed, knots=5):
 rings, fiber, pores, knot = grain(3)
 tone = 0.90 + 0.13 * rings + 0.46 * fiber - 0.50 * pores - 0.55 * knot + 0.14 * noise(1, 6, seed=20)
 warm = np.dstack([1 + 0.05 * rings, np.ones((N, N)), 1 - 0.09 * rings])
-save("Kayu", tone, 0.56 - 0.10 * rings + 0.35 * pores + 0.10 * noise(2, 12, seed=21), 0.10 * rings + 0.5 * fiber - 1.0 * pores - 0.4 * knot, 1.9, warm)
+save("Kayu", tone, 0.56 - 0.10 * rings + 0.35 * pores + 0.10 * noise(2, 12, seed=21), 0.16 * rings + 0.5 * fiber - 1.0 * pores - 0.4 * knot, 1.9, warm, 0.30)
 
 # Papan lantai: lima papan per 1 meter, ujungnya berselang, tepi aus.
 boards = 5
@@ -112,15 +146,18 @@ shade = np.array([1.0, 0.86, 1.08, 0.93, 1.03])[row]
 scratch = np.clip(noise(40, 400, (1, 12), 31) - 0.42, 0, 1) * 1.4
 tone = (0.92 + 0.11 * rings + 0.40 * fiber - 0.42 * pores - 0.5 * knot) * shade * (0.30 + 0.70 * seam) + 0.10 * (1 - worn) * seam + 0.25 * scratch
 stain = smooth(0.1, 0.6, noise(1, 5, seed=33))
-save("Papan", tone * (1 - 0.13 * stain), 0.46 + 0.22 * (1 - seam) + 0.25 * pores + 0.20 * scratch + 0.12 * noise(1, 9, seed=34), 2.6 * seam + 0.9 * worn + 0.08 * rings + 0.35 * fiber - 0.7 * pores, 2.4)
+save("Papan", tone * (1 - 0.13 * stain), 0.46 + 0.22 * (1 - seam) + 0.25 * pores + 0.20 * scratch + 0.12 * noise(1, 9, seed=34), 2.6 * seam + 0.9 * worn + 0.08 * rings + 0.35 * fiber - 0.7 * pores, 2.4, dirt=0.22)
 
 # Plester: ayunan roskam, retak rambut, noda.
 trowel = noise(3, 26, (1, 1.8), 41)
 grit = noise(80, 480, seed=42)
-f1, f2, _ = cells(5, 43)
-crack = (1 - smooth(0.0, 0.022, f2 - f1 + 0.05 * noise(8, 60, seed=44))) * smooth(0.12, 0.45, noise(1, 4, seed=45))
-tone = 0.97 + 0.10 * trowel + 0.10 * grit + 0.12 * noise(1, 5, seed=46) - 0.42 * crack
-save("Plester", tone, 0.86 + 0.08 * grit, 1.2 * trowel + 0.35 * grit - 1.3 * crack, 1.7)
+# Bekas sapuan yang saling menindih, lubang kecil, dan noda air yang turun. Retaknya sedikit dan berkelok.
+swipe = facets(7, 43, 0.10, 0.5)
+pit = np.clip(noise(50, 300, seed=47) - 0.42, 0, 1) * 3
+crack = (1 - smooth(0.0, 0.007, np.abs(noise(2, 90, seed=44)))) * smooth(0.22, 0.5, noise(1, 5, seed=45))
+drip = smooth(0.05, 0.5, noise(1, 60, (1, 9), 48))
+tone = 0.98 + 0.10 * trowel + 0.08 * grit + 0.14 * noise(1, 5, seed=46) - 0.34 * crack - 0.07 * drip
+save("Plester", tone, 0.86 + 0.08 * grit, 0.9 * trowel + 0.42 * swipe + 0.35 * grit - 0.9 * pit - 1.1 * crack, 1.7, dirt=0.16)
 
 # Kertas dinding: garis tegak halus dan ranting berdaun yang berulang, seperti rumah nenek.
 def motif():
@@ -160,24 +197,30 @@ brush = noise(40, 420, (16, 1), 61)
 chip = smooth(0.66, 0.70, noise(6, 60, seed=62) + 0.25 * noise(60, 300, seed=63))
 tone = 1.0 + 0.09 * brush + 0.08 * noise(1, 6, seed=64)
 tint = np.dstack([1 + 0.45 * chip, 1 + 0.12 * chip, 1 - 0.10 * chip])
-save("Cat", tone, 0.42 + 0.12 * brush + 0.35 * chip, 0.55 * brush - 1.3 * chip, 1.3, tint)
+save("Cat", tone, 0.42 + 0.12 * brush + 0.35 * chip, 0.55 * brush - 1.3 * chip, 1.3, tint, 0.16)
 
 # Tanah liat untuk genteng dan pot.
 pit = np.clip(noise(60, 420, seed=71) - 0.35, 0, 1) * 2
 moss = smooth(0.25, 0.65, noise(3, 30, seed=72) + 0.35 * noise(40, 200, seed=73))
 tone = 0.96 + 0.22 * noise(2, 30, seed=74) - 0.35 * pit + 0.10 * noise(50, 300, seed=75)
 tint = np.dstack([1 - 0.48 * moss, 1 + 0.10 * moss, 1 - 0.18 * moss])
-save("Tanah_Liat", tone, 0.80 + 0.12 * moss, 0.8 * noise(4, 60, seed=76) - pit + 0.8 * moss, 1.8, tint)
+save("Tanah_Liat", tone, 0.80 + 0.12 * moss, 0.8 * noise(4, 60, seed=76) - pit + 0.8 * moss, 1.8, tint, 0.28)
 
 # Batu alam.
-f1, f2, _ = cells(4, 81)
-strata = noise(3, 60, (1, 3), 82)
-speck = noise(120, 500, seed=83)
-fissure = 1 - smooth(0.0, 0.05, f2 - f1 + 0.10 * noise(6, 60, seed=84))
-moss = smooth(0.20, 0.60, noise(2, 26, seed=85))
-tone = 0.95 + 0.30 * strata + 0.20 * speck - 0.40 * fissure
-tint = np.dstack([1 - 0.25 * moss, 1 + 0.02 * moss, 1 - 0.40 * moss])
-save("Batu", tone, 0.86 - 0.05 * strata, 2.4 * strata + 0.4 * speck - 1.6 * fissure, 2.2, tint)
+# Bongkah besar, pecahan, lalu serpih. Tidak ada garis jaring, jadi cocok untuk tebing maupun satu batu kecil.
+block, shard, chip_ = facets(5, 82, 0.09, 1.3), facets(11, 86, 0.06, 1.4), facets(29, 90, 0.03, 1.2)
+layer = noise(4, 120, (5, 1), 94)
+speck = noise(90, 500, seed=83)
+rough_ = noise(3, 200, seed=84)
+# Serpihnya hanya di sebagian tempat, sisanya muka batu yang licin.
+broken = smooth(-0.10, 0.25, noise(1, 9, seed=95))
+height = 2.4 * block + 0.95 * shard * (0.35 + 0.65 * broken) + 0.30 * chip_ * broken + 0.12 * layer + 0.22 * rough_ + 0.007 * speck
+moss = smooth(0.16, 0.52, noise(2, 26, seed=85) + 0.22 * noise(40, 260, seed=96) - 0.16 * hollow(height, 24))
+moss = moss * 0.75
+tone = 0.98 + 0.16 * noise(1, 9, seed=97) + 0.10 * speck + 0.10 * layer + 0.08 * hollow(height, 90)
+warm = noise(1, 12, seed=98)
+tint = np.dstack([1 + 0.10 * warm - 0.24 * moss, 1 + 0.03 * warm + 0.01 * moss, 1 - 0.09 * warm - 0.38 * moss])
+save("Batu", tone, 0.86 - 0.06 * layer + 0.08 * moss, height + 0.35 * moss * noise(60, 400, seed=99) * 0.3, 7.0, tint, 0.5)
 
 # Rumput dari atas: ribuan helai pendek.
 canvas, high = np.full((N, N), 0.45), np.zeros((N, N))
@@ -209,7 +252,7 @@ for count, amount, seed in ((74, 0.30, 101), (38, 0.12, 106), (19, 0.045, 109)):
 clod = noise(3, 60, seed=104)
 crumb = noise(60, 500, seed=105)
 soil = 0.92 + 0.30 * clod + 0.30 * crumb
-save("Tanah", soil * (1 - pebble) + stone * pebble, 0.95 - 0.15 * pebble, 0.75 * pebble + 1.1 * clod + 0.9 * crumb, 1.5)
+save("Tanah", soil * (1 - pebble) + stone * pebble, 0.95 - 0.15 * pebble, 0.75 * pebble + 1.1 * clod + 0.9 * crumb, 1.5, dirt=0.25)
 
 # Kardus: gelombang di dalam kertas, serat, lipatan.
 flute = np.sin(X * 2 * np.pi * 90)

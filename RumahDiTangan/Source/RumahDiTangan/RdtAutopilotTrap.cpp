@@ -269,6 +269,7 @@ void FRdtAutopilot::SurveyTraps()
 		// Papan angkatnya di atas dan akarnya sudah putus, jadi seluruh gua bisa dijalani.
 		House->bLightsOn = true;
 		Game.EnterSpring();
+		House->Spring.bDocked = true;
 		House->Spring.X = RdtSpring::HookTo;
 		House->Spring.bPinned = true;
 		House->Spring.Tears = FSpringSim::RootHits;
@@ -421,7 +422,8 @@ void FRdtAutopilot::TurnAround(float DeltaTime)
 	{
 		House->bLightsOn = true;
 		Game.EnterSpring();
-		House->Spring.X = 640.0;
+		House->Spring.bDocked = true;
+		House->Spring.X = RdtSpring::RideDock;
 	}
 	if (bStairs && !House->bStairs)
 	{

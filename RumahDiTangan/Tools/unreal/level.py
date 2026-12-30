@@ -172,7 +172,7 @@ def giant_room():
     big("SM_Celengan", *denah.CELENGAN)
     big("SM_BantalPantul", *denah.BANTAL[:2])
     big("SM_Beruang", -440, 224, 0, 190)
-    big("SM_Apel", -345, 98, 0, 40)
+    big("SM_Apel", -232, 226, 0, 40)
     big("SM_Cangkir", -560, -52, 0, 30)
     big("SM_Buku", 330, 60, 0, 25)
     big("SM_Toples", 470, -60, 0, 0)
@@ -289,10 +289,16 @@ def valley():
         out(name, x, y, None, rng.uniform(0, 360), s)
     for x in range(0, 2900, 190):
         x_, y_ = x + rng.uniform(-60, 60), -3330 - rng.uniform(0, 300)
-        out(rng.choice(("SM_Pohon_A", "SM_Pohon_B")), x_, y_, land(x_, y_) - 10, rng.uniform(0, 360), rng.uniform(1.1, 1.7), False)
+        tree = (rng.choice(("SM_Pohon_A", "SM_Pohon_B")), x_, y_, land(x_, y_) - 10, rng.uniform(0, 360), rng.uniform(1.1, 1.7), False)
+        # Jangan menaungi sawah titipan: tajuknya menutup layar Kirana waktu ia memegang layangan.
+        if not denah.di_titip(tree[1], tree[2], 260):
+            out(*tree)
     for y in range(-3200, -1000, 260):
         for x in (-120 - rng.uniform(0, 260), 2990 + rng.uniform(0, 260)):
-            out(rng.choice(("SM_Pohon_A", "SM_Pohon_B")), x, y + rng.uniform(-70, 70), -10, rng.uniform(0, 360), rng.uniform(1.0, 1.6), False)
+            tree = (rng.choice(("SM_Pohon_A", "SM_Pohon_B")), x, y + rng.uniform(-70, 70), -10, rng.uniform(0, 360), rng.uniform(1.0, 1.6), False)
+            # Jangan menaungi sawah titipan: tajuknya menutup layar Kirana waktu ia memegang layangan.
+            if not denah.di_titip(tree[1], tree[2], 260):
+                out(*tree)
     # Ujung sungai dan kolam ditutup batu besar. Tanpa ini Damar bisa memutar dan melewati teka-teki teratainya.
     for x0_, x1_ in ((x0 + 150, 372), (2420, x1 - 150)):
         wall(x0_, denah.SUNGAI_Y, x1_, denah.SUNGAI_Y)
@@ -369,7 +375,7 @@ def attic():
 
 
 def cellar():
-    """Gudang bawah: dingin dan gelap, diterangi jamur, lampu minyak, dan satu jendela kecil. Yang bergerak dipasang oleh RdtCellar."""
+    """Gudang bawah: remang, diterangi lampu minyak dan satu jendela kecil. Yang bergerak dipasang oleh RdtCellar."""
     at = lambda x, y, z: CELLAR + V(x, y, z)
     for name in ("SM_Gudang", "SM_GudangIsi"):
         put(name, CELLAR, label="Gudang_" + name[3:])
@@ -380,11 +386,8 @@ def cellar():
     for name, x, y, z, yaw in (("SM_Toples", -930, 160, 302, 0), ("SM_Apel", -1010, -80, 302, 0), ("SM_Apel", -960, 40, 302, 0), ("SM_Toples", 900, -200, 272, 0), ("SM_Cangkir", 960, 130, 272, 50), ("SM_Apel", 870, 60, 272, 0),
                                ("SM_Apel", -300, -200, 2, 0), ("SM_Benang", 150, 60, 2, 0), ("SM_Toples", -640, 150, 2, 0)):
         toy(name, at(x, y, z), yaw, label="Gudang")
-    for x, y, z in denah.GUDANG_JAMUR:
-        # Batangnya bisa dilewati orang, tetapi kamera tidak boleh masuk ke dalamnya.
-        put("SM_JamurBatang", at(x, y, z - 0.5), label="Gudang_JamurBatang").static_mesh_component.set_collision_profile_name("IgnoreOnlyPawn")
-    for x, y, z, power, heat, reach in ((-660, 440, 350, 16.0, 2600.0, 900.0), (660, 440, 350, 16.0, 2600.0, 900.0), (-1000, -60, 480, 7.0, 3200.0, 900.0),
-                                        (0, -360, 470, 26.0, 3300.0, 1000.0), (980, -330, 500, 15.0, 6800.0, 760.0), (-300, 120, 120, 7.0, 9000.0, 700.0), (420, 120, 120, 7.0, 9000.0, 700.0)):
+    for x, y, z, power, heat, reach in ((-660, 440, 350, 10.0, 3400.0, 900.0), (660, 440, 350, 10.0, 3400.0, 900.0), (-1000, -60, 480, 6.0, 3800.0, 900.0),
+                                        (0, -360, 470, 26.0, 3300.0, 1000.0), (980, -330, 500, 15.0, 6800.0, 760.0), (-300, 160, 330, 5.0, 3900.0, 800.0), (420, 160, 330, 5.0, 3900.0, 800.0)):
         lamp = spawn(unreal.PointLight, at(x, y, z), label="Gudang_Cahaya").light_component
         lamp.set_mobility(unreal.ComponentMobility.MOVABLE)
         set_all(lamp, intensity_units=unreal.LightUnits.CANDELAS, intensity=power, use_temperature=True, temperature=heat, attenuation_radius=reach, source_radius=18.0, cast_shadows=False)

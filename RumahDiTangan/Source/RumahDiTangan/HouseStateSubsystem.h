@@ -1,8 +1,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RdtConfluenceRules.h"
+#include "RdtAngkotRules.h"
+#include "RdtPipeRules.h"
+#include "RdtBalaiRules.h"
+#include "RdtGutterRules.h"
+#include "RdtLampRules.h"
 #include "RdtMemories.h"
 #include "RdtMend.h"
+#include "RdtNightRules.h"
 #include "RdtSoup.h"
 #include "RdtSpringRules.h"
 #include "RdtTitipRules.h"
@@ -19,6 +26,8 @@ class ASlidingCabinet;
 /** Bagian cerita, berurutan. */
 enum class EStoryBeat : uint8
 {
+	/** Perjalanan malam: Damar menambal genteng, Kirana turun dari bus dan menyeberangi jembatan gantung. Bab 1 mulai dari Bertengkar. */
+	Genteng,
 	Bertengkar,
 	Menyusut,
 	Angkat,
@@ -26,6 +35,10 @@ enum class EStoryBeat : uint8
 	Jembatan,
 	/** Ruang tangganya ambruk: Kirana memanjat sisa-sisanya ke loteng, dilempar oleh lompatan Damar di antara barang Nenek. */
 	Tangga,
+	/** Perjalanan baru, malam hari: turun ke lembah lewat talang air Kakek. Bab 1 tidak pernah melewatinya. */
+	Talang,
+	/** Dasar lembah yang gelap: rumahnya jadi mercusuar, dan kincir Kakek dipasangi bilahnya lagi. */
+	Tempuran,
 	/** Rumahnya ditaruh dulu: Damar mencari bilah kincir di lembah, Kirana mencari pasak di loteng. */
 	Kincir,
 	/** Kincirnya utuh tetapi kering: menyusuri gua mata air Kakek di bawah halaman. */
@@ -33,6 +46,12 @@ enum class EStoryBeat : uint8
 	Air,
 	/** Tiga barang pinjaman dipulangkan ke kampung: rumahnya tidak mau berangkat sebelum pamit. */
 	Titipan,
+	/** Perjalanan malam: gorong-gorong kampung yang tersumbat. Rumahnya digulingkan, dan Kirana berlari di dinding. */
+	Gorong,
+	/** Perjalanan malam, matahari terbit: bayangan Kirana di layar tancap menuntun anak-anak keluar dari bawah tratag yang ditahan Damar. */
+	Balai,
+	/** Bertukar tempat: Kirana di atap angkot, Damar di dalam rumah yang diikat di sana. */
+	Angkot,
 	/** Kabut menutup jalan. Sup Nenek dimasak berdua: garam di gudang bawah, sereh, daun jeruk, lalu pancinya. */
 	Sup,
 	/** Uap supnya meniup selimut Nenek jadi balon, dan rumahnya terbang bersama Damar. */
@@ -76,6 +95,19 @@ public:
 	/** Permukaan air gua mata air. Samakan dengan RUANG_SUMBER di Tools/denah.py. */
 	static const FVector SpringOrigin;
 
+	/** Titik nol tebing talang, jauh di utara halaman. Titik jalurnya di Tools/jalur_talang.py. */
+	static const FVector GutterOrigin;
+	/** Tempuran di dasar lembah, malam hari. */
+	static const FVector ConfluenceOrigin;
+	/** Jalan setapak penyambung. Tiap jalan punya tempatnya sendiri, berjajar ke +Y. */
+	static const FVector TrailOrigin;
+	/** Halaman balai pagi hari, dan jalan atas yang dilewati angkot. */
+	static const FVector BalaiOrigin;
+	static const FVector AngkotOrigin;
+	/** Sumbu gorong-gorong, dan lorong rumah yang ikut berguling di dalamnya. */
+	static const FVector PipeOrigin;
+	static const FVector PipeRoomOrigin;
+
 	EStoryBeat Beat = EStoryBeat::Bertengkar;
 
 	/** Kirana sedang di loteng. */
@@ -85,15 +117,49 @@ public:
 	/** Kirana sedang di ruang tangga. */
 	bool bStairs = false;
 	/** Kirana tidak berada di ruang bawah, jadi tidak terlihat dari luar. */
-	bool IsAway() const { return bAttic || bCellar || bStairs; }
+	bool IsAway() const { return bAttic || bCellar || bStairs || bOutside || Beat == EStoryBeat::Gorong; }
+
+	/** Perjalanan malam sedang dimainkan, bukan Bab 1. */
+	bool bNight = false;
+	/** Berjalan kaki di antara dua tempat. Babaknya masih yang barusan selesai, tetapi aturannya tidak berlaku lagi. */
+	bool bTrail = false;
+	/** Kirana masih di luar, sebesar biasa: baru turun dari bus, atau sedang ribut di halaman. */
+	bool bOutside = false;
+	struct
+	{
+		FBridgeSim Bridge;
+		FRoofSim Roof;
+		/** Berapa kali Kirana terperosok dari jembatan. */
+		int32 Slips = 0;
+	} Night;
 
 	FStairSim Stairs;
 	FMendSim Mend;
 	FSpringSim Spring;
 	FTitipSim Titip;
+	/** Rumahnya disandarkan di depan bangku atau tikar tetangga: kemiringannya bertahan walau tangannya diam. */
+	bool bLeaned = false;
 	/** Rumahnya sedang tidak di kepala Damar, jadi ia bebas berlari dan melompat. */
-	bool IsLoose() const { return Mend.bParked || Spring.bInside; }
+	bool IsLoose() const { return Mend.bParked || Spring.bInside || ((Beat == EStoryBeat::Tempuran || Beat == EStoryBeat::Balai) && !bCarried); }
+	/** Kirana sedang di kaca pembesar atau di keran Tempuran, jadi yang dilihatnya dunia luar. */
+	bool IsAtLamp() const { return Beat == EStoryBeat::Tempuran && (Confluence.bLens || Confluence.bValve); }
 	FSoupSim Soup;
+	FGutterSim Gutter;
+	/** Mencocokkan lampu dari loteng sebelum turun lewat talang. */
+	FLampSim Lamps;
+	FConfluenceSim Confluence;
+	/** Damar sudah berjongkok di dalam talang. */
+	bool bGutter = false;
+	FBalaiSim Balai;
+	FBalaiInput BalaiNow;
+	/** Rumahnya sudah di meja depan proyektor, dan Kirana sudah berdiri di jendelanya. */
+	bool bSeated = false, bShade = false;
+	FAngkotSim Angkot;
+	FAngkotInput AngkotNow;
+	FPipeSim Pipe;
+	FPipeInput PipeNow;
+	/** Tertukar: Damar di dalam rumah, Kirana di luar. */
+	bool bSwapped = false;
 	FBalloonSim Balloon;
 
 	/** Kirana sedang mungil dan berada di ruang raksasa. */

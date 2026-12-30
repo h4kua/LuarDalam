@@ -18,7 +18,7 @@ namespace
 	/** Lama satu pot dimiringkan. */
 	constexpr double TipLong = 1.1;
 
-	enum class EHunt : uint8 { Key, Handle, Recipe, Tree };
+	enum class EHunt : uint8 { Key, Handle, Recipe, Tree, Coop, NightKey, NightRoom, NightAttic };
 
 	struct FNook
 	{
@@ -50,11 +50,31 @@ namespace
 			{EHunt::Key, false, FVector(-545.0, -160.0, 0.0), 80.0, TEXT("cek rak buku"), TEXT("daun_gugur"), true,
 				{TEXT("K+Ini dia, buku catatan Nenek!"), TEXT("C Pot depan pintu kegampangan. Kupindah ke dekat jemuran."), TEXT("D+Jemuran! Yang sebelah sana!")}},
 
+			// Malam pembuka: kunci cadangan. Kaleng biskuitnya menipu Kirana seperti waktu kecil.
+			{EHunt::NightKey, false, FVector(-430.0, -172.0, 0.0), 75.0, TEXT("buka kaleng biskuit"), TEXT("kaleng"), false, {TEXT("K+Kaleng biskuit! Lapar banget aku. ...Benang."), TEXT("D Kamu masih ketipu?"), TEXT("K+Tiap kali. Berat amat, buat jarum doang."), TEXT("J!Tutup lagi. Nanti jarumnya hilang.")}},
+			{EHunt::NightKey, false, FVector(-158.0, -168.0, 0.0), 80.0, TEXT("buka laci"), TEXT("bentur_kayu1"), false, {TEXT("K Laci satu, karet gelang. Laci dua... karet gelang."), TEXT("D Laci tiga nggak usah dibuka. Karet gelang.")}},
+			{EHunt::NightKey, false, FVector(-290.0, -172.0, 0.0), 75.0, TEXT("cek belakang TV"), TEXT("bentur_kayu2"), false, {TEXT("K+Lho, remote TV! Ada di belakang sini!"), TEXT("D!Setahun, Kir. Setahun aku ganti channel pakai gagang sapu.")}},
+			{EHunt::NightKey, false, FVector(-460.0, 130.0, 0.0), 85.0, TEXT("cek kursi goyang"), TEXT("bentur_lunak1"), false, {TEXT("K Bantalnya bulu kucing semua."), TEXT("D Oyen tidurnya di situ terus sekarang.")}},
+			{EHunt::NightKey, false, FVector(-545.0, -160.0, 0.0), 80.0, TEXT("cek rak buku"), TEXT("daun_gugur"), true,
+				{TEXT("K Buku resep Nenek. Di pinggirnya ada tulisan miring."), TEXT("C Kunci cadangan di pohon baikan. Ambilnya berdua."), TEXT("K Kalau habis ribut sama Kakek, kuncinya pasti digantung di sana."), TEXT("D Biar yang mau masuk rumah naik bukit dulu.")}},
+			// Boleh dilewatkan: kamar yang dikunci di ruang tangga, dan album di loteng.
+			{EHunt::NightRoom, false, FVector(-190.0, 330.0, 0.0), 95.0, TEXT("buka pintu"), TEXT("bentur_logam1"), false, {TEXT("K?Kamar Nenek kok digembok?"), TEXT("D Gudang, sekarang."), TEXT("K ...Oh.")}},
+			{EHunt::NightAttic, false, FVector(-150.0, -330.0, 0.0), 100.0, TEXT("buka album"), TEXT("ui_buka"), false,
+				{TEXT("K+Nenek masih gadis! Di panggung pesta. Tulisannya, aku sama Ratmi."), TEXT("D?Ratmi siapa?"), TEXT("K Nggak tahu. Ini Kakek sama Nenek di keranjang gantung, ketawa berdua."), TEXT("K~Halaman terakhirnya kosong.")}},
+
 			// Gagang keran: Kirana membuka satu per satu di dapur, Damar mengintip dari atas.
 			{EHunt::Handle, false, FVector(262.0, -160.0, 0.0), 80.0, TEXT("buka lemari bawah"), TEXT("bentur_logam1"), false, {TEXT("K Panci. Panci. Panci lagi. Buat apa, sih, sebanyak ini?"), TEXT("D Kalau lebaran kan sekampung makannya di sini.")}},
 			{EHunt::Handle, false, FVector(360.0, 105.0, 0.0), 80.0, TEXT("cek tempat beras"), TEXT("bentur_lunak0"), false, {TEXT("K Tempat beras. Isinya... beras."), TEXT("D Syukurlah.")}},
 			{EHunt::Handle, false, FVector(505.0, 28.0, 0.0), 75.0, TEXT("cek bawah wastafel"), TEXT("bentur_logam0"), false, {TEXT("K Bawah wastafel cuma ember. Embernya juga bocor.")}},
 			{EHunt::Handle, false, FVector(470.0, 108.0, 0.0), 60.0, TEXT("buka laci meja"), TEXT("bentur_logam2"), false, {TEXT("K?Sendok, garpu... ih, surat cinta Kakek!"), TEXT("D!Tutup. Tutup lagi, Kir.")}},
+
+			// Kunci kebun, dicari sambil dikejar Oyen. Lemari pancinya pernah dibuka waktu mencari gagang keran, tetapi waktu itu isinya tidak dilihat satu-satu.
+			{EHunt::Coop, false, FVector(552.0, -170.0, 0.0), 85.0, TEXT("cek balik resep"), TEXT("daun_gugur"), false, {TEXT("K!Balik resep! ...Cicak! Aaa!"), TEXT("D!Kunci, Kir, bukan cicak!")}},
+			{EHunt::Coop, false, FVector(505.0, 28.0, 0.0), 75.0, TEXT("cek ember"), TEXT("bentur_logam0"), false, {TEXT("K!Ember! Kosong! Masih bocor!")}},
+			{EHunt::Coop, false, FVector(470.0, 108.0, 0.0), 60.0, TEXT("obrak-abrik laci"), TEXT("bentur_logam2"), false, {TEXT("K!Sendok! Garpu! Surat cinta lagi!"), TEXT("D!Kiiir!")}},
+			{EHunt::Coop, false, FVector(360.0, 105.0, 0.0), 80.0, TEXT("rogoh tempat beras"), TEXT("karung"), false, {TEXT("K!Beras! Ya iyalah, beras!"), TEXT("D!Jangan masak dulu, Kir!")}},
+			{EHunt::Coop, false, FVector(262.0, -160.0, 0.0), 80.0, TEXT("bongkar lemari panci"), TEXT("bentur_logam1"), true,
+				{TEXT("K+Dapat! Di dalam panci yang paling bawah!"), TEXT("D!Lempar, Kir! Lewat jendela dapur!")}},
 
 			// Resep sup di dinding dapur, lalu pohon yang daunnya kembar.
 			{EHunt::Recipe, false, FVector(552.0, -180.0, 0.0), 95.0, TEXT("baca resep"), TEXT("ui_buka"), true,
@@ -96,11 +116,19 @@ bool FRdtStory::IsHunting(int32 Hunt, bool bDamar) const
 	switch (EHunt(Hunt))
 	{
 	case EHunt::Key:
-		return House.Beat == EStoryBeat::Intip && Done.Contains(TEXT("cari kunci")) && !Done.Contains(TEXT("kertas kunci")) && (bDamar || !Done.Contains(TEXT("catatan pot")));
+		return !House.bNight && House.Beat == EStoryBeat::Intip && Done.Contains(TEXT("cari kunci")) && !Done.Contains(TEXT("kertas kunci")) && (bDamar || !Done.Contains(TEXT("catatan pot")));
 	case EHunt::Handle:
 		return House.Beat == EStoryBeat::Air && !House.bTinSeen;
 	case EHunt::Recipe:
 		return House.Beat == EStoryBeat::Sup && Done.Contains(TEXT("masak aja")) && !Done.Contains(TEXT("resep"));
+	case EHunt::NightKey:
+		return House.bNight && House.Beat == EStoryBeat::Intip && Done.Contains(TEXT("cari kunci")) && !Done.Contains(TEXT("catatan pohon"));
+	case EHunt::NightRoom:
+		return House.bNight && House.Beat == EStoryBeat::Tangga && House.bStairs && House.GetKiranaFeet().Z < 40.0;
+	case EHunt::NightAttic:
+		return House.bNight && House.Beat == EStoryBeat::Talang && House.bAttic && !House.Lamps.bPeer;
+	case EHunt::Coop:
+		return House.Memories.Escape.bOn && House.Memories.Escape.Key == FEscapeSim::EKey::Lost;
 	default:
 		return House.Beat == EStoryBeat::Sup && House.Soup.GetStage() == FSoupSim::EStage::Leaves && House.bCarried && !House.Mend.bParked && House.Soup.Shakes == 0;
 	}
@@ -114,7 +142,7 @@ TOptional<FVector> FRdtStory::GetNookSpot(bool bDamar) const
 	for (int32 Index = 0; Index < Nooks().Num(); ++Index)
 	{
 		const FNook& Nook = Nooks()[Index];
-		if (Nook.bDamar != bDamar || !IsHunting(int32(Nook.Hunt), bDamar))
+		if (Nook.bDamar != bDamar || Nook.Hunt == EHunt::NightRoom || Nook.Hunt == EHunt::NightAttic || !IsHunting(int32(Nook.Hunt), bDamar))
 		{
 			continue;
 		}
@@ -185,9 +213,22 @@ TOptional<FVector> FRdtStory::Rummage(bool bDamar)
 	if (Nook.bRight)
 	{
 		RdtAsset::Play(World, TEXT("dapat"), 0.6f, 1.1f);
-		Done.Add(Nook.Hunt == EHunt::Recipe ? TEXT("resep") : bDamar ? TEXT("kertas kunci") : TEXT("catatan pot"));
+		Done.Add(Nook.Hunt == EHunt::Recipe ? TEXT("resep") : Nook.Hunt == EHunt::NightKey ? TEXT("catatan pohon") : Nook.Hunt == EHunt::Coop ? TEXT("kunci kebun") : bDamar ? TEXT("kertas kunci") : TEXT("catatan pot"));
+		if (Nook.Hunt == EHunt::Coop)
+		{
+			House.Memories.Escape.Key = FEscapeSim::EKey::Found;
+		}
 	}
-	if (!Nook.Lines.IsEmpty())
+	if (Nook.bRight)
+	{
+		// Yang dicari sudah ketemu: pesan yang menyuruh mencarinya basi.
+		ReleaseKept();
+	}
+	if (HasKept())
+	{
+		// Tujuannya belum selesai diucapkan. Laci kosong cukup dijawab bunyinya.
+	}
+	else if (!Nook.Lines.IsEmpty())
 	{
 		Interrupt(Nook.Lines);
 	}
@@ -256,6 +297,7 @@ void FRdtStory::TickSearch(float DeltaTime)
 		if (TinLook > 0.7)
 		{
 			House.bTinSeen = true;
+			ReleaseKept();
 			Interrupt({TEXT("D?Eh, dari sini kelihatan! Ada kaleng di atas rak!"),
 				TEXT("D Oh iya, gagangnya kumasukin kaleng Nenek. Sejak itu nggak kubuka-buka."),
 				TEXT("K?Tinggi banget. Nuruninnya gimana?")});
@@ -273,7 +315,7 @@ bool FRdtStory::IsSearching(bool bDamar) const
 	switch (House.Beat)
 	{
 	case EStoryBeat::Intip:
-		return IsHunting(int32(EHunt::Key), bDamar);
+		return IsHunting(int32(House.bNight ? EHunt::NightKey : EHunt::Key), bDamar) && !(House.bNight && bDamar);
 	case EStoryBeat::Kincir:
 		return M.bParked && !M.bInstalled && (bDamar ? M.Blades != FMendSim::All : House.bAttic && M.Pegs != FMendSim::All && !(M.HasChestLanded() && !M.bLensPlaced));
 	case EStoryBeat::Sumber:
@@ -283,6 +325,10 @@ bool FRdtStory::IsSearching(bool bDamar) const
 	case EStoryBeat::Sup:
 		return IsHunting(int32(bDamar ? EHunt::Tree : EHunt::Recipe), bDamar);
 	case EStoryBeat::Kecil:
+		if (IsHunting(int32(EHunt::Coop), bDamar) && !bDamar)
+		{
+			return true;
+		}
 		return House.bTiny && House.Memories.Toy == EToy::None && House.Memories.Herd.CountInside() == 0 && !House.Memories.Music.IsPlaying();
 	default:
 		return false;
@@ -291,27 +337,46 @@ bool FRdtStory::IsSearching(bool bDamar) const
 
 TOptional<FVector> FRdtStory::GetShownGoal(bool bDamar) const
 {
-	// Teka-teki dan barang yang dicari tidak pernah ditunjuk. Panah hanya untuk pindah tempat, atau kalau pemainnya sudah dua kali bertanya.
-	return HintStep >= 2 || IsTravel(bDamar) ? GetGoal(bDamar) : TOptional<FVector>();
+	// Teka-teki dan barang yang dicari tidak pernah ditunjuk. Panah untuk pindah tempat dan untuk yang lama diam, atau kalau pemainnya sudah dua kali bertanya.
+	constexpr double Lost = 22.0;
+	return HintStep >= 2 || IsTravel(bDamar) || (StillTime > Lost && !IsSearching(bDamar)) ? GetGoal(bDamar) : TOptional<FVector>();
 }
 
 bool FRdtStory::IsTravel(bool bDamar) const
 {
-	if (!bDamar)
-	{
-		return false;
-	}
+	// Benar kalau tugasnya sendiri sudah menyebut tempatnya, jadi panahnya tidak membocorkan apa-apa.
+	const FMendSim& M = House.Mend;
 	switch (House.Beat)
 	{
+	case EStoryBeat::Genteng:
 	case EStoryBeat::Angkat:
+	case EStoryBeat::Jembatan:
+	case EStoryBeat::Bos:
 		return true;
+	case EStoryBeat::Intip:
+		return House.bNight && bDamar;
+	case EStoryBeat::Tangga:
+		return bDamar ? House.Stairs.bTop && House.Stairs.IsStumpFree() : !House.bStairs || (House.Stairs.bTop && M.bParked);
+	case EStoryBeat::Talang:
+		return bDamar;
+	case EStoryBeat::Tempuran:
+	case EStoryBeat::Gorong:
+	case EStoryBeat::Balai:
+	case EStoryBeat::Angkot:
+		return true;
+	case EStoryBeat::Kincir:
+		return bDamar ? !M.bParked || M.IsComplete() || M.Blades == FMendSim::All : !House.bAttic || (M.HasChestLanded() && !M.bHasLens);
+	case EStoryBeat::Sumber:
+		return bDamar && House.Spring.bOpen && !House.Spring.bInside;
 	case EStoryBeat::Air:
-		return House.Water.Wheel >= 1.0;
+		return bDamar && House.Water.Wheel >= 1.0;
 	case EStoryBeat::Titipan:
 		// Jalan ke rumah tetangga. Di sawah jalannya sendiri yang jadi teka-teki.
-		return House.Titip.Now < FTitipSim::Layangan;
+		return bDamar && House.Titip.Now < FTitipSim::Layangan;
+	case EStoryBeat::Sup:
+		return bDamar ? !Done.Contains(TEXT("masuk kabut")) || House.Soup.GetStage() == FSoupSim::EStage::Grass : House.Soup.bHatch && !House.bCellar && House.Soup.GetStage() <= FSoupSim::EStage::Grass;
 	case EStoryBeat::Kecil:
-		return !House.bTiny;
+		return !House.bTiny && !(IsHunting(int32(EHunt::Coop), bDamar) && !bDamar);
 	default:
 		return false;
 	}
@@ -331,6 +396,10 @@ TOptional<FVector> FRdtStory::GetHuntGoal(bool bDamar) const
 
 TPair<const TCHAR*, const TCHAR*> FRdtStory::GetHuntHint() const
 {
+	if (IsHunting(int32(EHunt::NightKey), false))
+	{
+		return {TEXT("J Nenek kalian apa-apa dicatat. Termasuk naruh kunci."), TEXT("J Lihat rak buku di ujung ruang tamu, Kirana. Tekan {E}.")};
+	}
 	if (IsHunting(int32(EHunt::Key), true))
 	{
 		return Done.Contains(TEXT("catatan pot")) ? TPair<const TCHAR*, const TCHAR*>{TEXT("J Jemurannya ada daster Nenek, Dam. Kelihatan dari mana-mana."), TEXT("J Potnya di sebelah kanan jalan, dekat gerbang. Tekan {P}.")}

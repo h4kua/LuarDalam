@@ -1,141 +1,72 @@
 #include "RdtSoup.h"
 #include "RdtMath.h"
+#include "RdtTilt.h"
 
-TOptional<double> FSoupSim::LightAt(double Yaw)
+void FSoupSim::Rock(double Tilt, double Dt)
 {
-	const double Off = FMath::FindDeltaAngleDegrees(RdtCellar::SunYaw, Yaw);
-	return FMath::Abs(Off) > 54.0 ? TOptional<double>() : 480.0 * FMath::Tan(FMath::DegreesToRadians(Off));
-}
-
-void FSoupSim::Shine(TOptional<double> At, int32 Standing, double Dt)
-{
-	Light = At;
-	for (int32 Index = 0; Index < RdtCellar::Caps; ++Index)
+	for (int32 Index = 0; Index < 2; ++Index)
 	{
-		FCap& Cap = Caps[Index];
-		if (At && FMath::Abs(*At - RdtCellar::CapSpots[Index].X) < LightReach)
+		// Bandul biasa: yang berubah arah bawahnya, jadi tampahnya menyusul lalu kebablasan sedikit.
+		const double Down = FMath::DegreesToRadians(Tilt);
+		for (double Left = Dt; Left > 0.0; Left -= 1.0 / 120.0)
 		{
-			Cap.Warm = FMath::Min(WarmTime, Cap.Warm + Dt);
-			if (Cap.Warm >= WarmTime)
-			{
-				if (!Cap.bOpen)
-				{
-					Cap.bOpen = true;
-					Events.Add(ESoupEvent::CapOpens);
-				}
-				Cap.Left = OpenTime;
-			}
-			continue;
-		}
-		Cap.Warm = FMath::Max(0.0, Cap.Warm - Dt);
-		// Tidak pernah menutup di bawah kaki Kirana.
-		Cap.Left = Standing == Index ? FMath::Max(Cap.Left, 1.5) : Cap.Left - Dt;
-		if (Cap.bOpen && Cap.Left <= 0.0)
-		{
-			Cap.bOpen = false;
-			Events.Add(ESoupEvent::CapCloses);
+			const double Step = FMath::Min(Left, 1.0 / 120.0);
+			LeanSpeed[Index] += (-RdtTilt::Gravity / Rope * FMath::Sin(Lean[Index] - Down) - 2.2 * LeanSpeed[Index]) * Step;
+			Lean[Index] = FMath::Clamp(Lean[Index] + LeanSpeed[Index] * Step, -0.8, 0.8);
 		}
 	}
 }
 
-void FSoupSim::Compose(FRandomStream& Dice)
+double FSoupSim::GetGap(int32 From) const
 {
-	Notes.Reset();
-	Heard.Reset();
-	for (int32 Index = 0; Index < GetLength(Round); ++Index)
+	using namespace RdtCellar;
+	const double Ends[] = {LedgeEnd, GetDish(0) + Dish, Stack + Crate, GetDish(1) + Dish}, Starts[] = {GetDish(0) - Dish, Stack - Crate, GetDish(1) - Dish, RackStart};
+	return Starts[From] - Ends[From];
+}
+
+void FSoupSim::Knock(int32 Drawer, int32 Standing)
+{
+	for (int32 Index = 0; Index < RdtCellar::Drawers; ++Index)
 	{
-		int32 Tone = Dice.RandRange(0, RdtCellar::Tones - 1);
-		// Tidak pernah tiga nada sama berturut-turut.
-		if (Index > 1 && Notes[Index - 1] == Tone && Notes[Index - 2] == Tone)
+		// Getarannya menutup laci yang lain, kecuali yang tertahan badan Kirana.
+		if (Index != Drawer && Index != Standing && bOut[Index])
 		{
-			Tone = (Tone + 1) % RdtCellar::Tones;
+			bOut[Index] = false;
+			Events.Add(ESoupEvent::DrawerShut);
 		}
-		Notes.Add(Tone);
 	}
-	// Lagu pertama ditutup satu tepukan. Sesudah itu dua: satu di paruh depan, satu di paruh belakang, tidak pernah berurutan.
-	const int32 Half = Notes.Num() / 2;
-	Notes[Round == 0 ? Notes.Num() - 1 : Dice.RandRange(Half + 1, Notes.Num() - 1)] = Clap;
-	if (Round > 0)
+	if (Drawer == RdtCellar::Drawers - 1 && !bLoose)
 	{
-		Notes[Dice.RandRange(0, Half - 1)] = Clap;
-	}
-}
-
-int32 FSoupSim::GetSinger() const
-{
-	const int32 Index = FMath::FloorToInt32(SingTime / NoteTime);
-	return SingTime >= 0.0 && Notes.IsValidIndex(Index) && SingTime - Index * NoteTime < NoteTime * 0.78 ? Notes[Index] : -1;
-}
-
-void FSoupSim::Sing()
-{
-	if (Round < RdtCellar::Rounds)
-	{
-		SingTime = 0.0;
-		LastNote = -1;
-		Quiet = 0.0;
-		Heard.Reset();
-	}
-}
-
-void FSoupSim::AdvanceSong(double Dt, bool bReady)
-{
-	if (Round >= RdtCellar::Rounds)
-	{
-		SingTime = -1.0;
+		bLoose = true;
+		Events.Add(ESoupEvent::DrawerStuck);
 		return;
 	}
-	if (SingTime < 0.0)
+	if (!bOut[Drawer])
 	{
-		if (bReady && SingWait > 0.0)
+		Events.Add(ESoupEvent::DrawerOut);
+	}
+	bOut[Drawer] = true;
+	Stays[Drawer] = StayTime;
+}
+
+void FSoupSim::AdvanceDrawers(int32 Standing, double Dt)
+{
+	for (int32 Index = 0; Index < RdtCellar::Drawers; ++Index)
+	{
+		if (Index == Standing)
 		{
-			SingWait -= Dt;
-			if (SingWait <= 0.0)
+			Stays[Index] = FMath::Max(Stays[Index], 1.5);
+			if (Round < Index + 1)
 			{
-				Sing();
+				Round = Index + 1;
+				Events.Add(ESoupEvent::Climbs);
 			}
 		}
-		else if (bReady && (Quiet += Dt) > QuietLimit)
+		else if (bOut[Index] && (Stays[Index] -= Dt) < 0.0)
 		{
-			Sing();
+			bOut[Index] = false;
+			Events.Add(ESoupEvent::DrawerShut);
 		}
-		return;
-	}
-	SingTime += Dt;
-	const int32 Index = FMath::FloorToInt32(SingTime / NoteTime);
-	if (Index != LastNote && Notes.IsValidIndex(Index))
-	{
-		LastNote = Index;
-		Events.Add(ESoupEvent::Sings);
-	}
-	if (SingTime >= Notes.Num() * NoteTime)
-	{
-		SingTime = -1.0;
-	}
-}
-
-void FSoupSim::HitBell(int32 Tone)
-{
-	Events.Add(Tone == Clap ? ESoupEvent::Claps : ESoupEvent::Rings);
-	Quiet = 0.0;
-	if (Round >= RdtCellar::Rounds || SingWait > 0.0 || IsSinging())
-	{
-		return;
-	}
-	if (Notes[Heard.Num()] != Tone)
-	{
-		Heard.Reset();
-		SingWait = 1.7;
-		Events.Add(ESoupEvent::Wrong);
-		return;
-	}
-	Heard.Add(Tone);
-	if (Heard.Num() == Notes.Num())
-	{
-		++Round;
-		Heard.Reset();
-		SingWait = 1.4;
-		Events.Add(ESoupEvent::StepGrows);
 	}
 }
 
@@ -214,7 +145,7 @@ void FSoupSim::AdvanceLeaf(double Dt, const FVector2D& Chimney, const FVector& F
 	}
 }
 
-void FSoupSim::AdvanceCook(double Dt, const FVector2D& Tilt)
+void FSoupSim::AdvanceCook(double Dt)
 {
 	if (!IsCooking())
 	{
@@ -222,19 +153,28 @@ void FSoupSim::AdvanceCook(double Dt, const FVector2D& Tilt)
 	}
 	Heat = FMath::Max(0.0, Heat - 0.13 * Dt);
 	FlipAge += Dt;
-	// Diaduk = arah miringnya berputar, dan arahnya harus yang sedang diminta.
+	// Diaduk = sendoknya berputar. Arah pertamanya pilihan Damar, dan sesudah itu yang diminta selalu kebalikan dari yang sedang ia lakukan.
+	Spoon = RdtMath::Ease(Spoon, Stick.GetClampedToMaxSize(1.0), Dt, 14.0);
+	constexpr double Rim = 0.35;
 	double Turn = 0.0;
-	if (Tilt.Size() > 2.0)
+	if (Spoon.Size() > Rim)
 	{
-		if (LastStir.Size() > 2.0)
+		if (LastStir.Size() > Rim)
 		{
-			Turn = FMath::FindDeltaAngleRadians(FMath::Atan2(LastStir.Y, LastStir.X), FMath::Atan2(Tilt.Y, Tilt.X));
+			Turn = FMath::FindDeltaAngleRadians(FMath::Atan2(LastStir.Y, LastStir.X), FMath::Atan2(Spoon.Y, Spoon.X));
+			// Menyeberang lewat tengah panci bukan mengaduk.
+			Turn = FMath::Abs(Turn) > 2.2 ? 0.0 : Turn;
 		}
-		LastStir = Tilt;
+		LastStir = Spoon;
 	}
 	StirAngle += Turn;
-	const double Rate = Dt > 0.0 ? FMath::Clamp(Turn * GetStirWay() / Dt / 2.0, 0.0, 1.0) : 0.0;
-	Stir = RdtMath::Ease(Stir, Rate, Dt, Rate > Stir ? 3.0 : 0.9);
+	Swirl = RdtMath::Ease(Swirl, Dt > 0.0 ? Turn / Dt : 0.0, Dt, 2.4);
+	if (StirWay == 0 && FMath::Abs(Swirl) > 1.0)
+	{
+		StirWay = Swirl > 0.0 ? 1 : -1;
+	}
+	const double Rate = FMath::Clamp(Swirl * StirWay / 2.0, 0.0, 1.0);
+	Stir = RdtMath::Ease(Stir, Rate, Dt, Rate > Stir ? 6.0 : 2.0);
 	const double Good = (IsHeatGood() ? 0.5 : Heat > WarmFrom ? 0.25 : 0.0) + 0.5 * FMath::Min(1.0, Stir * 1.6);
 	Cook = FMath::Min(1.0, Cook + Dt / CookTime * (Good > 0.75 ? Good : Good * 0.4));
 	if (!bTold)
@@ -249,8 +189,12 @@ void FSoupSim::AdvanceCook(double Dt, const FVector2D& Tilt)
 	if (const int32 Reached = FMath::Min(Turns - 1, FMath::FloorToInt32(Cook * Turns)); Reached > Quarter)
 	{
 		Quarter = Reached;
-		FlipAge = 0.0;
-		Events.Add(ESoupEvent::StirFlips);
+		if (StirWay != 0)
+		{
+			StirWay = FMath::Abs(Swirl) > 0.7 ? (Swirl > 0.0 ? -1 : 1) : -StirWay;
+			FlipAge = 0.0;
+			Events.Add(ESoupEvent::StirFlips);
+		}
 	}
 	if (Cook >= 1.0)
 	{
@@ -289,7 +233,7 @@ void FBalloonSim::Begin(const FVector& From)
 	{
 		Lengths.Add(Lengths.Last() + FVector::Dist(Path[Index - 1], Path[Index]));
 	}
-	Along = Time = Side = SideSpeed = Up = 0.0;
+	Along = Time = Side = SideSpeed = Up = Gust = 0.0;
 	Heat = 0.55;
 	bFlying = true;
 	bLanded = false;
@@ -361,7 +305,8 @@ void FBalloonSim::Advance(double Dt, double Move)
 
 	const double Leak = (bOpen[0] ? 0.07 : 0.0) + (bOpen[1] ? 0.07 : 0.0) + (Crow == ECrow::Pecking ? 0.05 : 0.0);
 	Heat = FMath::Clamp(Heat - (0.085 + Leak) * Dt, 0.0, 1.0);
-	Up = RdtMath::Ease(Up, FMath::Lerp(-UpReach, UpReach, Heat), Dt, 1.1);
+	Gust = FMath::Max(0.0, Gust - Dt);
+	Up = RdtMath::Ease(Up, FMath::Min(UpReach, FMath::Lerp(-UpReach, UpReach, Heat) + 55.0 * FMath::Min(1.0, Gust)), Dt, 1.1);
 	SideSpeed = RdtMath::Ease(SideSpeed, Move * 260.0, Dt, 2.6);
 	Side += SideSpeed * Dt;
 	if (FMath::Abs(Side) > SideReach)
@@ -380,11 +325,14 @@ void FBalloonSim::Advance(double Dt, double Move)
 		if (!Ring.bPassed && Along > Ring.Along)
 		{
 			Ring.bPassed = true;
-			// Cincinnya setinggi rumah di atas kepala Damar, jadi yang dihitung hanya selisih samping dan tinggi.
+			// Pusarannya setinggi rumah di atas kepala Damar, jadi yang dihitung hanya selisih samping dan tinggi.
 			if (FVector2D(Side - Ring.Side, Up - Ring.Up).Size() < RingReach * (1.0 + 0.3 * Lap))
 			{
 				Ring.bTaken = true;
 				++Taken;
+				// Angin naik menolong: balonnya terangkat, dan udara di dalamnya tidak cepat dingin.
+				Gust = 1.4;
+				Heat = FMath::Min(1.0, Heat + 0.04);
 				Events.Add(EEvent::Ring);
 			}
 		}
@@ -433,7 +381,7 @@ void FBalloonSim::Advance(double Dt, double Move)
 
 	if (Along > Total - 1380.0 && Taken < RingsNeeded && Lap < LastLap)
 	{
-		// Wanginya belum cukup. Selimutnya membelok kembali ke awal jalurnya, dan cincin yang terlewat muncul lagi.
+		// Belum cukup tinggi buat menyeberang. Selimutnya membelok kembali ke awal jalurnya, dan pusaran yang terlewat muncul lagi.
 		++Lap;
 		const FVector Here = Spot;
 		constexpr double Back = 700.0;

@@ -104,7 +104,9 @@ void ARdtPlayerController::DriveMenu(ARdtGameMode& Game)
 			const bool bButton = Key != EKeys::AnyKey && !Key.IsAxis1D() && !Key.IsAxis2D() && !Key.IsAxis3D() && !Key.IsTouch() && !Key.IsGesture();
 			// Arah batang stik dan sentuhan alat yang lain bukan jawaban.
 			const bool bStick = Key.IsGamepadKey() && Key.ToString().Contains(TEXT("Stick_"));
-			if (bButton && !bStick && Key.IsGamepadKey() == bPad && WasInputKeyJustPressed(Key))
+			// Klik dua kali di barisnya bukan jawaban.
+			const bool bDouble = Key.IsMouseButton() && Menu.GetPatience() > 8.4;
+			if (bButton && !bStick && !bDouble && Key.IsGamepadKey() == bPad && WasInputKeyJustPressed(Key))
 			{
 				Menu.Hear(Key);
 				return;

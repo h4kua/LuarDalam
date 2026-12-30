@@ -64,6 +64,15 @@ bool FRdtAutopilot::WalkTiny(const AKiranaCharacter& Person, const FVector& Feet
 
 bool FRdtAutopilot::WalkTinyPath(const AKiranaCharacter& Person, const FVector& Feet, std::initializer_list<FVector> Path)
 {
+	// Terlempar turun oleh ulahnya sendiri: ulangi dari titik pertama. Jalur yang memang menurun tidak terhitung.
+	if (PlaysPranks() && Leg > 0 && Person.IsOnGround())
+	{
+		const int32 Last = int32(Path.size()) - 1;
+		if (Feet.Z < FMath::Min(Path.begin()[FMath::Min(Leg - 1, Last)].Z, Path.begin()[FMath::Min(Leg, Last)].Z) - 5.0)
+		{
+			Leg = 0;
+		}
+	}
 	if (Leg < int32(Path.size()) && WalkTiny(Person, Feet, Path.begin()[Leg], 3.5))
 	{
 		++Leg;
@@ -83,10 +92,108 @@ bool FRdtAutopilot::WalkDamarPath(std::initializer_list<FVector2D> Path)
 void FRdtAutopilot::UseToy(EToy Wanted)
 {
 	const FRdtMemories& M = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Memories;
+	if (Wanted != EToy::None && M.Toy == EToy::None && ARdtGarden::FindToy(Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Damar->GetActorLocation()) != Wanted)
+	{
+		// Sudah terseret jauh oleh ulahnya sendiri: tempuh lagi jalannya.
+		BrotherLeg = 0;
+		return;
+	}
 	if (M.Toy != Wanted && Total > ToyWait)
 	{
 		Damar.bInteract = true;
 		ToyWait = Total + 0.6;
+	}
+}
+
+void FRdtAutopilot::Flee(const FVector2D& Center, double Ring)
+{
+	// Berlari mengelilingi satu titik, dan berbelok tajam sesudah sasaran cakarnya terkunci. Reaksinya selambat manusia.
+	const FOyenSim& Oyen = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Memories.Oyen;
+	const FVector2D Brother(Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Damar->GetActorLocation());
+	const FVector2D Out = (Brother - Center).GetSafeNormal();
+	FVector2D Way = Out.GetRotated(90.0 * FleeSide) + Out * FMath::Clamp((Ring - FVector2D::Distance(Brother, Center)) / 180.0, -1.0, 1.0);
+	if (Oyen.Mood == EOyen::Swiping && Oyen.Time > FOyenSim::SwipeLock + 0.25)
+	{
+		Shot(Oyen.bYard ? TEXT("k1b_sabet") : TEXT("b0a_sabet"));
+		Way = Way.GetRotated(80.0 * ((FleeTurns & 1) ? 1.0 : -1.0));
+		bFleeTurned = true;
+	}
+	else if (bFleeTurned)
+	{
+		bFleeTurned = false;
+		++FleeTurns;
+	}
+	// Terhalang benda: balik arah.
+	if (FVector2D::Distance(Brother, StuckBrother) > 40.0)
+	{
+		StuckBrother = Brother;
+		StuckBrotherAt = Total;
+	}
+	else if (Total - StuckBrotherAt > 0.35)
+	{
+		FleeSide = -FleeSide;
+		StuckBrotherAt = Total;
+	}
+	WalkDamar(Brother + Way.GetSafeNormal() * 200.0);
+}
+
+void FRdtAutopilot::Escape(const AKiranaCharacter& Person)
+{
+	const UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FRdtMemories& M = House->Memories;
+	const FVector2D Brother(House->Damar->GetActorLocation());
+	const FVector Feet = House->GetKiranaFeet();
+	const ARdtGarden* Garden = ARdtGarden::Find(Game.GetWorld());
+	if (!M.Oyen.bRoused || !Garden)
+	{
+		return;
+	}
+	if (FMath::Fmod(Total, 2.0) < 0.017)
+	{
+		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f dikejar: suasana %d jarak %.0f kunci %d kena %d gembok %.1f panci %d kaki %s Damar %s"), Total, int32(M.Oyen.Mood), FVector2D::Distance(M.Oyen.Pos, Brother), int32(M.Escape.Key),
+			M.Oyen.Hurt[0], M.Escape.Work, M.Escape.Pots, *Feet.ToCompactString(), *Brother.ToString());
+	}
+	if (Garden->bGateOpen)
+	{
+		Shot(TEXT("k1d_masuk"));
+		WalkDamar(FVector2D(RdtGarden::Gate.X, 1050.0));
+	}
+	else if (M.Escape.Key == FEscapeSim::EKey::Ground)
+	{
+		Shot(TEXT("k1c_kunci"));
+		WalkDamar(FVector2D(M.Escape.KeySpot));
+	}
+	else if (M.Escape.Key == FEscapeSim::EKey::Held && (M.Oyen.Daze > 0.4 || M.Escape.bTurning))
+	{
+		const bool bNear = !Game.GetPrompt(true).Key.IsEmpty();
+		Damar.bInteract = bNear && FMath::Fmod(Total, 0.3) < 0.1;
+		if (!bNear && !M.Escape.bTurning)
+		{
+			WalkDamar(FVector2D(RdtGarden::Gate.X, 650.0));
+		}
+		Shot(TEXT("k1c_gembok"));
+	}
+	else
+	{
+		if (M.Oyen.Time > 1.0)
+		{
+			Shot(TEXT("k1_lari"));
+		}
+		// Sesudah memegang kunci, larinya berputar di dekat pintu, supaya pancinya berguna.
+		Flee(M.Escape.Key == FEscapeSim::EKey::Held ? FVector2D(1355.0, 330.0) : FVector2D(1250.0, 60.0), M.Escape.Key == FEscapeSim::EKey::Held ? 230.0 : 330.0);
+	}
+	if (Seek())
+	{
+		return;
+	}
+	if (M.Escape.bOn && !M.Escape.IsAtWindow(Feet))
+	{
+		WalkTo(Person, Feet, FVector2D(FEscapeSim::WindowX + 25.0, FEscapeSim::WindowY + 8.0));
+	}
+	else if (M.Escape.bOn)
+	{
+		const bool bUseful = M.Escape.Key != FEscapeSim::EKey::Held || FVector2D::Distance(Brother, FVector2D(RdtGarden::Gate)) < 420.0;
+		Kirana.bInteract = bUseful && FMath::Fmod(Total, 0.4) < 0.1;
 	}
 }
 
@@ -97,21 +204,26 @@ void FRdtAutopilot::SolveTiny(const AKiranaCharacter& Person)
 	const FVector Feet = House->GetKiranaFeet();
 	if (!House->bTiny)
 	{
-		const ARdtGarden* Garden = ARdtGarden::Find(Game.GetWorld());
-		if (Garden && M.Oyen.bRoused)
-		{
-			if (WalkDamarPath({FVector2D(1355.0, 520.0)}))
-			{
-				Shot(TEXT("k1_lari"));
-				WalkDamar(FVector2D(1355.0, 1050.0));
-			}
-		}
+		Escape(Person);
 		return;
 	}
 	if (FMath::Fmod(Total, 2.0) < 0.017)
 	{
 		UE_LOG(LogRdt, Verbose, TEXT("RDT_LACAK|%.0f kancing %d jalur %d/%d kaki %s Damar %s ayun %.1f tahan %d air %.0f layar %.2f rel %.0f naik %d"), Total, Hunt, Leg, BrotherLeg, *Feet.ToCompactString(),
 			*House->Damar->GetActorLocation().ToCompactString(), M.Swing.Angle, M.Swing.bHeld, M.Well.Level, M.Well.Sail, M.Rail.Along, bAboard);
+	}
+	if (M.Toy != EToy::None)
+	{
+		// Foto tiap mainan: sedang menaruh, baru siap, lalu dua saat ketika sudah bergerak.
+		constexpr double Moments[] = {0.62, 1.15, 2.6, 4.3, 6.1};
+		const double Age = House->Damar->GetToyAge();
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(Moments); ++Index)
+		{
+			if (Age > Moments[Index] && Age < Moments[Index] + 0.2)
+			{
+				Shot(FString::Printf(TEXT("m%d_%d"), int32(M.Toy), Index));
+			}
+		}
 	}
 	int32 Now = 0;
 	while (Now < UE_ARRAY_COUNT(HuntOrder) && M.Has(HuntOrder[Now]))
@@ -171,7 +283,13 @@ void FRdtAutopilot::HuntHens(const AKiranaCharacter& Person, const FVector& Feet
 	const FRdtMemories& M = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Memories;
 	if (M.Herd.CountInside() == FHerdSim::Count)
 	{
-		WalkTiny(Person, Feet, RdtGiant::Hearts[int32(EMemory::Hens)], 4.0);
+		if (M.Toss < 0.0 && WalkDamar(FVector2D(1890.0, 1700.0)) && Total > ToyWait)
+		{
+			Shot(TEXT("k3b_kalung"));
+			Damar.bInteract = true;
+			ToyWait = Total + 0.6;
+		}
+		WalkTiny(Person, Feet, RdtGiant::Hearts[int32(EMemory::Hens)] + FVector(0.0, M.HasLanded() ? 0.0 : 26.0, 0.0), 4.0);
 		return;
 	}
 	PlaySong(Person, Feet);
@@ -216,6 +334,12 @@ void FRdtAutopilot::HuntBike(const AKiranaCharacter& Person, const FVector& Feet
 		Shot(TEXT("k4_rel"));
 	}
 	bAboard |= bOnCar && M.Rail.Along > 20.0;
+	if (bAboard && !bOnCar && Person.IsOnGround() && Feet.Z < 30.0 && Car.Z > 60.0)
+	{
+		// Kirana jatuh dari mobilnya: Damar berhenti mengayuh, dan mobilnya mundur sendiri ke stasiun.
+		bAboard = false;
+		Leg = 0;
+	}
 	if (M.Rail.Along >= FRailSim::GetLength() - 1.0 && bAboard)
 	{
 		WalkTiny(Person, Feet, FVector(-572.0, -168.0, 158.0), 3.0);
@@ -257,7 +381,7 @@ void FRdtAutopilot::HuntSwing(const AKiranaCharacter& Person, const FVector& Fee
 	}
 	else
 	{
-		// Mengayun searah gerak, lalu menapak begitu piringnya sampai di sisi yang dituju.
+		// Mendorong searah gerak, lalu menahan talinya begitu piringnya sampai di sisi yang dituju.
 		const double Side = bAboard ? -1.0 : 1.0;
 		if (M.Swing.Angle * Side > Reach)
 		{
@@ -265,7 +389,7 @@ void FRdtAutopilot::HuntSwing(const AKiranaCharacter& Person, const FVector& Fee
 		}
 		else
 		{
-			Damar.Move.Y = -(FMath::Abs(M.Swing.Speed) < 0.8 ? -FMath::Sign(M.Swing.Angle + 0.01) : FMath::Sign(M.Swing.Speed));
+			Damar.Move.X = -(FMath::Abs(M.Swing.Speed) < 0.8 ? -FMath::Sign(M.Swing.Angle + 0.01) : FMath::Sign(M.Swing.Speed));
 		}
 	}
 
@@ -381,8 +505,57 @@ void FRdtAutopilot::HuntWell(const AKiranaCharacter& Person, const FVector& Feet
 	}
 }
 
+bool FRdtAutopilot::ClimbFence()
+{
+	UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	ADamarCharacter* Brother = House->Damar.Get();
+	// Tempat berpijak yang dekat pagar, lalu arah yang dituju di luar kebun.
+	struct FClimb
+	{
+		FVector2D From, To;
+	};
+	static const FClimb Tries[] = {{{1270.0, 850.0}, {1300.0, 450.0}}, {{1440.0, 850.0}, {1410.0, 450.0}}, {{1270.0, 850.0}, {1180.0, 450.0}}, {{1440.0, 850.0}, {1530.0, 450.0}}, {{1355.0, 900.0}, {1355.0, 450.0}},
+		{{1700.0, 900.0}, {1700.0, 450.0}}, {{2480.0, 900.0}, {2480.0, 450.0}}, {{245.0, 940.0}, {190.0, 450.0}}, {{2330.0, 1240.0}, {2900.0, 1240.0}}, {{2430.0, 1700.0}, {2900.0, 1700.0}}, {{330.0, 2050.0}, {-200.0, 2050.0}},
+		{{250.0, 2380.0}, {-200.0, 2380.0}}, {{1500.0, 2330.0}, {1500.0, 2900.0}}, {{1700.0, 2440.0}, {1700.0, 2900.0}}, {{1960.0, 2000.0}, {1960.0, 2900.0}}};
+	constexpr int32 Count = UE_ARRAY_COUNT(Tries);
+	if (Fence >= Count)
+	{
+		Finish(Climbed == 0, FString::Printf(TEXT("%d percobaan, lolos %d"), Count, Climbed));
+		return true;
+	}
+	// Oyen disuruh menunggu, supaya yang diuji hanya pagarnya.
+	House->Memories.Oyen.Daze = 1.0;
+	const FVector Here = Brother->GetActorLocation();
+	FenceTime += Game.GetWorld()->GetDeltaSeconds();
+	if (FenceTime > 4.5 || Fence < 0)
+	{
+		const bool bOut = Fence >= 0 && !RdtGarden::IsInside(Here) && (Here.Y < 740.0 || Here.Y > 2580.0 || Here.X < 135.0 || Here.X > 2575.0);
+		if (bOut)
+		{
+			++Climbed;
+			UE_LOG(LogRdt, Display, TEXT("RDT_JATUH|%s|lolos percobaan %d di %s"), *Scenario, Fence, *Here.ToCompactString());
+		}
+		FenceTime = 0.0;
+		if (++Fence < Count)
+		{
+			Brother->SetActorLocation(FVector(Tries[Fence].From, 230.0), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		return true;
+	}
+	if (FenceTime > 1.0)
+	{
+		WalkDamar(Tries[Fence].To);
+		Damar.bJump = FMath::Fmod(FenceTime, 0.5) < 0.1;
+	}
+	return true;
+}
+
 void FRdtAutopilot::SolveBoss(const AKiranaCharacter& Person)
 {
+	if (Scenario == TEXT("bos_pagar") && ClimbFence())
+	{
+		return;
+	}
 	const UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
 	const FOyenSim& Oyen = House->Memories.Oyen;
 	const FVector Feet = House->GetKiranaFeet();
@@ -400,13 +573,18 @@ void FRdtAutopilot::SolveBoss(const AKiranaCharacter& Person)
 	if (Feet.X > 230.0 || (Leg > 0 && Leg < 8))
 	{
 		// Masih di sisi dapur sesudah naik perahu: pulang lewat tangga bendungan, lalu lewat papan di atas lubang.
+		if (Oyen.Mood == EOyen::Chasing || Oyen.Mood == EOyen::Swiping || Oyen.Mood == EOyen::Hooked)
+		{
+			// Sementara itu Damar tetap lari. Oyen tidak menunggu Kirana pulang.
+			Flee(FVector2D(1500.0, 1650.0), 470.0);
+		}
 		WalkTinyPath(Person, Feet, {FVector(360.0, 120.0, 0.0), FVector(290.0, 30.0, 0.0), FVector(262.0, 46.0, 0.0), FVector(262.0, 168.0, 72.0), FVector(222.0, 168.0, 0.0),
 			FVector(222.0, 44.0, 0.0), FVector(208.0, 0.0, 0.0), FVector(-125.0, 0.0, 0.0)});
 		return;
 	}
 	// Di samping tangga menara ayunan: keluar ke depan dulu, supaya cakarnya terpancing ke lantai terbuka.
 	const bool bBeside = Feet.X > -205.0 && Feet.X < -130.0 && Feet.Y < -45.0 && Feet.Z < 8.0;
-	if (bBeside && (Oyen.Mood == EOyen::Aiming || (Oyen.Mood == EOyen::Stuck && Oyen.Time > 2.0 && !Oyen.CanPoke(Feet))))
+	if (bBeside && Oyen.Phase == FOyenSim::Cling && (Oyen.Mood == EOyen::Aiming || (Oyen.Mood == EOyen::Stuck && Oyen.Time > 2.0 && !Oyen.CanPoke(Feet))))
 	{
 		WalkTiny(Person, Feet, FVector(Feet.X, -25.0, 0.0), 2.0);
 		return;
@@ -431,8 +609,46 @@ void FRdtAutopilot::SolveBoss(const AKiranaCharacter& Person)
 			Shot(TEXT("b0_guncang"));
 		}
 	}
+	bool bDucks = false;
+	for (const FOyenSim::FDrop& Item : Oyen.Drops)
+	{
+		if (Item.Left > 0.0 && Item.Left < FOyenSim::DropFall - 0.25 && FVector2D::Distance(FVector2D(Feet), Item.Spot) < 14.5)
+		{
+			Shot(TEXT("b2c_rontok"));
+			WalkTiny(Person, Feet, FVector(Item.Spot, 0.0) + (Feet - FVector(Item.Spot, Feet.Z)).GetSafeNormal(1.0e-4, FVector::RightVector) * 26.0, 2.0);
+			bDucks = true;
+		}
+	}
 	switch (Oyen.Mood)
 	{
+	case EOyen::Chasing:
+	case EOyen::Swiping:
+	case EOyen::Hooked:
+	{
+		if (Oyen.Mood == EOyen::Chasing && Oyen.Time > 1.0)
+		{
+			Shot(TEXT("b0_kejar"));
+		}
+		Flee(FVector2D(1500.0, 1650.0), 470.0);
+		if (Oyen.Mood == EOyen::Swiping && Oyen.Time > 0.35)
+		{
+			WalkTiny(Person, Feet, FVector(Feet.X, Feet.Y > 20.0 ? -35.0 : 85.0, 0.0), 3.0);
+		}
+		else if (Oyen.Mood == EOyen::Hooked)
+		{
+			if (Oyen.Time < 0.12)
+			{
+				Hop(Person);
+			}
+			else if (Oyen.Time > FOyenSim::RakeTime)
+			{
+				Shot(TEXT("b0b_nyangkut"));
+				WalkTiny(Person, Feet, FVector(Oyen.Paw.X, Oyen.Paw.Y, 0.0), 21.0);
+				Kirana.bInteract = Oyen.CanPoke(Feet) && FMath::Fmod(Total, 0.3) < 0.1;
+			}
+		}
+		break;
+	}
 	case EOyen::Aiming:
 		// Memancing cakarnya di tengah ruangan, lalu lari ke samping begitu cakarnya berhenti mengejar.
 		if (Oyen.Time > 0.7)
@@ -453,7 +669,7 @@ void FRdtAutopilot::SolveBoss(const AKiranaCharacter& Person)
 		{
 			Shot(TEXT("b1b_nyangkut"));
 		}
-		WalkTiny(Person, Feet, FVector(Oyen.Paw.X, Oyen.Paw.Y, 0.0), 17.0);
+		WalkTiny(Person, Feet, FVector(Oyen.Paw.X, Oyen.Paw.Y, 0.0), 21.0);
 		Kirana.bInteract = Oyen.CanPoke(Feet) && FMath::Fmod(Total, 0.3) < 0.1;
 		break;
 	case EOyen::Ticklish:
@@ -465,7 +681,9 @@ void FRdtAutopilot::SolveBoss(const AKiranaCharacter& Person)
 		{
 			WalkDamar(Oyen.Pos);
 		}
-		Damar.bInteract = Oyen.CanPet(Brother) && FMath::Fmod(Total, 0.4) < 0.1;
+		Damar.bInteract = Oyen.CanPet(Brother) && FMath::Fmod(Total, 0.3) < 0.1;
+		WalkTiny(Person, Feet, FVector(Oyen.Paw.X, Oyen.Paw.Y, 0.0), 21.0);
+		Kirana.bInteract = Oyen.CanPoke(Feet) && FMath::Fmod(Total, 0.24) < 0.1;
 		break;
 	case EOyen::Stalking:
 		if (Oyen.Roar > 0.0 && Oyen.Roar < 1.6)
@@ -473,7 +691,10 @@ void FRdtAutopilot::SolveBoss(const AKiranaCharacter& Person)
 			Shot(TEXT("b2_raung"));
 		}
 		WalkDamar(FVector2D(1400.0, 1620.0));
-		WalkTiny(Person, Feet, FVector(Oyen.Ball, FOyenSim::BallY + 13.0, 0.0), 6.0);
+		if (!bDucks)
+		{
+			WalkTiny(Person, Feet, FVector(Oyen.Ball, FOyenSim::BallY + 13.0, 0.0), 6.0);
+		}
 		break;
 	case EOyen::Crouching:
 		if (Oyen.Time > 0.8)
@@ -499,7 +720,10 @@ void FRdtAutopilot::SolveBoss(const AKiranaCharacter& Person)
 		}
 		const double Miss = FMath::Clamp(RdtGiant::WindowX[Oyen.Window], FOyenSim::BallMin, FOyenSim::BallMax) - Oyen.Ball;
 		Damar.Tilt.X = Oyen.Kick >= 0.0 ? 0.0 : FMath::Clamp(Miss * 0.008 - Oyen.BallSpeed * 0.010, -0.65, 0.65);
-		WalkTiny(Person, Feet, FVector(Oyen.Ball, FOyenSim::BallY + 13.0, 0.0), 5.0);
+		if (!bDucks)
+		{
+			WalkTiny(Person, Feet, FVector(Oyen.Ball, FOyenSim::BallY + 13.0, 0.0), 5.0);
+		}
 		Kirana.bInteract = Oyen.CanKick(Feet) && Oyen.IsBallAimed() && FMath::Fmod(Total, 0.3) < 0.1;
 		break;
 	}

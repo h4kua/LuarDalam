@@ -120,6 +120,12 @@ namespace RdtTitip
 	inline const FHome Homes[2] = {
 		{FVector(-744.0, 960.0, 52.0), FVector2D(0.951, 0.309), 84.0, 34.0, FVector2D(-757.0, 822.0), 18.0},
 		{FVector(-1556.0, -210.0, 119.6), FVector2D(-0.978, 0.208), 78.0, 52.0, FVector2D(-1462.0, -76.0), 168.0}};
+	/** Sejauh ini dari tempat berdirinya, rumahnya sudah bisa disandarkan. */
+	inline constexpr double LeanReach = 170.0;
+	/** Selama disandarkan, miringnya berubah sekian derajat per detik dan tidak lebih dari ini. */
+	inline constexpr double LeanSpeed = 15.0, LeanMost = 32.0;
+	/** Jatuhnya boleh meleset sejauh ini dari bangkunya, karena pemiliknya ikut menggeser wadahnya. */
+	inline constexpr double LeanLong = 36.0, LeanWide = 46.0;
 	/** Ucup, di ujung timur pematang. */
 	inline const FVector Ucup(-60.0, -1010.0, 90.0);
 	/** Warung Bu Minah, dan tempat ia berdiri di balik mejanya. Samakan dengan TITIP_WARUNG di denah.py. */
@@ -349,7 +355,7 @@ struct FTitipSim
 	double Grow = 0.05;
 	static constexpr double Good = 18.0, Edge = 42.0, Enough = 0.6;
 	/** Sentakan boleh sedikit mendahului lompatan, dan boleh sedikit terlambat. */
-	static constexpr double Early = 0.30, Late = 0.42;
+	static constexpr double Early = 0.45, Late = 0.60;
 	/** Tarikan ke atas untuk Damar, dan ringannya selama ditarik. */
 	static constexpr double BoostUp = 360.0, BoostWeight = 0.7;
 

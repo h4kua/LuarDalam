@@ -8,10 +8,11 @@ namespace
 	constexpr EAutomationTestFlags SpringFlags = EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter;
 	constexpr double Left = FSpringSim::Middle - 140.0, Right = FSpringSim::Middle + 140.0;
 
-	FSpringSim Entered()
+	FSpringSim Entered(bool bDocked = true)
 	{
 		FSpringSim Sim;
 		Sim.bOpen = Sim.bInside = true;
+		Sim.bDocked = bDocked;
 		return Sim;
 	}
 
@@ -37,15 +38,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtSpringTrolleyTest, "Rdt.Sumber.Lori", Sprin
 bool FRdtSpringTrolleyTest::RunTest(const FString&)
 {
 	FSpringSim Sim = Entered();
+	Sim.bDocked = true;
+	Sim.X = 1120.0;
 	RunSpring(Sim, Stand(FSpringSim::Middle), 3.0);
-	TestTrue(TEXT("di tengah dapur rumahnya diam"), FMath::Abs(Sim.X) < 1.0);
-	RunSpring(Sim, Stand(Right), 2.0);
-	const double Fast = Sim.V;
-	TestTrue(TEXT("jalan ke kanan, rumahnya maju"), Sim.X > 120.0 && Fast > 100.0 && Fast < 240.0);
-	RunSpring(Sim, Stand(FSpringSim::Middle), 1.5);
-	TestTrue(TEXT("kembali ke tengah, rumahnya mengerem"), FMath::Abs(Sim.V) < 10.0);
+	TestTrue(TEXT("di tengah dapur rumahnya diam"), FMath::Abs(Sim.X - 1120.0) < 1.0);
 	// Yang di dalam tidak boleh sampai meluncur karena beratnya sendiri.
 	FSpringSim Wild = Entered();
+	Wild.bDocked = true;
+	Wild.X = 1120.0;
 	for (int32 Index = 0; Index < 40; ++Index)
 	{
 		RunSpring(Wild, Stand(Index % 2 ? Left : Right), 0.7);
@@ -57,24 +57,39 @@ bool FRdtSpringTrolleyTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtSpringBatTest, "Rdt.Sumber.Kelelawar", SpringFlags)
 bool FRdtSpringBatTest::RunTest(const FString&)
 {
-	FSpringSim Sim = Entered();
-	Sim.X = 640.0;
-	RunSpring(Sim, Stand(FSpringSim::Middle, 640.0), 5.0);
-	TestTrue(TEXT("di dekat lampu tidak ada yang takut"), Sim.Fear == 0.0 && Sim.SwarmAge > 5.0);
-	Sim.X = 0.0;
-	Sim.SwarmAge = 100.0;
-	RunSpring(Sim, Stand(FSpringSim::Middle, 640.0), 0.8);
-	TestTrue(TEXT("masih sempat lari"), Sim.Fear > 0.6 && Sim.SwarmAge > 5.0);
-	RunSpring(Sim, Stand(FSpringSim::Middle, 640.0), 0.6);
-	TestTrue(TEXT("terlalu lama gelap: digotong"), Sim.SwarmAge < 1.0 && Sim.Events.Contains(ESpringEvent::Swarm));
-	// Sentakan lampu menolong dari jauh, tetapi harus menunggu sebelum bisa lagi.
-	FSpringSim Saved = Entered();
-	RunSpring(Saved, Stand(FSpringSim::Middle, 640.0), 1.0);
-	FSpringInput Pull = Stand(FSpringSim::Middle, 640.0);
-	Pull.bFlash = true;
-	Saved.Advance(1.0 / 60.0, Pull);
-	RunSpring(Saved, Stand(FSpringSim::Middle, 640.0), 1.0);
-	TestTrue(TEXT("kilat lampu mengusirnya"), Saved.Fear == 0.0 && Saved.FlashWait > 3.0);
+	auto Cross = [](bool bCord, bool bDodge, double Slow, double& Took, int32& Swarms, int32& Bonks)
+	{
+		FSpringSim Sim = Entered(false);
+		double Spot = FSpringSim::Middle, Side = 0.0;
+		for (Took = 0.0; Took < 90.0 && !Sim.bDocked; Took += 1.0 / 60.0)
+		{
+			// Kirana berjalan sungguhan, jadi menarik tali dan menyetir tidak bisa bersamaan.
+			const bool bPull = bCord && Sim.WantsCord();
+			const double Weight = bCord ? Sim.GetRideWeight() : 1.0, Want = bPull ? FSpringSim::Middle + 60.0 : FSpringSim::Middle + 138.0 * Weight;
+			Spot += FMath::Clamp(Want - Spot, -Slow / 60.0, Slow / 60.0);
+			Side += FMath::Clamp((bDodge ? 42.0 * Sim.GetSafeSide() : 0.0) - Side, -200.0 / 60.0, 200.0 / 60.0);
+			FSpringInput Now = Stand(Spot);
+			Now.Damar = FVector(Sim.X, RdtSpring::PlankY + Side, RdtSpring::PlankTop);
+			Now.bOnPlank = true;
+			Now.bFlash = bPull && FMath::Abs(Spot - FSpringSim::Middle) < 90.0;
+			Sim.Advance(1.0 / 60.0, Now);
+		}
+		Swarms = Sim.Events.FilterByPredicate([](ESpringEvent One) { return One == ESpringEvent::Swarm; }).Num();
+		Bonks = Sim.Events.FilterByPredicate([](ESpringEvent One) { return One == ESpringEvent::Bonk; }).Num();
+		return Sim.bDocked;
+	};
+	double Took;
+	int32 Swarms, Bonks;
+	TestTrue(TEXT("berdua: sampai di seberang"), Cross(true, true, 320.0, Took, Swarms, Bonks));
+	AddInfo(FString::Printf(TEXT("menyeberang %.1f detik, diserbu %d, terbentur %d"), Took, Swarms, Bonks));
+	TestTrue(TEXT("dan tidak pernah diserbu"), Swarms == 0 && Bonks == 0);
+	TestTrue(TEXT("yang lambat pun sampai"), Cross(true, true, 200.0, Took, Swarms, Bonks));
+	TestFalse(TEXT("lampunya tidak pernah dimatikan: tidak akan sampai"), Cross(false, true, 320.0, Took, Swarms, Bonks));
+	TestTrue(TEXT("karena diserbu terus"), Swarms > 5);
+	TestFalse(TEXT("Damar diam di tengah papan: tidak akan sampai"), Cross(true, false, 320.0, Took, Swarms, Bonks));
+	FSpringSim Alone = Entered(false);
+	RunSpring(Alone, Stand(Right), 5.0);
+	TestTrue(TEXT("tanpa Damar di papan lorinya tidak jalan"), Alone.X == RdtSpring::RideFrom);
 	return true;
 }
 
@@ -82,6 +97,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtSpringLiftTest, "Rdt.Sumber.PapanAngkat", S
 bool FRdtSpringLiftTest::RunTest(const FString&)
 {
 	FSpringSim Sim = Entered();
+	Sim.bDocked = true;
 	Sim.X = 1200.0;
 	RunSpring(Sim, Stand(Right, 1495.0), 9.0);
 	TestTrue(TEXT("berat Kirana mengangkat papannya sampai atas"), Sim.GetLifted() > 0.95 && Sim.X <= RdtSpring::HookTo);

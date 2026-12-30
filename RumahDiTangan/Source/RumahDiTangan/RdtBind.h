@@ -35,6 +35,8 @@ namespace RdtBind
 
 	/** Salah kalau tombol itu tidak boleh dipakai. Why berisi alasannya untuk pemain. */
 	bool IsAllowed(const FKey& Key, bool bPad, FString& Why);
+	/** Tombol mouse untuk memutar kamera. Mouse-nya sendiri sudah memutarnya, jadi ini selalu salah pencet, dan kliknya hilang dari tugas aslinya. */
+	bool IsSlip(EAct Act, const FKey& Key);
 
 	/** Memasang tombol. Hasilnya tugas lain yang ikut bertukar, atau EAct::Count kalau tidak ada. */
 	EAct Set(EAct Act, const FKey& Key);

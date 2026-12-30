@@ -1,0 +1,3531 @@
+# RdtStory.cpp
+K?Eh, eh, eh! Pelan-pelan dong, Dam!
+= Hey, hey, hey! Easy, Damar!
+D Keluar dulu deh, Kir. Buka pintunya.
+= Come on out first, Kir. Open the door.
+K!Nggak bisa. Kuncinya patah di dalam.
+= I can't. The key snapped off inside.
+K!Dan jangan tanya. Belum kuputar, sumpah.
+= And don't ask. I hadn't even turned it, I swear.
+D Siapa juga yang nanya. Bentar, kuintip. Agak miring, ya.
+= Nobody asked. Hang on, let me peek. It might tilt a bit.
+K?Bentar, bentar! Aku pegangan dulu!
+= Wait, wait! Let me grab something first!
+K+Nemu panci Nenek. Muat di kepalaku, dong.
+= Found Grandma's pot. It fits my head!
+D Nomor satu tadi yang rusak dulu, kan? Ya kincir. Gerbang kita kebukanya pakai itu.
+= Number one was "fix what's broken", right? So, the waterwheel. That's what opens our gate.
+J Perkakas Kakek di loteng. Naiknya lewat dapur.
+= Grandpa's tools are in the attic. You get up there through the kitchen.
+K?Dapur sebelah sana? Pak, ini lantainya bolong.
+= The kitchen over there? Sir, there's a hole in this floor.
+D?Bisa dilompatin nggak?
+= Can you jump it?
+K Tiga meter, Dam. Sini, kamu aja yang lompat.
+= It's three meters, Damar. Come here, you jump it.
+K+Dapurnya ada airnya lagi! Tangkinya ikut penuh!
+= The kitchen has water again! The tank filled up too!
+D Kincirnya tetap diam, tapi. Talangnya jebol, kita terjang barusan.
+= The wheel's still not moving, though. We just crashed through the gutter.
+K Ya udah, pakai air dapur. ...Dam, gagang kerannya mana?
+= Fine, we'll use the kitchen water. ...Damar, where's the tap handle?
+D Kucopot. Netes mulu tiap malam, siapa yang bisa tidur.
+= I took it off. It dripped every single night. Who can sleep like that?
+K?Terus ditaruh di mana?
+= So where did you put it?
+D Di... dapur. Kayaknya.
+= In the... kitchen. I think.
+D+Yen! Oyeeen! Sini, ikut. Kita mau naik.
+= Oyen! Oyeeen! Come on, buddy. We're going up.
+K?Bangun, tuh. ...Dam, kok mukanya gitu?
+= He's awake. ...Damar, why's he looking at us like that?
+D~Anu. Kardus yang biasa dia tidurin, kemarin kubuang.
+= Um. The box he always sleeps in? I threw it out yesterday.
+K!Dibuang?! Terus barusan kita tinggal, pula!
+= You threw it out?! And then we left him behind, too!
+J!Nanti dulu berantemnya! Lari ke kebun, Dam!
+= Fight about it later! Run to the garden, Damar!
+D+Kir! Udah gede lagi kamu!
+= Kir! You're big again!
+K+Iya! Untung bajunya ikut.
+= I am! Thank goodness my clothes came along.
+K Eh, kancing yang terakhir ada tulisannya. Kecil banget.
+= Hey, the last button has writing on it. It's tiny.
+C Tanya kakakmu soal rumah sakit.
+= Ask your brother about the hospital.
+K?Rumah sakit apa, Dam?
+= What hospital, Damar?
+D~...Nanti ya, sambil jalan. Udah mau hujan.
+= ...Later, okay? While we walk. It's about to rain.
+K+Yen, bangun! Kali ini ikut. Nomor empat, kan?
+= Oyen, wake up! You're coming this time. Number four, remember?
+K?DAMAAAR!
+= DAMAAAR!
+D?Kir, kamu nggak kenapa-kenapa? Coba loncat.
+= Kir, are you all right? Try jumping.
+K?Buat apa?
+= What for?
+D Biar aku tahu kamu masih di situ.
+= So I know you're still in there.
+D?Eh! Rumahnya ikut loncat!
+= Hey! The whole house jumped!
+K?Lho, kerasa sampai luar?
+= Wait, you felt that out there?
+J Ya kerasa. Di dalam goyang, di luar kena. Kebalikannya juga.
+= Of course. Shake the inside, and the outside feels it. Works the other way too.
+D Oke. Kuangkat, ya. Jangan loncat dulu.
+= Okay. I'm picking it up. Don't jump yet.
+K?AAAA! Ada muka! Gede banget!
+= AAAH! A face! A huge face!
+D Ini aku.
+= It's me.
+K!Iya, tahu! Mundur dikit, lubang hidungmu kelihatan!
+= Yes, I know! Back up a bit, I can see up your nose!
+D?Eh, kunci cadangan! Kan ada, di bawah pot.
+= Hey, the spare key! There's one under a flowerpot.
+K?Pot yang mana? Potnya lima.
+= Which pot? There are five of them.
+D Ya kuangkatin semua.
+= So I'll lift every one.
+K Nenek kan apa-apa dicatat. Aku cari di sini, ya.
+= Grandma wrote everything down. I'll look in here.
+K?Dam! Lemarinya jalan!
+= Damar! The cabinet's moving!
+D Oh. Itu aku, kayaknya. Rumahnya agak kumiringin tadi.
+= Oh. I think that was me. I tilted the house a little.
+K?Jadi barang di sini bisa kamu geser dari luar?
+= So you can slide things in here from out there?
+D Bisa kali. Nggak pernah nenteng rumah juga.
+= I guess so. I've never carried a house before.
+K+Ketemu gagangnya! Eh, ada kertas dilipat. Buat kita.
+= Found the handle! Oh, there's a folded note. It's for us.
+C Dam, Kir. Kalian habis ribut, ya? Nggak usah ngeles, Nenek hafal.
+= Damar, Kir. You two just had a fight, didn't you? Don't deny it. Grandma knows.
+D?Lho, kok tahu.
+= Wait, how does she know?
+C Kuncinya sengaja kutaruh jauh. Naiknya santai saja, di jalan ada cabai rawit. Petik, sayang kalau busuk.
+= I put the key far away on purpose. Take your time. There are chilies on the path. Pick them before they rot.
+C Aku sama Kakekmu sudah bolak-balik ke sana seratus dua belas kali.
+= Your grandpa and I went up and down that hill a hundred and twelve times.
+D?Seratus dua belas kali ribut?!
+= A hundred and twelve fights?!
+K+Itu yang dihitung, Dam.
+= That's the part you counted?
+K Yah. Kalengnya nyemplung ke lubang.
+= Oh no. The tin fell down the hole.
+D?Lho, itu ada lagi di rak. Kok bisa?
+= Wait, there's another one on the shelf. How?
+K+Nggak tahu. Makasih ya, rumah.
+= No idea. Thank you, house.
+K?Dam, airnya naik! Udah semata kaki!
+= Damar, the water's rising! It's up to my ankles!
+D?Airnya di tempatmu, kincirnya di tempatku. Hmm.
+= The water's on your side, the wheel's on mine. Hmm.
+K+Muter! Dam, kincirnya muter!
+= It's turning! Damar, the wheel's turning!
+D!Yah. Malah masuk sepatuku.
+= Ugh. It went straight into my shoes.
+K?AAAAAAA!
+= AAAAAAH!
+D+Hap! Dapat, masuk saku.
+= Hup! Got you. Into the pocket.
+K!Ih, sakumu isinya bungkus permen semua!
+= Eww, your pocket's full of candy wrappers!
+D Lagi? Betah amat di sakuku.
+= Again? You must really like my pocket.
+K!Diem. Masukin aku lagi.
+= Shut up. Put me back in.
+K!Damar! Itu lemari kesayangan Nenek!
+= Damar! That's Grandma's favorite cabinet!
+D Maaf, Nek. Penyok dikit.
+= Sorry, Grandma. Tiny dent.
+M?Dam! Itu bunyi apa, kok gubrak?
+= Damar? What was that crash?
+D?Kucing, Bu!
+= Just the cat, ma'am!
+M Kucingmu berapa kilo?!
+= How heavy is that cat?!
+K Itu Bu Minah? Masih jualan dia?
+= Is that Bu Minah? Does she still have the food stall?
+D Masih. Kupingnya juga masih tajam.
+= She does. And her ears are as sharp as ever.
+K!Kebanyakan, Dam! Lemarinya nyemplung!
+= Too far, Damar! The cabinet's going in!
+K Nggak apa-apa! Nggak ada yang lihat, kan?
+= It's fine! Nobody saw that, right?
+D?Lho, kamu ikut ngglosor?
+= Wait, did you slide down too?
+K+Stop, stop! Pas! Jadi jembatan!
+= Stop, stop! Perfect! It's a bridge!
+D Buruan lewat, Kir. Tanganku pegal.
+= Hurry across, Kir. My arms are sore.
+D?Kok dia makin gede?!
+= Why's he getting bigger?!
+J!Itu marahnya! Badannya ikut besar! Lari, Dam!
+= That's his anger! His body grows with it! Run, Damar!
+D!Pintu kebunnya dikunci, Kir! Kuncinya di mana?!
+= The garden door's locked, Kir! Where's the key?!
+K!Di dapur kayaknya! Kucari! Kamu lari dulu, jangan berhenti!
+= In the kitchen, I think! I'll look! You keep running, don't stop!
+D Hah... hah... Aman. Nggak muat dia lewat sini.
+= Hah... hah... Safe. He can't fit through here.
+K!Aku kelempar sampai ruang tamu, tahu nggak!
+= I got thrown all the way to the living room, you know!
+K!Kebiasaan! Kardus dibuang, rumah dijual, aku tahunya belakangan terus!
+= You always do this! Dump the box, sell the house, and I find out last!
+D!Ngabarin ke mana? Telepon aja nggak pernah kamu angkat!
+= Tell you how? You never pick up your phone!
+D!Tiga tahun, Kir! Lama-lama aku lupa punya adik!
+= Three years, Kir! I almost forgot I had a sister!
+K~...Oh.
+= ...Oh.
+J?Dam. Rumahnya dengar, lho.
+= Damar. The house can hear you.
+K~Nggak apa-apa. Bener juga, sih.
+= It's okay. He's not wrong.
+K?D-Dam? Mejanya kok makin tinggi?
+= D-Damar? Why's the table getting taller?
+D?Kir? Kir! Kamu ke mana?
+= Kir? Kir! Where did you go?
+K?Di sini! Di lantai! Aku tinggal segede kancing!
+= Down here! On the floor! I'm the size of a button!
+J Itu kecil hati namanya. Di rumah ini, kena hatinya, ciut badannya.
+= That's called losing heart. In this house, when your heart shrinks, so do you.
+D~Kir. Yang tadi itu aku cuma...
+= Kir. What I said back there, I just...
+K Nanti aja. Dam, kancing! Kancing hati, inget nggak?
+= Later. Damar, buttons! The heart buttons, remember?
+D Yang dijahit Nenek tiap ada yang nangis? Biar hatinya nggak copot.
+= The ones Grandma sewed on when somebody cried? So your heart wouldn't fall off.
+K+Nah! Terus kita umpetin. Tiga di ruang tamu, satu kamu kalungin ke ayam!
+= Yes! And then we hid them. Three in the living room, and you hung one on a chicken!
+D+Ayamnya masih di sini, tuh. Yang tiga kamu ambil.
+= The chicken's still around. You get the other three.
+K!Aku segede kancing, Dam! Itu semua ketinggian!
+= I'm the size of a button, Damar! They're all way too high!
+D?Ya udah. Rumahnya mau kuapain biar kamu nyampe?
+= All right. What should I do to the house so you can reach?
+K Dam. Dari tadi isinya kita berdua mulu, ya.
+= Damar. Everything in here is about the two of us.
+D Iya. Kirain kamu udah lupa.
+= Yeah. I thought you'd forgotten.
+K Enak aja.
+= As if.
+D?Kir... Oyen naik ke pagar.
+= Kir... Oyen's climbing the fence.
+K+Kancing ayunan! Kamu dorong aku sampai nyangkut di pohon.
+= The swing button! You pushed me so hard I got stuck in the tree.
+D Seingatku kamu jatuh, aku yang dijewer.
+= I remember you falling, and me getting my ear pulled.
+K Aku udah ngomong ke Nenek kamu nggak sengaja, kok.
+= I told Grandma you didn't mean it, you know.
+D?Hah? Terus kenapa tetap dijewer?
+= What? Then why did I still get my ear pulled?
+K+Kancing sumur! Ini perahunya dari rapor jelekku, kan?
+= The well button! This boat's made from my bad report card, right?
+D Raporku itu. Merah tiga. Kamu yang ngajak bikin perahu.
+= That's my report card. Three red marks. The boat was your idea.
+K?Masa? Bukannya kamu yang ngajarin ngelipatnya?
+= Really? Didn't you teach me how to fold it?
+D Nggak tahu, deh. Yang jelas tenggelam.
+= No idea. I only know it sank.
+K+Kancing sepeda! Ih, helm kuningku masih ada.
+= The bike button! Aww, my yellow helmet's still here.
+D Aku yang gowes, kamu yang nyanyi. Sumbang.
+= I pedaled, you sang. Badly.
+K Kok terus nggak pernah lagi, ya?
+= Why did we ever stop?
+D Kamu kuliah, Kir. Masa kugowes sampai kota.
+= You left for college, Kir. I couldn't pedal you to the city.
+K+Celengannya kebuka! Ada kancing, ada... surat utang?
+= The piggy bank's open! There's a button and... an IOU?
+K!Damar pinjam lima ribu. Dam! Ini tabunganku!
+= "Damar borrowed five thousand." Damar! These were my savings!
+D Buat makan ayam! Kamu sendiri yang nangis minta ayamnya jangan dijual.
+= For chicken feed! You're the one who cried and begged us not to sell them.
+K Oh iya. ...Tetap utang, ya. Lima ribu.
+= Oh, right. ...You still owe me. Five thousand.
+K+Ini manik gelang Nenek! Yang putus waktu lebaran itu!
+= This is a bead from Grandma's bracelet! The one that snapped at Eid!
+D+Manik gelang Nenek. Oalah, jatuhnya di sini.
+= A bead from Grandma's bracelet. So this is where it fell.
+K?Eh, ada air dari cerobong! ...Yah, surut lagi.
+= Hey, water's coming down the chimney! ...Aww, it drained away.
+D+Masuk semua. Tutup, tutup!
+= They're all in. Shut it, shut it!
+D+Dapat! Kulempar lewat cerobong, ya.
+= Got it! I'll drop it down the chimney.
+K?Aduh! Kena celengan!
+= Ow! I got hit by a piggy bank!
+D Kamu duduk di ayunan lagi, ya. Aku yang dorong.
+= Sit on the swing again. I'll push.
+K+Ih, lampu gantungnya ikut goyang!
+= Ooh, the hanging lamp's swinging too!
+D+Sepeda Kakek! Kakiku udah nyampe pedalnya sekarang.
+= Grandpa's bike! My feet reach the pedals now.
+D Kamu kubonceng. Kabel lampunya kucolok ke rumah, ya.
+= You ride on the back. I'll plug the lamp wire into the house.
+K?Dam, mobil-mobilannya jalan sendiri!
+= Damar, the toy car's driving itself!
+D Sumurnya masih ada airnya, nih.
+= There's still water in the well.
+K Di sini perahu kertasnya kandas. Kering.
+= The paper boat's run aground in here. It's bone dry.
+D Kutuangin, ya. Awas kepala.
+= I'll pour some in. Watch your head.
+K+Piano kayu Nenek! Masih bunyi!
+= Grandma's wooden piano! It still plays!
+D?Kir, kok ayamnya pada nengok ke aku?
+= Kir, why are all the chickens looking at me?
+K+Itu kan lagu Nenek kalau manggil ayam pulang!
+= That's the song Grandma used to call the chickens home!
+D Sini, Yam. Kancingnya dulu. ...Yah, kabur.
+= Come here, chicken. Button first. ...Aw, it ran.
+K!Yah, ada palang. Nggak bisa lewat.
+= Argh, there's a barrier. I can't get past.
+D?Kakek dulu kalau ada palang ngapain, ya...
+= What did Grandpa do when there was a barrier...
+K?Itu bohongan! Awas yang satunya!
+= That one's a fake! Watch the other one!
+D!Kir, dia ngincar kamu!
+= Kir, he's after you!
+D?Lompat lagi?!
+= He's jumping again?!
+K!Lari terus, Dam, jangan nengok!
+= Keep running, Damar, don't look back!
+D!Aduduh! Kencang banget ngguncangnya!
+= Ow, ow, ow! He's shaking it so hard!
+J!Tahan, Dam! Jangan mau diseret!
+= Hold on, Damar! Don't let him drag you!
+K!Aduh! Aku bukan mainan, Yen!
+= Ow! I'm not a toy, Oyen!
+D Ya gimana, kamunya segede mainan.
+= Well, you are the size of one.
+K+Dia geli, Dam! Tuh, lupa marahnya!
+= He's ticklish, Damar! Look, he forgot he was angry!
+K!Elus! Mumpung masih kukelitikin!
+= Pet him! While I'm still tickling!
+D?Eh, eh. Dia ngecil dikit!
+= Hey, hey. He shrank a little!
+K+Elus lagi, elus lagi!
+= Pet him again, again!
+D~Tanganku gemetaran, Kir.
+= My hands are shaking, Kir.
+K Nggak apa-apa. Sekali lagi, ya?
+= It's okay. One more time, all right?
+D!Hampir, Kir! Hampir aku ditelan!
+= That was close, Kir! He almost swallowed me!
+K!Dia dari atas, Dam! Lihat atas!
+= He's above you, Damar! Look up!
+K!Dam, cakarnya masuk jendela! Nyangkut di papan!
+= Damar, his claw's coming in the window! It's stuck in the floor!
+D!Kuseret! Kamu cubit, Kir, cubit!
+= He's dragging me! Pinch him, Kir, pinch him!
+K+Rasain! Kucubit kelingkingnya!
+= Take that! I pinched his little toe!
+D!Dia balik lagi! Lari!
+= He's coming back! Run!
+K!Yah, lepas! Kurang cepat!
+= Argh, it got away! Too slow!
+K!Rak Nenek rontok semua! Awas kepalaku!
+= Grandma's shelves are all coming down! My poor head!
+D!Dia lompatnya kenceng banget, Kir!
+= He's jumping really hard, Kir!
+D!Dia mau nemplok ke rumahnya! Berat, Kir, berat!
+= He's going to climb on the house! He's heavy, Kir, heavy!
+K!Tahan, Dam! Cakarnya biar aku yang urus!
+= Hold on, Damar! I'll handle the claws!
+D!Lho, malah makin gede! Dia mau nerkam!
+= Wait, he's getting even bigger! He's going to pounce!
+K?Dam, matanya ngikutin bola benang di sini, lho.
+= Damar, his eyes are following the ball of yarn in here.
+D?Ngecil dia. ...Kok mukanya gitu.
+= He's shrinking. ...Why does he look like that?
+K Capek, kali. Dari tadi nggak ada tempat tidur.
+= Maybe he's tired. He hasn't had a place to sleep all day.
+D Ada satu kardus lagi di kebun. Isinya baju Nenek. Belum berani kubuang.
+= There's one more box in the garden. Grandma's clothes. I couldn't throw it out.
+K Kalau Nenek nyanyi, dia pasti ngantuk. Kucoba, ya.
+= When Grandma sang, he always got sleepy. Let me try.
+K Tidur dia. ...Dam, yang dipeluk itu daster Nenek.
+= He's asleep. ...Damar, he's hugging Grandma's nightgown.
+D~Yang kubuang kemarin selimutnya Nenek. Nggak kulihat dulu isinya.
+= The one I threw out had Grandma's blanket in it. I never looked inside.
+K~Dia nyari Nenek, Dam.
+= He was looking for Grandma, Damar.
+D~Tiap sore dia duduk di pintu. Kukira minta makan.
+= Every evening he sat by the door. I thought he wanted food.
+D~Maaf ya, Yen.
+= I'm sorry, Oyen.
+K~Kamu juga capek, ya?
+= You're tired too, aren't you?
+D~...Capek, Kir. Makanya rumahnya mau kujual. Nggak sanggup lagi aku, sendirian.
+= ...I'm tired, Kir. That's why I'm selling the house. I can't do it anymore, not alone.
+K~Maaf. Aku kelamaan nggak pulangnya.
+= I'm sorry. I stayed away too long.
+K?Eh... Dam? Lantainya kok makin jauh?
+= Um... Damar? Why's the floor getting farther away?
+# RdtStoryEscape.cpp
+K!Dam! Tangkap!
+= Damar! Catch!
+D!Mana, mana, mana?!
+= Where, where, where?!
+K!Nih, Yen, panci!
+= Here, Oyen, have a pot!
+D+Kena! Ternyata ada gunanya juga panci sebanyak itu!
+= Got him! So all those pots were good for something!
+D!Dapat! Aku ke pintu! Halangin dia, Kir!
+= Got it! I'm going for the door! Keep him off me, Kir!
+K!Panci masih banyak!
+= I've got plenty of pots!
+D!Kir! Kakiku tinggal dua, nih! Cepetan!
+= Kir! I've only got two legs here! Hurry!
+K!Ini juga dapurnya goyang-goyang terus!
+= Well, the kitchen won't stop shaking!
+D!Aduh! Kena punggungku!
+= Ow! He got my back!
+J!Jangan lurus terus, Dam! Belok!
+= Don't run in a straight line, Damar! Turn!
+K!Dam! Dam, bangun! Rumahnya hampir diambil!
+= Damar! Damar, get up! He's about to take the house!
+J Tarik napas dulu. Dia juga capek. Sekali lagi, ya.
+= Catch your breath. He's tired too. One more try.
+# RdtStoryGuide.cpp
+J Rumahnya di depanmu, Dam. Dekati saja.
+= The house is right in front of you, Damar. Go closer.
+J Ikuti panah kuning sampai ke rumahnya, Dam, lalu tekan {P}.
+= Follow the yellow arrow to the house, Damar, then press {P}.
+J Miringkan sedikit rumahnya, Dam. Atapnya nanti kebuka.
+= Tilt the house a little, Damar. The roof will open.
+J Tahan {IJKL}, Dam. Nanti Kirana kelihatan.
+= Hold {IJKL}, Damar. Then you can see Kirana.
+J Lemarinya sudah pas. Ayo nyeberang, Kirana.
+= The cabinet's in place. Go across, Kirana.
+J Damar diam dulu. Kirana jalan di atas lemari ke dapur.
+= Damar, stay still. Kirana, walk over the cabinet to the kitchen.
+J Apa yang terjadi di dalam kalau rumahnya dimiringkan, Dam?
+= What happens inside when you tilt the house, Damar?
+J Tahan {IJKL}, Dam. Lihat barang yang paling besar.
+= Hold {IJKL}, Damar. Look for the biggest thing in the room.
+J Lemari itu bisa jadi jembatan, asal berhenti di atas lubang.
+= That cabinet could be a bridge, if it stops over the hole.
+J Kirana tahan {Shift}. Damar miringkan ke arah lubang, lalu tegakkan pelan-pelan.
+= Kirana, hold {Shift}. Damar, tilt toward the hole, then level it slowly.
+J Semua sudah lengkap. Bawa ke kincir, Dam.
+= You have everything now. Take it to the wheel, Damar.
+J Berdiri dekat kincir di samping gerbang, lalu tekan {P}.
+= Stand by the wheel next to the gate, then press {P}.
+J Taruh rumahnya di batang pohon, Dam. Di sebelah kanan jalan.
+= Put the house on the tree stump, Damar. On the right side of the path.
+J Ikuti panah kuning ke batang pohon, lalu tekan {P}.
+= Follow the yellow arrow to the stump, then press {P}.
+J Kakek suka naruh barang di kursinya, Dam.
+= Grandpa liked to leave things on his chair, Damar.
+J Ada ketapel di kursi Kakek. Dekati, lalu tekan {P}.
+= There's a slingshot on Grandpa's chair. Go closer, then press {P}.
+J Hhh... ya sudah. Tembak aku saja, Dam. Pelan-pelan ya.
+= Sigh... all right. Shoot me, Damar. Gently, please.
+J Arahkan pakai {IJKL} ke aku, terus tekan {Tembak}. Aku merem.
+= Aim at me with {IJKL}, then press {Tembak}. I'll close my eyes.
+J Kirana, tangga itu ke loteng. Coba naik.
+= Kirana, that ladder goes to the attic. Try climbing it.
+J Dekati tangga di dapur, Kirana, lalu tekan {E}.
+= Go to the ladder in the kitchen, Kirana, then press {E}.
+J Kaca itu cocok buat jendela bulat, Kirana.
+= That glass would fit the round window, Kirana.
+J Bawa kacanya ke jendela bulat, lalu tekan {E}.
+= Take the glass to the round window, then press {E}.
+J Petinya sudah turun. Isinya apa, ya?
+= The chest came down. I wonder what's in it.
+J Dekati peti di tengah loteng, Kirana, lalu tekan {E}.
+= Go to the chest in the middle of the attic, Kirana, then press {E}.
+J Gagak itu gampang tergoda benda berkilau.
+= That crow can't resist anything shiny.
+J Kirana senterin gagaknya, bawa menjauh. Lalu Damar tembak talinya.
+= Kirana, shine the light on the crow and lead it away. Then Damar shoots the rope.
+J Yang satu nyangkut di atas tebing. Nyeberangnya lewat bunga.
+= One's stuck up on the cliff. The flowers are your way across.
+J Kirana senterin bunganya sampai mekar. Damar lompat di atasnya.
+= Kirana, shine the light on the flowers until they open. Damar, jump across them.
+J Yang satu lagi di pulau tengah kolam.
+= The other one's on the island in the pond.
+J Damar naik kayu hanyut ke pulau. Kirana senterin bunganya sampai mekar.
+= Damar, ride the driftwood to the island. Kirana, light the flower until it opens.
+J Paku kayunya ada di loteng. Kakek suka naruh di tempat tinggi.
+= The wooden pegs are in the attic. Grandpa liked high places.
+J Ikuti panah kuning, Kirana. Naik lewat peti dan papan.
+= Follow the yellow arrow, Kirana. Climb the chests and planks.
+J Kalengnya di rak atas. Miringkan rumahnya biar jatuh, Dam.
+= The tin's on the top shelf. Tilt the house so it falls, Damar.
+J Miringkan ke kiri sampai kalengnya jatuh. Kirana tinggal ambil.
+= Tilt left until the tin falls. Kirana can grab it then.
+J Gagangnya buat keran di dapur, Kirana.
+= That handle's for the kitchen tap, Kirana.
+J Ikuti panah ke keran, Kirana, lalu tekan {E}.
+= Follow the arrow to the tap, Kirana, then press {E}.
+J Kincirnya butuh air. Di dapur airnya kebanyakan.
+= The wheel needs water. The kitchen has too much of it.
+J Damar berdiri dekat kincir, miringkan ke kanan. Kirana naik ke meja dulu.
+= Damar, stand near the wheel and tilt right. Kirana, get on the table first.
+J Gerbangnya sudah kebuka. Ayo jalan!
+= The gate's open. Let's go!
+J Jalan lurus lewat gerbang, Dam.
+= Straight through the gate, Damar.
+J Garam Nenek disimpan di bawah lantai dapur.
+= Grandma kept the salt under the kitchen floor.
+J Ikuti panah kuning ke lubang di lantai, Kirana, lalu tekan {E}.
+= Follow the yellow arrow to the hole in the floor, Kirana, then press {E}.
+J Payung Nenek ada di dekatmu, Kirana.
+= Grandma's umbrella is right near you, Kirana.
+J Dekati payungnya, Kirana, lalu tekan {E}.
+= Go to the umbrella, Kirana, then press {E}.
+J Jamurnya butuh matahari. Mataharinya ikut arah badan Damar.
+= The mushrooms need sun. The sun follows the way Damar is facing.
+J Damar putar pakai {Kamera} sampai jamurnya terang. Kirana lompat, tahan {Spasi}.
+= Damar, turn with {Kamera} until the mushrooms light up. Kirana, jump, then hold {Spasi}.
+J Tanganmu harus kosong buat mukul kentongan, Dam.
+= You need both hands free to play the wooden drums, Damar.
+J Taruh rumahnya di batang pohon, Dam. Ikuti panah, lalu tekan {P}.
+= Put the house on the stump, Damar. Follow the arrow, then press {P}.
+J Jamurnya di gudang, Kirana. Turun dulu.
+= The mushrooms are in the cellar, Kirana. Go down first.
+J Tangganya sudah jadi. Tinggal naik.
+= The stairs are ready. Just climb.
+J Kirana lompat dari jamur ke jamur sampai ke sereh, lalu tekan {E}.
+= Kirana, hop from mushroom to mushroom to the lemongrass, then press {E}.
+J Lagunya buat berdua. Yang berwarna buat Damar, yang nyala bareng buat Kirana.
+= That song's for two. The colors are for Damar, the ones that light up together are for Kirana.
+J Kirana sebutkan urutannya. Damar pukul warnanya, Kirana tekan {E} di bagian tepuk.
+= Kirana, call out the order. Damar hits the colors, Kirana presses {E} on the claps.
+J Serehnya sudah dapat. Jemput Kirana, Dam.
+= You've got the lemongrass. Pick up Kirana, Damar.
+J Dekati batang pohon, Dam, lalu tekan {P}.
+= Go to the stump, Damar, then press {P}.
+J Naik dulu, Kirana. Daunnya jatuh ke dapur.
+= Go up first, Kirana. The leaves fall into the kitchen.
+J Ikuti panah kuning ke tangga tali, Kirana, lalu tekan {E}.
+= Follow the yellow arrow to the rope ladder, Kirana, then press {E}.
+J Daunnya bisa masuk lewat cerobong.
+= The leaves can come in through the chimney.
+J Damar goyang pohon, lalu berdiri di lingkaran terang. Kirana iris sereh sambil siap tangkap.
+= Damar, shake the tree, then stand in the bright circle. Kirana, slice lemongrass and get ready to catch.
+J Sup itu urusan berdua. Satu ngipas, satu ngaduk.
+= Soup takes two. One fans, one stirs.
+J Kirana tekan {E} pelan-pelan. Damar putar {IJKL}, ikuti bola putihnya.
+= Kirana, press {E} slowly. Damar, circle {IJKL} and follow the white ball.
+J Serehnya masih utuh, Kirana.
+= The lemongrass is still whole, Kirana.
+J Dekati talenan di meja dapur, Kirana, lalu tekan {E} berkali-kali.
+= Go to the cutting board, Kirana, then press {E} again and again.
+J Tungkunya di dapur, Kirana.
+= The stove's in the kitchen, Kirana.
+J Dekati tungku, Kirana, lalu tekan {E} tiga kali.
+= Go to the stove, Kirana, then press {E} three times.
+J Api besar bikin naik. Jendela terbuka bikin turun.
+= A big fire takes you up. Open windows bring you down.
+J Kirana kipas api dan tutup jendela. Damar berayun, lempar jeruk ke gagak.
+= Kirana, fan the fire and close the windows. Damar, swing and throw limes at the crows.
+J Kucing sebesar itu susah belok. Belok mendadak, Dam!
+= A cat that big can't turn fast. Turn sharply, Damar!
+J Kirana, panci sebanyak itu belum kamu buka satu-satu. Coba yang paling bawah.
+= Kirana, you haven't opened all those pots. Try the one at the bottom.
+J Kirana, berdiri di jendela dapur, terus lempar!
+= Kirana, stand at the kitchen window and throw!
+J Ambil kuncinya, Dam, bawa ke pintu kebun. Kirana lempar panci pas dia dekat.
+= Take the key to the garden door, Damar. Kirana, throw pots when he gets close.
+J Rumahnya diayun, lampu di dalam ikut goyang.
+= Swing the house, and the lamp inside swings too.
+J Damar dorong sampai tinggi, lalu tahan {Enter}. Kirana lompat ke lampunya.
+= Damar, push it high, then hold {Enter}. Kirana, jump to the lamp.
+J Sedikit lagi, Dam. Airnya sudah naik.
+= A bit more, Damar. The water's rising.
+J Damar tahan {Atas} terus. Kirana naik ke perahu.
+= Damar, keep holding {Atas}. Kirana, get in the boat.
+J Airnya kok nggak naik? Pasti ada yang bocor.
+= Why isn't the water rising? There must be a leak.
+J Kirana, tutup lubang di lantai dapur dulu. Ikuti panah kuning.
+= Kirana, plug the hole in the kitchen floor first. Follow the yellow arrow.
+J Kabel dinamonya nyambung ke rel di dalam. Kakekmu yang masang.
+= The dynamo wire runs to the rail inside. Your grandpa set that up.
+J Kirana naik ke atap mobil. Damar gowes. Ada palang? Bunyikan bel!
+= Kirana, get on the car's roof. Damar, pedal. See a barrier? Ring the bell!
+J Ayam-ayam itu suka sekali lagu Nenek.
+= Those chickens love Grandma's song.
+J Kirana injak kayu yang nyala. Damar jalan ke kandang, ayamnya ikut.
+= Kirana, step on the glowing keys. Damar, walk to the coop and the chickens will follow.
+J Kirana nggak sampai ke atas. Rumahnya coba diajak main, Dam.
+= Kirana can't reach it. Take the house to something fun, Damar.
+J Ikuti panah kuning, Dam. Taruh rumahnya di situ, tekan {P}.
+= Follow the yellow arrow, Damar. Put the house there with {P}.
+J Jangan lari lurus, Dam. Tanah yang merah itu tempat cakarnya jatuh.
+= Don't run straight, Damar. The red ground is where his claw lands.
+J Damar belok, terus tetap lari. Kirana lompati cakarnya, lalu tekan {E} pas nyangkut.
+= Damar, turn, then keep running. Kirana, jump over the claw, then press {E} while it's stuck.
+J Segede apa pun, dia tetap kucing. Pasti geli kalau dikelitikin.
+= However big he gets, he's still a cat. He must be ticklish.
+J Damar lawan guncangannya. Kirana tekan {E} berkali-kali pas kakinya nyangkut. Selagi dia geli, Damar elus.
+= Damar, fight the shaking. Kirana, press {E} fast while his paw's stuck. While he giggles, Damar pets him.
+J Oyen nggak pernah tahan lihat benang.
+= Oyen never could resist yarn.
+J Lari dari bayangannya dulu. Waktu dia ngintip, Damar gelindingkan benang ke matanya. Kirana tendang.
+= Run from his shadow first. When he peeks in, Damar rolls the yarn to his eye. Kirana kicks it.
+J Dia cuma mau tidur. Lagu Nenek pasti manjur.
+= He only wants to sleep. Grandma's song should do it.
+J Kirana main piano kayu terus. Damar jalan pelan ke kardus.
+= Kirana, keep playing the wooden piano. Damar, walk slowly to the box.
+J?Eh, Dam! Mau ke mana? Jalannya ke sini!
+= Hey, Damar! Where are you going? It's this way!
+J Dam, jangan jauh-jauh. Kirana ikut kebawa, lho.
+= Damar, don't wander off. You're carrying Kirana, remember.
+J!DAMAAAR! Balik! Kirana nungguin kamu!
+= DAMAAAR! Come back! Kirana's waiting for you!
+J?Kirana, mau ke mana? Damar nungguin, tuh.
+= Kirana, where are you going? Damar's waiting.
+J Kirana, balik dulu. Damar butuh bantuanmu.
+= Kirana, come back. Damar needs your help.
+J!KIRANAAA! Jalan-jalannya nanti saja!
+= KIRANAAA! Go sightseeing later!
+# RdtStoryLook.cpp
+D Papan dijual. Tiga tahun di gudang, baru tadi kupasang.
+= The "For Sale" sign. Three years in the shed. I only put it up today.
+K?Kok tulisannya miring-miring?
+= Why's the writing all crooked?
+D ...Dari dulu emang begitu.
+= ...It's always been like that.
+D Kotak suratnya karatan. Dulu tiap lebaran ada kartu dari kamu.
+= The mailbox is rusty. You used to send a card every Eid.
+K Terus aku pindah ke stiker. Maaf.
+= Then I switched to stickers. Sorry.
+D Ini kardus barangmu, Kir. Piala sama boneka.
+= This box is your stuff, Kir. Trophies and dolls.
+K?Bonekanya kamu bungkusin satu-satu?
+= You wrapped every doll?
+D Takut masuk angin.
+= So they wouldn't catch a cold.
+D Daster Nenek masih kujemur. Nggak tahu kenapa.
+= I still hang out Grandma's nightgown. I don't know why.
+K Kalau itu berkibar, artinya supnya udah matang. Aku pasti lari pulang.
+= When that was flapping, the soup was ready. I always ran home.
+D?Orang-orangan sawahnya pakai seragam SMP-ku!
+= The scarecrow's wearing my school uniform!
+K+Pantas burungnya takut.
+= No wonder the birds are scared.
+D Tomatnya numbuh sendiri. Nggak ada yang nyiram.
+= The tomatoes grew by themselves. Nobody waters them.
+K Baris kiri punyamu, baris kanan punyaku. Punyaku lebih gede.
+= The left row's yours, the right row's mine. Mine are bigger.
+D Dulu kolam ini rasanya segede laut.
+= This pond used to feel as big as the sea.
+K+Kamu pernah hampir tenggelam di situ. Airnya sedengkul.
+= You almost drowned in it once. The water was knee deep.
+D Dari sini pohon oranyenya kelihatan. Jauh, ya.
+= You can see the orange tree from here. It's so far.
+K?Lampionnya kok mati semua?
+= Why are all the lanterns out?
+D Siapa yang mau nyalain.
+= Who would light them?
+D Pintu ini digembok terus sejak Kakek nggak ada.
+= This door's been locked ever since Grandpa died.
+K?Dam, barusan ada yang ngetuk dari bawah.
+= Damar, something just knocked from below.
+D!Nggak lucu, Kir.
+= Not funny, Kir.
+K?Buku dongeng Nenek! Lho, halaman terakhirnya mana?
+= Grandma's storybook! Wait, where's the last page?
+D Jadi perahu. Maaf.
+= It became a boat. Sorry.
+K!Dua puluh tahun aku penasaran itu tamatnya gimana!
+= Twenty years I've wondered how that story ends!
+K Mesin jahit Nenek. Rok sekolahku semua dari sini.
+= Grandma's sewing machine. All my school skirts came from here.
+D Celanaku juga. Motif bunga.
+= My shorts too. With flowers on them.
+K TV ini masih harus digebuk dulu, nggak?
+= Do you still have to smack this TV first?
+D Sebelah kiri. Kalau kanan jadinya siaran bola.
+= On the left. If you hit the right, you get football.
+K Kursi goyang Nenek. Masih bau minyak kayu putih.
+= Grandma's rocking chair. It still smells like her eucalyptus oil.
+D Kadang goyang sendiri malam-malam. Kubiarin aja.
+= Sometimes it rocks by itself at night. I just let it.
+K Tanggal besok dilingkari merah.
+= Tomorrow's date is circled in red.
+D Hari pindahan.
+= Moving day.
+K Sampai tiga kali gini ngelingkarinnya.
+= You circled it three times.
+D Pulpennya macet.
+= The pen was running out.
+K Resep sup Nenek. Makin ke bawah tulisannya makin miring.
+= Grandma's soup recipe. The writing gets shakier toward the bottom.
+D~Tangannya udah susah waktu itu. Mau kutulisin, malah aku yang dimarahin.
+= Her hands were bad by then. I offered to write it, and she scolded me.
+K?Ini Pak Jago waktu muda? Kinclong amat!
+= Is this Pak Jago when he was young? So shiny!
+J+Banyak yang naksir. Merpati, kebanyakan.
+= I had many admirers. Pigeons, mostly.
+K?Acar Nenek. Ini tahun berapa, ya?
+= Grandma's pickles. What year are these from?
+D!Jangan dibuka!
+= Do not open that!
+# RdtStoryMend.cpp
+K?Dam, ini bukan sarang tikus! Ini bengkel Kakek!
+= Damar, this isn't a rats' nest! It's Grandpa's workshop!
+D Nenek bilangnya sarang tikus.
+= Grandma said it was a rats' nest.
+J+Biar kalian nggak main gergaji.
+= So you two wouldn't play with the saws.
+K+Lengkap banget, lho. Tapi baling-balingnya nggak ada.
+= It's got everything. But the wheel blades aren't here.
+D Ya kan mental pas kita teriak-teriak. Jatuhnya ke lembah, belakang pagar.
+= They flew off while we were yelling. Into the valley, past the fence.
+J Tiga biji, nyebar. Nyangkutnya di mana, aku nggak lihat.
+= Three of them, scattered. I didn't see where they landed.
+D Kuambil, deh. Jalannya curam, rumahnya kutinggal di sini, ya.
+= I'll go get them. It's steep down there, so I'm leaving the house here.
+K~Oh. Ditinggal.
+= Oh. You're leaving me.
+D Bentar doang, Kir. Kelihatan kok dari jendela.
+= Just for a bit, Kir. You can see me from the window.
+J Tuh, pintu pagarnya sudah dibukain. Baik ya, rumahnya.
+= See, the gate just opened for you. What a kind house.
+D?Ini lembah yang dulu? Kok jadi luas begini.
+= Is this the same valley? It got so big.
+K Tiap Minggu kita ke sini, Dam. Bekalnya telur dadar.
+= We came here every Sunday, Damar. With omelets for lunch.
+D+Itu satu! Digantung di pohon kering. ...Ada yang jagain.
+= There's one! Hanging in the dead tree. ...Somebody's guarding it.
+J Si Gagak. Apa yang mengilap, dia ambil. Sendok Nenek sudah tiga.
+= That's the Crow. If it shines, he takes it. He's got three of Grandma's spoons.
+D Satu di atas tebing. Seberang sungai, lagi.
+= One on the cliff. Across the river, of course.
+D?Yang satu lagi... dimakan bunga?
+= And the last one... got eaten by a flower?
+K Itu teratai Nenek. Nggak pernah mekar, kurang matahari.
+= That's Grandma's lotus. It never blooms, there isn't enough sun.
+K+Dam! Kamu kelihatan dari sini!
+= Damar! I can see you from here!
+K Kacanya ngumpulin cahaya. Coba kuarahin ke sungai...
+= The glass gathers light. Let me point it at the river...
+D?Kir, bunganya mekar! Itu kamu?
+= Kir, the flower's opening! Is that you?
+K+Iya, aku! Eh, daunnya kuat diinjak, kayaknya.
+= It's me! Hey, I think you can stand on the leaves.
+D?Lah, batuku ditangkap gagaknya.
+= Huh, the crow caught my stone.
+D Nggak mau jauh-jauh dia dari baling-balingnya.
+= He won't go far from that blade.
+K Yang mengilap diambil semua, ya... Hmm.
+= He takes everything that shines... Hmm.
+K+Dia ngejar cahayaku! Sini, sini, pus... eh, burung.
+= He's chasing my light! Here, kitty, kitty... I mean, birdie.
+D+Sarangnya kosong, tuh!
+= The nest is empty!
+D?Baru robek talinya! Sekali lagi!
+= The rope's only torn! One more shot!
+K!Yah, sadar dia! Balik!
+= Aw, he noticed! He's going back!
+D+Kena! Jatuh dia!
+= Hit! It's down!
+K+Gila, jago juga kita.
+= Wow, we're actually good at this.
+J!Aduuuh! Pusing, pusing, pusing!
+= Owww! Dizzy, dizzy, dizzy!
+K?Ada peti turun!
+= A chest is coming down!
+K Peti Kakek! Yang digantung tinggi-tinggi biar nggak kita bongkar.
+= Grandpa's chest! He hung it up high so we wouldn't raid it.
+D+Bongkar.
+= Let's raid it.
+K+Mekar! Kena cahaya langsung mekar!
+= It opened! One bit of light and it opened!
+D+Gede amat. Kuinjak, ya.
+= It's huge. Okay, stepping on it.
+D+Satu! Kurang dua.
+= One! Two to go.
+K Kamu kok nggak ngos-ngosan, sih?
+= How are you not out of breath?
+D Ngos-ngosan. Kutahan.
+= I am. I'm hiding it.
+D+Dua! Satu lagi.
+= Two! One more.
+K Dam. Dulu waktu ngurus Nenek, siapa yang gantiin kamu kalau malam?
+= Damar. When you looked after Grandma, who took over at night?
+D ...Satu lagi, Kir. Tebingnya licin nih.
+= ...One more, Kir. The cliff's slippery.
+D+Lengkap! Tiga-tiganya!
+= That's all of them! All three!
+K+Sini, pulang. Kubikinin teh. ...Eh, nggak bisa, ya.
+= Come home. I'll make you tea. ...Oh. I can't, can I?
+K+Paku kayunya dapat satu! Ada tulisan Kakeknya.
+= Got one peg! Grandpa wrote something on it.
+H Jangan dipinjam.
+= Do not borrow.
+K+Dua! Ini ada tulisannya juga.
+= Two! This one has writing too.
+H Sudah dibilang jangan.
+= I said do not.
+K+Tiga!
+= Three!
+H Ya sudah, ambil saja.
+= Oh, fine. Take it.
+D+Nyerah dia.
+= He gave up.
+D+Ketapelku! Disita Kakek waktu aku mecahin jendela.
+= My slingshot! Grandpa took it when I broke a window.
+K Jendela kamarku.
+= My bedroom window.
+K Ada peti digantung. Tinggi banget, nggak nyampe.
+= There's a chest hanging up there. Way too high to reach.
+J Talinya nyambung ke kakiku. Tapi aku karatan, nggak kuat muter sendiri.
+= The rope's tied to my leg. But I'm rusty, I can't turn by myself.
+D+Oh. Perlu dibantu muter, ya?
+= Oh. You need some help turning, do you?
+J?Kenapa lihat-lihat begitu?
+= Why are you looking at me like that?
+K+Wih, kaca pembesar Kakek! Berat!
+= Whoa, Grandpa's magnifying glass! It's heavy!
+D Kakek pakai itu buat manggil Nenek dari kebun. Dikedip-kedipin.
+= Grandpa used it to call Grandma in from the garden. He'd flash it at her.
+K Sekali, makan. Dua kali, kangen. Tiga kali, ada ular masuk dapur.
+= Once means dinner. Twice means I miss you. Three times means snake in the kitchen.
+D Terang banget lho itu, dari kebun.
+= It was really bright from the garden.
+D?Dingin! Dingin! Dingin!
+= Cold! Cold! Cold!
+K+Hahaha! Mukamu, Dam!
+= Hahaha! Your face, Damar!
+D Baling-baling udah. Paku kayunya?
+= Blades, done. What about the pegs?
+K+Udah juga! Jemput, Dam.
+= Done too! Come get me, Damar.
+J Lembah sama lotengnya ditutup lagi. Sudah beres di situ.
+= The valley and the attic are closed again. All done there.
+D+Tinggal dipasang. Yuk.
+= Now we just put it together. Come on.
+D!Hhngg! Nggak mau lepas! Digigit kencang banget!
+= Nnngh! It won't let go! It's biting down hard!
+K Bentar, bentar. Aku mikir.
+= Hang on, hang on. I'm thinking.
+D Lebar juga sungainya. Bunganya kuncup semua, lagi.
+= That's a wide river. And the flowers are all closed.
+K Teduh sih, situ.
+= Well, it's shady down there.
+D?Waduh, jamurnya empuk. Hampir mental.
+= Whoa, the mushroom's bouncy. I almost went flying.
+D Ada kayu hanyut bolak-balik. Nggak capek apa.
+= That log keeps floating back and forth. Doesn't it get tired?
+# RdtStoryScenes.cpp
+N Yang paling ujung itu rumah Nenek. Gentengnya bocor dua, jangan bilang siapa-siapa.
+= The one at the very end is Grandma's house. The roof leaks in two places. Don't tell anyone.
+N Kirana tiga tahun nggak ke sini. Nah, itu dia. Bawaannya kayak mau pindahan.
+= Kirana hasn't been here in three years. Ah, there she is. Look at all those bags, like she's moving in.
+K+Daaam! Aku pulaaang!
+= Damaaar! I'm hooome!
+D?Kir?! Lho, kok nggak ngabarin?
+= Kir?! Wait, why didn't you tell me?
+K+Ya kejutan! Eh, kamu beres-beres buat aku?
+= It's a surprise! Hey, did you clean up for me?
+D ...Iya. Gitu, deh.
+= ...Yeah. Something like that.
+K?Itu apaan di belakangmu?
+= What's that behind you?
+D?Nggak. Bukan apa-apa.
+= Nothing. It's nothing.
+K?Di... ju... al.
+= For... sale.
+K~Rumah Nenek mau kamu jual?
+= You're selling Grandma's house?
+D~Besok pagi orangnya datang. Aku mau ngomong kok, Kir, cuma...
+= The buyer comes tomorrow morning. I was going to tell you, Kir, I just...
+K!Cuma apa? Nunggu laku dulu?
+= Just what? Waiting until it sold?
+D!Tiga tahun kamu nggak pulang! Datang-datang marah!
+= Three years you don't come home! Then you show up angry!
+D?Kir... rumahnya barusan ngecil, nggak, sih?
+= Kir... did the house just shrink?
+K!Jangan ngalihin!
+= Don't change the subject!
+K!Aku nggak mau keluar sebelum papan itu dicabut!
+= I'm not coming out until that sign comes down!
+K?Dam. Kuncinya patah.
+= Damar. The key snapped.
+D?Kir, ngecil lagi rumahnya!
+= Kir, the house is shrinking again!
+D?Kincirnya! Baling-balingnya copot!
+= The waterwheel! The blades are flying off!
+K?Apaan? Apaan lagi?!
+= What? What now?!
+D?Kir? Kirana?! Rumahnya tinggal segede koper!
+= Kir? Kirana?! The house is the size of a suitcase!
+K!Koper apanya! Kamu tuh yang jadi raksasa!
+= What suitcase! You're the one who turned into a giant!
+J+KUKURUYUUUK! Rumahnya yang ciut! Damar dari dulu ya segitu!
+= COCK-A-DOODLE-DOO! The house shrank! Damar's always been that size!
+D?Ayam atapnya ngomong?!
+= The rooster on the roof can talk?!
+K?Ayam mana?!
+= What rooster?!
+J Yang bikin aku Kakek kalian, dari kaleng kerupuk. Tiap pagi aku ngobrol sama Nenek.
+= Your grandpa made me out of a cracker tin. I chatted with Grandma every morning.
+J Kalian tiap hari lewat di bawahku, dari kecil. Permisi saja nggak pernah.
+= You've walked under me every day since you were little. Never once said excuse me.
+J Dulu Kakek janji ke Nenek, rumah ini selalu segede hati orang yang tinggal di dalamnya.
+= Grandpa promised Grandma this house would always be as big as the hearts inside it.
+J Lha barusan kalian teriak-teriakan. Ya segini jadinya.
+= And you two just had a shouting match. So, this is what's left.
+K~Segini doang.
+= Just this much.
+J Angkat, Dam. Pelan-pelan, isinya adikmu.
+= Pick it up, Damar. Gently, your sister's in there.
+D?Nah, ini! ...Kok cuma kertas. Kir, bacain, tanganku penuh.
+= Aha, here! ...It's only paper. Kir, read it, my hands are full.
+C Kuncinya nggak di sini. Kugantung di pohon baikan. Sebelum naik, urus dulu ini.
+= The key isn't here. I hung it on the making-up tree. Before you go up, take care of these.
+C Satu, betulkan yang rusak. Dua, balikin yang dipinjam. Kakekmu itu kebiasaan.
+= One, fix what's broken. Two, return what was borrowed. That was your grandpa's bad habit.
+C Tiga, makan dulu. Empat, lihat kanan-kiri, jangan ada yang ditinggal.
+= Three, eat first. Four, look left and right, and leave no one behind.
+C Naiknya berdua, ya. Awas kalau sendiri.
+= Go up together. Don't you dare go alone.
+K+Neneeek...
+= Grandmaaa...
+K Kalau habis ribut sama Kakek, kuncinya pasti digantung di sana.
+= Whenever she fought with Grandpa, she hung the key up there.
+D Biar yang mau masuk rumah naik bukit dulu.
+= So whoever wanted to come home had to climb the hill first.
+K+Berdua. Sampai atas udah ngos-ngosan, lupa tadi ribut apa. Terus nyalain lampion.
+= Together. By the top you're so out of breath you forget the fight. Then you light a lantern.
+D~Udah lama nggak ada yang nyalain.
+= Nobody's lit one in a long time.
+D Ya udah, aku aja yang naik. Kamu tunggu sini.
+= All right, I'll go up. You wait here.
+K?Dam! Dam, plafonnya turun!
+= Damar! Damar, the ceiling's coming down!
+D?Oke! Oke! Kubawa! Berdua, berdua!
+= Okay! Okay! I'm taking you! Together, together!
+K?Eh, lampion di bukit nyala sendiri!
+= Hey, a lantern on the hill lit up by itself!
+J Satu lampion, satu kali akur. Kuhitung dari atap, lho.
+= One lantern for each time you get along. I'm counting from up here.
+K+Berarti tinggal nggak berantem sampai atas.
+= So we just can't fight until the top.
+D Berat, itu.
+= That's a tough one.
+D+Gerbangnya kebuka! Nomor satu beres. Tuh, bisa kan kita.
+= The gate's opening! Number one, done. See, we can do this.
+K+Aku yang mikir, kamu yang basah. Adil.
+= I do the thinking, you get wet. Fair.
+K+Matang! Ih, wanginya persis!
+= It's done! Oh, it smells exactly the same!
+D?Kir, kabutnya minggir! Beneran ngikut wanginya!
+= Kir, the fog's moving aside! It really does follow the smell!
+K~Dulu kamu masak ini sendirian, ya, buat Nenek.
+= You used to make this all alone, didn't you? For Grandma.
+D+Enam setengah, kata Nenek. Yang ini delapan, lah.
+= Six and a half, Grandma said. I'd give this one an eight.
+D!I-itu kucing apa macan?!
+= I-is that a cat or a tiger?!
+K?Dam, kok rumahnya getar?
+= Damar, why's the house shaking?
+D~Itu lututku.
+= That's my knees.
+K?Ada kaki kucing di jendela! Segede bus!
+= There's a cat's foot at the window! It's as big as a bus!
+D!Dia minta kardusnya! Aku kabur ya, Kir, aku kabur!
+= He wants his box back! I'm running, Kir, I'm running!
+K!Heh! Aku masih di dalam!
+= Hey! I'm still in here!
+K Tunggu, deh. Kunciku tadi patah sendiri. Belum kuputar, lho.
+= Hang on. My key snapped by itself. I hadn't even turned it.
+D?Gembok loteng juga lepas sendiri. Gudang. Pintu tanah.
+= The attic lock fell off by itself too. The cellar. The door in the ground.
+K Pak Jago. Kok diam?
+= Pak Jago. Why so quiet?
+J ...
+= ...
+J~Aku yang patahin.
+= I broke it.
+J~Ayam kaleng mana bisa ngomong, Dam. Dari tadi yang ngomong ini rumahnya.
+= A tin rooster can't talk, Damar. All this time, it's been the house talking.
+K?Jadi... kamu yang ngurung aku?
+= So... you're the one who locked me in?
+J~Kalau pintunya kebuka, kamu balik ke kota. Damar jual aku. Aku sepi lagi.
+= If the door opened, you'd go back to the city. Damar would sell me. I'd be lonely again.
+D~Ya ngomong, dong.
+= You could have just said so.
+J~Kalian saja nggak pernah ngomong. Aku belajar dari siapa?
+= You two never say anything. Who was I supposed to learn from?
+D~...Iya, sih.
+= ...Fair point.
+K Ya udah. Bukain, sekarang.
+= Okay. Now open up.
+J~Nggak bisa. Yang patah ya patah. Sisa satu, yang di atas sana.
+= I can't. Broken is broken. There's one left, and it's up there.
+K Berarti kamu ikut naik. Bertiga. Awas bohong lagi.
+= Then you're coming up with us. All three of us. And no more lies.
+J+Janji!
+= I promise!
+N Mbok Jum pindah tidur ke teras. Katanya besok ada yang bawa jagung.
+= Mbok Jum sleeps on the porch now. She says someone's bringing corn tomorrow.
+N Rumah itu ya begitu. Kangen, tapi ngomongnya muter-muter. Mirip siapa, coba.
+= That's how that house is. It misses you, but it talks in circles. Now who does that remind you of?
+N Kuncinya masih di atas. Pembelinya datang pagi-pagi.
+= The key's still up there. The buyer's coming early.
+N Oh iya. Papan dijual itu memang Damar yang pasang.
+= Oh, right. Damar did put up that "For Sale" sign.
+N Tapi lihat tulisannya. Miring, kan?
+= But look at the writing. It's crooked, isn't it?
+N Itu tulisanku.
+= That's my handwriting.
+# RdtStorySearch.cpp
+D Pot depan pintu... kosong. Cacing doang.
+= The pot by the front door... empty. Just worms.
+K Ya iyalah, siapa juga yang naruh di situ.
+= Of course. Who'd hide a key there?
+D?Kelereng! Ini punyaku, hilang waktu kelas tiga!
+= A marble! This is mine, I lost it in third grade!
+K Oh. Itu aku yang ngumpetin. Udah mau kubalikin, kok.
+= Oh. I hid that. I was going to give it back.
+D Nggak ada. Potnya habis dicakarin Oyen.
+= Nothing. Oyen's scratched this pot to bits.
+K Masih suka nyakar dia kalau ngambek?
+= Does he still scratch when he's upset?
+D Belakangan malah tiap hari.
+= Lately it's every day.
+D Siput. Maaf, Put. Tidur lagi, gih.
+= A snail. Sorry, little guy. Go back to sleep.
+K Laci satu, karet gelang. Laci dua... karet gelang.
+= Drawer one, rubber bands. Drawer two... rubber bands.
+D Laci tiga nggak usah dibuka. Karet gelang.
+= Don't bother with drawer three. Rubber bands.
+K+Lho, remote TV! Ada di belakang sini!
+= Hey, the TV remote! It was back here!
+D!Setahun, Kir. Setahun aku ganti channel pakai gagang sapu.
+= A year, Kir. A whole year I changed channels with a broomstick.
+K+Kaleng biskuit! ...Benang.
+= The biscuit tin! ...It's sewing thread.
+D Ya iyalah benang.
+= Of course it's thread.
+K Bantalnya bulu kucing semua.
+= This cushion's covered in cat hair.
+D Oyen tidurnya di situ terus sekarang.
+= That's where Oyen always sleeps now.
+K+Ini dia, buku catatan Nenek!
+= Here it is, Grandma's notebook!
+C Pot depan pintu kegampangan. Kupindah ke dekat jemuran.
+= The pot by the front door is too easy. I moved it near the clothesline.
+D+Jemuran! Yang sebelah sana!
+= The clothesline! Over on that side!
+K Panci. Panci. Panci lagi. Buat apa, sih, sebanyak ini?
+= Pot. Pot. Another pot. Why did she need this many?
+D Kalau lebaran kan sekampung makannya di sini.
+= At Eid the whole village ate here.
+K Tempat beras. Isinya... beras.
+= The rice bin. Inside is... rice.
+D Syukurlah.
+= Thank goodness.
+K Bawah wastafel cuma ember. Embernya juga bocor.
+= Just a bucket under the sink. And it leaks.
+K?Sendok, garpu... ih, surat cinta Kakek!
+= Spoons, forks... ooh, Grandpa's love letters!
+D!Tutup. Tutup lagi, Kir.
+= Close it. Close it right now, Kir.
+K!Balik resep! ...Cicak! Aaa!
+= Behind the recipe! ...A gecko! Aaah!
+D!Kunci, Kir, bukan cicak!
+= The key, Kir, not a gecko!
+K!Ember! Kosong! Masih bocor!
+= The bucket! Empty! Still leaking!
+K!Sendok! Garpu! Surat cinta lagi!
+= Spoons! Forks! More love letters!
+D!Kiiir!
+= Kiiir!
+K!Beras! Ya iyalah, beras!
+= Rice! Of course it's rice!
+D!Jangan masak dulu, Kir!
+= Don't start cooking now, Kir!
+K+Dapat! Di dalam panci yang paling bawah!
+= Got it! Inside the very bottom pot!
+D!Lempar, Kir! Lewat jendela dapur!
+= Throw it, Kir! Out the kitchen window!
+C Garam, sereh, daun jeruk. Ngaduknya berdua, kalau sendirian pasti gosong.
+= Salt, lemongrass, lime leaves. Stir it together. If you're alone, it always burns.
+K Garam sama serehnya di gudang bawah.
+= The salt and lemongrass are down in the cellar.
+C Daun jeruknya petik di halaman. Cari yang kembar, jangan asal petik.
+= Pick the lime leaves in the yard. Look for the twin ones, don't grab just any leaf.
+D?Daun kok kembar?
+= Twin leaves?
+K Nyambung dua, kayak angka delapan. Itu bagianmu.
+= Two joined together, like a figure eight. That's your job.
+K?Eh, gembok gudangnya lepas. Lapar juga kali, rumahnya.
+= Hey, the cellar lock fell off. Maybe the house is hungry too.
+D?Aduh! Mangga. Pas banget di ubun-ubun.
+= Ow! A mango. Right on top of my head.
+K+Bukan itu. Tapi simpan, simpan.
+= Not that. But keep it, keep it.
+D!Semut! Semut! Aduh, masuk baju!
+= Ants! Ants! Ow, they're in my shirt!
+K Yang daunnya kembar, Dam. Itu pohon semut.
+= Twin leaves, Damar. That's an ant tree.
+D Daunnya satu-satu. Bukan ini.
+= Single leaves. Not this one.
+K Cium aja. Kalau wangi jeruk, betul.
+= Smell it. If it smells like lime, that's it.
+D?Eh, dari sini kelihatan! Ada kaleng di atas rak!
+= Hey, I can see it from here! There's a tin on top of the shelf!
+D Oh iya, gagangnya kumasukin kaleng Nenek. Sejak itu nggak kubuka-buka.
+= Oh, right. I put the handle in Grandma's tin. I haven't opened it since.
+K?Tinggi banget. Nuruninnya gimana?
+= It's so high. How do we get it down?
+K Yang di bawah udah kubongkar semua. Nggak ada, Dam.
+= I turned everything out down here. It's not here, Damar.
+D?Masa? Yakin?
+= Really? Are you sure?
+J Jemurannya ada daster Nenek, Dam. Kelihatan dari mana-mana.
+= Grandma's nightgown is on the clothesline, Damar. You can see it from anywhere.
+J Potnya di sebelah kanan jalan, dekat gerbang. Tekan {P}.
+= The pot's on the right side of the path, near the gate. Press {P}.
+J Damar cek potnya, Kirana cek ruang tamu. Nenek suka nyatet.
+= Damar, check the pots. Kirana, check the living room. Grandma liked to write things down.
+J Lihat rak buku di ujung ruang tamu, Kirana. Tekan {E}.
+= Look at the bookshelf at the end of the living room, Kirana. Press {E}.
+J Kirana buka-buka yang bawah. Damar kan tinggi, bisa lihat yang atas.
+= Kirana, open the low ones. Damar's tall, he can see up high.
+J Damar, tahan {IJKL} sebentar. Lihat ATAS rak dapurnya.
+= Damar, hold {IJKL} for a moment. Look ON TOP of the kitchen shelf.
+J Katanya lurus doang. Coba aja, Dam.
+= You said it's just straight ahead. Go on, Damar.
+J Jalan lewat gerbang, Dam. Masuk ke kabutnya.
+= Go through the gate, Damar. Into the fog.
+J Nenek suka nempel kertas di dinding, Kirana.
+= Grandma liked to stick notes on the wall, Kirana.
+J Kertasnya di dinding dapur, dekat lemari. Tekan {E}.
+= The note's on the kitchen wall, near the cupboard. Press {E}.
+J Daun jeruk purut itu nyambung dua. Coba goyang satu-satu, Dam.
+= Lime leaves come in joined pairs. Shake the trees one by one, Damar.
+J Pohonnya di sebelah kanan jalan, dekat gerbang. Tekan {P}.
+= The tree's on the right side of the path, near the gate. Press {P}.
+# RdtStorySoup.cpp
+D?Lah, jalannya ke mana?
+= Huh, where did the road go?
+K Airnya dingin, tanahnya masih panas. Ya jadi kabut.
+= The water's cold and the ground's still hot. So you get fog.
+D Halah, lurus doang. Trabas.
+= Pfft, it's straight ahead. Let's just go.
+K!Pelan-pelan, Daaam!
+= Slow dooown, Damar!
+K+Jamurnya mekar! Diam di situ, Dam!
+= The mushrooms opened! Stay right there, Damar!
+D?Aku cuma muter badan.
+= I only turned around.
+K?Bukan itu. Mereka geleng-geleng.
+= Not that. They're shaking their heads.
+D?Emang urutannya apa?
+= So what's the order?
+K+Betul! Ih, ada jamur numbuh, jadi tangga!
+= That's it! Ooh, new mushrooms popped up, like stairs!
+D+Haha! Naik satu, terus dengerin lagi.
+= Haha! Go up one, then listen again.
+K Dam, ini kan lagu Nenek kalau lagi masak.
+= Damar, this is the song Grandma sang while she cooked.
+D Iya. Aku yang mukul panci, kamu yang tepuk. Nggak pernah pas.
+= Yeah. I banged the pots, you clapped. We were never in time.
+K+Barusan pas, lho.
+= We just were, you know.
+K+Udah sampai atas! Kuambil serehnya, ya!
+= I made it to the top! Getting the lemongrass!
+K!Balik arah, Dam! Nempel di pinggir supnya!
+= Other way, Damar! It's sticking to the sides!
+K Balik lagi! Nenek ngaduknya juga gitu.
+= Turn again! That's how Grandma stirred too.
+K+Sekali lagi! Bentar lagi matang!
+= One more time! It's almost done!
+D+Ini dia, wangi jeruk! Yah... daunnya ketiup.
+= There it is, that lime smell! Oh no... the wind took the leaf.
+K Aku kebagian anginnya doang.
+= All I'm getting is the wind.
+K?Ada daun segede karpet! Bentar, payungnya kubalik!
+= A leaf the size of a carpet! Hang on, I'll flip the umbrella!
+D Yah. Luput.
+= Aw. Missed.
+K Barusan ada yang lewat di atas cerobong!
+= Something just went by over the chimney!
+K Yah, jatuh ke lantai. Kotor.
+= Aw, it hit the floor. It's dirty now.
+D Masih banyak, tenang.
+= There are plenty more, relax.
+K+Dapat satu! Wangi banget!
+= Got one! It smells so good!
+J Kakek yang tanam pohon itu. Bijinya nemu di jalan.
+= Your grandpa planted that tree. He found the seed on the road.
+K Kamu dulu sering bikin sup ini?
+= Did you make this soup a lot?
+D Tiap hari. Rasanya beda-beda terus.
+= Every day. It never tasted the same twice.
+K?Nenek nggak protes?
+= Did Grandma complain?
+D Dikasih nilai. Paling tinggi enam setengah.
+= She gave me scores. My best was six and a half.
+K+Tiga! Satu lagi. Anginnya makin kencang, nih.
+= Three! One more. The wind's getting stronger.
+D Kamu jangan jauh-jauh dari cerobong.
+= Don't go too far from the chimney.
+K+Empat! Cukup, cukup!
+= Four! That's enough, that's enough!
+K Cerobongnya kusumpal selimut dulu, biar nggak masuk lagi.
+= I'll stuff a blanket in the chimney so nothing else gets in.
+D+Sip. Ke tungku!
+= Nice. To the stove!
+K?Dam, di bawah dapur ada gua! Gelap, jamurnya gede-gede.
+= Damar, there's a cave under the kitchen! It's dark, with giant mushrooms.
+D?Itu kan gudang bawang.
+= That's the onion cellar.
+K Dari sini gua, Dam.
+= From here it's a cave, Damar.
+K+Payung Nenek. Bau minyak kayu putih, hahaha.
+= Grandma's umbrella. It smells like her eucalyptus oil, hahaha.
+K Garamnya di seberang. Tapi jamurnya kuncup semua.
+= The salt's on the other side. But the mushrooms are all closed.
+D?Kuncup? Kayak bunga di lembah?
+= Closed? Like the flowers in the valley?
+K Iya. Gelap sih, jendelanya cuma satu, kecil.
+= Yeah. It's dark, there's only one tiny window.
+K+Garam! Dapat, Dam!
+= Salt! Got it, Damar!
+K Eh, ada tangga tali turun. Enak, nggak muter.
+= Hey, a rope ladder came down. Good, no going around.
+K Serehnya di atas sana. Tinggi.
+= The lemongrass is up there. Way up.
+J Jamur di dinding itu suka lagu. Dulu Nenek ngambil bawang sambil nyanyi di situ.
+= The mushrooms on the wall like music. Grandma used to sing down there when she got onions.
+D?Di pagar sini ada kentongan tiga warna. Tapi tanganku penuh.
+= There are wooden drums on this fence, three colors. But my hands are full.
+D Siap. Merah, kuning, biru. Nyanyi, Kir!
+= Ready. Red, yellow, blue. Sing, Kir!
+K Dengerin, ya. Kusebutin warnanya.
+= Listen. I'll call out the colors.
+K Bentar, aku turun dulu!
+= Hang on, let me climb down first!
+J Kalau Nenek nyanyi, pasti sambil tepuk tangan.
+= When Grandma sang, she always clapped along.
+K+Sereh! Tanganku langsung bau dapur.
+= Lemongrass! My hands smell like the kitchen already.
+D+Tinggal daun jeruk, bagianku. Naik ke dapur, ya, kujemput.
+= Just the lime leaves left, that's me. Go up to the kitchen, I'll come get you.
+D Daun kembar, daun kembar... Banyak amat pohonnya.
+= Twin leaves, twin leaves... There are so many trees.
+K Goyangin satu-satu. Nanti kan rontok.
+= Shake them one by one. Something will fall.
+K Aku ngiris serehnya dulu.
+= I'll slice the lemongrass.
+K+Udah keiris semua! Tipis-tipis, nih.
+= All sliced! Nice and thin.
+D?Jarimu masih sepuluh?
+= Do you still have ten fingers?
+K Garam dulu. Secukupnya, katanya.
+= Salt first. "Just enough," it says.
+D?Secukupnya itu berapa?
+= How much is just enough?
+K Nah, itu.
+= Good question.
+K Aku kipasin apinya, kamu ngaduk!
+= I'll fan the fire, you stir!
+D?Ngaduk gimana? Aku kan di luar.
+= Stir how? I'm outside.
+J Pancinya ikut rumahnya, Dam.
+= The pot moves with the house, Damar.
+K+Wah, mulai wangi!
+= Ooh, it's starting to smell good!
+D+Terus, terus! Pegal dikit nggak apa-apa!
+= Keep going, keep going! Sore arms are fine!
+K?Kepanasan! Panas, panas! Stop dulu!
+= Too hot! Hot, hot! Stop for a second!
+D?Lho. Aku kan lurus. Kok nyampe halaman lagi?
+= Wait. I walked straight. How am I back in the yard?
+J Persis Kakekmu. Tiga jam dia muter di situ.
+= Just like your grandpa. He went in circles there for three hours.
+K?Terus pulangnya?
+= So how did he get home?
+J Nenek masak sup. Kakek ikut baunya.
+= Grandma cooked soup. Grandpa followed the smell.
+K+Nomor tiga! Makan dulu!
+= Number three! Eat first!
+D+Pas. Perutku udah bunyi dari tadi. Hafal resepnya nggak?
+= Perfect. My stomach's been growling for ages. Do you know the recipe?
+K Nggak. Tapi ada kok, ditempel di dinding dapur.
+= No. But it's stuck on the kitchen wall.
+K?Dam, selimut di cerobong kok melembung?
+= Damar, why's the blanket in the chimney puffing up?
+D?Kok enteng, ya, rumahnya...
+= Why does the house feel so light...
+J!Uapnya nggak bisa keluar! Pegangan, Dam!
+= The steam can't get out! Hold on, Damar!
+D?Kakiku nggak napak! Kiiir!
+= My feet aren't touching the ground! Kiiir!
+K+Hahaha! Kita terbang! Apinya biar aku!
+= Hahaha! We're flying! I'll handle the fire!
+D+Wangi supnya jadi cincin-cincin!
+= The soup smell is making rings!
+J Lewati sembilan. Dia jalannya ikut bau, kayak Kakek.
+= Go through nine. The house follows the smell, just like Grandpa.
+D?Itu gagak yang tadi! Selimutnya diincar!
+= It's those crows again! They're after the blanket!
+K!Usir, Dam! Ada apa di tasmu?
+= Shoo them off, Damar! What's in your bag?
+D+Doyan jeruk dia! Oalah, lapar.
+= They love limes! Oh, they're just hungry.
+K?Jendelanya kebuka! Panasnya keluar semua!
+= The windows blew open! All the heat's getting out!
+J?Belum cukup! Dia muter sekali lagi!
+= Not enough yet! It's going around again!
+D Oke. Cincinnya jangan sampai lewat.
+= Okay. Don't miss any rings.
+K Naik turunnya aku. Bilang aja, Dam!
+= Up and down is my job. Just call it, Damar!
+J Muter lagi. Sedikit lagi!
+= Around again. Almost there!
+K!Fokus, Dam, fokus!
+= Focus, Damar, focus!
+D~Kir. Waktu di rumah sakit, Nenek minta sup ini.
+= Kir. When she was in the hospital, Grandma asked for this soup.
+D~Besok kubikinin, kubilang.
+= I told her, I'll make it tomorrow.
+K~...Nanti kita taruh semangkuk di teras, ya. Buat dia.
+= ...Let's leave a bowl on the porch later. For her.
+D~Iya. Yang nggak asin.
+= Yeah. One that's not too salty.
+D?Kir, lihat bawah! Itu Oyen! Di gerbang, sendirian!
+= Kir, look down! It's Oyen! At the gate, all alone!
+K?Ya ampun, nomor empat! Kita ninggalin dia!
+= Oh no, number four! We left him behind!
+D Belok, Kir, belok! Jemput dulu!
+= Turn, Kir, turn! We have to get him!
+J Siap-siap turun! Pelan... pelan... pelaaan!
+= Get ready to land! Slowly... slowly... slooowly!
+# RdtStorySpring.cpp
+D+Kepasang semua! ...Kok nggak muter?
+= All fixed! ...Why isn't it turning?
+K Selokannya kering. Keran dapur juga cuma batuk.
+= The channel's dry. The kitchen tap just coughs, too.
+K?Eh, dengar nggak? Pipanya bunyi. Tok, tok, tok.
+= Hey, do you hear that? The pipes. Knock, knock, knock.
+J Dari mata air Kakek, di bawah halaman. Pintu airnya jatuh nutup waktu rumahnya ciut.
+= From Grandpa's spring, under the yard. The water gate fell shut when the house shrank.
+D?Yang digembok itu? Kakek nggak pernah bolehin kita masuk.
+= The place with the lock? Grandpa never let us in there.
+J Malu dia. Lihat saja sendiri nanti.
+= He was embarrassed. You'll see why.
+D?Di bawah situ... gelap, ya?
+= Is it... dark down there?
+K+Rumahnya kan ada lampunya. Kuterangin!
+= The house has a lamp, remember? I'll light the way!
+K+Nah. Kelihatan nggak dari luar?
+= There. Can you see it from outside?
+D+Kelihatan. Kayak bawa lentera.
+= I can. It's like carrying a lantern.
+D?Gemboknya jatuh sendiri. Belum kupegang, lho.
+= The lock just fell off. I didn't even touch it.
+J+Dibukain, itu. Turunnya berdua, ya.
+= It opened up for you. Go down together.
+D Ini cangkul Kakek. Cangkir kopinya juga masih di sini.
+= Grandpa's hoe. His coffee cup is still here too.
+K Cangkirnya satu? Gali sepanjang ini sendirian?
+= Just one cup? He dug all of this alone?
+D Kayaknya.
+= Looks like it.
+D Kaleng balsem. Satu, dua... tujuh. Kosong semua.
+= Tins of balm. One, two... seven. All empty.
+K?Pantesan dulu dia bau balsem terus! Kutanya, katanya minyak rambut.
+= No wonder he always smelled of balm! When I asked, he said it was hair oil.
+D ...Aku percaya, lho.
+= ...I believed him, too.
+D Lho. Di sini cangkulnya dua.
+= Huh. There are two hoes here.
+K?Dua?
+= Two?
+D Yang satu lebih pendek. Gagangnya dibalut kain merah.
+= One's shorter. The handle's wrapped in red cloth.
+K?Itu kain Nenek! Nenek ikut gali?!
+= That's Grandma's cloth! She was digging too?!
+D Cangkirnya juga dua, Kir.
+= There are two cups as well, Kir.
+D!Kelelawar! Banyak banget!
+= Bats! So many bats!
+K?Kok nggak ada yang berani dekat-dekat rumah?
+= Why won't any of them come near the house?
+D Teras atasnya ketinggian. Ada papan digantung tali, sih.
+= That ledge is too high. There's a plank hanging on ropes, though.
+K Talinya panjang, lho. Ujungnya sampai rel sini.
+= It's a long rope. The end reaches the rail here.
+K Ada akar melintang di rel. Nggak bisa lewat.
+= There's a root across the rail. I can't get through.
+D Ujungnya nyampe sini. Alot, kayak karet.
+= The end reaches here. It's tough, like rubber.
+K+Boleh kutabrak nggak?
+= Can I ram it?
+D Nah, ini yang nahan airnya. Pintu besi, rodanya karatan.
+= So this is what's holding the water. An iron gate, and the wheel's all rusty.
+K Rantainya nyangkut di lori kita, tuh.
+= The chain's caught on our cart, look.
+D Diam aja, Kir. Aku bisa.
+= Stay there, Kir. I've got this.
+D!Hhngg! Muter dikit, balik lagi!
+= Nnngh! It turns a bit, then slips back!
+K+Butuh balsem?
+= Need some balm?
+D ...Butuh bantuan.
+= ...I need some help.
+D?Kok cuma miring?
+= Why's it only tipping?
+K Kurang berat, kali. Kita kan ada dua di sini.
+= Not heavy enough, maybe. There are two of us, you know.
+K+Jalan! Jalan rakitnya!
+= It's moving! The raft's moving!
+D+Oh, ke arah yang sama!
+= Oh, the same way!
+D?Kir, itu langit!
+= Kir, that's the sky!
+K+Bau rumput! Dikit lagi!
+= I smell grass! Almost there!
+K!Dam! Rakitnya! Naik ke rakit!
+= Damar! The raft! Get on the raft!
+D?Lho, lho, aku digotong!
+= Whoa, whoa, it's carrying me!
+K+Hahaha! Dianterin pulang kamu!
+= Hahaha! You're getting a ride home!
+D!Lampunya sini, Kir!
+= Light over here, Kir!
+K?Lorinya nyangkut tali. Berat!
+= The cart's caught on a rope. It's heavy!
+D+Papannya naik! Terus, terus, tahan!
+= The plank's going up! Keep going, hold it!
+D+Udah kukunci. Lepas aja.
+= It's locked now. You can let go.
+K Fiuh. Kakiku gemetaran.
+= Phew. My legs are shaking.
+K!Aduh, mantul!
+= Ow, it bounced me back!
+D?Kok malah melar?
+= Why's it stretching?
+K Mantul lagi. Kurang ngebut, nih.
+= Bounced again. I need more speed.
+D Udah mau putus itu!
+= It's about to snap!
+K+Putus satu! Lagi, lagi!
+= One down! Again, again!
+D+Dua! Sekali lagi!
+= Two! One more time!
+K+Hancuuur! Seru banget!
+= Smaaash! That was so fun!
+D Ingetin aku jangan pernah berdiri di depanmu.
+= Remind me never to stand in front of you.
+K?Waaa! Rumahnya ditendang air!
+= Waaah! The water's kicking the house!
+D+Pintunya batuk! Mau kebuka, tuh!
+= The gate coughed! It's going to open!
+D!Sepatuku basah!
+= My shoes are soaked!
+K+Punyaku kering. Sekali lagi!
+= Mine are dry. One more time!
+D?Kebuka! Kebuka! ...Kok airnya banyak banget?
+= It's open! It's open! ...Why's there so much water?
+K!Naik ke rakit, Dam! Cepat!
+= Get on the raft, Damar! Quick!
+D!Aduh, kepalaku! Kejedot balok!
+= Ow, my head! I hit a beam!
+K?Airnya ikut berhenti. Digeser dong rakitnya?
+= The water stopped too. Can we move the raft over?
+D Ada lori Kakek. Rumahnya kugantung di sini, ya. Aku butuh dua tangan.
+= Here's Grandpa's cart. I'll hang the house on it. I need both hands.
+K?Dam... ini semua ada di bawah halaman kita?
+= Damar... all of this is under our yard?
+K?Eh, eh! Aku geser dikit, lorinya jalan!
+= Hey, hey! I moved a little and the cart rolled!
+D+Berarti kamu yang nyetir, Kir. Dari dalam.
+= So you're the driver, Kir. From the inside.
+K?Ngeremnya gimana?!
+= How do I brake?!
+J Mata airnya di ujung, di balik pintu besi yang jatuh itu.
+= The spring's at the far end, behind that fallen iron gate.
+J Yang gelantungan itu kelelawar. Nggak suka terang.
+= Those hanging things are bats. They don't like light.
+D Jalannya batu-batu doang. Depannya gelap lagi.
+= It's nothing but rocks here. And it's dark ahead.
+K+Tenang, lampunya ada di aku. Bareng jalannya.
+= Don't worry, I've got the lamp. We go together.
+D+Hap! Rumahnya kebawa!
+= Hup! The house came with me!
+J Itu sumur tua. Airnya nanti ngangkat kalian sampai halaman.
+= That's the old well. The water will lift you up to the yard.
+D?Baloknya melintang semua. Mana muat rakitnya.
+= There are beams all the way across. The raft won't fit.
+K Ada celahnya, kok. Tapi pindah-pindah.
+= There are gaps. They just keep switching sides.
+K+Hujaaan! Hujannya dari bawah!
+= Raaain! It's raining upward!
+D+Keluar airnya, Kir! Berhasil!
+= The water's out, Kir! We did it!
+J Di bawah gelap. Nyalakan lampu dapurnya dulu, Kirana.
+= It's dark down there. Turn on the kitchen lamp first, Kirana.
+J Saklarnya di dinding kanan dapur. Dekati, lalu tekan {E}.
+= The switch is on the right wall of the kitchen. Go closer, then press {E}.
+J Pintunya sudah kebuka, Dam.
+= The door's open, Damar.
+J Berdiri di depan pintu tanah, lalu tekan {P}.
+= Stand at the door in the ground, then press {P}.
+J Dengar ketukannya, Dam. Makin dekat makin keras.
+= Listen to the knocking, Damar. It gets louder as you get closer.
+J Di dekat gerbang kampung. Ikuti panah kuning ke pintu kayu di tanah.
+= It's near the village gate. Follow the yellow arrow to the wooden door in the ground.
+J Rakitnya ikut berat kalian berdua. Jalan ke arah yang sama.
+= The raft feels both your weights. Walk the same way.
+J Lihat baloknya. Kalau baloknya di kiri, dua-duanya ke kanan.
+= Watch the beams. If the beam's on the left, both of you go right.
+J Naik ke rakit, Dam! Airnya sudah naik.
+= Get on the raft, Damar! The water's up.
+J Rakitnya di antara dua teras. Lompat pakai {Enter}.
+= The raft's between the two ledges. Jump with {Enter}.
+J Kelelawar takut lampu rumah. Jalan bareng-bareng.
+= The bats fear the house lamp. Move together.
+J Kirana ke kanan: maju. Di tengah: ngerem. Tekan {E} buat nyalain lampu terang sebentar.
+= Kirana, go right to roll. Go to the middle to brake. Press {E} for a flash of light.
+J Papan itu naik kalau rumahnya maju.
+= That plank goes up when the house moves forward.
+J Damar berdiri di papan. Kirana jalan ke kanan terus sampai Damar menarik tuasnya pakai {P}.
+= Damar, stand on the plank. Kirana, keep walking right until Damar pulls the lever with {P}.
+J Akar lembek nggak bisa putus. Harus ditarik kencang dulu.
+= A limp root won't snap. Pull it tight first.
+J Damar tekan {P} berkali-kali. Kirana ke kiri dulu, lalu lari ke kanan waktu akarnya kencang.
+= Damar, press {P} again and again. Kirana, go left first, then run right when the root is tight.
+J Majukan rumahnya sampai ujung, Kirana.
+= Drive the house to the very end, Kirana.
+J Kirana jalan ke kanan. Damar lompat ke rakit, lalu ke teras seberang.
+= Kirana, walk right. Damar, jump to the raft, then to the far ledge.
+J Rodanya cuma mau muter kalau rantainya kencang.
+= The wheel only turns when the chain is tight.
+J Kirana jalan ke kiri dan tahan di situ. Damar tekan {P} berkali-kali di depan roda.
+= Kirana, walk left and stay there. Damar, press {P} again and again at the wheel.
+# RdtStoryStairs.cpp
+K+Sampai dapur! Eh, gembok di langit-langit itu jatuh sendiri.
+= I'm in the kitchen! Hey, that lock on the ceiling just fell off.
+D?Kamu apain?
+= What did you do to it?
+K Nggak kuapa-apain. Lewat doang.
+= Nothing. I just walked by.
+J+Nah, gitu, dong! ...Eh. Maksudku, wah. Kok bisa, ya.
+= There, that's how you do it! ...Uh. I mean, wow. How about that.
+K+Berarti lotengnya bisa dibuka! Aku naik, ya.
+= So the attic's open! I'm going up!
+D Bentar, aku cari tempat naruh rumah. Berat, tahu.
+= Wait, let me find somewhere to put the house. It's heavy, you know.
+K!Yah, tangganya rontok. Sisa potongan nempel di dinding.
+= Aw, the stairs fell apart. There are only bits left on the wall.
+D?Kuat nggak diinjak?
+= Can you stand on them?
+K Yang nempel, kuat. Kalau jatuh... ada tumpukan cucian sih, di bawah.
+= The ones on the wall, yes. If I fall... well, there's a pile of laundry below.
+K Yang itu ketinggian. Nggak nyampe.
+= That one's too high. I can't reach it.
+D?Aku bisa bantu apa dari sini?
+= What can I do from out here?
+K+Wiiii! Aku terbang!
+= Wheee! I'm flying!
+D+Hahaha! Lagi, lagi!
+= Hahaha! Again, again!
+K Aku udah di keranjang. ...Nggak jalan.
+= I'm in the basket. ...It's not moving.
+D Ya datar.
+= Well, it's level.
+K+Mentok! Rak kopernya tinggal sedikit lagi.
+= All the way over! The suitcase rack's right there.
+K+Ada lonceng lagi! Ting ting ting!
+= Another bell! Ting ting ting!
+D+Ayam di kasur pada kabur. Eh, kasurnya masih mantul, lho!
+= The chickens ran off the mattress. Hey, it's still bouncy!
+K Lampu gantungnya tinggi banget. Lompat biasa mana sampai.
+= That hanging lamp's really high. I can't reach it with a normal jump.
+K!Tinggi bangeeet!
+= It's so hiiigh!
+U?Mas Damar ngapain mantul-mantul?
+= Damar, why are you bouncing?
+D Olahraga, Cup!
+= Exercise, Ucup!
+K?Siapa?
+= Who's that?
+D Ucup. Anak sebelah. Dulu kamu gendong-gendong, itu.
+= Ucup. The kid next door. You used to carry him around.
+K!Dam, perabotnya ikut lompat semua!
+= Damar, all the furniture's jumping too!
+D+Habis enak, Kir.
+= This is fun, Kir.
+K!Dam, diam! Jangan gerak! Lampunya goyang!
+= Damar, stop! Don't move! The lamp's swinging!
+D Iya! Ini aku turun, ini aku diam.
+= Okay! I'm getting down, I'm standing still.
+K+Dikit lagi. Pintunya udah kelihatan!
+= Almost there. I can see the door!
+D Nah, batang pohon itu pas. Permisi, Mbok? ...Mbok?
+= That tree stump's perfect. Excuse me, Mbok? ...Mbok?
+J Percuma. Bangunnya cuma kalau nyium jagung.
+= No use. She only wakes up when she smells corn.
+D Masa aku ngantongin jagung.
+= Who carries corn in their pocket?
+K+Sampai! Yah, pintunya macet.
+= I made it! Aw, the door's stuck.
+J Rumahnya goyang terus, ya macet. Taruh dulu di batang pohon, Dam.
+= The house keeps swaying, so it jams. Put it down on the stump, Damar.
+D Lagi ditidurin Mbok Jum.
+= Mbok Jum's sleeping on it.
+K?Eh, ini ada karung jagung. Ada tulisannya, buat Jum.
+= Hey, there's a sack of corn. It says "for Jum".
+J~Stok Nenek itu. Masih ada, ternyata.
+= Grandma's supply. So there's still some left.
+D+Bangun dia! Langsung nyari jagungnya!
+= She's awake! She's going straight for the corn!
+J!Kejauhan! Dia rabun, Dam!
+= Too far! She can't see well, Damar!
+D Nah. Diam, kan?
+= There. It's steady now, right?
+K+Kebuka! Aku masuk, ya!
+= It's open! I'm going in!
+K+Lonceng makan Nenek! Masih nyaring!
+= Grandma's dinner bell! It still rings!
+D?Ayamnya pada lari! Dikira mau dikasih makan.
+= The chickens are all running! They think it's dinner time.
+D?Itu yang satu kok nggak ikut?
+= Why isn't that one going?
+J Mbok Jum. Ayam pertamanya Nenek. Sudah budek.
+= Mbok Jum. Grandma's very first chicken. She's deaf now.
+J Tiap sore dia di batang pohon itu. Dulu Nenek datang bawa jagung, disuapin di pangkuan.
+= She sits on that stump every evening. Grandma used to bring corn and feed her on her lap.
+K~Dia belum tahu?
+= She doesn't know yet?
+J~Siapa yang tega ngasih tahu ayam.
+= Who has the heart to tell a chicken?
+K Bagian sini copot semua. Tapi ada keranjang jemuran, gantung di kawat.
+= This whole section's gone. But there's a laundry basket hanging on a wire.
+D Rodanya masih ada, tuh. Kelihatan dari sini.
+= It still has its wheels. I can see them from here.
+K+Nih, Mbok! Semuanya!
+= Here, Mbok! It's all yours!
+J?Lho, lho, dia pindah! Sepuluh tahun nggak pernah jalan sejauh itu!
+= Look at that, she moved! She hasn't walked that far in ten years!
+K~Mbok... Nenek udah nggak pulang. Besok aku yang bawain jagungnya, ya.
+= Mbok... Grandma's not coming home. I'll bring your corn tomorrow, okay?
+D?Besok? Kamu kan balik ke kota.
+= Tomorrow? Aren't you going back to the city?
+K ...Taruh dulu rumahnya, sana.
+= ...Just put the house down.
+J Ada tangga tali di dapur, Kirana. Naik saja.
+= There's a rope ladder in the kitchen, Kirana. Go on up.
+J Dekati tangga tali itu, lalu tekan {E}.
+= Go to the rope ladder, then press {E}.
+J Pintunya sudah kebuka, Kirana.
+= The door's open, Kirana.
+J Jalan ke pintu di kanan atas, lalu tekan {E}.
+= Go to the door at the top right, then press {E}.
+J Kirana dorong jagungnya keluar, Damar jalan pelan di depan Mbok Jum.
+= Kirana, push the corn out. Damar, walk slowly in front of Mbok Jum.
+J Kirana: berdiri di depan pintu kucing, tekan {E} berkali-kali. Damar: jangan jauh-jauh dari ayamnya.
+= Kirana, stand at the cat door and press {E} again and again. Damar, stay close to the chicken.
+J Kasurnya mantul, Dam. Kalau kamu mantul, Kirana ikut terlempar tinggi.
+= That mattress is bouncy, Damar. When you bounce, Kirana gets thrown high too.
+J Damar: peti, meja, papan setrika, laci, kasur. Kirana lompat waktu Damar di udara.
+= Damar: chest, table, ironing board, drawers, mattress. Kirana, jump while Damar's in the air.
+J Keranjang jemurannya jalan kalau rumahnya miring.
+= The laundry basket moves when the house tilts.
+J Damar miringkan ke kiri, Kirana tarik talinya pakai {E}. Kalau sudah mentok, tegakkan, lalu lompat.
+= Damar, tilt left. Kirana, pull the rope with {E}. When it's all the way over, level it, then jump.
+J Kalau ketinggian, minta Damar ikut lompat.
+= If it's too high, ask Damar to jump too.
+J Damar tekan {Enter}, Kirana tekan {Spasi}. Hampir bareng juga boleh.
+= Damar presses {Enter}, Kirana presses {Spasi}. Nearly together is fine.
+# RdtStoryTalk.cpp
+K Pak Jago, kalau sama Nenek ngobrolin apa, sih?
+= Pak Jago, what did you and Grandma talk about?
+J Cuaca. Harga cabai. Kalian.
+= The weather. The price of chilies. You two.
+D?Kami kenapa?
+= What about us?
+J Tiap pagi dia nanya, Kirana sudah telepon belum. Kubilang, besok mungkin.
+= Every morning she asked if Kirana had called. I said, maybe tomorrow.
+K~Aku pernah nelepon, kok. ...Lebaran.
+= I did call once. ...At Eid.
+K?Kok rumah bisa nurut omongan Kakek, sih?
+= How come the house does what Grandpa said?
+J Dia ngomongnya sambil masang tiang pertama. Kena kayunya, ya meresap.
+= He said it while he raised the first post. The words soaked into the wood.
+D Itu kan cuma omongan.
+= It was only words.
+J!Cuma, katanya! Coba bilang begitu di depan tiangnya!
+= Only, he says! Go say that in front of the post!
+K?Lho, kok kamu yang tersinggung?
+= Wait, why are you offended?
+J ...Aku kan nempel di atapnya. Ikut ciut juga.
+= ...I'm stuck to the roof. I shrank too.
+D?Bisa balik gede nggak, ini?
+= Can it get big again?
+J Pernah, dulu. Kakek sama Nenek ribut, rumahnya tinggal segede kandang ayam.
+= It did once. Grandpa and Grandma fought, and the house shrank to a chicken coop.
+K?Ribut apaan?
+= What did they fight about?
+J Garam.
+= Salt.
+K+Garam?!
+= Salt?!
+J Yang satu bilang kurang, yang satu bilang pas. Subuh baru baikan, rumahnya gede lagi.
+= One said too little, one said just right. They made up at dawn, and the house grew back.
+K?Kalau besok pagi masih segini, gimana?
+= What if it's still this small in the morning?
+J Pembelinya enak. Tinggal dikantongin.
+= Lucky buyer. He can put it in his pocket.
+K!Akunya masih di dalam!
+= I'm still inside!
+J Ya ikut. Aku juga.
+= Then you'd go too. So would I.
+D Nggak ada yang ngantongin siapa-siapa. Jalan, jalan.
+= Nobody's putting anybody in a pocket. Keep walking.
+D Pak Jago kenapa nggak turun aja, sih? Bantuin.
+= Pak Jago, why don't you come down? Help us out.
+J Kakiku dipaku ke atap. Jauh sedikit dari rumah, aku lemas.
+= My feet are nailed to the roof. If I get too far from the house, I go weak.
+K?Pernah nyoba kabur?
+= Have you ever tried to run away?
+J Sekali. Ada ayam betina di atap Bu Minah, cantik sekali. Kudekati, ternyata antena.
+= Once. There was a gorgeous hen on Bu Minah's roof. I went over, and it was an antenna.
+K Itu gamelan pesta, ya? Pak Jago nggak ikut?
+= Is that party music? Aren't you going, Pak Jago?
+J Tiap tahun aku latihan jadi pembawa acara. Hadirin yang saya hormati, begitu.
+= I practice being the host every year. Ladies and gentlemen, like that.
+K+Bagus, kok! Terus?
+= That's really good! And?
+J Terus nggak ada yang ngundang. Aku kan di atap.
+= And nobody invites me. I'm on a roof.
+D+Tahun ini kuundang. Beneran.
+= I'm inviting you this year. I mean it.
+J?...Jam berapa? Aku harus siap-siap.
+= ...What time? I need to get ready.
+K~Pak Jago. Waktu Nenek sakit, kamu tahu?
+= Pak Jago. When Grandma was sick, did you know?
+J Tahu. Tiap malam kudengar batuknya, dari semua dinding.
+= I knew. I heard her cough every night, from every wall.
+D?Dinding? Kamu kan di atap.
+= Walls? You're on the roof.
+J?Eh. Iya. Atap. Dari atap maksudku.
+= Uh. Yes. The roof. I meant from the roof.
+K~Aku tahunya pas udah telat.
+= I found out when it was too late.
+J Soal itu tanya kakakmu. Jangan aku.
+= Ask your brother about that. Not me.
+K?Pak Jago, aku bisa gede lagi nggak, sih?
+= Pak Jago, can I ever get big again?
+J Badanmu nggak kenapa-kenapa. Yang ciut itu hatimu.
+= There's nothing wrong with your body. It's your heart that shrank.
+K~Kalau nggak balik-balik?
+= What if I stay like this?
+J Makanya cari kancingnya. Jahitan Nenek itu susah lepasnya.
+= So go find the buttons. Grandma's stitches don't come loose easily.
+# RdtStoryTitip.cpp
+D Udah lama aku nggak lewat sini.
+= I haven't walked through here in ages.
+K?Rumahmu kan di sini, Dam.
+= You live here, Damar.
+D Ya lewat. Nunduk, ngebut, masuk rumah.
+= I pass by. Head down, walk fast, get inside.
+U?Mas Damar! Itu beli rumah-rumahan di mana?
+= Mas Damar! Where did you buy that toy house?
+D Ini rumah beneran, Cup!
+= It's a real house, Ucup!
+U!Bohong!
+= Liar!
+D Jalannya cuma pematang ini. Selebar kakiku.
+= This little path is the only way. It's as wide as my foot.
+K+Anginnya kencang di sini! Pas!
+= It's so windy here! Perfect!
+D Kejauhan ini. Nggak bakal nyampe.
+= That's too far. I'll never make it.
+D ...Kir. Tarikin, dong.
+= ...Kir. Pull me, would you?
+K?Apa? Nggak kedengaran.
+= What? I can't hear you.
+D Tolong, Kirana.
+= Please, Kirana.
+K+Nah. Siap, benangnya udah kupegang!
+= There we go. Ready, I've got the string!
+K Berat. Ada tulisannya, Bu Minah.
+= It's heavy. It has a name on it, Bu Minah.
+D Warungnya di seberang jalan. Kubawa ke sana.
+= Her stall's across the road. I'll carry it over.
+K Ini bulat, gampang gelinding. Miringnya dikit aja, ya.
+= This one's round, it rolls easily. Tilt just a little, okay?
+D Siap.
+= Got it.
+K Ini punya Ucup. Dulu dia nitip ke aku.
+= This is Ucup's. He left it with me back then.
+D Dia tiap sore di sawah. Lewat jalan kiri.
+= He's in the rice field every evening. Take the path on the left.
+K+Papan jemuran Nenek! Bisa jadi perosotan.
+= Grandma's drying board! It can be a slide.
+D?Jadi barangnya diluncurin lewat jendela? ...Ya udah.
+= So we slide things out the window? ...Okay then.
+K Kutahan dulu. Kamu yang miringin.
+= I'll hold it. You tilt.
+D Jangan dilepas dulu. Jangan dilepas.
+= Don't let go yet. Don't let go.
+K!Eh, eh! Mau tumpah!
+= Hey, hey! It's going to tip over!
+D Maaf, maaf. Kukurangin.
+= Sorry, sorry. Easing off.
+D?Lho, jatuh kok balik lagi ke papan?
+= Wait, it fell, but it's back on the board?
+J Belum sampai ke yang punya. Rumahnya belum rela.
+= It hasn't reached its owner. The house won't let it go yet.
+K+Dam! Aku di luar! Di ujung papan!
+= Damar! I'm outside! At the end of the board!
+D!Pegangan yang bener!
+= Hold on tight!
+K+Rumahnya ikut ketarik! Kencang banget!
+= The house is getting pulled too! It's so strong!
+U+Itu layanganku! Itu layanganku!
+= That's my kite! That's my kite!
+K!Yah, nukik!
+= Oh no, it's diving!
+J Anginnya memang iseng di sini.
+= The wind's a prankster around here.
+K Benangnya kendur. Nggak ada tenaganya.
+= The string's slack. There's no pull.
+K+Hhngg! Dapat ikan lele, satu!
+= Nnngh! I caught a catfish!
+D!Itu aku!
+= That's me!
+U+Hahaha! Mas Damar jadi lele!
+= Hahaha! Mas Damar's a catfish!
+D+Lagi! Lagi! Enak banget!
+= Again! Again! That was great!
+K+Bayar! Sekali tarik seribu!
+= Pay up! A thousand per pull!
+D+Aku terbaaang!
+= I'm flyyying!
+K+Hahaha! Ringan juga ternyata kamu!
+= Hahaha! You're lighter than you look!
+U+Wih, Mas Damar terbang!
+= Whoa, Mas Damar's flying!
+D?Lho. Rumahnya kok narik ke belakang?
+= Huh. Why's the house pulling me back?
+K Dam, rak di ruang tamu bunyi. Tok, tok, tok.
+= Damar, the shelf in the living room's making noise. Knock, knock, knock.
+J Rak titipan. Isinya barang orang yang belum dibalikin.
+= The borrowed shelf. It's all things that were never returned.
+K Rantang Bu Minah. Kentongan pos ronda. Layangan Ucup...
+= Bu Minah's lunch tin. The night watch drum. Ucup's kite...
+K+Nomor dua! Balikin yang dipinjam!
+= Number two! Return what was borrowed!
+D Bu Minah yang punya warung. Ucup bocah sebelah. Semuanya di luar pagar barat.
+= Bu Minah has the food stall. Ucup's the kid next door. They're all past the west fence.
+K+Ya udah, sekalian pamit.
+= Good, we can say goodbye too.
+D Terus nanti kujawab apa kalau ditanya? Rumahnya segini.
+= What do I tell people? The house is this big.
+K Ya apa adanya.
+= Just tell them the truth.
+D Apa adanya itu yang susah.
+= The truth is the hard part.
+K Rantangnya duluan, deh. Bunyi terus dari tadi.
+= The lunch tin first. It won't stop rattling.
+D Bu, maaf ya, jarang mampir.
+= Sorry I never stop by, ma'am.
+M Halah. Tiap lewat kamu nunduk terus. Kupikir nyari uang jatuh.
+= Oh, you. You always walk by with your head down. I thought you were looking for coins.
+K Bu Minah, lodehnya masih pakai petai?
+= Bu Minah, do you still put stink beans in your stew?
+M+Masih! Kamu dulu mindahin petainya ke piring Damar.
+= I do! You used to sneak yours onto Damar's plate.
+D?Oh, itu kamu?!
+= Oh, that was you?!
+K Kirain kamu suka.
+= I thought you liked them.
+M Dam. Jadi dijual, rumahnya?
+= Damar. Are you still selling the house?
+D~...Belum tahu, Bu.
+= ...I don't know yet, ma'am.
+M Ya sudah. Kalau mau cerita, warungku buka sampai isya.
+= All right. If you want to talk, my stall's open till late.
+M Rumah segitu, nyapunya enak, ya. Sekali sentil beres.
+= A house that size must be easy to sweep. One flick and you're done.
+K!Aku yang di dalam, Bu!
+= I'm in here, ma'am!
+D Tiap malam keliling, nggak ngantuk, Pak?
+= Doing rounds every night, don't you get sleepy, sir?
+R Ngantuk. Makanya tidurnya siang. Sore juga. Barusan.
+= I do. So I sleep in the daytime. And the evening. And just now.
+K Pak Darto masih nyatat semua kejadian?
+= Do you still write everything down, Pak Darto?
+R Semua. Genteng pos bolong. Pelakunya Kirana, umur delapan, pakai mangga.
+= Everything. Hole in the guard post roof. Suspect, Kirana, age eight, with a mango.
+K?Itu masih dicatat?!
+= You still have that written down?!
+D+Hahaha! Sampai sekarang!
+= Hahaha! To this day!
+R Kalau rumahnya sudah gede lagi, lapor, ya.
+= When the house gets big again, report it to me.
+D Lapornya gimana, Pak?
+= How do I report that, sir?
+R Ya kelihatan, sih. Tapi lapor saja.
+= Well, I'd see it. But report it anyway.
+R Saya jaga rumah orang tiga tahun. Baru sekarang rumahnya yang lewat depan saya.
+= Three years I've guarded people's houses. First time a house has walked past me.
+D Sama, Pak. Saya juga baru kali ini nenteng rumah.
+= Same here, sir. First time I've carried one.
+M+Eh, Damar! Tumben ke... e copot, copot!
+= Oh, Damar! What brings you... oh my, oh my!
+M?Rumahnya kok ditenteng?!
+= Why are you carrying your house?!
+D Ceritanya panjang, Bu.
+= It's a long story, ma'am.
+M Tadi pagi masih gede, lho.
+= It was big this morning!
+K Sore, Bu Minah!
+= Good evening, Bu Minah!
+M?Astaga, jendelanya bisa ngomong!
+= Good heavens, the window's talking!
+M+Kirana? Walah, kok jadi seimut ini! Udah makan belum?
+= Kirana? My, look how tiny you are! Have you eaten yet?
+K?Bu, jangan dicolek! Goyang semua!
+= Ma'am, don't poke it! Everything shakes!
+M Oh. Kalian berantem, ya.
+= Oh. You two had a fight.
+D?Kok tahu?
+= How did you know?
+M Dulu kakek nenekmu ribut soal garam, rumahnya tinggal segede kandang ayam.
+= Your grandparents fought over salt once. Their house shrank to a chicken coop.
+M Semalaman kutungguin. Takut keinjek kambing.
+= I guarded it all night. I was afraid a goat would step on it.
+D Ini mau balikin rantang, Bu. Sebentar, ya.
+= We came to return your lunch tin, ma'am. Just a moment.
+M?Rantang yang mana? Yang tiga tahun lalu?!
+= Which lunch tin? The one from three years ago?!
+K?Itu Pak Darto? Tidur sambil berdiri?
+= Is that Pak Darto? Is he asleep standing up?
+D Namanya juga jaga malam.
+= Well, he is the night watch.
+R!Berhenti! Jangan gerak!
+= Halt! Don't move!
+R!Rumah orang mau dibawa ke mana?!
+= Where are you taking that house?!
+D?Rumah saya sendiri, Pak.
+= It's my own house, sir.
+R!Semua maling ngomongnya begitu!
+= That's what every thief says!
+K!Pak Darto, ini Kirana! Aku di dalam!
+= Pak Darto, it's Kirana! I'm inside!
+R?Lho. Sekalian nyulik?
+= What? Kidnapping, too?
+R Saya catat dulu. Kehilangan, satu rumah.
+= Let me write this down. Missing, one house.
+R Ditemukan, satu rumah. Lebih kecil.
+= Found, one house. Smaller.
+D Kait di posnya kosong, Pak?
+= Sir, why's the hook on your post empty?
+R Nah, itu juga hilang. Kentongan. Tiga tahun!
+= Ah, that's missing too. The watch drum. Three years!
+K~Dam. Itu kan yang di rak kita.
+= Damar. That's the one on our shelf.
+M+Rantangku! Eh, balik gede dia!
+= My lunch tin! Oh, it's big again!
+D?Ada suratnya. Buat aku?
+= There's a letter in it. For me?
+M Dam, rantangnya nanti aja, besok kuisi lagi. Lodehnya jangan didiemin, basi.
+= Damar, keep the tin for now, I'll fill it again tomorrow. Eat the stew before it spoils.
+M?Lho, itu suratku yang dulu! Nggak pernah kebaca, ya?
+= Oh, that's my old letter! You never read it?
+D~Yang tiap pagi di depan pintu... kukira itu dari Nenek.
+= The food at my door every morning... I thought it was from Grandma.
+M Nenekmu waktu itu udah nggak kuat berdiri, Dam. Ya aku yang nyantolin.
+= Your grandma couldn't stand up anymore, Damar. I was the one who hung it there.
+D~...Enak, Bu. Lodehnya.
+= ...It was good, ma'am. The stew.
+M+Keasinan, kan? Ngaku aja.
+= Too salty, right? Admit it.
+M Besok mau kumasakin apa? Eh... besok masih di sini, kan? Katanya rumahnya mau dijual.
+= What should I cook you tomorrow? Oh... will you be here tomorrow? I heard you're selling.
+D ...Kentongannya dulu ya, Bu.
+= ...The drum first, ma'am.
+K Dam. Tadi dia nanya, lho.
+= Damar. She asked you a question.
+D Iya. Denger.
+= Yeah. I heard.
+K ...Pos rondanya di ujung jalan, kan?
+= ...The guard post is at the end of the road, right?
+R?Itu kentongan pos! Tiga tahun saya keliling mukul tutup panci!
+= That's the watch drum! Three years I've made my rounds banging a pot lid!
+D Yang minjam Kakek, Pak. Maaf.
+= Grandpa borrowed it, sir. Sorry.
+D?Jaga... rumah Nenek?
+= Guarding... Grandma's house?
+R Kang Ujang tukar Kamis. Minggu semua, bawa gorengan.
+= Kang Ujang swapped to Thursday. Sunday's everyone, bring snacks.
+K?Bawahnya, Dam. Sampai Kirana pulang. ...Aku?
+= Look below that, Damar. "Until Kirana comes home." ...Me?
+D~Jadi yang bunyi tiap malam itu...
+= So that noise every night was...
+R Tutup panci. Maaf, berisik, ya?
+= The pot lid. Sorry, was it too loud?
+D~Nggak. Saya jadi bisa tidur, Pak.
+= No. It helped me sleep, sir.
+R+Nah. Berarti besok saya pukul lebih kencang.
+= Good. Then tomorrow I'll bang it louder.
+K Tinggal layangan.
+= Just the kite left.
+D Punya Ucup. Kamu yang ngomong, ya.
+= It's Ucup's. You do the talking.
+K~...Iya.
+= ...Okay.
+U+Layanganku! Yang hilang!
+= My kite! The one I lost!
+K+Pegang yang kencang, Cup!
+= Hold on tight, Ucup!
+U?Lho. Rumah-rumahannya bisa ngomong.
+= Huh. The toy house can talk.
+K Cup. Ini aku, Kirana.
+= Ucup. It's me, Kirana.
+U?Mbak Kirana?! Kok muat?!
+= Mbak Kirana?! How do you fit in there?!
+K!Cup! Jangan ditiup!
+= Ucup! Don't blow on it!
+K!Cup!
+= Ucup!
+D Ada tulisannya. Cup, besok jam empat di sawah ya. Janji.
+= There's a note on it. "Ucup, tomorrow, four o'clock, in the rice field. Promise."
+K~Itu tulisanku.
+= That's my handwriting.
+U Itu udah lama. Aku nungguin sampai magrib.
+= That was ages ago. I waited until sunset.
+K~...Maaf, Cup.
+= ...I'm sorry, Ucup.
+U Nggak apa-apa. Aku udah bisa sendiri. Tapi belok kanannya belum.
+= It's okay. I can fly it by myself now. I just can't turn right yet.
+K+Besok kuajarin belok kanan.
+= I'll teach you to turn right tomorrow.
+U!Jam berapa?
+= What time?
+K Jam empat.
+= Four o'clock.
+U!Awas, lho.
+= You'd better.
+D Bu, Pak, Cup. Kami berangkat dulu.
+= Ma'am, sir, Ucup. We're heading off.
+M+Ini, Dam, bawa! Pisang goreng! Yang di dalam kebagian nggak, ya?
+= Here, Damar, take these! Fried bananas! Does the one inside get any?
+R!Berhenti! ...Hati-hati di jalan. Silakan.
+= Halt! ...Safe travels. Go ahead.
+U!Mbak Kirana! Jam empat!
+= Mbak Kirana! Four o'clock!
+K+Jam empat!
+= Four o'clock!
+D Udah semua. Udah pamit juga. Boleh lewat, nggak?
+= That's everything. We even said goodbye. Can we go through?
+K+Ngangguk dia!
+= It nodded!
+J Dari tadi, kek, pamitnya.
+= About time you said goodbye.
+K?Eh... kok jadi putih?
+= Huh... why's everything white?
+J Barangnya di rak kecil dekat jendela ruang tamu, Kirana.
+= The things are on the little shelf by the living room window, Kirana.
+J Dekati rak TITIPAN di dinding kiri, lalu tekan {E}.
+= Go to the shelf marked TITIPAN on the left wall, then press {E}.
+J Layangan butuh angin. Di sawah anginnya paling kencang.
+= A kite needs wind. It's strongest in the rice field.
+J Damar jalan ke sawah di kiri. Kirana bawa layangannya ke jendela dapur, lalu tekan {E}.
+= Damar, go to the rice field on the left. Kirana, take the kite to the kitchen window, then press {E}.
+J Benang yang kencang bisa ngangkat orang, Dam.
+= A tight string can lift a person, Damar.
+J Kirana jaga layangannya di tengah angin. Begitu Damar lompat, tekan {E}!
+= Kirana, keep the kite in the middle of the wind. When Damar jumps, press {E}!
+J Papannya sudah keluar. Taruh barangnya di situ, Kirana.
+= The board's out. Put it on there, Kirana.
+J Berdiri di depan jendela dapur sebelah kanan, lalu tekan {E}.
+= Stand at the right kitchen window, then press {E}.
+J Di jendela dapur ada papan jemuran. Bisa dijulurkan ke luar.
+= There's a drying board at the kitchen window. It can slide out.
+J Bawa barangnya ke jendela di dinding kanan, lalu tekan {E}.
+= Take it to the window on the right wall, then press {E}.
+J Rantang itu tinggi. Kalau kemiringan, dia oleng.
+= That lunch tin is tall. Tilt too far and it wobbles.
+J Damar miringkan ke kanan pelan-pelan di depan bangku. Kirana tahan {Shift}, lepas waktu hijau.
+= Damar, tilt right slowly in front of the bench. Kirana, hold {Shift} and let go on green.
+J Kentongan itu bulat. Miring sedikit saja sudah lari.
+= That drum is round. The slightest tilt and it rolls away.
+J Damar berdiri di depan tikar. Miring sedikit ke kanan, tunggu hijau, baru Kirana lepas {Shift}.
+= Damar, stand by the mat. Tilt right a little, wait for green, then Kirana lets go of {Shift}.
+K Masih di atas, nih. Jadi turun nggak?
+= Still up here. Are we going down or not?
+D Jadi. Lagi ngumpulin niat.
+= We are. I'm just working up the nerve.
+D Hup. Rumahnya pas di dudukan. Tinggal dorong.
+= Hup. The house fits right in the cradle. Now I just push.
+D!Hhngg! Kaitnya nyangkut, nggak mau lepas.
+= Hhngg! The hook's stuck. It won't let go.
+K?Bunyinya di bawah kakiku. Coba kuinjak-injak, ya.
+= It's clanking right under my feet. I'll try stomping on it.
+D Boleh. Sambil kudorong.
+= Good. I'll push while you do.
+K Tujuh lampion. Itu pohon baikan.
+= Seven lanterns. That's the making-up tree.
+K~Kunci cadangannya digantung di situ, kata Nenek.
+= Grandma said the spare key's hanging there.
+D Lurus doang, padahal. Coba ada jembatannya.
+= It's right across from us. If only there were a bridge.
+K+Putih, sendirian, di bawah banget. Kincir Kakek!
+= White, all alone, way down there. Grandpa's waterwheel!
+D Berarti talangnya beneran turun ke situ.
+= So the gutter really does run down that way.
+K?Yang itu kedip-kedip. Layar tancap di balai?
+= That one keeps flickering. The movie screen at the hall?
+D Filmnya lupa dimatiin. Dari situ ada jalan muter ke pohon.
+= Someone forgot to turn the film off. There's a road round to the tree from there.
+K Aku udah di jendela. Putar pelan-pelan, Dam.
+= I'm at the window. Turn slowly, Damar.
+D?Ke kiri apa kanan?
+= Left or right?
+K?Kiriku apa kirimu?
+= My left or your left?
+K Gelap. Cuma bukit.
+= It's dark. Just hills.
+D Aku putar lagi. Bilang kalau ada yang nyala.
+= I'll keep turning. Tell me if you see a light.
+K?Kamu muternya kecepetan, nggak sih?
+= You're turning too fast, aren't you?
+D Kamu ngedipnya kelamaan.
+= You're blinking too long.
+D?Udah kelihatan apa aja dari situ?
+= What can you see from there?
+K Bentar. Jendela bundarnya di ujung sana.
+= Hang on. The round window's at the far end.
+D!Waaa! Jalan, jalan!
+= Whoaaa! We're moving, we're moving!
+K!Aku belum siap!
+= I'm not ready!
+K?Barusan miringnya sengaja, kan?
+= You tilted like that on purpose, right?
+D Anggap aja sengaja.
+= Let's say I did.
+K+Eh, kita lumayan jago.
+= Hey, we're pretty good at this.
+D Jangan diomongin. Nanti nyangkut.
+= Don't say it out loud. We'll get stuck.
+K!Kegesek! Catnya, Dam!
+= We're scraping! The paint, Damar!
+D Catnya dari dulu juga ngelupas.
+= That paint's been peeling for years.
+D!Nyangkut! Kurang miring!
+= Stuck! Not enough tilt!
+K Miringnya bareng, dong. Kasih aba-aba.
+= Then let's tilt together. Give me a signal.
+D!Pipanya muter! Sambungannya longgar!
+= The pipe's rolling! That joint is loose!
+K?Berarti di situ harus tegak?
+= So we stay level on those?
+D!Kena tiang! Tikungannya ngelempar kita!
+= Hit the post! The bends keep throwing us!
+K Aku juga kelempar, tahu.
+= They're throwing me too, you know.
+K Semaknya hafal sama kita.
+= That bush knows us by now.
+D Pelan dikit, ya. Kurem lebih awal.
+= Slower this time. I'll brake sooner.
+D!Panas, panas! Sandalku berasap!
+= Hot, hot! My sandals are smoking!
+K Lampu halamannya udah nggak kelihatan.
+= I can't see the porch light anymore.
+D~Iya. Baru sebentar, padahal.
+= Yeah. And we only just left.
+K Napas dulu, Dam.
+= Catch your breath, Damar.
+K?Itu di depan netes semua?
+= Is all of that dripping up ahead?
+D Sambungannya tua. Terakhir dibenerin Kakek.
+= The joints are old. Grandpa was the last one to fix them.
+K Berarti lama banget.
+= So, a very long time ago.
+D Talangnya cabang dua. Kanan curam, kiri muter jauh.
+= The gutter splits. Right is steep, left goes the long way.
+K?Yang nggak bikin mual yang mana?
+= Which one won't make me sick?
+D Nggak ada.
+= Neither.
+K!Kenapa yang curaaam!
+= Why the steeeep one!
+K+Nah, yang ini aku suka.
+= Now this one I like.
+K?Jembatannya beneran putus?
+= Is the bridge really gone?
+D Tinggal talinya. Kita harus muter.
+= Just the ropes left. We'll have to go around.
+K Aku di loteng. Dari sini kelihatan jauh, kok.
+= I'm in the attic. You can see pretty far from here.
+D Cari lampu yang masih nyala. Biar tahu turunnya ke mana.
+= Look for any lights still on. Then we'll know where the way down goes.
+K Di dinding ada gambarnya Kakek. Lampunya tiga.
+= Grandpa's drawing is on the wall. It shows three lights.
+D Udah jelas. Kincir dulu. Kupanjat aja ke bawah.
+= That settles it. Waterwheel first. I'll just climb down.
+K?Satu tangan? Sambil bawa rumah?
+= One-handed? While carrying a house?
+D!Bisa. Nih, lihat... eh, eh!
+= I can do it. Here, watch... whoa, whoa!
+K!Jari! Jarimu masuk!
+= A finger! Your finger's in here!
+D!Pegang! Jangan dilepas dulu!
+= Hold it! Don't let go yet!
+K!Udah kupegang!
+= I've got it!
+K?Dam, kok jarimu makin kecil?
+= Damar, why is your finger shrinking?
+D!Tanganmu yang makin gede!
+= Your hand's the one getting bigger!
+K!Lepas, lepas, lepas!
+= Let go, let go, let go!
+K?Barusan itu apa?
+= What was that just now?
+D Nggak tahu.
+= No idea.
+K?Kalau ditarik terus, aku bisa keluar, dong?
+= If you kept pulling, I could get out, right?
+D!Jangan.
+= Don't.
+K?Lho, kenapa?
+= Why not?
+D~Pokoknya jangan.
+= Just don't.
+D Lewat talang Kakek aja. Turunnya sampai ke kincir.
+= We'll take Grandpa's gutter. It runs all the way to the waterwheel.
+K?Talang air?! Kamu mau bawa rumah lewat situ?
+= A rain gutter?! You want to take a house down that?
+D Dulu Kakek nurunin lemari lewat sini. Utuh, kok.
+= Grandpa sent a wardrobe down it once. It made it in one piece.
+K Lemarinya nggak ada orangnya, Dam.
+= There was nobody in the wardrobe, Damar.
+D Makanya. Tolong pegang sebentar. Imbangin dari dalam.
+= Exactly. Hold on for me a bit. Keep us balanced from inside.
+K Aku bantu rumahnya. Belum berarti aku nggak marah.
+= I'm helping the house. That doesn't mean I'm not mad.
+D Iya. Marahnya sambil jalan.
+= Right. Be mad on the way.
+D Udah. Udah sampai.
+= There. We made it.
+K?Kok gelap banget?
+= Why is it so dark?
+D Lampu kampungnya ketutup tebing semua.
+= The cliff's hiding all the village lights.
+K Berarti yang nyala cuma kita.
+= So we're the only light on.
+D~...Jangan dimatiin, ya.
+= ...Don't turn it off, okay?
+J Jendela lotengku cuma di satu ujung. Yang di luar mutar, yang di dalam teriak.
+= My attic window's only at one end. Whoever's outside turns, whoever's inside yells.
+J Lampu itu nggak lari. Pelan saja mutarnya.
+= Those lights aren't going anywhere. Turn nice and slow.
+J Mulut talangnya di ujung halaman, Dam. Duduk, jangan berdiri.
+= The mouth of the gutter's at the edge of the yard, Damar. Sit down, don't stand.
+J Kirana duduk manis dulu. Sebentar lagi kerjaannya banyak.
+= Sit tight for now, Kirana. You'll have plenty to do soon.
+J Kaitnya di bawah lantai. Yang di luar dorong, yang di dalam jadi pemberat.
+= The hook's under the floor. The one outside pushes, the one inside is the weight.
+J Kaitnya cuma di satu sisi. Salah injak, ya diam saja dia.
+= The hook's only on one side. Stomp the wrong one and it won't budge.
+J Satu orang miringnya nanggung. Bareng, baru muat.
+= One of you can't tilt it far enough. Do it together and you'll fit.
+J Tikungan suka melempar rumah ke luar. Lawan ke arah sebaliknya.
+= Bends like to throw a house outward. Lean the other way.
+
+# Malam dan Tempuran
+K Makasih, Pak. Iya, sendirian aja.
+= Thanks, sir. Yeah, just me.
+K Gelap banget. Dulu kayaknya nggak segelap ini.
+= It's so dark. I don't remember it being this dark.
+D Papannya dulu. Keburu tetangga pada bangun.
+= The sign first, before the neighbours wake up.
+D Habis itu genteng. Bocor lagi, pas di atas kasur.
+= Then the roof tiles. It's leaking again, right over the bed.
+D Tiga tahun di gudang, akhirnya keluar juga.
+= Three years in the shed, and out it finally comes.
+D Tulisannya miring. Biarin, yang penting kebaca.
+= The letters are crooked. Never mind, you can read it.
+D?Lho, bajuku udah dilipat.
+= Huh? My shirts are already folded.
+D Kapan aku ngelipatnya? Kecapekan kali, ya, semalam.
+= When did I fold these? I must've been worn out last night.
+D Nggak mau naik. Dari dulu gitu, kalau di atas nggak ada bebannya.
+= It won't come up. It never does without some weight up here.
+D Tidur lagi aja, Mbok.
+= Go back to sleep, Mbok.
+D Beres. ...Lho, sekarang di sebelah situ.
+= Done. ...Oh, now it's over there.
+D Pindah lagi. Sengaja, ya?
+= It moved again. Are you doing this on purpose?
+D Udah. Jangan pindah lagi.
+= There. Don't you move again.
+D Tuh, Bu Minah mukul panci lagi. Tiap malam. Nggak ngantuk apa.
+= There goes Bu Minah, banging her pot again. Every single night. Doesn't she ever sleep?
+D Lampion pohon baikan udah pada nyala. Pagi ini pestanya.
+= The lanterns on the make-up tree are lit. The festival's this morning.
+D Nah, netesnya dari situ.
+= Ah, that's where it's dripping.
+D Layar tancapnya masih kedip-kedip. Filmnya bubar dari tadi, padahal.
+= The outdoor screen's still flickering. The film finished ages ago.
+K Bunyinya masih sama.
+= It still sounds the same.
+K?Papannya ada yang ilang? Siapa sih yang ngurus?
+= Are there planks missing? Who's supposed to look after this?
+K!Eh, eh, eh! Lapuk!
+= Whoa, whoa, whoa! It's rotten!
+K!Untung talinya kepegang!
+= Good thing I grabbed the rope!
+K~Kalau sekarang aku balik ke halte, nggak bakal ada yang tahu juga.
+= If I went back to the bus stop now, nobody would ever know.
+K Lampunya nyala. Berarti Damar belum tidur.
+= The light's on. So Damar's still up.
+K?Dam?
+= Damar?
+D?...Kir? Jam segini?
+= ...Kir? At this hour?
+K Busnya sampainya jam segini. Kamu ngapain di atas?
+= That's when the bus gets in. What are you doing up there?
+D Nambal. Bocor.
+= Patching the roof. It leaks.
+K+Dari dulu itu bocornya.
+= It's always leaked there.
+D+Pindah-pindah dia.
+= It keeps moving around.
+K~Dijual?
+= For sale?
+D Aku mau jelasin.
+= I was going to explain.
+K!Kapan? Habis laku?
+= When? After it's sold?
+D Jam delapan orangnya cuma mau lihat-lihat.
+= Someone's coming at eight, only to have a look.
+K!Jam delapan hari ini?
+= Eight o'clock today?
+D!Tiga tahun, Kir. Yang nambal siapa?
+= Three years, Kir. Who do you think patched it?
+K!Aku nggak diam aja, ya! Aku tiap bulan...
+= It's not like I did nothing! Every month I...
+D?Tiap bulan apa?
+= Every month you what?
+K~...Nanti aja.
+= ...Never mind. Later.
+D?Kir. Kirana!
+= Kir. Kirana!
+D?Kir, rumahnya kok ngecil?
+= Kir, why's the house shrinking?
+K!Nggak bisa. Patahannya udah kucabut pakai jepit rambut, tetap nggak mau muter.
+= It won't work. I got the broken bit out with a hairpin and it still won't turn.
+D Bentar, kuintip. Agak miring, ya.
+= Hang on, let me look. I'll have to tilt you a bit.
+D?Telepon tukang kunci, deh. ...HP-ku ngecas di dapur.
+= Let's call a locksmith. ...My phone's charging in the kitchen.
+K Punyaku mati dari di bus.
+= Mine died on the bus.
+D Ya udah, aku pinjam linggis ke seberang.
+= All right, I'll go across and borrow a crowbar.
+K Aku cari-cari di sini. Kali aja ada kunci cadangannya.
+= I'll look around in here. There might be a spare key.
+D?Jembatannya!
+= The bridge!
+K?Kenapa? Kenapa jembatannya?
+= What? What about the bridge?
+D Putus. Tinggal talinya.
+= It snapped. There's only the rope left.
+K~Barusan aku lewat situ, lho.
+= I was just walking on that.
+J Ikut kaget, dia. Teriakan kalian sampai ke sana.
+= You gave it a fright. Your shouting carried all the way over there.
+D Kucongkel aja pintunya. Pakai obeng.
+= I'll pry the door open. With a screwdriver.
+K!Dam, stop! Stop! Plafonnya retak!
+= Damar, stop! Stop! The ceiling's cracking!
+D ...Oke. Nggak jadi.
+= ...Okay. Never mind.
+D Pohon baikan. Itu, yang lampionnya nyala.
+= The make-up tree. There, with the lanterns lit.
+K Di seberang jurang, Dam.
+= That's across the ravine, Damar.
+D Iya. Jembatannya baru aja kita putusin.
+= Yeah. And we just broke the bridge.
+J Masih ada jalan lain. Bikinan Kakekmu. Gambarnya nempel di loteng.
+= There's another way. Your grandpa built it. The drawing's up in the attic.
+K?Naik lotengnya lewat mana?
+= How do I get up to the attic?
+J Lewat dapur.
+= Through the kitchen.
+K+Kaleng biskuit! Lapar banget aku. ...Benang.
+= A biscuit tin! I'm starving. ...It's thread.
+D Kamu masih ketipu?
+= You still fall for that?
+K+Tiap kali. Berat amat, buat jarum doang.
+= Every time. It's really heavy for a tin of needles.
+J!Tutup lagi. Nanti jarumnya hilang.
+= Close it again. You'll lose the needles.
+K Buku resep Nenek. Di pinggirnya ada tulisan miring.
+= Grandma's recipe book. There's slanted writing in the margin.
+C Kunci cadangan di pohon baikan. Ambilnya berdua.
+= Spare key's at the make-up tree. Fetch it together.
+K?Kamar Nenek kok digembok?
+= Why's there a padlock on Grandma's room?
+D Gudang, sekarang.
+= It's a storeroom now.
+K ...Oh.
+= ...Oh.
+K+Nenek masih gadis! Di panggung pesta. Tulisannya, aku sama Ratmi.
+= Grandma when she was young! On the festival stage. It says, me and Ratmi.
+D?Ratmi siapa?
+= Who's Ratmi?
+K Nggak tahu. Ini Kakek sama Nenek di keranjang gantung, ketawa berdua.
+= No idea. Here's Grandpa and Grandma in the hanging basket, laughing together.
+K~Halaman terakhirnya kosong.
+= The last page is empty.
+J Nenek kalian apa-apa dicatat. Termasuk naruh kunci.
+= Your grandma wrote everything down. Even where she put the key.
+D Ssst! Tetangga pada tidur.
+= Shh! The neighbours are asleep.
+K+Yang mantul-mantul siapa?
+= Who's bouncing whom?
+J Tidurnya selalu di situ. Dulu Nenek datang bawa jagung, disuapin di pangkuan.
+= She always sleeps there. Your grandma used to feed her corn on her lap.
+K~Nih, Mbok. Jagung. Dikit dulu.
+= Here, Mbok. Corn. Just a little for now.
+D?Kamu masih inget dia sukanya jagung?
+= You still remember she likes corn?
+K Ya inget, lah.
+= Of course I remember.
+D Ini ujung halaman kita. Bawahnya nggak kelihatan apa-apa.
+= This is the end of our yard. I can't see a thing down there.
+K?Aku ngadep tebing, nih. Akarnya kelihatan semua.
+= I'm facing the cliff. I can see all the roots.
+D Bagus. Terangin yang mau kupegang.
+= Good. Light up the one I'm about to grab.
+K Yang mengkilap jangan. Itu licin.
+= Not the shiny ones. They're slippery.
+K?Kok berhenti?
+= Why'd you stop?
+D Lagi ngitung akarnya.
+= I'm counting the roots.
+K Jangan jauh-jauh.
+= Don't go too far.
+D?Takut?
+= Scared?
+K Nggak. Lampunya nggak nyampe.
+= No. The lamp doesn't reach.
+D Kir, aku nggak lihat kakiku sendiri.
+= Kir, I can't see my own feet.
+K Bentar. Kugeser ke kamu.
+= Hang on. I'll move it over to you.
+K~Hmm hmm hmm... hmm hmm...
+= Hmm hmm hmm... hmm hmm...
+D?Itu lagunya Nenek, kan?
+= That's Grandma's song, isn't it?
+K Iya. Habis bagian itu aku lupa.
+= Yeah. I forget how it goes after that.
+K Ketemu tiga-tiganya. Satu muter di tengah sungai.
+= Found all three. One's spinning in the middle of the river.
+D Yang itu dulu, sebelum hanyut lagi. Ada batang gede di tepi.
+= Let's get that one first, before it drifts off. There's a big log by the bank.
+K?Terus ngedorong batangnya pakai apa?
+= What do we push the log with?
+J Keran talang di loteng. Airnya jatuh persis ke situ.
+= The gutter tap in the attic. The water lands right there.
+D Batangnya balik terus ke tepi. Airnya, Kir!
+= The log keeps coming back to the bank. Water, Kir!
+K Kerannya di belakang. Kutinggal dulu lampunya, ya.
+= The tap's behind me. I'm leaving the lamp for a bit.
+K?Dulu waktu ngurus Nenek, siapa yang gantiin kamu kalau malam?
+= Back when you were looking after Grandma, who took over at night?
+D~...Satu lagi, Kir. Tebingnya licin nih.
+= ...One more, Kir. This cliff's slippery.
+D+Tiga! Lengkap.
+= Three! That's all of them.
+K Sekarang masang. Dari sini lampunya nggak sampai ke roda.
+= Now we fit them. The lamp won't reach the wheel from here.
+D Ya udah, rumahnya ikut.
+= Then the house is coming with us.
+D Bunganya kuncup semua. Nggak bisa diinjak.
+= The flowers are all closed. I can't step on them.
+K Mungkin dikira masih malam.
+= Maybe they think it's still night.
+D Ya emang masih malam.
+= Well, it is still night.
+D Aku naik ke atasnya. Putar dikit-dikit, biar celahnya lewat.
+= I'll climb on top. Turn it a little at a time and bring the gaps round.
+K Pakai keran, berarti. Kalau kekencengan bilang.
+= So I use the tap. Tell me if it's too fast.
+D!Kekencengan! Kakiku nggak nyampe!
+= Too fast! My feet can't keep up!
+K!Kukecilin, kukecilin!
+= Slowing down, slowing down!
+D Isi embernya pelan-pelan, Kir. Ikutin aku jalan.
+= Fill the bucket slowly, Kir. Match me as I walk.
+K Kayak nimbang beras.
+= Like weighing rice.
+D Berasnya aku.
+= I'm the rice.
+D Pakunya nggak kelihatan. Lampu, Kir!
+= I can't see the nail. Lamp, Kir!
+D Di situ gelap. Nggak berani aku.
+= It's dark over there. I'm not going in.
+D Lampunya ke sebelah sini dikit.
+= Bring the lamp this way a bit.
+D!Licin! Licin!
+= Slippery! Slippery!
+K!Talinya nahan! Kamu nggak apa-apa?
+= The rope held! Are you all right?
+D Nggak apa-apa. Jantungku yang jatuh.
+= I'm fine. My heart fell, though.
+D Napas dulu. Akarnya gede di sini.
+= Let me catch my breath. The roots are big here.
+K Dari jendela, kamu kayak cicak.
+= From the window you look like a gecko.
+K?Kamu dulu sering lewat sini?
+= Did you use to come this way a lot?
+D Sama Kakek. Aku di punggungnya, sekarang kebalik.
+= With Grandpa. I was on his back. Now it's the other way round.
+K+Turun juga!
+= You made it down!
+D Kakiku masih goyang.
+= My legs are still shaking.
+K?Itu di tengah kok ada tumpukan batu?
+= Why's there a pile of stones in the middle?
+D Dudukan lampunya Kakek. Dulu dinyalain buat yang pulang malam.
+= Grandpa's lamp stand. He lit it for people coming home late.
+K Sekarang lampunya kita, dong.
+= Then we're the lamp now.
+K Ada yang mengkilap, muter-muter di air!
+= There's something shiny going round and round in the water!
+D Bilahnya. Keisep pusaran.
+= That's a paddle. The whirlpool's got it.
+K Di atas tebing sebelah sana! Ada sarang burung.
+= Up on that cliff! There's a bird's nest.
+D Gagak. Pasti dikira perhiasan.
+= A crow. It must've thought it was jewellery.
+K Satu ketindihan gerobak, di seberang kolam.
+= One's stuck under a cart, across the pond.
+D Gerobaknya Kang Ujang itu. Dicariin dari lebaran.
+= That's Kang Ujang's cart. He's been looking for it since the holidays.
+D Yang di sungai nggak kejangkau tangan. Aku cari galah dulu.
+= I can't reach the one in the river by hand. I'll look for a pole.
+K+Itu satu! ...Yah, matanya kedip.
+= That's one! ...Oh. It blinked.
+D Ikan mas. Gede banget, ya?
+= A goldfish. It's huge, isn't it?
+K Dia melotot ke aku.
+= It's glaring at me.
+K+Mengkilap! Ada bunyinya juga!
+= Something shiny! And it jingles!
+D Lonceng joran. Punya Pak Darto, kalau mancing ketiduran.
+= A bell on a fishing rod. Pak Darto's. He nods off when he fishes.
+D!Dingiiin!
+= It's freeeezing!
+K Badannya dilawanin ke sisi yang naik, Dam!
+= Lean towards the side that's going up, Damar!
+D Meleset. Dia muter terus.
+= Missed. It keeps spinning.
+K Tunggu pas lewat depanmu.
+= Wait till it passes in front of you.
+D+Kena! Tutup airnya, Kir, aku mau pulang!
+= Got it! Shut the water off, Kir, I want to come back!
+D!Dia ngincer kepalaku!
+= It's going for my head!
+K!Kusilauin! Kusilauin!
+= I'll dazzle it! I'll dazzle it!
+K+Hus! Pergi sana!
+= Shoo! Get out of here!
+D Lampunya jangan lupa balik ke batunya.
+= Don't forget to bring the light back to the rocks.
+K+Mekar! Dikira matahari kali.
+= It opened! It must think you're the sun.
+D Tahan di situ. Aku lompat.
+= Hold it there. I'm jumping.
+D?Kir, ini kok goyang-goyang?
+= Kir, why's this thing wobbling?
+K Mau tidur lagi dia. Cepetan!
+= It's going back to sleep. Hurry!
+D+Dapat! Jangan digeser dulu lampunya, aku balik.
+= Got it! Don't move the lamp yet, I'm coming back.
+K Iya, iya. Bunganya kujagain.
+= Okay, okay. I'm watching your flowers.
+D Oke, udah di atas. Goyang dikit rodanya.
+= Okay, I'm up. Nudge the wheel a bit.
+K?Dari sini kamu kecil banget.
+= You look tiny from here.
+D Kamu yang kecil.
+= You're the tiny one.
+D+Satu!
+= One!
+K Pakunya masih kamu simpan di saku?
+= You've still got nails in your pocket?
+D Dari nambal genteng tadi.
+= From patching the roof.
+K Rodanya jadi enteng, ya.
+= The wheel turns easier now.
+D Tinggal satu. Pelan-pelan.
+= One left. Nice and slow.
+D!Turun, turun, turun!
+= Down, down, down!
+K Embernya kurang! Makin jauh kamu jalan, makin berat!
+= Not enough in the bucket! The farther you walk, the heavier you get!
+D Nungging, Kir! Sandalku merosot!
+= It's tipping, Kir! My sandals are slipping!
+K Kebanyakan air. Kututup dulu.
+= Too much water. I'll shut it for now.
+K?Itu suara air, ya?
+= Is that water I hear?
+D Dua sungai. Ketemunya di bawah sini.
+= Two rivers. They meet right below us.
+K+Tempuran! Dulu kita nggak boleh main ke sini.
+= Tempuran! We were never allowed to play here.
+D Katrolnya Kakek masih ada. Rumahnya kugantung, ya.
+= Grandpa's pulley's still up. I'll hang the house on it.
+K?Digantung? Aku di dalam, Dam.
+= Hang it? I'm inside, Damar.
+D Talinya kuikat ke pinggangku. Kalau aku jatuh, kamu yang nahan.
+= The rope's tied to my waist. If I fall, you hold me up.
+K!Aku segede biji jagung!
+= I'm the size of a corn kernel!
+K Kaca pembesarnya masih di jendela. Kutaruh lampu badai di belakangnya.
+= The magnifying glass is still in the window. I'm putting a storm lantern behind it.
+D!Silau! Itu lampu apa matahari?
+= Too bright! Is that a lamp or the sun?
+K+Lampu Kakek. Kamu jalan, aku yang nerangin.
+= Grandpa's lamp. You walk, I'll light the way.
+D Pas. Kayak dibikin buat rumah kita.
+= A perfect fit. Like it was made for our house.
+K?Tanganmu nggak pegal dari tadi?
+= Aren't your arms tired by now?
+D Baru kerasa sekarang.
+= I'm only feeling it now.
+D Itu jembatan timbang Kakek. Ujungnya nungging gitu, nggak bisa dilewatin.
+= That's Grandpa's weighbridge. The end's stuck up like that, so we can't cross.
+K?Kenapa bisa nungging?
+= Why's it tipped up?
+D Embernya kosong. Air embernya dari kincir.
+= The bucket's empty. The water for it comes from the wheel.
+K Kincirnya ompong. Bilahnya kurang tiga.
+= The wheel's got gaps. It's three paddles short.
+D Kebawa banjir semalam. Paling nyangkut di sekitar sini.
+= Last night's flood took them. They're probably caught somewhere near here.
+K Kucariin dari atas. Yang basah pasti mengkilap.
+= I'll look from up here. Anything wet should shine.
+D+Satu! Tos dulu.
+= One! High five first.
+K+Jarimu aja, jangan sekepalan!
+= Just a finger, not your whole fist!
+K Berikutnya yang di sarang gagak, ya.
+= The crow's nest next, okay?
+J~Yang itu kalian berdua saja. Aku jaga rumah.
+= You two go on without me for that one. I'll mind the house.
+D Sendok, kancing, kunci sepeda. Bilah kita dijadiin lantai.
+= A spoon, a button, a bike key. And our paddle's the floor.
+K Bilang permisi.
+= Say excuse me.
+D Permisi, ya, Bu.
+= Excuse me, ma'am.
+K?Kunci sepedanya punya siapa?
+= Whose bike key is that?
+D Punyaku. Tahun lalu.
+= Mine. Since last year.
+D Dua. Tinggal yang di seberang kolam.
+= Two. Only the one across the pond left.
+K Jalannya jauh. Kuikutin pakai lampu.
+= It's a long walk. I'll follow you with the lamp.
+K~...Bunyinya.
+= ...That sound.
+D~Iya.
+= Yeah.
+D Lampunya ikut nyala. Airnya udah naik ke pipa.
+= The lamps came on too. The water's reached the pipe.
+K Berarti embernya bisa diisi dari keranku.
+= So I can fill the bucket from my tap.
+D Aku nyeberang duluan, sekalian ngetes.
+= I'll go across first and test it.
+D+Sampai! Embernya kuikat biar nggak goyang.
+= Made it! I'll tie the bucket so it won't swing.
+K?Terus aku?
+= What about me?
+D Bentar. Kujemput.
+= Hang on. I'm coming to get you.
+K?Ini jejak siapa? Masih basah.
+= Whose tracks are these? They're still wet.
+D Barusan ada yang krincing. Kayak kalungnya Oyen.
+= Something just jingled. Sounded like Oyen's collar.
+K?Dia ikut?
+= Did he follow us?
+D Mana mungkin. Dia nggak pernah jauh dari kursi Nenek.
+= No way. He never goes far from Grandma's chair.
+K Kincirnya masih kedengeran.
+= I can still hear the wheel.
+D Biarin. Jadi tahu pulangnya ke mana.
+= Leave it. That way we'll know which way home is.
+J Akar yang mengkilap itu basah. Kalian tahu sendiri lanjutannya.
+= The shiny roots are wet. You know the rest.
+J Kalau bawahnya basah semua, geser dulu ke samping.
+= If everything below is wet, shift sideways first.
+J Logam basah suka pamer kalau disorot. Pelan saja geserinnya.
+= Wet metal likes to show off in the light. Move the lamp slowly.
+J Ada yang di air, ada yang tinggi, ada yang ketindihan.
+= One's in the water, one's up high, one's under something.
+J Yang jauh di air perlu alat, Dam. Orang mancing suka ninggal barang.
+= You'll need a tool for the far one in the water, Damar. Fishermen leave things behind.
+J Coba sisi kolam, dekat tebing.
+= Try the side of the pond, near the cliff.
+J Kerannya bukan cuma buat mandi. Airnya jatuh di belakang batang.
+= That tap isn't only for baths. The water lands behind the log.
+J Airnya ditutup, batangnya pulang sendiri.
+= Shut the water off and the log comes home by itself.
+J Gagak itu teriak dulu, baru nyerang. Aku hafal.
+= That crow screams first, then attacks. I know it well.
+J Silaukan dia pas teriak. Kecepetan, dia cuma ngedip.
+= Dazzle it when it screams. Too early and it only blinks.
+J Teratai itu gampang dibohongi. Terang sedikit, dikira pagi.
+= Lilies are easy to fool. A bit of light and they think it's morning.
+J Mekarnya sebentar. Yang mau diinjak berikutnya yang disorot.
+= They don't stay open long. Light the one he'll step on next.
+J Rodanya berat. Sekali kencang, berhentinya lama.
+= The wheel's heavy. Once it's going fast it takes ages to stop.
+J Celahnya dibawa ke atas dulu, baru airnya ditutup.
+= Bring the gap to the top first, then shut the water.
+J Makin ke ujung Damar jalan, makin berat dia ditimbang.
+= The farther Damar walks, the heavier he weighs.
+J Embernya bocor. Kerannya jangan ditinggal.
+= The bucket leaks. Don't leave the tap.
+D Bangku Kakek. Mancingnya dari atas sini, senarnya dua puluh meter.
+= Grandpa's bench. He fished from up here with twenty metres of line.
+K?Pernah dapat?
+= Did he ever catch anything?
+D Sandal.
+= A sandal.
+D Ini kincir percobaannya. Lima kali bikin, lima-limanya macet.
+= These were his test wheels. He built five and all five jammed.
+K?Yang keenam jadi?
+= And the sixth one worked?
+D Yang keenam Nenek yang ngukur kayunya.
+= Grandma measured the wood for the sixth.
+K!Dam, di sebelahmu ada orang!
+= Damar, there's someone next to you!
+D Orang-orangan. Itu baju Kakek.
+= It's a scarecrow. Those are Grandpa's clothes.
+K~...Kirain.
+= ...I thought...
+D Jemuran siapa ini, nggak diangkat dari kemarin.
+= Whose washing is this? It's been out since yesterday.
+K Sarungnya kayak punya Pak Darto.
+= That sarong looks like Pak Darto's.
+D Pantas tadi dia ronda pakai handuk.
+= So that's why he was on patrol in a towel.
+D Rakit tujuh belasan. Tahun lalu tenggelam pas lomba.
+= The Independence Day raft. It sank in the middle of last year's race.
+K+Hahaha! Siapa yang naik?
+= Hahaha! Who was on it?
+D ...Aku.
+= ...Me.
+D Gapuranya kelihatan dari sini. Dulu kita yang ngecat.
+= You can see the village gate from here. We painted that.
+K Kamu yang ngecat. Aku yang numpahin.
+= You painted it. I spilled it.
+K Gambar krayonku. Rumahnya kukasih kaki.
+= My crayon drawing. I gave the house legs.
+D Katamu biar rumahnya bisa ikut jalan-jalan.
+= You said it was so the house could come along on trips.
+K+Kesampaian, tuh.
+= Well, it came true.
+K Perahu kertasnya masih ada. Yang ini ngalahin punyamu.
+= The paper boat's still here. This one beat yours.
+D Jurinya Kakek. Kamu sogok biskuit.
+= Grandpa was the judge. You bribed him with biscuits.
+# RdtStoryTamat.cpp
+K?Kamu kan belanja ke sini, Dam.
+= But you shop here, Damar.
+D Ya belanja. Nunduk, bayar, pulang.
+= I shop. Head down, pay, go home.
+D Itu anaknya, di sawah. Subuh-subuh malah main. Lewat jalan kiri.
+= There he is, in the paddies. Playing at this hour. Take the left path.
+M Ya sudah. Kalau mau cerita, malam ini aku nggak tidur, kok.
+= All right. If you want to talk, I'm up all night anyway.
+M Kemarin sore masih gede, lho.
+= It was still big yesterday evening!
+K Belum tidur, Bu Minah?
+= Still up, Mrs. Minah?
+K?Eh, dengar nggak? Ada yang ngetuk dari bawah. Tok, tok, tok.
+= Hey, hear that? Something's knocking down there. Knock, knock, knock.
+J Itu saluran Kakek. Pintu airnya jatuh nutup, jadi airnya nggak bisa lewat.
+= That's Grandpa's drain. The water gate dropped shut, so nothing gets through.
+J Buangannya di ujung, di balik pintu besi yang jatuh itu.
+= The outlet's at the far end, behind that fallen iron gate.
+K?Dam... ini semua ada di bawah kampung?
+= Damar... all this was under the village?
+D Di dindingnya ada tulisan. Kopi, titik dua, Ratmi.
+= There's writing on the wall. Coffee, colon, Ratmi.
+K?Ratmi siapa?
+= Who's Ratmi?
+D Nggak kenal.
+= No idea.
+K+Udah kuikat ke cerobong! Kompornya kunyalain, ya!
+= It's tied to the chimney! Lighting the stove now!
+J!Naik! Dia naik! Pegangan, Dam!
+= Up! It's going up! Hold on, Damar!
+K+Hahaha! Bisa! Apinya biar aku!
+= Hahaha! It works! I'll handle the fire!
+D+Asapnya jadi cincin-cincin, Kir!
+= The smoke's making rings, Kir!
+J Ikuti cincinnya. Asap itu tahu anginnya ke mana.
+= Follow the rings. Smoke knows where the wind goes.
+K Kalau ingat Nenek, kamu ingat apanya dulu?
+= When you think of Grandma, what comes first?
+D Sandalnya. Diseret gitu. Sret, sret.
+= Her sandals. How she dragged them. Shff, shff.
+K+Hahaha! Iya! Dari dapur aja kedengeran!
+= Hahaha! Yes! You could hear it from the kitchen!
+D~Sekarang sepi banget, Kir.
+= It's so quiet now, Kir.
+K?Ya ampun! Dia ngikutin kita dari semalam!
+= Oh no! He's been following us all night!
+K?Dam, ada kertas masuk lewat jendela. Kuitansi... rumah sakit?
+= Damar, a paper blew in the window. A hospital... receipt?
+D!Itu dari tasku. Jangan dibaca!
+= That's from my bag. Don't read it!
+K!Nenek dirawat dua minggu, dan aku nggak dikasih tahu?!
+= Grandma was in for two weeks, and nobody told me?!
+K!Aku ngirim uang tiap bulan, Dam! Buat genteng!
+= I sent money every month, Damar! For the roof!
+D!Kiriman apa? Nggak pernah ada kiriman!
+= What money? No money ever came!
+K+Celengannya kebuka! Ada kancing, ada... amplop?
+= The piggy bank's open! A button, and... envelopes?
+K?Dam, ini amplopku! Buat Nenek, buat genteng. Masih utuh semua!
+= Damar, these are mine! For Grandma, for the roof. All still sealed!
+D?Berapa?
+= How many?
+K Dua puluh empat. Yang di atas ada tulisannya.
+= Twenty-four. The top one has a note.
+C Uang Kirana. Damar jangan dikasih tahu dulu, nanti dia merasa disindir.
+= Kirana's money. Don't tell Damar yet, he'll take it the wrong way.
+D~...Jadi kamu beneran ngirim.
+= ...So you really did send it.
+K~Kukira kamu tahu.
+= I thought you knew.
+D~Kir. Soal rumah sakit itu, Nenek yang minta aku diam. Harusnya tetap kubilang.
+= Kir. The hospital... Grandma asked me to keep quiet. I should've told you anyway.
+K~Aku juga nggak pernah nanya. Maaf, ya.
+= I never asked, either. I'm sorry.
+D~Sama.
+= Me too.
+D~Yang kubuang kemarin isinya sandal Nenek. Nggak kulihat dulu.
+= The box I threw out had Grandma's sandals. I never looked.
+D Tinggal kuncinya, di pohon itu. Coba keranjang Kakek lagi.
+= Just the key left, in that tree. Let's try Grandpa's basket again.
+K?Bukannya semalam nggak mau jalan?
+= Didn't it refuse to move last night?
+D Kurang berat. Sekarang kan ada Oyen.
+= Not enough weight. Now we've got Oyen.
+K+Yen, bangun! Kali ini kamu ikut.
+= Oyen, wake up! This time you're coming.
+D Kampung. Lampunya masih nyala semua.
+= The village. All the lights are still on.
+K?Jam setengah lima, Dam. Pada nggak tidur?
+= It's half past four, Damar. Is nobody asleep?
+D Besok pesta. Dapurnya jalan semalaman.
+= Big party tomorrow. They're cooking all night.
+D~Aduh. Udah tiga tahun itu.
+= Oh no. It's been three years.
+K+Ya udah, balikin. Sekalian nanya jalan ke seberang.
+= So we return them. And ask the way across.
+D Bu, jembatan gantungnya putus. Ada jalan lain ke seberang?
+= Ma'am, the hanging bridge is down. Is there another way across?
+M?Putus?! Lha, terus Pak Surya besok lewat mana?
+= Down?! Then how's Mr. Surya getting here tomorrow?
+U?Mas Damar. Kok kakiku basah, ya?
+= Damar? Why are my feet wet?
+R!Air naik! Paritnya luber!
+= Water's rising! The ditch is overflowing!
+M!Berasku! Tikarnya! Angkat, angkat!
+= My rice! The mats! Lift them, lift them!
+K?Dam. Ini air dari kincir kita, bukan?
+= Damar. Isn't this water from our wheel?
+D~Kincirnya jalan terus, salurannya mampet.
+= The wheel kept going, and the drain's blocked.
+R Pintu salurannya di balik pagar. Kakekmu yang gembok.
+= The drain door's behind the fence. Your grandpa locked it.
+K Berarti kita yang buka.
+= Then we'll open it.
+K?Dam. Itu matahari.
+= Damar. That's the sun.
+D?Lho. Ini kan halaman kita.
+= Wait. This is our yard.
+K~Muter semalaman, baliknya ke sini lagi.
+= All night going around, and we're back here.
+K?Dengar nggak? Di balai ada yang nyanyi.
+= Hear that? Someone's singing at the hall.
+D Itu lagunya Nenek.
+= That's Grandma's song.
+K?Kok berhenti di tengah?
+= Why'd they stop halfway?
+D~Nunggu yang nyaut. Dulu Nenek yang nyaut.
+= Waiting for the answer. That was Grandma's part.
+K Jembatannya putus, talangnya udah lewat. Tinggal lewat atas.
+= The bridge is out, the gutter's behind us. That leaves up.
+D?Atas mana?
+= Up where?
+K+Kompornya nyala. Selimut Nenek gede. Cerobongnya bolong.
+= Stove works. Grandma's blanket is huge. Chimney's open.
+D!Kir. Jangan bilang...
+= Kir. Don't tell me...
+J Aku pegangan dulu.
+= I'll just hold on now.
+D+Jalan! Dia jalan, Kir!
+= It's moving! It's moving, Kir!
+K+Dari semalam cuma kurang satu kucing!
+= All it needed was one more cat!
+K?Itu di bawah pada ngapain?
+= What are they all doing down there?
+D Nambal jembatan. Pakai bambu sisa tenda.
+= Patching the bridge. With leftover tent bamboo.
+K?Kamu yang minta?
+= Did you ask them to?
+D Nggak. ...Iya, sih. Tadi nitip pesan ke Pak Darto.
+= No. ...Okay, yes. I left word with Mr. Darto.
+K Banyak banget lampionnya. Yang mana?
+= So many lanterns. Which one is it?
+D Kertas, kertas, kertas... yang itu kok kaleng?
+= Paper, paper, paper... why's that one tin?
+K+Nenek nggak percaya sama kertas!
+= Grandma never trusted paper!
+K+Dapat! Masih mengkilap, Dam!
+= Got it! It's still shiny, Damar!
+D~Kir. Pak Jago dari tadi diam.
+= Kir. Mr. Jago's gone quiet.
+K Pak Jago. Yang di dalam rumah kamu tahu semua. Yang di luar salah terus.
+= Mr. Jago. You know everything inside the house. Outside, you're always wrong.
+J Ayam kaleng kan kupingnya cuma satu.
+= A tin rooster only has one ear.
+K?Kamu ini ayamnya, atau rumahnya?
+= Are you the rooster, or the house?
+J~Rumahnya. Dari dulu.
+= The house. Always was.
+J~Amplopnya aku tahu. Kuitansinya juga. Aku diam aja, takut kalian ribut, terus aku yang dijual.
+= I knew about the envelopes. The receipt too. I kept quiet. If you two fought, I'd be the one sold.
+D~Kami tetap ribut, sih.
+= We fought anyway.
+J+Iya. Nggak ngaruh ternyata.
+= Yes. Didn't help at all.
+D Siap? Aku muter dari luar.
+= Ready? I'll turn it from outside.
+K Aku dorong dari dalam.
+= I'll push from inside.
+D Satu.
+= One.
+K Dua.
+= Two.
+J!Awas kaki, Dam! Aku mau gede lagi!
+= Mind your feet, Damar! I'm getting big again!
+K~...Hai.
+= ...Hi.
+D~Hai.
+= Hi.
+D Kamu lebih pendek dari yang kuingat.
+= You're shorter than I remember.
+K!Kamu yang ketinggian!
+= You're the one who's too tall!
+D Itu Pak Surya. Yang mau beli.
+= That's Mr. Surya. The buyer.
+K?Yang di sebelahnya... Bu Ratmi, ya? Yang di foto sama Nenek?
+= And next to him... is that Mrs. Ratmi? From the photo with Grandma?
+K+Dia ngangguk! Yang nyanyi tadi itu dia, Dam!
+= She nodded! She's the one who was singing, Damar!
+D Pak, maaf. Kami belum bisa jawab hari ini.
+= Sorry, sir. We can't answer you today.
+K Minggu depan, jam delapan. Kami ngobrol dulu berdua.
+= Next week, eight o'clock. We need to talk first, the two of us.
+D+Boleh, katanya.
+= He says that's fine.
+K?Tulisannya miring. Ini bukan tulisanmu, Dam.
+= The letters lean. This isn't your writing, Damar.
+D~Tulisan Nenek. Papannya kutemu di gudang, udah jadi.
+= It's Grandma's. I found the sign in the shed, already painted.
+K~Berarti Nenek juga pernah capek.
+= So Grandma got tired too, once.
+K Kardusnya masih ada yang kosong, kan?
+= We've still got an empty box, right?
+K+Nah. Belum.
+= There. Not yet.
+M+Sarapan! Yang ini nggak kuantar diam-diam lagi!
+= Breakfast! And I'm done leaving it in secret!
+R Saya catat. Kirana sudah pulang. Jaga malamnya bubar.
+= Noted. Kirana is home. Night watch dismissed.
+U!Mbak! Jam empat, lho!
+= Kirana! Four o'clock, remember!
+K?Kok tehku netes?
+= Why is my tea dripping?
+D Genteng kita bolong lagi.
+= Our roof's leaking again.
+K?Kita?
+= Ours?
+D+Kita.
+= Ours.
+K+Ya udah. Kamu yang naik, aku yang ngoper.
+= All right. You climb, I'll pass them up.
+D?Kir, kamu semalaman begini? Semuanya geser.
+= Kir, you had this all night? Everything's sliding.
+K+Baru tahu, kan?
+= Now you know, huh?
+D Pantesan kamu teriak-teriak.
+= No wonder you were screaming.
+K Bang Togar nanya, aku masih suka nitip amplop nggak.
+= Bang Togar asked if I still leave envelopes with him.
+D?Amplop apa?
+= What envelopes?
+K~...Nanti aja. Talinya, Dam!
+= ...Later. The rope, Dam!
+K?Dam, karung jagungnya barusan gerak.
+= Dam, that sack of corn just moved.
+D Jalannya kan jelek.
+= It's a bumpy road.
+K Yang lain diam semua.
+= The others are all sitting still.
+K Pegal juga, ya. Jagain rumah dari luar.
+= This makes you sore, huh. Watching the house from outside.
+D~Lama-lama biasa.
+= You get used to it.
+K~Harusnya nggak usah dibiasain sendirian.
+= You shouldn't have to get used to it alone.
+D?Celengan ayam di lemari kok berat banget?
+= Why's the chicken piggy bank so heavy?
+K Punya Nenek. Jangan digoyang-goyang.
+= It's Grandma's. Don't shake it.
+D!Miring! Rumahnya miring!
+= Tilting! The house is tilting!
+K?Talinya kendor. Yang sebelah mana?
+= A rope's loose. Which side?
+D Aku berdiri di sisi satunya. Kamu tarik talinya!
+= I'll stand on the other side. You pull the rope!
+K+Kencang! Simpulnya simpul Kakek.
+= Tight! That's one of Grandpa's knots.
+D Lurus lagi. Mantap.
+= Straight again. Nice.
+K!Hampir jatuh rumahnya!
+= The house almost fell off!
+D Pelan, Bang! Pelan!
+= Easy, Bang! Easy!
+D!Awas, Kir! Di depan ada yang melintang!
+= Look out, Kir! Something's across the road!
+K!Bilang yang jelas! Nunduk apa minggir?!
+= Be clear! Duck or move over?!
+K+Lewat lagi! Terus, Dam, matamu bagus!
+= Past another one! Keep going, Dam, you've got good eyes!
+D Lampunya yang bagus.
+= It's a good lamp.
+K!Aduh! Mukaku!
+= Ow! My face!
+D Bang Togar mundur dulu. Kita ulang.
+= Bang Togar's backing up. We'll go again.
+K Kasih tahunya sebelum kena, dong!
+= Tell me before it hits me, will you!
+D!Rodanya selip! Kelihatan dari sini!
+= The wheel's slipping! I can see it from here!
+K?Sebelah mana? Aku megang ganjel, nih!
+= Which side? I've got a chock in my hands!
+D Kutindih dulu biar napak. Baru lempar!
+= I'll weigh it down first. Then throw!
+K+Kena! Berhenti dia!
+= Got it! It stopped!
+D Tiga lagi. Jangan sampai habis.
+= Three more. Don't run out.
+K!Ganjelnya tinggal satu, Dam!
+= Only one chock left, Dam!
+D Satu cukup.
+= One's enough.
+K!Yah, mental!
+= Aw, it bounced off!
+D Rodanya belum napak. Tunggu aku pindah.
+= The wheel's not touching. Wait till I move.
+K!Mundur! Mundur, Dam!
+= Going back! We're rolling back, Dam!
+D Ketahan ganjel yang tadi. Coba lagi!
+= The last chock's holding us. Try again!
+K!Dam, kabut! Aku nggak lihat apa-apa!
+= Dam, fog! I can't see a thing!
+D Lampu Nenek masih di jendela. Kusorotin ke depan.
+= Grandma's lamp is still in the window. I'll shine it ahead.
+K Aku cuma lihat punggung rumah. Kamu yang bilang, ya!
+= All I see is the back of the house. You talk, okay!
+K+Kabutnya habis! Eh... kok nanjaknya curam banget?
+= The fog's gone! Uh... why's it so steep?
+D!Kok kita mundur?!
+= Why are we going backwards?!
+K Di atap ada ganjel kayu. Empat!
+= There are wooden chocks on the roof. Four!
+K+Bang Togar nggak nanya apa-apa! Dikira oleh-oleh!
+= Bang Togar didn't ask a thing! He thought it was a present!
+D?Terus kamu bilang apa?
+= So what did you say?
+K Kubilang, iya, rapuh. Jangan dibanting.
+= I said yes, it's fragile. Don't drop it.
+K~Rumahnya berat juga, ya. Kamu gendong ini dari tadi?
+= It's pretty heavy. You've been carrying this the whole time?
+D Dari jam tiga.
+= Since three.
+K?Kok nggak bilang?
+= Why didn't you say so?
+D~Kamu nggak nanya.
+= You didn't ask.
+D Kir, piringnya jalan sendiri.
+= Kir, the plates are walking by themselves.
+J Selamat datang. Pegangannya di situ. Kalau miring, larinya ke situ.
+= Welcome. Hold on over there. When it tilts, run over there.
+D?Pak Jago tiap hari begini?
+= Is it like this every day, Pak Jago?
+J~Sejak jam tiga.
+= Since three o'clock.
+K+Sampai! Kita sampai atas!
+= We made it! We're at the top!
+D+Hahaha! Seangkot teriak semua tadi!
+= Hahaha! The whole van was screaming!
+K+Kamu yang paling kenceng!
+= You were the loudest!
+K~Yah. Longsor.
+= Aw. A landslide.
+D Bang Togar bilang, jam tiga tadi masih bisa lewat.
+= Bang Togar says you could still get through at three.
+K?Terus kita turun di sini?
+= So we get off here?
+D Turun aja. Di bawah situ ada jalan setapak.
+= Let's get off. There's a footpath down there.
+D Rumahnya kubawa lagi, sini. Udah nggak gemetar.
+= Here, I'll carry the house again. My hands stopped shaking.
+K?Betah nggak di dalam?
+= Did you like it inside?
+D Kasurmu empuk.
+= Your bed's soft.
+K~Di sini anginnya enak. ...Ya udah. Pegangan lagi.
+= The breeze is nice out here. ...Okay. Hold on again.
+J Yang di dalam tahu miringnya ke mana. Yang di luar pegang talinya.
+= Whoever's inside feels the tilt. Whoever's outside holds the rope.
+J Ketuk dindingnya, Dam. Dari luar kedengeran sebelah mana.
+= Knock on the wall, Dam. They'll hear which side it is.
+J Sorot pelan, kiri tengah kanan. Jangan diam di satu tempat.
+= Shine it slowly, left, middle, right. Don't stay on one spot.
+J Kir, merebahnya jangan kecepetan. Nggak bisa lama.
+= Kir, don't lie down too early. You can't stay down long.
+J Roda yang melayang nggak bisa diganjal. Tekan dulu.
+= You can't chock a wheel in the air. Push it down first.
+J Satu lihat rodanya, satu pegang kayunya. Ngobrol, dong.
+= One watches the wheel, one holds the wood. So talk to each other.
+K?Kamu mau ngangkat terpal sambil bawa rumah?
+= You're going to lift that tarp while holding a house?
+D Iya, iya. Kutaruh dulu. Itu ada meja.
+= Fine, fine. I'll put it down. There's a table.
+D Bayanganmu kekecilan, Kir. Anaknya merem lagi.
+= Your shadow's too small, Kir. The kid closed their eyes again.
+K?Maju ke lampunya, ya?
+= Closer to the lamp, then?
+K Dia udah bangun, tapi terpalnya nutupin jalan.
+= They're awake, but the tarp's in the way.
+D Tiangnya rebah semua. Kuangkat satu-satu.
+= The poles all fell over. I'll lift them one by one.
+K+Dia ngikutin aku! Sini, sini...
+= They're following me! This way, this way...
+D Jangan cepat-cepat. Langkahnya kecil.
+= Not so fast. They've got short legs.
+K?Kok dia mundur?
+= Why are they backing up?
+D Kegedean, Kir! Kamu kayak mau makan orang.
+= Too big, Kir! You look like you eat people.
+K!Dam, terpalnya turun! Dia jongkok di bawahnya!
+= Dam, the tarp's coming down! They're crouching under it!
+D Bentar, aku pindah tiang!
+= Hang on, I'll switch poles!
+D!Tanganku! Lepas dulu, nggak kuat!
+= My arms! Let me rest, I can't hold it!
+K Dari jam tiga nggendong rumah, sih.
+= Well, you have been carrying a house since three.
+K?Dam, tanganmu gemetar.
+= Dam, your hands are shaking.
+D Nggak. Dingin aja.
+= Nah. Just cold.
+D+Keluar satu! Langsung nemplok ke bapaknya.
+= One's out! Stuck to their dad like glue.
+K+Dadah, raksasanya pamit dulu!
+= Bye-bye, the giant has to go now!
+K?Dam. Itu bukan bayanganku.
+= Dam. That's not my shadow.
+D Paling kucing lewat depan lampu.
+= Probably a cat walking past the lamp.
+K?Kucing apa segede itu?
+= What cat is that big?
+J~Aku nggak lihat apa-apa. Lanjut.
+= I didn't see anything. Carry on.
+K Anak-anaknya malah ketawa. Yuk, lihat sini lagi!
+= The kids are laughing, though. Come on, look over here!
+K Masih ada lagi. Tiga, sarungnya numpuk.
+= There's more. Three of them, in a pile of sarongs.
+D Bangunin sekalian. Tungguin yang paling belakang, ya.
+= Wake them all up. And wait for the last one, okay?
+D Tinggal tiga yang di pojok.
+= Just three left, in the corner.
+K?Kuat, kan?
+= You can do it, right?
+D Kuat.
+= I can.
+D?Kita keluar di belakang balai. Kok ramai banget?
+= We came out behind the hall. Why's it so crowded?
+K Tratagnya ambruk. Kena banjir semalam.
+= The big tent fell down. Last night's flood got it.
+K?Itu anak-anak, ya? Yang bungkus sarung?
+= Are those kids? Wrapped in sarongs?
+D Habis nonton layar tancap, ketiduran di dalam.
+= They were watching the outdoor movie and fell asleep in there.
+D Bapaknya manggil dari luar. Nggak ada yang berani lewat, gelap.
+= Their dads are calling from outside. Nobody dares go in, it's dark.
+K?Dengar nggak? Ibu itu nyanyi.
+= Hear that? That mom's singing.
+K?Proyektornya masih nyala?
+= Is the projector still on?
+D Filmnya habis, orangnya keburu panik.
+= The movie ended, but everyone was too busy panicking.
+D Aku bantu angkat terpalnya. Kamu kutaruh di meja dulu, ya.
+= I'll help lift the tarp. I'll put you on the table, okay?
+K!AAA! Dam! Ada raksasa di layar!
+= AAH! Dam! There's a giant on the screen!
+D Itu kamu, Kir.
+= That's you, Kir.
+K?...Itu aku?
+= ...That's me?
+K+Aku gedeee! Lihat, tanganku segede pohon!
+= I'm huuuge! Look, my hand's as big as a tree!
+D Eh, ada yang bangun. Dia nengok ke layarnya.
+= Hey, one's waking up. They're looking at the screen.
+K+Halo! Ikut raksasa, yuk!
+= Hello! Want to come with the giant?
+K+Keluar semua! Tratagnya berdiri lagi!
+= Everybody's out! The tent's up again!
+D Bapak-bapaknya udah megang tiangnya. Beres.
+= The dads have got the poles now. All good.
+K?Raksasanya nggak dikasih tepuk tangan?
+= Doesn't the giant get any applause?
+D Itu klaksonnya Bang Togar. Dia mau nganter layangan pesta ke atas.
+= That's Bang Togar's horn. He's taking the festival kites up.
+K?Ke pohon? Kita nebeng, dong!
+= To the tree? Let's get a ride!
+D Bentar... rumahnya kuangkat dulu.
+= Hang on... let me pick up the house.
+K?Dam. Tanganmu gemetar banget.
+= Dam. Your hands are really shaking.
+D~...Iya.
+= ...Yeah.
+K Sini. Jarimu aja.
+= Here. Just your finger.
+D~Kir, aku capek.
+= Kir, I'm tired.
+K~Gantian, ya.
+= Let's trade, then.
+D?...Kir? Kok ada sofa?
+= ...Kir? Why is there a sofa?
+D!Aku di dalam! Aku di dalam rumah!
+= I'm inside! I'm inside the house!
+K!Dam! Aku di luar! Kakiku kena rumput!
+= Dam! I'm outside! There's grass on my feet!
+K?Rumahnya kecil banget. Kamu kecil banget!
+= The house is so tiny. You're so tiny!
+D Baru tahu, kan?
+= Now you know, huh?
+K+Oke. Sekarang aku yang bawa. Pegangan!
+= Okay. My turn to carry. Hold on!
+J Taruh dulu rumahnya. Tanganmu cuma dua.
+= Put the house down first. You've only got two hands.
+J Mejanya yang di depan lampu itu.
+= That table there, in front of the lamp.
+J Anak kecil itu takut sama yang besar, dan nggak lihat yang kecil.
+= Little kids are scared of big things, and they don't notice small ones.
+J Tanganmu nggak kuat lama, Dam. Biar mereka berhenti dulu di sela tiang.
+= Your arms won't last, Dam. Let them stop between the poles.
+K+Dam! Aku berdiri di plafon!
+= Dam! I'm standing on the ceiling!
+D?Enak nggak?
+= Is it nice?
+K Pantesan cicak betah.
+= No wonder geckos like it.
+D?Kir, kamu pusing nggak?
+= Kir, are you dizzy?
+K Pusing. Tapi jangan berhenti, nanti malah kerasa.
+= Yeah. But don't stop, that makes it worse.
+D?Hujannya kok nggak kedengeran?
+= Why can't I hear the rain?
+K?Udah berhenti, kali?
+= Maybe it stopped?
+D~Dari kapan, ya. Aku nggak merhatiin.
+= I wonder when. I didn't notice.
+D!Mentok! Atapnya nyangkut.
+= Stuck! The roof's caught.
+D Lubangnya nyisa di sebelah kanan. Rumahnya harus miring ke sana.
+= The gap's on the right side. The house has to lean that way.
+K?Sebentar. Kalau dinding kanan jadi lantai, airnya masuk lewat jendela situ, dong?
+= Wait. If the right wall's the floor, won't water come in that window?
+K!Dinding jadi lantai! Aku nginjek rak buku!
+= The wall's the floor! I'm standing on the bookshelf!
+D+Masih hidup, kan?
+= Still alive, right?
+K+Lagi! Eh, jangan. Palangnya dulu!
+= Again! Uh, no. Shutter first!
+D+Lewat! Betonnya langsung ambrol, tuh.
+= We're through! The concrete fell right down behind us.
+K?Masih ada lagi?
+= Is there more?
+D Masih. Airnya juga mulai ada.
+= There is. And the water's starting.
+K!Airnya masuk! Jendela situ belum kupalang!
+= Water's coming in! I didn't bar that window!
+D Kubalikin dulu. Bilang kalau udah.
+= I'll turn it back. Tell me when you're done.
+D!Aduh, ada pipa besi. Nggak bisa ke situ.
+= Ow, a metal pipe. We can't go that way.
+K?Terus?
+= So?
+D Muter jauh. Siap-siap lari.
+= The long way round. Get ready to run.
+K!Yang bawah nyemprot! Cepetan, Dam!
+= The bottom one's spraying! Hurry, Dam!
+K!Kelelep! Angkat, Dam, angkat!
+= I'm underwater! Lift it, Dam, lift it!
+D Udah, airnya kubuang. Ulang dari sini, pelan-pelan.
+= Okay, I poured it out. Again from here, slowly.
+D!Ini dia sumbatnya. Rumahnya masuk, kejepit pas.
+= Here's the plug. The house went in and got wedged.
+K Di luar jendela ada akar disimpul. Gede banget.
+= There's a knotted root outside the window. It's huge.
+D Dari sini gelap. Aku nggak lihat apa-apa.
+= It's dark on this side. I can't see anything.
+D~Ikut kamu aja, Kir. Kiri apa kanan?
+= I'll go with you, Kir. Left or right?
+K+Lepas! Masih ada lagi, tempatnya pindah.
+= It's loose! There's another one, somewhere else.
+D Sebut aja ke mana.
+= Just tell me which way.
+D!Goyang, Kir! Airnya nyembur dari pinggir!
+= Wiggle it, Kir! Water's coming round the edges!
+K!Tinggal satu!
+= One left!
+K!Yah, kenceng lagi! Tahan sumbatnya dari situ, Dam!
+= Aw, it's tight again! Hold the plug from there, Dam!
+D?Sumurnya ditutup papan dari atas. Jalannya tinggal ini.
+= They boarded up the well from above. This is the only way.
+J Itu gorong-gorong kampung. Ujungnya di belakang balai.
+= That's the village drain. It comes out behind the hall.
+K?Airnya kok diam aja?
+= Why's the water so still?
+J Ujungnya ketutup akar. Makanya parit di atas meluap ke jalan.
+= Roots are blocking the end. That's why the ditch spilled over the road.
+D Berarti kalau dibuka, airnya punya jalan. Kita juga.
+= So if we clear it, the water has a way out. So do we.
+K Aku di lorong belakang. Barangnya dipaku semua sama Kakek, sejak gempa.
+= I'm in the back hallway. Grandpa nailed it all down after the quake.
+D Bagus. Rumahnya mau kugulingin. Tegak nggak muat.
+= Good. I'm going to roll the house. It won't fit upright.
+K!Digulingin?!
+= Roll it?!
+K Palang jendelanya tinggal satu. Yang jadi lantai kupalang, biar airnya nggak masuk.
+= There's only one shutter bar left. I'll bar whichever window's on the floor.
+D Oke. Aku bilang mau guling ke mana, kamu lari ke situ.
+= Okay. I'll say which way I'm rolling, and you run there.
+D!Lepas! Pegangan!
+= It's loose! Hold on!
+K!Jendela belakang kubuka! Biar nggak tenggelam!
+= I opened the back window! So we won't sink!
+D!Rumahnya kupegang! Kir, itu terang!
+= I've got the house! Kir, there's light!
+J Yang satu lihat akarnya, yang satu pegang rumahnya. Ngobrol, dong.
+= One of you sees the root, one holds the house. So talk.
+J Kir, yang bisa kamu raih cuma lewat jendela yang pecah.
+= Kir, you can only reach out through the broken window.
+J Lihat bentuk celahnya, Dam. Mana yang bolong, ke situ atapnya.
+= Look at the shape of the gap, Dam. The roof goes where it's open.
+J Palang dulu, baru guling. Jangan kebalik.
+= Bar first, then roll. Not the other way round.
+J Ikuti jalannya, Dam. Cuma satu.
+= Follow the path, Dam. There's only one.
+J Paritnya dangkal. Kecebur juga nggak apa-apa.
+= It's a shallow ditch. No harm if you fall in.
+J Tampah itu cuma digantung. Rumahnya miring, dia ikut.
+= That basket just hangs there. Tilt the house and it swings.
+J Damar miringkan rumah pakai {IJKL}, Kirana lompat waktu tampahnya paling dekat.
+= Damar tilts the house with {IJKL}, Kirana jumps when the basket's closest.
+J Tanganmu harus kosong dulu, Dam.
+= You need empty hands first, Dam.
+J Serehnya di gudang, Kirana. Turun dulu.
+= The lemongrass is in the cellar, Kirana. Go down first.
+J Lemari itu nempel di dinding yang diketuk Damar. Kananmu kirinya dia.
+= That cupboard's on the wall Damar knocks on. Your right is his left.
+J Kirana sebut lacinya, Damar ketuk dindingnya pakai {P}. Naik satu, baru minta yang berikutnya.
+= Kirana names the drawer, Damar knocks with {P}. Climb one, then ask for the next.
+D+Semangkuk dulu. Laper dari jam tiga.
+= One bowl first. I've been hungry since three.
+D Itu beringinnya, di ujung. Dulu Kakek ngikat perahu di akarnya.
+= That's the banyan, at the end. Grandpa used to tie his boat to its roots.
+K?Perahu? Di atas tebing?
+= A boat? On top of a cliff?
+D Di bawahnya sungai, Kir.
+= There's a river down below, Kir.
+D Ada parit. Aku lompat, ya.
+= There's a ditch. I'm jumping, okay?
+K!Bilangnya pas mau lompat, jangan pas udah!
+= Tell me before you jump, not after!
+K?Kamu denger air nggak?
+= Do you hear water?
+D Dua sungai ketemu di situ. Makanya namanya Tempuran.
+= Two rivers meet there. That's why it's called Tempuran.
+D?Parit ini biasanya kering, deh.
+= This ditch is usually dry.
+K Kan kincirnya udah muter lagi.
+= Well, the mill's turning again.
+D~Deras juga, ya.
+= It's pretty strong, huh.
+K+Bau bawang goreng! Ada yang masak!
+= I smell fried onions! Somebody's cooking!
+D?Jam segini?
+= At this hour?
+D Pelan-pelan. Tanahnya masih gembur.
+= Careful. The ground's still soft.
+K Udah terang. Dua jam lagi jam delapan.
+= It's light out. Two hours till eight.
+K?Kok aku kayak kenal jalan ini.
+= I think I know this path.
+D Orang-orangan sawahnya kok pakai bajuku?
+= Why's that scarecrow wearing my shirt?
+K!Dam. Itu pagar kita.
+= Dam. That's our fence.
+D?Masa?
+= Really?
+K Resep sup Nenek ditempel di dinding dapur. Kucari dulu.
+= Grandma's soup recipe is on the kitchen wall. I'll find it.
+D?Aku ngapain?
+= What do I do?
+K Perutmu bunyi sampai sini. Itu aja dulu.
+= I can hear your stomach from here. Do something about that.
+K!Lacinya keluar sendiri! Dam, itu kamu?
+= The drawer came out by itself! Dam, was that you?
+D Aku ngetuk dindingnya. Serangga aja kaget, apalagi laci.
+= I knocked on the wall. It scares bugs, why not drawers.
+K Yang itu seret. Nongol dikit doang.
+= That one's stiff. It only came out a bit.
+D Ketuk lagi, dong?
+= Knock again?
+K Yang keras!
+= Harder!
+K Nenek ngetuk lemari ini tiap masak. Tak, tak, tak.
+= Grandma knocked on this cupboard when she cooked. Tap, tap, tap.
+D Kirain ngusir tikus.
+= I thought she was scaring mice.
+K+Ternyata lacinya macet dari dulu.
+= So the drawers were always stuck!
+K Gudang bawah. Tangganya ambruk sebagian.
+= The cellar. Part of the stairs fell in.
+D?Garamnya kelihatan?
+= Can you see the salt?
+K Kelihatan. Di ujung sana, pas di atas rak.
+= I can. Way over there, on top of the shelf.
+K+Payung Nenek. Kubawa, ah. Atapnya masih bocor.
+= Grandma's umbrella. I'm taking it. The roof still leaks.
+K Di tengah ada tampah bawang digantung. Kejauhan buat dilompati.
+= There's an onion basket hanging in the middle. Too far to jump.
+D?Digantung? Kalau rumahnya kumiringin, ikut goyang, dong?
+= Hanging? So if I tilt the house, it swings?
+K!Goyang! Pelan-pelan, Dam!
+= It's swinging! Slowly, Dam!
+K Serehnya di atas lemari jamu. Tinggi.
+= The lemongrass is on the medicine cupboard. It's high.
+J Laci lemari itu macet. Nenek ngetuk dindingnya dari luar, baru mau keluar.
+= Those drawers are stuck. Your grandma knocked from outside to open them.
+D Berarti rumahnya kutaruh dulu. Tanganku penuh.
+= Then I'll put the house down. My hands are full.
+D Udah kutaruh. Ketuk mana, Kir?
+= It's down. Where do I knock, Kir?
+K Kanan dulu. Yang paling bawah.
+= Right side first. The bottom one.
+D?Kananmu apa kananku?
+= Your right or my right?
+D Jalannya amblas dari sini. Nggak bisa lewat.
+= The road's gone from here on. We can't get through.
+K Makanya lewat atas.
+= So we go over it.
+D+Kir, daunnya muter ke atas! Kita keangkat!
+= Kir, the leaves are spinning upward! We're lifting!
+J Itu angin naik. Cari yang daunnya muter. Sembilan kali, baru cukup tinggi.
+= That's rising air. Look for spinning leaves. Nine times, then you're high enough.
+J?Kurang tinggi! Muter sekali lagi!
+= Not high enough! One more time around!
+D Oke. Daun muter jangan sampai lewat.
+= Okay. Don't miss any spinning leaves.
+D!Kelelawarnya melek! Silau, kayaknya!
+= The bats are awake! It's too bright for them, I think!
+D Masih di situ?
+= Still there?
+K!Ngomong terus, jangan berhenti.
+= Keep talking, don't stop.
+D?Ngomong apa?
+= About what?
+K!Apa aja!
+= Anything!
+D Cabai naik lagi.
+= Chili prices went up again.
+D!Aduh, aduh! Kita didorong balik!
+= Ow, ow! They're pushing us back!
+K?Mereka benci lampuku, ya?
+= Do they hate my lamp?
+D Coba kamu tidur jam segini terus disorot senter.
+= Try sleeping with a flashlight in your face.
+K!Gelap banget, Dam. Aku nggak suka gelap.
+= It's so dark, Dam. I don't like the dark.
+D Bentar aja. Aku di sini.
+= Just for a bit. I'm right here.
+D!Aduh, jidatku! Ada batu gantung!
+= Ow, my forehead! There's a hanging rock!
+K?Kok nggak minggir?
+= Why didn't you move?
+D Kan gelap!
+= Because it's dark!
+D+Nyampe. Aku turun, ya.
+= We made it. I'm getting off, okay?
+K?Lampunya boleh nyala terus sekarang?
+= Can I leave the lamp on now?
+D Boleh. Makasih, Kir.
+= You can. Thanks, Kir.
+J Yang gelantungan itu kelelawar. Lagi pada tidur. Pelan-pelan.
+= Those hanging things are bats. They're asleep. Go gently.
+D Batu pijakannya udah ambruk semua. Tinggal papan gantung di samping lori.
+= The stepping stones all collapsed. There's just the plank by the mine cart.
+K+Naik, Dam! Biar aku yang nganterin, sekali-sekali.
+= Hop on, Dam! Let me drive you for once.
+J Selama gelap, kelelawarnya tidur. Batunya dihafalkan dulu sebelum gelap.
+= Bats sleep in the dark. Learn where the rocks are before you turn it off.
+J Kirana ke kanan: maju. Dekat sarang, tarik tali lampu pakai {E}. Damar geser ke sisi papan yang kosong.
+= Kirana goes right: forward. Near a nest, pull the lamp cord with {E}. Damar shifts to the clear side of the plank.
+J Itu sumur tua. Airnya nanti ngangkat kalian sampai ke belakang balai.
+= That's an old well. The water will lift you up behind the hall.
+K~Yah. Aku kecil lagi.
+= Aw. I'm small again.
+D?Mau di luar terus?
+= Want to stay outside?
+K Pengen. Tapi kamu nyetir rumahnya jelek.
+= I do. But you're a terrible house driver.
+K Jembatannya putus, jalannya longsor. Tinggal lewat atas.
+= The bridge is gone, the road's gone. The only way left is up.
+K+Selimut Nenek gede. Cerobongnya bolong. Tinggal panasnya.
+= Grandma's blanket is big. The chimney's open. All we need is heat.
+K Harus panas yang awet. Air doang cepat dingin, kuah berminyak nggak.
+= It has to stay hot. Plain water cools fast, oily broth doesn't.
+D+Sup Nenek! Sekalian sarapan!
+= Grandma's soup! And breakfast, too!
+J Damar sandarkan rumahnya di depan bangku, miringkan pelan. Kirana tahan {Shift}, lepas waktu hijau.
+= Damar rests the house by the bench and tilts it slowly. Kirana holds {Shift}, then lets go on green.
+J Damar sandarkan rumahnya di depan tikar, miringkan. Tunggu hijau, baru Kirana lepas {Shift}.
+= Damar rests the house by the mat and tilts it. Wait for green, then Kirana lets go of {Shift}.

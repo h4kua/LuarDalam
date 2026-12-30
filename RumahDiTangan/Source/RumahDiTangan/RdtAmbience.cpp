@@ -156,6 +156,12 @@ void FRdtAmbience::TickCalls(double Dt, bool bTalking)
 	for (int32 Index = 0; Index < Calls.Num(); ++Index)
 	{
 		const FKind& Kind = Kinds[Index];
+		// Burung, lebah, dan gamelan latihan tidak ada di malam hari.
+		const FString Name = Kind.Name;
+		if (House.bNight && (Name == TEXT("alam_burung") || Name == TEXT("alam_pipit") || Name == TEXT("alam_tekukur") || Name == TEXT("alam_lebah") || Name == TEXT("alam_balai")))
+		{
+			continue;
+		}
 		if (Beds[Kind.Bed].Here < 0.4 || (Kind.bAlive && IsTense()))
 		{
 			continue;
@@ -183,6 +189,18 @@ const TCHAR* FRdtAmbience::WantTune() const
 	case EStoryBeat::Tangga:
 	case EStoryBeat::Air:
 		return TEXT("lagu_rumah");
+	case EStoryBeat::Talang:
+		// Selama masih di halaman, cuma suara malamnya.
+		return House.bGutter ? TEXT("lagu_gua") : nullptr;
+	case EStoryBeat::Tempuran:
+		// Sebelum rodanya berputar, cuma sungai dan jangkrik.
+		return House.Confluence.Stage >= EConfluence::Scale ? TEXT("lagu_lembah") : nullptr;
+	case EStoryBeat::Gorong:
+		return TEXT("lagu_gua");
+	case EStoryBeat::Balai:
+		return House.bSeated ? TEXT("lagu_dapur") : nullptr;
+	case EStoryBeat::Angkot:
+		return House.Angkot.Stage == EAngkotStage::Fog ? TEXT("lagu_gua") : TEXT("lagu_lembah");
 	case EStoryBeat::Titipan:
 		// Di langit musiknya ikut terbang.
 		return House.Titip.Where == ETitip::Sky ? TEXT("lagu_langit") : TEXT("lagu_kebun");
@@ -195,7 +213,8 @@ const TCHAR* FRdtAmbience::WantTune() const
 	case EStoryBeat::Balon:
 		return TEXT("lagu_langit");
 	case EStoryBeat::Kecil:
-		return TEXT("lagu_kebun");
+		// Dikejar Oyen di halaman: lagunya sama dengan nanti waktu melawannya.
+		return House.Memories.Oyen.bYard ? TEXT("lagu_oyen") : TEXT("lagu_kebun");
 	case EStoryBeat::Bos:
 		return TEXT("lagu_oyen");
 	default:
@@ -206,7 +225,7 @@ const TCHAR* FRdtAmbience::WantTune() const
 void FRdtAmbience::TickTune(double Dt, bool bTalking)
 {
 	const TCHAR* Want = WantTune();
-	const bool bKeeps = House.Beat == EStoryBeat::Bos || House.Beat == EStoryBeat::Balon;
+	const bool bKeeps = House.Beat == EStoryBeat::Bos || House.Memories.Oyen.bYard || House.Beat == EStoryBeat::Balon;
 	Rest = FMath::Max(0.0, Rest - Dt);
 	TuneAge += Dt;
 	if (TuneName && !bKeeps && TuneAge > 88.0)

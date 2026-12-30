@@ -153,7 +153,7 @@ def lengan(who, side):
     if who == "ucup" and side < 0:
         # Gulungan benang layangan.
         at = (12, -5.4, -36)
-        m.lathe([(7, -7), (7, -5), (3.6, -4), (3.6, 4), (7, 5), (7, 7)], "Kayu_Muda", 18, at, 1)
+        m.lathe([(0, -7), (7, -7), (7, -5), (3.6, -4), (3.6, 4), (7, 5), (7, 7), (0, 7)], "Kayu_Muda", 18, at, 1)
         m.lathe([(5.6, -4), (6, 0), (5.6, 4)], "Kain_Putih", 18, at, 1)
     if who == "darto" and side > 0:
         # Senter kuningan yang tidak pernah jauh dari tangannya.

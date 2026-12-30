@@ -237,8 +237,8 @@ def piring():
     m = Model("SM_PiringGantung")
     z = -denah.PIRING_TALI
     m.lathe([(0, z - 2.4), (7, z - 2.4), (8, z - 1.6), (13, z - 0.8), (16.6, z + 0.9), (16.6, z + 1.4), (12, z), (0, z)], "Keramik", 44)
-    m.lathe([(12.6, z + 0.25), (14.8, z + 1.0)], "Cat_Biru", 44)
-    m.lathe([(0, z + 0.05), (5, z + 0.06)], "Cat_Biru", 30)
+    m.lathe([(14.8, z + 1.0), (12.6, z + 0.25)], "Cat_Biru", 44)
+    m.lathe([(5, z + 0.06), (0, z + 0.05)], "Cat_Biru", 30)
     for i in range(3):
         a = TAU * i / 3 + 0.5
         m.tube([(15.8 * math.cos(a), 15.8 * math.sin(a), z + 1), (3 * math.cos(a), 3 * math.sin(a), z + 90), (0, 0, z + 120)], 0.55, "Rafia", 7)

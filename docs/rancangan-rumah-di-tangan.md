@@ -1,6 +1,8 @@
 # Luar Dalam: Rancangan Game
 
-Status: Pembuka dan Bab 1 (tujuh bagian, sampai bos Oyen) bisa dimainkan dari awal sampai tamat. Belum pernah ditamatkan oleh manusia, jadi lama main sebenarnya belum diketahui (lihat bagian 6). Cara membangun dan menguji ada di `cara-bangun-dan-uji.md`. Tanggal: 25 Desember 2026.
+> **Arsip rancangan awal, 25 Desember 2026.** Banyak gagasan cerita dan target durasi di sini sudah diganti. Build v0.2.0 dicatat di `status.md` dan mekaniknya di `cara-main.md`. Cerita/world building yang berlaku ada di `cerita-lengkap.md`, `rencana-6-bab.md`, `tokoh-dan-dunia.md`, dan `keputusan.md`. Jangan memakai daftar bab, urutan tempat, atau angka durasi dari dokumen ini sebagai arahan baru.
+
+Status pada saat dokumen ini ditulis: pembuka dan Bab 1 bisa dimainkan; belum pernah ditamatkan manusia. Cara membangun dan menguji build sekarang ada di `cara-bangun-dan-uji.md`.
 
 Judulnya **Luar Dalam**. Layar kiri adalah luar (Damar), layar kanan adalah dalam (Kirana), dan "kenal luar dalam" berarti mengenal seseorang sepenuhnya, yaitu inti cerita kedua saudara ini. Judul lamanya, Rumah di Tangan, masih dipakai sebagai nama folder dan modul kode.
 
@@ -8,7 +10,7 @@ Kode seperti [J1] atau [W1] merujuk ke daftar sumber di bagian akhir. Kalimat ta
 
 ---
 
-> Ini rancangan awal beserta risetnya, dan sebagian isinya sudah berubah. Yang cocok dengan game sekarang: `cerita-lengkap.md`, `tokoh-dan-dunia.md`, dan `cara-main.md`.
+> Catatan sumber dan keputusan awal untuk dibaca sebagai arsip. Untuk sumber dan arahan terbaru, gunakan prompt Claude dan dokumen cerita utuh.
 
 ## 1. Ringkasan
 
@@ -272,7 +274,7 @@ Studi kecil menyarankan penyeimbangan yang menyatu dengan permainan dan tetap me
 
 ## 5. Daftar bab
 
-> Rencana cerita lengkap enam bab, benang merahnya, dan aturan "tidak ada tempat pajangan" ada di [rencana-6-bab.md](rencana-6-bab.md) (25 Desember 2026). Kalau ada yang berbeda, dokumen itu yang berlaku.
+> Rancangan cerita utuh yang berlaku ada di [cerita-lengkap.md](cerita-lengkap.md), dengan peta produksi di [rencana-6-bab.md](rencana-6-bab.md). Dokumen rancangan ini adalah catatan awal dan bagian ceritanya bisa sudah kedaluwarsa.
 
 Album di dalam game punya tujuh halaman: Pembuka dan enam bab. Pembuka dan Bab 1 bisa dimainkan. Halaman lain sudah ada di album dengan tanda "sedang dijahit" dan belum punya isi.
 

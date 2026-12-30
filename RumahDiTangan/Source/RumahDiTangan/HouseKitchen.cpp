@@ -92,8 +92,8 @@ void AHouseKitchen::Tick(float DeltaTime)
 	MoveHandle();
 
 	TapStream->SetVisibility(House->Water.bTapOpen);
-	Water->SetVisibility(House->Water.bTapOpen);
-	if (House->Water.bTapOpen)
+	Water->SetVisibility(House->Water.IsWet());
+	if (House->Water.IsWet())
 	{
 		House->WaterShape.Build(House->Water, House->Tilt, GetWorld()->GetTimeSeconds());
 		ShowWater(*Water, House->WaterShape);

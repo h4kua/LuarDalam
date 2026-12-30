@@ -7,13 +7,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRdtLessonsTest, "Rdt.Tutorial.Kartunya", EAuto
 bool FRdtLessonsTest::RunTest(const FString&)
 {
 	int32 Counts[2] = {0, 0};
-	TSet<FString> Seen;
+	TMap<FString, FString> Seen;
 	for (const FRdtLesson& One : FRdtLessons::All())
 	{
 		++Counts[One.bDamar ? 0 : 1];
-		bool bTwice = false;
-		Seen.Add(FString(One.bDamar ? TEXT("D ") : TEXT("K ")) + One.Id, &bTwice);
-		TestFalse(FString::Printf(TEXT("kartu %s hanya sekali"), One.Id), bTwice);
+		// Kartu kembar hanya untuk dua tempat yang mengajarkan tombol yang sama.
+		const FString& Key = Seen.FindOrAdd(FString(One.bDamar ? TEXT("D ") : TEXT("K ")) + One.Id, One.Key);
+		TestEqual(FString::Printf(TEXT("kartu %s selalu tombol yang sama"), One.Id), Key, FString(One.Key));
 		TestTrue(FString::Printf(TEXT("kalimat %s muat satu baris"), One.Id), FCString::Strlen(One.Why) <= 56);
 		TestTrue(FString::Printf(TEXT("%s punya guna"), One.Id), FCString::Strlen(One.Why) > 10 && One.When && One.Did);
 	}

@@ -2,6 +2,8 @@
 
 Semua perintah dijalankan dari `RumahDiTangan/Tools` memakai Git Bash, kecuali disebut lain.
 
+Panduan ini mendokumentasikan proyek dan skenario uji build saat ini. Label `bab`, `bagian`, serta kunci uji di bawah mengacu pada Bab 1 yang sudah dibuat; itu bukan pembagian atau spesifikasi cerita utuh baru. Untuk arah cerita dan traversal, lihat `docs/cerita-lengkap.md` dan `docs/rencana-6-bab.md`.
+
 ## Memainkan
 
 Dari folder utama proyek. Ganti `E:\UE_5.9` dengan letak Unreal Engine-mu. Skrip di Git Bash membacanya dari `UE`, misalnya `export UE=E:/UE_5.9`.
@@ -22,6 +24,9 @@ Pilihan tambahan di belakang perintah itu:
 | `-RdtJeda=5` | Membuka menu jeda di detik kelima bagian mana pun, memotretnya sebagai `<skenario>_jeda.png`, lalu menutupnya |
 | `-RdtTombolLain` | Memakai susunan tombol acak, untuk menguji bahwa semua petunjuk ikut berubah |
 | `-RdtMutu=0` sampai `3` | Mengunci tingkat mutu gambar (0 paling bagus) |
+| `-RdtKeliling=8` | Delapan detik sesudah tiap bagian mulai, kedua tokoh menengok ke empat arah dan difoto (`<skenario>_keliling<babak>_<arah>.png`), untuk mencari pemandangan yang kosong |
+| `-RdtSamping` | Kamera dari samping selama di talang, untuk memeriksa sikap duduknya |
+| `-RdtMalam` | Memainkan bagian lama versi malam |
 | `-RdtAnggaran=8` | Mengubah batas waktu GPU dalam milidetik, untuk menguji penurunan mutu |
 
 Strip foto berdua tersimpan di `RumahDiTangan/Saved/Foto`.
@@ -59,7 +64,7 @@ Semua berkas Blender dijalankan dengan `E:/Blender/blender.exe --background --py
 | Gua mata air | `buat_sumber.py` | Gua, lori, rakit, akar, pintu air |
 | Puncak bukit | `buat_puncak.py` | Pohon baikan dan lampion |
 | Pak Jago | `buat_jago.py` : `semua`, `model`, atau `potret` | Bentuk dan gambar muka Pak Jago |
-| Periksa model | `periksa_model.py -- i/6` (i dari 0 sampai 5, boleh bersamaan) | Mencari permukaan yang terbalik atau bolong |
+| Periksa model | `periksa_model.py -- i/6` (i dari 0 sampai 5, boleh bersamaan) | Mencari permukaan yang terbalik atau bolong. `TERBALIK` dari arah bongkahnya, `PUNGGUNG` dari sinar yang ditembakkan dari luar. Jalankan tiap kali membuat model baru |
 | Tokoh | `buat_tokoh.py` : `damar`, `kirana`, `oyen`, `kucing` | Bentuk tokoh. `potret.py` ikut membuat gambar muka |
 | Tampilan layar | `buat_ui.py`, sesudah tokoh | Kotak dialog, label, kancing |
 | Kode | `powershell -File kompilasi.ps1` | Kode C++ berubah. Editor harus tertutup |
@@ -86,7 +91,8 @@ Suaranya dibuat VoxCPM2 di komputer ini, tanpa internet. Alatnya ada di `alat-su
 3. `... buat_bicara.py seru` membuat seruan loncat, kaget, dan bergumam.
 4. `... pilih_bicara.py ukur` menilai rasa tiap kalimat: jelas, naik turun nadanya, temponya, dan cocok dengan suasananya. `... pilih_bicara.py ulang 0.6 3` merekam ulang yang nilainya jelek tiga kali, lalu `... pilih_bicara.py pilih` mengambil yang terbaik. Ulangi sampai daftarnya pendek.
 5. `... rapikan_jeda.py` merapikan diamnya: berhenti di tanda baca, tidak berhenti di tengah frasa. Yang sudah dirapikan ditandai di `bicara.json`, jadi aman dijalankan berulang.
-6. `python buat_bibir.py`, kompilasi, lalu jalankan `unreal/_1.py` di editor.
+6. `python ratakan_ucapan.py` menyamakan keras semua ucapan, supaya Damar yang bersuara rendah sama jelasnya dengan Kirana. `... ukur` hanya mengukur.
+7. `python buat_bibir.py`, kompilasi, lalu jalankan `unreal/_1.py` di editor.
 
 Iramanya ditiru dari `rekaman/acuan/suasana_<Tokoh>_<suasana>.wav`. Jangan memakai petunjuk berupa kata ("cheerful, bouncy") di depan kalimat: suaranya jadi patah-patah, 2,6 potongan per kalimat dibanding 1,3. Contoh yang isinya kata lepas ("Panci. Panci.") juga jangan dipakai.
 
@@ -94,9 +100,26 @@ Mengganti suara dasar seorang tokoh: ubah gambarannya di `CAST`, `buat_bicara.py
 
 Semua 980 kalimat memakan waktu sekitar satu setengah jam di RTX 4060 Laptop. Mengganti satu kalimat hanya beberapa detik.
 
+### Bahasa Inggris
+
+Sumbernya tetap kalimat Indonesia di dalam kode. Inggrisnya dibaca dari tabel waktu ditampilkan (`RdtWords`), jadi pemain bisa berganti bahasa di tengah permainan. Suara Inggris bernama `S_en_<id>`, dengan id dari kalimat Indonesianya.
+
+Sesudah menambah atau mengubah kalimat atau tulisan layar:
+
+1. Kalimat dialog: `python buat_inggris.py kurang` menambahkan yang belum ada ke `inggris/dialog.txt`. Isi baris `= ` di bawahnya. Tulisan layar ditambahkan sendiri di `inggris/layar.txt`.
+2. `python buat_inggris.py` menulis `RdtEnglish.inl` dan menolak yang belum diterjemahkan, tanda tombol yang berbeda, dan terjemahan yang bertabrakan. `python periksa_dialog.py inggris` memeriksa kalimatnya muat di kotak.
+3. Suaranya sama seperti langkah di atas dengan kata `inggris` di belakang: `buat_bicara.py inggris`, `buat_bicara.py periksa inggris` (berulang sampai bersih), `buat_bicara.py bandel inggris` untuk kalimat yang nadanya tetap melompat, `rapikan_jeda.py inggris`, `ratakan_ucapan.py`, `python buat_bibir.py inggris`, kompilasi, `unreal/_1.py`. Mengubah terjemahannya saja juga merekam ulang suaranya.
+4. Mainkan dengan `LAIN='-RdtInggris -LogCmds="LogRdt Verbose"' GAMBAR=1 bash uji.sh <bagian>`. `RDT_BELUM` di log adalah tulisan yang belum punya terjemahan, `RDT_BISU` kalimat tanpa suara.
+
+Untuk suara Inggris, petunjuk suasana berupa kata di depan kalimat tidak membuatnya patah-patah (0,3 potongan per kalimat), jadi `pilih_bicara.py` tidak dipakai. Nama Indonesia ditulis menurut bunyinya di `NAMES` pada `buat_bicara.py`.
+
 ### Kalau ada kata yang dibaca salah
 
 Tulisan Indonesia tidak membedakan e pada "enak" dan e pada "senang". `buat_bicara.py` membaca e sebagai pepet kecuali kata dasarnya ada di kamus `READ` (dengan é) atau `FOREIGN` untuk kata asing. Kata dasar cukup ditulis sekali, imbuhannya dikenali sendiri. Sesudah suaranya berubah, `buat_bibir.py` harus dijalankan lagi, karena ia mengukur buka tutup mulut dari berkas suaranya ke `RdtLips.inl`.
+
+## Mengimpor aset tanpa membuka editor
+
+`bash impor.sh model.py` menjalankan skrip di `unreal/` tanpa jendela. Dengan `PROYEK=...` impornya masuk ke salinan proyek, lalu `Content`-nya disalin. Cari `HILANG` di `Saved/Logs/Impor.log`.
 
 ## Membangun saat game sedang dibuka
 
@@ -131,9 +154,12 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 | `*_jebakan` | Mendatangi titik rawan satu per satu dan memastikan pemain bisa keluar lagi |
 | `*_putar`, `*_pojok_putar` | Memotret tempat itu dari 8 arah untuk mencari bolong. Lihat gambarnya |
 | `ganti` | Mengganti, menukar, dan mengembalikan tombol |
+| `bos_pagar` | Damar mencoba memanjat keluar kebun dari 15 tempat |
 | `bos_oleng` | Damar sengaja tidak menahan badan saat Oyen menempel |
 | `sup`, `balon` | Bagian Sup Wangi dan Balon Kompor. `sup_tombol`, `sup_stik`, `balon_tombol`, dan `balon_stik` lewat tombol atau stik sungguhan |
 | `sup_kabut` | Damar nekat menembus kabut dan harus kembali ke halaman |
+| `sup_turun` | Kirana sengaja turun ke lantai gudang, lalu naik lagi lewat tangga tali di rak garam |
+| `tangga_belakang` | Damar sengaja jatuh ke belakang papan, lalu harus memutari meja untuk naik lagi |
 | `tangga_adegan`, `kincir_adegan` | Bagiannya dengan semua adegannya diputar, supaya bisa difoto |
 | `sumber_adegan`, `sumber_bablas` | Gua sampai keluar sumur, lalu berlari dan melompat sembarangan 45 detik. Gagal kalau ada yang keluar dari halaman. Yang pertama memutar adegannya, yang kedua melewatinya |
 | `sumber_goyang` | Rakitnya digoyang keras sampai bibir sumur |
@@ -144,6 +170,16 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 | `menu`, `adegan` | Menu awal, jeda, ulang bagian, dan adegan pembuka |
 | `bos` | Bos Oyen saja |
 | `bos_adegan` | Bos Oyen dengan adegan kemunculan dan penutupnya, supaya muka takut Damar bisa difoto |
+| `talang` | Perjalanan malam: loteng, jari di jendela, dan talang tebing lewat cabang yang curam, tanpa adegan |
+| `talang_landai` | Sama, lewat cabang yang landai |
+| `talang_adegan` | Sama, dengan semua adegannya diputar supaya bisa difoto |
+| `talang_loteng` | Damar diam di loteng. Lampunya tidak boleh ketemu |
+| `talang_sendiri`, `talang_lamun` | Kirana tidak membantu sama sekali, atau hanya membantu di dudukan. Rumahnya tidak boleh sampai ke lembah |
+| `malam`, `malam_adegan`, `malam_iseng`, `malam_terperosok`, `malam_diam` | Genteng bocor sampai tepi tebing |
+| `tamat`, `utuh` | Cerita malam sampai "Tamat". `tamat` mulai dari kampung (`BATAS=900`), `utuh` dari menit pertama (`BATAS=2900`). Jalankan `utuh` sesudah mengubah sambungan antarbagian: uji per bagian selalu mulai langsung di bagiannya, jadi bug sambungan tidak kelihatan. `LAIN="-RdtMalam"` memainkan `titipan`, `sumber`, `balon`, `kecil`, atau `bos` versi malam |
+| `tempuran`, `tempuran_adegan`, `tempuran_iseng`, `tempuran_diam` | Tempuran dari beringin sampai jembatan timbang. `LAIN="-RdtDudukan=4"` mulai dari tahap ke-4 (0 akar, 1 mercusuar, 2 batang, 3 gagak, 4 teratai, 5 roda, 6 timbangan) |
+| `gorong`, `balai`, `angkot` | Tiga bagian malam sesudah gua. Semuanya punya `_adegan`, `_iseng`, dan `_sendiri`. Yang `_sendiri` tidak boleh lulus. `LAIN="-RdtDudukan=2"` mulai dari tahap kedua |
+| `sup_sendiri`, `sup_ketuk`, `sup_nekat` | Sup dengan satu pemain diam atau asal ketuk. Tidak boleh lulus |
 | `foto` | Dua strip foto dan kembali ke tempat semula |
 | `album` | Album bab dan fps |
 | `gerak` | Kaki tidak tergelincir dan tangan tepat di rumah. Perlu gambar |
@@ -155,9 +191,17 @@ Game yang terbuka mengunci DLL dan aset proyek. Buat folder kedua yang berisi ta
 
 Akhiran `_acak` membuat pemain otomatis menekan tombol sembarangan dulu, lalu bagiannya tetap harus bisa diselesaikan. `selesai`, `tombol`, dan `stik` menamatkan seluruh bab dan butuh `BATAS` paling sedikit 1100.
 
+Akhiran `_iseng` meniru pemain yang tidak mengikuti tujuan: di sela-sela tugas ia berlari ke arah sembarang, melompat terus, dan menekan apa saja. Bagiannya tetap harus bisa ditamatkan, dan tidak ada yang boleh jatuh dari dunia. `LAIN='-RdtBenih=<angka>'` mengganti urutan isengnya.
+
 Setiap Kirana jatuh, baris `RDT_JATUH` mencatat jejak langkahnya.
 
 Setiap skenario yang Damar-nya membawa rumah juga mencetak `RDT_TEMBUS|...|kepala ke rumah`: sedalam apa kulit kepala dan rambutnya masuk ke rumah. Di bawah 2,5 cm berarti hanya gelungan kainnya yang tertekan.
+
+### Prototipe ukuran dunia
+
+`bash prototipe.sh` membuka tanjung, Tempuran, dan pohon baikan dari kotak polos pada malam hari. Damar berjalan turun 45 meter, Kirana melihat dari jendela rumah di kepalanya, dan di tiga tempat keduanya disuruh menunjuk arah rumah dan pohon. Lulus kalau tidak ada yang perlu ditanya dua kali. Jawabannya tercetak di layar dan di baris `RDT_TUNJUK` pada `Saved/Logs/Prototipe.log`. Tombol L mematikan lampu tiang, untuk membandingkan.
+
+`bash prototipe.sh uji` memainkannya sendiri dan memotret ke `Saved/UjiMiring/dunia_*.png`. Itu hanya membuktikan jalurnya bisa ditempuh dan lampunya terlihat, bukan bahwa orang tidak tersesat.
 
 ### Memeriksa gerak dan suara satu bab
 
@@ -180,6 +224,8 @@ Tambahkan pada baris perintah game bersama `-RdtAuto=<bagian>`:
 - **Titik tanpa bobot tulang tertinggal di tempat.** `tokoh.py` mengisinya dari titik terdekat.
 - **Jaga jalur main di dalam rumah.** Perabot diam hanya di Y < -205. Jalur bufet |Y| < 60 dan tempat jatuhnya kaleng di (338, -190) harus kosong.
 - **Pegang setiap objek mesin dengan `UPROPERTY`.** Bahan daun tipis pernah disimpan di struktur biasa. Pembersih memori membuangnya sesudah sekitar satu menit dan game mati.
+- **Bahan benda dipoles `unreal/poles.py`**, dijalankan `PERENDER=1 BATAS=300 bash impor.sh poles.py`. Tanpa PERENDER bahannya tidak jadi.
+- **Sisa laju sesudah `LaunchCharacter`** menyeret tokoh melewati tempat mendaratnya. Damar yang ditarik dari lumpur pernah tercebur lagi di sisi belakang pematang. Nolkan lajunya waktu ia menapak.
 - **Benda berukuran mungil di dalam tubuh tokoh lain harus tanpa tabrakan.** Kirana di telapak tangan pernah mendorong Damar keluar dari foto.
 - **Radius "pakai" jangan pas-pasan.** Kandang, ayunan, dan sumbat pernah macet karena pemain berhenti kurang dari 1 cm di luar jangkauan.
 - **Pemain otomatis tahu letak benda, manusia tidak.** Fase mengintip lulus uji padahal muka Oyen tidak pernah terlihat di layar Kirana. Untuk tiap petunjuk, buka gambarnya dan pastikan benda yang disebut ada di layar pemain itu.
@@ -230,9 +276,16 @@ Tambahkan pada baris perintah game bersama `-RdtAuto=<bagian>`:
 - **Foto pegangan dari depan dan belakang.** Uji angka bilang tangan Damar tepat di gagang luncur, padahal gagangnya di belakang kepala. `-RdtTangan=1`, `2`, dan `3` memotret dari tiga sisi.
 
 - **Bunyi yang berputar jangan dimainkan dengan `RdtAsset::Play`.** `S_geser` dan kawan-kawannya tidak pernah berhenti sendiri, dan pernah terdengar dari Titipan sampai bab selesai. Untuk sekali bunyi pakai aset yang tidak berputar.
-- **`Interrupt` tidak memotong orang di tengah kata.** Kalimat yang sedang terucap diselesaikan dulu, antrean di belakangnya yang diganti. Hanya teriakan (suasana `!`, "AAAA", "Waaa") yang boleh memotong.
+- **`Interrupt` tidak memotong orang di tengah kata.** Kalimat yang sedang terucap diselesaikan dulu, antrean di belakangnya yang diganti. Teriakan (suasana `!`) boleh memotong omongan biasa, tetapi tidak memotong teriakan lain, kalimat yang tinggal ujungnya, atau percakapan cerita. Jeritan jatuh ("AAAA", "Waaa") selalu memotong.
+- **Percakapan yang membawa cerita ditulis dengan `SayKeep` atau `InterruptKeep`, bukan `Say` dan `Interrupt`.** Sisanya disambung lagi sesudah disela. Dengan `Interrupt` biasa, pemain yang cepat tidak pernah mendengar alasan tugasnya: sebelum 29 Desember sekitar 140 kalimat hilang dalam satu bab, termasuk penjelasan kancing hati dan surat Nenek. Kalau yang dibicarakan sudah terjawab, panggil `ReleaseKept()`. Kalimat yang tidak sempat terucap tercatat sebagai `RDT_HILANG` di log verbose; sesudah menambah dialog, baca daftarnya dan pastikan isinya cuma celetukan.
 - **Laju animasi kaki harus diukur, bukan dikira-kira.** Kaki yang menapak harus diam terhadap lantai. Ukur dengan `periksa_gerak.py` sesudah mengubah kecepatan jalan atau ukuran badan.
 - **Batas "sudah sampai" dan "sudah siap" di pemain otomatis tidak boleh bercelah.** Yang kedua harus lebih longgar, kalau tidak ia diam selamanya.
+- **Pantulan harus mengecil sendiri.** Kasur di Tangga Ambruk pernah memantulkan Damar tanpa akhir. Pantulan yang tidak ditolak tepat waktu sekarang kehilangan tenaga.
+- **Urutan `EOyen` dipakai untuk membandingkan.** `Mood <= Hooked` berarti sedang mengejar, dan `Aiming` sampai `Ticklish` berarti cakarnya ada di ruang raksasa. Menambah suasana baru harus di tempat yang benar. Nomor babaknya pakai `FOyenSim::Run`, `Cling`, `Hunt`, `Home`, jangan angka.
+- **Kamera yang dekat ke rumah harus ikut rumahnya.** Rumah terayun sampai 20 cm waktu Damar limbung, padahal di luar satu jendela cuma 6 cm. Kamera yang diam pernah memotret jendela sebelahnya. Isi `FRdtShot::Track`, yang dihitung ulang tiap saat.
+- **Jangan menguji dengan gambar selagi suara dibuat.** Keduanya memakai kartu grafis. Gambarnya tinggal 4 fps, tekanan tombol pemain otomatis terlewat, dan ujinya gagal tanpa ada yang rusak.
+- **Kartu tutorial harus diperiksa dari fotonya.** `GoalAge` pernah tidak balik ke bawah nol sesudah kartu judul bab, jadi semua kartu sesudah bagian Jembatan tertutup selamanya, termasuk di v0.2.1. Uji otomatis tidak merasa ada yang hilang.
+- **Jangan menaruh apa pun di antara kamera dan orangnya, atau di depan jendela Kirana.** Di Tempuran, pipa bambu setinggi kepala pernah menutupi kolam dari jendela dan menjepit kamera Damar. Pipanya sekarang ditanam. Sesudah mengubah letak benda, buka foto kedua layar.
 - **GPU macet (`DXGI_ERROR_DEVICE_HUNG`).** Tiga kali berhenti di `CullPerPageDrawCommandsCs`, bayangan virtual, selagi Lumen memakai antrean async compute. Karena itu `r.Lumen.AsyncCompute=0` di `DefaultEngine.ini`. Biayanya sekitar 3 fps. Kalau terjadi lagi, cari `Active GPU breadcrumbs` dan `Function =` di `Saved/Logs/RumahDiTangan.log`.
 
 ## Memegang benda
@@ -249,7 +302,7 @@ Memeriksanya: tambahkan `-RdtTangan=1` (depan kiri), `2` (depan kanan), atau `3`
 
 ## Menulis dialog
 
-Kalimat ditulis sebagai `TEXT("K?Kok gelap?")`. Huruf pertama tokohnya (`D`, `K`, `J`, `N`), huruf kedua perasaannya: spasi biasa, `+` senang, `?` kaget, `!` marah, `~` sedih. Muka tokoh di dunia dan di kotak dialog mengikuti tanda itu. Tombol ditulis sebagai kata kunci, misalnya `{Enter}` untuk lompat Damar dan `{E}` untuk pakai Kirana, supaya ikut berubah kalau tombolnya diganti. Sesudah mengubah kalimat, jalankan `periksa_dialog.py` dan `buat_suara_tokoh.py`. Naskah urutnya di `naskah-bab-1.md`, dibuat ulang dengan `buat_naskah.py`.
+Kalimat ditulis sebagai `TEXT("K?Kok gelap?")`. Huruf pertama tokohnya (`D`, `K`, `J`, `N`), huruf kedua perasaannya: spasi biasa, `+` senang, `?` kaget, `!` marah, `~` sedih. Muka tokoh di dunia dan di kotak dialog mengikuti tanda itu. Tombol ditulis sebagai kata kunci, misalnya `{Enter}` untuk lompat Damar dan `{E}` untuk pakai Kirana, supaya ikut berubah kalau tombolnya diganti. Sesudah mengubah kalimat, jalankan `periksa_dialog.py` dan `buat_suara_tokoh.py`, lalu perbarui bahasa Inggrisnya. Naskah urutnya di `naskah-bab-1.md`, dibuat ulang dengan `buat_naskah.py`.
 
 ## Letak kode bagian yang baru
 
@@ -259,7 +312,8 @@ Kalimat ditulis sebagai `TEXT("K?Kok gelap?")`. Huruf pertama tokohnya (`D`, `K`
 | `RdtSpring*`, `RdtDamarCave.cpp`, `RdtStorySpring.cpp` | Gua mata air |
 | `RdtTitip*`, `RdtStoryTitip.cpp`, `RdtVillage.cpp` | Titipan Tetangga dan kampungnya |
 | `RdtRiver.*` | Hanyut di sungai, ikan mas raksasa, dan lompatan kembali ke darat |
-| `RdtLips.*`, `RdtLips.inl` | Buka tutup mulut menurut suara. `.inl` dibuat `buat_bibir.py` |
+| `RdtLips.*`, `RdtLips.inl`, `RdtLipsEn.inl` | Buka tutup mulut menurut suara. `.inl` dibuat `buat_bibir.py` |
+| `RdtWords.*`, `RdtEnglish.inl` | Tabel bahasa Inggris dan penerjemahnya |
 | `RdtStoryTalk.cpp` | Obrolan dengan Pak Jago di sela permainan |
 | `RdtLessons.*` | Kartu tutorial. Satu baris per tombol: kapan muncul, apa gunanya, dan apa yang dihitung sudah dicoba |
 | `RdtMixer.*` | Mengatur bunyi supaya tidak bertabrakan: paling banyak lima sekaligus, yang sering diulang mengecil, dan semuanya menepi saat ada yang bicara. `Tools/ukur_ramai.py` mengukurnya dari log |
@@ -267,6 +321,28 @@ Kalimat ditulis sebagai `TEXT("K?Kok gelap?")`. Huruf pertama tokohnya (`D`, `K`
 | `RdtJago.*` | Pak Jago yang muncul di dekat kedua pemain |
 | `RdtBind.*`, `RdtPad.*`, `RdtInput.h` | Susunan tombol dan stik |
 | `RdtMenu.*`, `RdtHudMenu.cpp` | Menu, kartu "Siapa pegang apa?", dan halaman Ganti tombol |
+
+## Letak kode Perjalanan malam (cerita baru)
+
+| Berkas | Isi |
+|---|---|
+| `RdtLampRules.h` | Aturan mencocokkan tiga lampu dari jendela loteng. Diuji `Rdt.Lampu` |
+| `RdtGutterRules.*` | Aturan talang: miring, laju, celah, sambungan, tikungan, dudukan. Diuji `Rdt.Talang` |
+| `RdtGutterTrack.inl`, `RdtGutterPlants.inl` | Titik jalur dan letak tanaman. Dibuat `Tools/jalur_talang.py`, jangan diubah tangan |
+| `RdtGutter.*` | Tebing, talang, dan lampu di kejauhan. Hanya ada kalau bagian ini dimainkan |
+| `RdtDamarTalang.cpp` | Gerak dan kamera Damar di talang |
+| `RdtStoryTalang.cpp` | Dialog, petunjuk, dan adegan `tebing`, `jari`, `lembah_malam` |
+| `RdtAutopilotTalang.cpp` | Pemain otomatisnya |
+| `Tools/buat_talang.py` | Semua modelnya |
+| `RdtNight.*`, `RdtStoryMalam.cpp`, `Tools/buat_malam.py` | Halaman, bus, dan jembatan gantung malam, beserta dialognya |
+| `RdtConfluenceRules.*` | Aturan Tempuran: pegangan, sorot, batang, gagak, teratai, roda, timbangan. Diuji `Rdt.Tempuran` |
+| `RdtStoryTamat.cpp` | Cerita malam dari kampung sampai tamat: kalimat pengganti (`Tonight`), jam (`GetAir`), banjir, subuh, pulang |
+| `RdtConfluence.*`, `RdtConfluencePlan.inl`, `Tools/buat_tempuran.py` | Tempatnya, tumbuhannya, dan modelnya |
+| `RdtDamarTempuran.cpp`, `RdtGameModeTempuran.cpp` | Gerak Damar di tiap tahap, dan tombol "pakai" |
+| `RdtStoryTempuran.cpp`, `RdtAutopilotTempuran.cpp` | Dialog, tugas, adegan, dan pemain otomatisnya |
+| `RdtStoryTugas.cpp` | Baris kedua di bawah tugas: tombol dan cara memulainya, untuk semua bagian |
+
+Tambahkan `-RdtSamping` untuk kamera dari samping, atau `-RdtDudukan=2` untuk mulai dari dudukan kedua.
 
 ## Letak kode bagian Kincir
 
@@ -287,6 +363,10 @@ Kalimat ditulis sebagai `TEXT("K?Kok gelap?")`. Huruf pertama tokohnya (`D`, `K`
 | `RdtCellar` | Semua yang terlihat: gudang, jamur, payung, kentongan, pohon jeruk, panci, dan balon |
 | `RdtGameModeSoup.cpp` | Tombol pakai kedua pemain dan naik turun gudang |
 | `RdtStorySoup.cpp` | Dialog, petunjuk, suara, dan kabut |
+| `RdtTrail.*`, `RdtStorySetapak.cpp` | Jalan setapak penyambung antar tempat. Tanahnya `setapak()` di `buat_balai.py` |
+| `RdtDamarTitip.cpp` | Rumah disandarkan di depan bangku tetangga |
+| `RdtPipe.*`, `RdtGuling.cpp`, `RdtStoryGorong.cpp` | Gorong-gorong |
+| `RdtBalai.*`, `RdtAngkot.*`, `RdtTukar.cpp` | Balai, angkot, dan bertukar tempat |
 | `RdtAutopilotSoup.cpp` | Pemain otomatisnya |
 
 Kabutnya bahan pascaolah `M_Kabut` di `bahan.py`, bukan kabut tinggi bawaan. Kabut bawaan jauh lebih tebal di ruangan dalam karena ruangan itu terletak 100 meter di bawah tanah.

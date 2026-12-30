@@ -217,12 +217,16 @@ def clear_view(g):
                   1, B=big, K=g.scalar("Pudar", 1.0), N=g.scalar("Dekat", 0.0), H=g.scalar("Hadir", 1.0), D=g.node(unreal.MaterialExpressionPixelDepth), P=g.node(unreal.MaterialExpressionWorldPosition))
 
 
-def parents():
+def solid():
+    """M_Dasar dan M_Muncul, bahan semua benda padat."""
     out = {}
     for name, masked in (("M_Dasar", False), ("M_Muncul", True)):
         settings = {"blend_mode": unreal.BlendMode.BLEND_MASKED, "two_sided": True} if masked else {}
         g = Graph(name, **settings)
         base, rough, bump, _ = surface(g)
+        # Sisi yang menghadap ke bawah selalu lebih gelap, yang menghadap ke atas sedikit berdebu. Tanpa ini semua sisi terlihat sama rata.
+        up = g.part(g.node(unreal.MaterialExpressionVertexNormalWS), "b")
+        base = g.mul(base, g.code("float d = saturate(U * 0.5 + 0.5); return lerp(0.74, 1.05, smoothstep(0.0, 0.85, d)) * lerp(float3(0.97, 0.99, 1.04), float3(1.02, 1.0, 0.97), d);", 3, U=up))
         g.out(P.MP_BASE_COLOR, base)
         g.out(P.MP_ROUGHNESS, rough)
         g.out(P.MP_NORMAL, bump)
@@ -231,6 +235,12 @@ def parents():
         g.out(P.MP_EMISSIVE_COLOR, g.mul(g.scalar("Nyala", 0.0), g.color("Warna_Nyala", (1.0, 0.55, 0.18))))
         g.out(P.MP_OPACITY_MASK, g.mul(clear_view(g), g.scalar("Tampil", 1.0)) if masked else clear_view(g))
         out[name] = g.done()
+    return out
+
+
+def parents():
+    out = solid()
+    out["M_Penanda"] = marker()
 
     g = Graph("M_Rajut")
     base, rough, bump, _ = surface(g, stripes=True)
@@ -271,8 +281,9 @@ def parents():
     g.out(P.MP_NORMAL, bump)
     g.out(P.MP_SPECULAR, 0.25)
     where = g.node(unreal.MaterialExpressionWorldPosition)
+    # Rumput yang nyaris menempel di kamera dibenamkan. Satu helai saja bisa menutup separuh layar.
     sway = g.code("float a = Time * 1.7 + P.x * 0.006 + P.y * 0.004; float b = Time * 4.3 + P.x * 0.05 + P.y * 0.03;"
-                  "return float3(sin(a) + 0.35 * sin(b), 0.6 * cos(a * 0.8) + 0.3 * sin(b * 1.2), 0) * T * T * K;",
+                  "return float3(sin(a) + 0.35 * sin(b), 0.6 * cos(a * 0.8) + 0.3 * sin(b * 1.2), 0) * T * T * K - float3(0, 0, K > 0 ? 70 * (1 - smoothstep(70, 130, length(P - DFHackToFloat(ResolvedView.WorldCameraOrigin)))) : 0);",
                   3, P=where, Time=g.node(unreal.MaterialExpressionTime), T=tip, K=g.scalar("Angin", 0.0))
     g.out(P.MP_WORLD_POSITION_OFFSET, sway)
     # Dipakai instans MD_ dan MS_ saja: daun di depan kamera menipis. Lihat ARdtGarden::ThinLeaves.
@@ -350,14 +361,6 @@ def parents():
     soft = g.node(unreal.MaterialExpressionOneMinus, {"": g.fresnel(1.0)})
     g.out(P.MP_OPACITY, g.node(unreal.MaterialExpressionDepthFade, {"Opacity": g.mul(g.mul(soft, soft), 0.55), "FadeDistance": 20.0}))
     out["M_Debu"] = g.done()
-
-    # Penanda: cakram bercahaya. Terangnya mengikuti cahaya sekitar, supaya tidak menyilaukan saat gelap.
-    g = Graph("M_Penanda", blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
-    seen = g.node(unreal.MaterialExpressionEyeAdaptation)
-    glow = g.code("return C * 1.6 / max(E, 1e-6);", 3, C=g.color("Warna", (0.9, 0.6, 0.1)), E=seen)
-    g.out(P.MP_EMISSIVE_COLOR, glow)
-    g.out(P.MP_OPACITY, 0.6)
-    out["M_Penanda"] = g.done()
 
     # Sinar dari kaca pembesar Kakek: kerucut tipis di udara, dan kolam cahaya yang memudar ke tepi.
     glow = dict(blend_mode=unreal.BlendMode.BLEND_ADDITIVE, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
@@ -493,6 +496,8 @@ ITEMS = {
     "Sinar": ("M_Sinar", None, None, None, {}),
     "SinarAlas": ("M_SinarAlas", None, None, None, {}),
     "Kain_Biru": ("M_Dasar", "Kain", (0.085, 0.175, 0.340), (0.06, 0.13, 0.27), {"Bulu": 0.8, "Skala": 1.5, "Bercak": 0.1}),
+    # Terpal plastik: licin dan tanpa bulu, supaya tidak bergaris kalau dilihat dari pinggir.
+    "Terpal": ("M_Dasar", "Keramik", (0.070, 0.165, 0.345), (0.05, 0.12, 0.27), {"Kasar": 1.3, "Bercak": 0.15}),
     "Kain_Hijau": ("M_Dasar", "Kain", (0.170, 0.290, 0.160), (0.12, 0.22, 0.12), {"Bulu": 0.8, "Skala": 1.5, "Bercak": 0.1}),
     "Rotan": ("M_Dasar", "Kayu", (0.560, 0.335, 0.140), (0.42, 0.235, 0.09), {**WOOD, "Skala": 1.6}),
     "Besi": ("M_Dasar", "Logam", (0.060, 0.056, 0.055), (0.05, 0.046, 0.045), {"Logam": 0.6, "Kasar": 1.7}),
@@ -507,19 +512,21 @@ ITEMS = {
     "Jeruk": ("M_Dasar", "Keramik", (0.80, 0.26, 0.020), (0.74, 0.34, 0.03), {"Kasar": 2.2}),
     "Kuah": ("M_Dasar", "Keramik", (0.70, 0.36, 0.07), (0.62, 0.28, 0.05), {"Kasar": 0.9}),
     "Jendela_Senja": ("M_Dasar", "Keramik", (1.0, 0.75, 0.45), (1, 0.7, 0.4), {"Nyala": 9.0, "Warna_Nyala": (1.0, 0.60, 0.24)}),
+    "Layar_Film": ("M_Dasar", "Kain", (0.78, 0.74, 0.66), (0.62, 0.57, 0.48), {"Bulu": 0.3, "Skala": 0.5, "Bercak": 0.35, "Nyala": 1.5, "Warna_Nyala": (1.0, 0.90, 0.72)}),
     "Nyala_Toska": ("M_Dasar", "Kain", (0.06, 0.52, 0.46), (0.04, 0.38, 0.40), {"Bulu": 0.6, "Nyala": 0.55, "Warna_Nyala": (0.05, 0.85, 0.72)}),
     "Nyala_Ungu": ("M_Dasar", "Kain", (0.38, 0.14, 0.56), (0.28, 0.10, 0.45), {"Bulu": 0.6, "Nyala": 0.6, "Warna_Nyala": (0.55, 0.18, 0.95)}),
     "Nyala_Merah": ("M_Dasar", "Kain", (0.62, 0.085, 0.055), (0.5, 0.06, 0.04), {"Bulu": 0.6, "Nyala": 0.12, "Warna_Nyala": (1.0, 0.12, 0.06)}),
     "Nyala_Kuning": ("M_Dasar", "Kain", (0.74, 0.45, 0.06), (0.6, 0.34, 0.04), {"Bulu": 0.6, "Nyala": 0.12, "Warna_Nyala": (1.0, 0.62, 0.08)}),
     "Nyala_Biru": ("M_Dasar", "Kain", (0.07, 0.24, 0.62), (0.05, 0.17, 0.5), {"Bulu": 0.6, "Nyala": 0.12, "Warna_Nyala": (0.10, 0.42, 1.0)}),
     "Nyala_Api": ("M_Dasar", "Keramik", (1.0, 0.42, 0.06), (1, 0.3, 0.03), {"Nyala": 9.0, "Warna_Nyala": (1.0, 0.36, 0.05)}),
+    "Nyala_Putih": ("M_Dasar", "Keramik", (0.85, 0.92, 1.0), (0.8, 0.9, 1.0), {"Nyala": 16.0, "Warna_Nyala": (0.72, 0.86, 1.0)}),
     "Nyala_Wangi": ("M_Dasar", "Kain", (0.95, 0.70, 0.36), (0.9, 0.6, 0.28), {"Bulu": 1.0, "Nyala": 1.1, "Warna_Nyala": (1.0, 0.62, 0.26)}),
     "Lampion_Nyala": ("M_Dasar", "Kertas", (1.0, 0.56, 0.20), (0.95, 0.45, 0.12), {"Nyala": 1.9, "Warna_Nyala": (1.0, 0.44, 0.10)}),
     "Lampion_Padam": ("M_Dasar", "Kertas", (0.46, 0.33, 0.22), (0.36, 0.25, 0.16), {"Kasar": 0.9}),
     "Lampu_Kecil": ("M_Dasar", "Keramik", (1.0, 0.75, 0.45), (1, 0.7, 0.4), {"Nyala": 26.0}),
     # Kampung di luar pagar.
     "Sawah_Air": ("M_Dasar", "Keramik", (0.115, 0.120, 0.080), (0.075, 0.088, 0.060), {"Kasar": 0.22, "Kilap": 0.9, "Skala": 0.25}),
-    "Rumput_Galengan": ("M_Dasar", "Kain", (0.150, 0.215, 0.045), (0.225, 0.235, 0.060), {"Skala": 0.5, "Kasar": 1.4}),
+    "Rumput_Galengan": ("M_Dasar", "Rumput", (0.165, 0.225, 0.050), (0.240, 0.250, 0.065), {"Skala": 1.1, "Kasar": 1.2, "Bercak": 0.6}),
     "Padi": ("M_Daun", "Daun", (0.090, 0.185, 0.022), (0.360, 0.460, 0.070), {"Angin": 7.0, "Kasar": 1.1}),
     "Padi_Emas": ("M_Daun", "Daun", (0.230, 0.200, 0.030), (0.780, 0.500, 0.085), {"Angin": 7.0, "Kasar": 1.1, "Tembus": (1.0, 0.75, 0.3)}),
     "Jerami": ("M_Dasar", "Kayu", (0.62, 0.44, 0.17), (0.46, 0.31, 0.10), {"Skala": 2.2, "Kasar": 1.5}),
@@ -559,6 +566,35 @@ def mist():
         "float a = (1.0 - exp(-d / 620.0)) * 0.965 * T;"
         "return lerp(S, C, a);",
         3, S=g.part((seen[0], "Color"), "rgb"), D=g.part((depth[0], "Color"), "r"), C=glow, T=g.scalar("Tebal", 0.0), Cam=g.node(unreal.MaterialExpressionCameraPositionWS)))
+    g.done()
+
+
+def marker():
+    """M_Penanda: lingkaran tanda di tanah. Tepinya cincin yang jelas, tengahnya tipis dengan riak yang menyempit, jadi rumput di bawahnya tetap terlihat."""
+    g = Graph("M_Penanda", blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+    seen = g.node(unreal.MaterialExpressionEyeAdaptation)
+    away = g.node(unreal.MaterialExpressionTransformPosition, {"": g.node(unreal.MaterialExpressionWorldPosition)}, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD,
+                  transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL)
+    # Tabung bawaan Unreal berjari-jari 50 cm sebelum diperbesar.
+    ring = g.code("float d = length(L.xy) / 50.0; float edge = smoothstep(0.80, 0.90, d) * (1.0 - smoothstep(0.97, 1.0, d));"
+                  "float w = frac(d * 1.6 + T * 0.55); float wave = smoothstep(0.55, 0.9, w) * (1.0 - smoothstep(0.9, 1.0, w)) * smoothstep(0.1, 0.5, d);"
+                  "return saturate(0.82 * edge + 0.26 * wave * (1.0 - edge) + 0.12 * d);", 1, L=away, T=g.node(unreal.MaterialExpressionTime))
+    glow = g.code("return C * 1.35 / max(E, 1e-6);", 3, C=g.color("Warna", (0.9, 0.6, 0.1)), E=seen)
+    g.out(P.MP_EMISSIVE_COLOR, glow)
+    g.out(P.MP_OPACITY, ring)
+    return g.done()
+
+
+def shade():
+    """M_Bayang: bayangan di layar tancap. Tidak menerima cahaya, jadi tidak ikut mengilap kena proyektor.
+
+    Layar berisi batas kain layarnya di dunia (kiri, bawah, kanan, atas). Di luar kain tidak ada bayangan.
+    """
+    g = Graph("M_Bayang", blend_mode=unreal.BlendMode.BLEND_MASKED, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+    g.mat.set_editor_property("used_with_skeletal_mesh", True)
+    g.out(P.MP_EMISSIVE_COLOR, g.color("Warna", (0.030, 0.021, 0.018)))
+    low, high = g.color("Kiri_Bawah", (-1e7, 0, -1e7)), g.color("Kanan_Atas", (1e7, 0, 1e7))
+    g.out(P.MP_OPACITY_MASK, g.code("return (W.x > A.x && W.z > A.z && W.x < B.x && W.z < B.z) ? 1.0 : 0.0;", 1, W=g.node(unreal.MaterialExpressionWorldPosition), A=low, B=high))
     g.done()
 
 
@@ -604,14 +640,20 @@ def thin_leaves():
     # MS_X: pot dan tanaman gantung. Kecil, jadi baru menipis kalau benar-benar di depan kamera.
     # MB_X: semak halaman. Kamera Damar bisa masuk ke dalamnya waktu ia berputar.
     for kind, name, near in (("MD", "Daun_Pohon", 0), ("MD", "Daun_Jingga", 0), ("MD", "Daun_Semak", 0), ("MD", "Daun_Gelap", 540), ("MD", "Kulit_Kayu", 380), ("MD", "Jeruk", 540),
+                             # Gerigi batu di gua kelelawar yang baru dilewati Damar.
+                             ("MS", "Batu_Gua", 430),
                              ("MS", "Daun", 150), ("MS", "Daun_Semak", 150), ("MS", "Daun_Gelap", 160),
                              ("MB", "Daun", 330), ("MB", "Daun_Semak", 330), ("MB", "Daun_Gelap", 340),
                              # Daun pintu kebun yang terbuka ke arah lembah, tepat di belakang Damar.
                              ("MP", "Cat_Biru", 320), ("MP", "Besi", 320), ("MP", "Logam", 320),
                              # Lengkungan pintu kebun: berdiri tepat di antara kamera dan Damar yang baru lewat.
                              *(("MG", name, 580) for name in ("Daun", "Bunga_Ungu", "Bunga_Putih", "Kayu", "Kayu_Muda", "Besi", "Hitam", "Jepit", "Papan_Kampung", "Genteng", "Bambu", "Kain_Emas", "Daun_Terang")),
+                             # Tiang bata gapura kampung: Damar sering mengobrol tepat di baliknya.
+                             *(("MG", name, 360) for name in ("Bata", "Batu", "Kain_Merah")),
                              # Pagar, tiang ayunan, dan sumur: saat Oyen menempel, kameranya menyerong jauh dari Damar dan sering jatuh di baliknya.
-                             *(("MF", name, 340) for name in ("Cat_Putih", "Logam", "Kayu", "Kayu_Muda", "Kulit_Kayu", "Rotan", "Genteng", "Daun", "Bunga_Kuning", "Bunga_Ungu", "Bunga_Putih", "Bunga_Merah", "Besi", "Jepit"))):
+                             *(("MF", name, 340) for name in ("Cat_Putih", "Logam", "Kayu", "Kayu_Muda", "Kulit_Kayu", "Rotan", "Genteng", "Daun", "Bunga_Kuning", "Bunga_Ungu", "Bunga_Putih", "Bunga_Merah", "Besi", "Jepit", "Meteran",
+                                                           # Pos ronda dan tiang listrik di jalan kampung.
+                                                           "Bambu", "Papan", "Rafia", "Hitam", "Jendela_Senja", "Keramik", "Cat_Hijau"))):
         masked_twin(f"{kind}_{name}", assets.load_asset(f"{MAT}/MI_{name}"), f"{MAT}/{kind}_{name}")
         if near:
             item = assets.load_asset(f"{MAT}/{kind}_{name}")

@@ -32,6 +32,8 @@ public:
 
 	/** Langsung menutup lubang, untuk memulai dari bagian cerita sesudahnya. */
 	void Bridge();
+	/** Didorong balik ke dinding dan diam di situ. Lubangnya sudah ditutup papan. */
+	void Stow();
 
 	/** Tengah alas bufet, relatif terhadap tengah lantai ruangan. */
 	FVector GetBaseLocation() const { return FVector(Sim.X, 0.0, -Sim.Drop); }

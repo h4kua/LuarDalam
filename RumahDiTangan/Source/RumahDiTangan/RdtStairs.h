@@ -162,6 +162,11 @@ private:
 
 	/** Lompatan Damar yang sedang berlangsung. */
 	bool bAirborne = false, bHopping = false, bBouncing = false, bOnBed = false, bOnPlank = false;
+	/** Melempar Damar dari kasur secepat ini. */
+	void Spring(double Speed);
+	/** Detik sejak kasurnya terakhir melempar, dan apakah lemparannya cuma sisa pantulan. */
+	double SpringAge = 100.0;
+	bool bWeak = false, bWasOnBed = false;
 	double FallSpeed = 0.0;
 
 	struct FHen

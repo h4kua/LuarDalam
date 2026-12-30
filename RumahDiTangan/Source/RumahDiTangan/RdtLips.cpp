@@ -1,5 +1,7 @@
 #include "RdtLips.h"
 
+#include "RdtWords.h"
+
 namespace
 {
 	struct FMouth
@@ -10,20 +12,25 @@ namespace
 	const FMouth Mouths[] = {
 #include "RdtLips.inl"
 	};
-}
+	const FMouth EnglishMouths[] = {
+#include "RdtLipsEn.inl"
+	};
 
-const char* RdtLips::Find(uint32 Id)
-{
-	static const TMap<uint32, const char*> Known = []
+	TMap<uint32, const char*> Sort(TConstArrayView<FMouth> List)
 	{
 		TMap<uint32, const char*> Made;
-		for (const FMouth& Mouth : Mouths)
+		for (const FMouth& Mouth : List)
 		{
 			Made.Add(Mouth.Id, Mouth.Open);
 		}
 		return Made;
-	}();
-	return Known.FindRef(Id);
+	}
+}
+
+const char* RdtLips::Find(uint32 Id)
+{
+	static const TMap<uint32, const char*> Known = Sort(Mouths), Other = Sort(EnglishMouths);
+	return (RdtWords::IsEnglish() ? Other : Known).FindRef(Id);
 }
 
 int32 RdtLips::Count()

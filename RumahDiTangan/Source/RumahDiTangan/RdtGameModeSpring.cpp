@@ -32,8 +32,8 @@ ESpringAct ARdtGameMode::FindSpringAct(bool bDamar) const
 	if (!bDamar)
 	{
 		const FVector Feet = House->GetKiranaFeet();
-		// Talinya hanya ditawarkan selama Damar masih di wilayah kelelawar, supaya tidak ada tombol tanpa guna.
-		const bool bUseful = Sim.bInside && !Sim.bAfloat && Sole.X < 1110.0 && Sim.FlashWait <= 0.0;
+		// Talinya hanya ditawarkan selama papannya masih menyeberang, supaya tidak ada tombol tanpa guna.
+		const bool bUseful = Sim.IsRiding() && Sim.bAboard && Sim.DarkWait <= 0.0;
 		return bUseful && Kirana->IsOnGround() && FMath::Abs(Feet.X - FSpringSim::Middle) < 95.0 && FMath::Abs(Feet.Y - RdtSpring::Cord.Y) < 150.0 ? ESpringAct::Flash : ESpringAct::None;
 	}
 	if (!Damar->IsOnGround() || Damar->GetOut() != EOut::None)
@@ -63,7 +63,7 @@ TPair<FString, FString> ARdtGameMode::GetSpringPrompt(bool bDamar) const
 	case ESpringAct::Pin: return {TEXT("P"), TEXT("kunci relnya")};
 	case ESpringAct::Pull: return {TEXT("P"), TEXT("tarik akarnya, terus!")};
 	case ESpringAct::Turn: return {TEXT("P"), TEXT("putar rodanya, terus!")};
-	case ESpringAct::Flash: return {TEXT("E"), TEXT("sentak tali lampu")};
+	case ESpringAct::Flash: return {TEXT("E"), GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Spring.IsDark() ? TEXT("nyalakan lampu") : TEXT("matikan lampu")};
 	default: return {};
 	}
 }

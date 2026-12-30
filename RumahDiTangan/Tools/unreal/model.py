@@ -10,7 +10,7 @@ import unreal
 HERE = __import__("unreal").Paths.convert_relative_path_to_full(__import__("unreal").Paths.project_dir()) + "Tools"
 MODEL = "/Game/Model"
 # Tumbuhan yang ditebar dan benda tembus pandang tidak memakai Nanite.
-PLAIN = ("SM_DaunJingga", "SM_Sayap", "SM_Lampion", "SM_Rumput_", "SM_Bunga_", "SM_Toples", "SM_Kulit_", "SM_RumahJendela", "SM_Badan", "SM_Tanah", "SM_Bekas", "SM_Sinar", "SM_AirSungai", "SM_AirGua", "SM_AirSumur", "SM_KelelawarSayap", "SM_Kelelawar", "SM_MataRantai", "SM_AkarUjung")
+PLAIN = ("SM_DaunJingga", "SM_Sayap", "SM_Lampion", "SM_Rumput_", "SM_Bunga_", "SM_Toples", "SM_Kulit_", "SM_RumahJendela", "SM_Badan", "SM_Tanah", "SM_Bekas", "SM_Sinar", "SM_AirSungai", "SM_AirGua", "SM_AirSumur", "SM_KelelawarSayap", "SM_Kelelawar", "SM_MataRantai", "SM_AkarUjung", "SM_AirTalang", "SM_TalangTetes", "SM_Gerimis", "SM_AirTempuran", "SM_AirSungaiSetapak", "SM_AirSungaiGorong", "SM_AirSungaiLorong", "SM_PancuranAir", "SM_IsiEmber", "SM_Pusaran", "SM_PeganganLicin", "SM_PeganganBatuLicin", "SM_JejakBasah")
 assets = unreal.EditorAssetLibrary
 
 
@@ -57,7 +57,7 @@ def import_models():
                 lost.add(f"{name}:{slot.material_slot_name}")
                 continue
             mesh.set_material(index, assets.load_asset(path))
-        if name == "SM_Tanah":
+        if name.startswith("SM_Tanah"):
             # Lembahnya cekung, jadi tanah menabrak dengan segitiganya sendiri.
             mesh.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         nanite = mesh.get_editor_property("nanite_settings")
@@ -73,4 +73,4 @@ def import_models():
     return "\n".join(report + ["HILANG " + ", ".join(sorted(lost))])
 
 
-import_models()
+print(import_models())

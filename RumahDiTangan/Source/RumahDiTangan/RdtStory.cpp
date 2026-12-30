@@ -1,4 +1,5 @@
 #include "RdtStory.h"
+#include "RumahDiTangan.h"
 #include "RdtPad.h"
 #include "RdtChapters.h"
 #include "Components/AudioComponent.h"
@@ -18,6 +19,7 @@
 #include "RdtLips.h"
 #include "RdtSound.h"
 #include "RdtTitip.h"
+#include "RdtWords.h"
 #include "SlidingCabinet.h"
 #include "WaterGate.h"
 
@@ -60,10 +62,15 @@ bool FRdtStory::Once(const TCHAR* Name)
 
 void FRdtStory::Say(const TArray<const TCHAR*>& Texts)
 {
+	TArray<const TCHAR*> Said;
 	for (const TCHAR* Text : Texts)
 	{
+		House.bNight ? Said.Append(Tonight(Text)) : (void)Said.Add(Text);
+	}
+	for (const TCHAR* Text : Said)
+	{
 		const ERdtMood Mood = Text[1] == TEXT('!') ? ERdtMood::Angry : Text[1] == TEXT('?') ? ERdtMood::Surprised : Text[1] == TEXT('+') ? ERdtMood::Happy : Text[1] == TEXT('~') ? ERdtMood::Sad : ERdtMood::Calm;
-		Lines.Add({Text[0] == TEXT('D'), Text[0] == TEXT('N'), Text[0] == TEXT('J'), Mood, RdtKeys::Fill(FString(Text + 2)), FString(Text), Text[0]});
+		Lines.Add({Text[0] == TEXT('D'), Text[0] == TEXT('N'), Text[0] == TEXT('J'), Mood, RdtKeys::Marks(RdtWords::Line(Text)), FString(Text), Text[0]});
 	}
 }
 
@@ -79,32 +86,67 @@ void FRdtStory::StartLine()
 	}
 	Voice.Reset();
 	++LineNumber;
+	if (Lines.Num() > 0)
+	{
+		// Bahasanya bisa diganti selagi kalimat ini masih mengantre.
+		Lines[0].Text = RdtKeys::Marks(RdtWords::Line(Lines[0].Raw));
+	}
 }
 
 void FRdtStory::Hush(bool bNow)
 {
-	if (!bNow && IsMidWord())
+	const bool bMid = !bNow && IsMidWord();
+	const int32 First = bMid ? 1 : 0;
+	for (int32 Index = Lines.Num() - 1; Index >= First; --Index)
 	{
-		Lines.SetNum(1);
-		return;
+		// Adegan yang dilewati tidak ikut menghapus percakapan cerita yang masih mengantre.
+		if (!Lines[Index].bKeep || (Index == 0 && bVoiced))
+		{
+			Lines.RemoveAt(Index);
+		}
 	}
-	Lines.Reset();
-	StartLine();
+	if (!bMid)
+	{
+		StartLine();
+	}
 }
 
-/** Teriakan boleh memotong orang yang sedang bicara. Yang lain menunggu kalimatnya selesai. */
+/** Jeritan orang jatuh: tidak bisa ditunda. */
+static bool IsScream(const TCHAR* Text)
+{
+	return FCString::Strncmp(Text + 2, TEXT("AAA"), 3) == 0 || FCString::Strncmp(Text + 2, TEXT("Waaa"), 4) == 0 || FCString::Strncmp(Text + 2, TEXT("Dingin!"), 7) == 0;
+}
+
+/** Teriakan boleh memotong orang yang bicara biasa. Yang lain menunggu kalimatnya selesai. */
 static bool IsShout(const TCHAR* Text)
 {
-	return Text[1] == TEXT('!') || FCString::Strncmp(Text + 2, TEXT("AAA"), 3) == 0 || FCString::Strncmp(Text + 2, TEXT("Waaa"), 4) == 0 || FCString::Strncmp(Text + 2, TEXT("Dingin!"), 7) == 0;
+	return Text[1] == TEXT('!') || IsScream(Text);
 }
 
 void FRdtStory::Interrupt(const TArray<const TCHAR*>& Texts)
 {
-	if (!IsMidWord() || Texts.Num() == 0 || IsShout(Texts[0]))
+	// Dua teriakan tidak saling memotong, dan kalimat yang tinggal ujungnya dihabiskan dulu. Tanpa ini keduanya tidak terdengar utuh.
+	const bool bMid = IsMidWord();
+	if (!bMid || Texts.Num() == 0 || IsScream(Texts[0]) || (IsShout(Texts[0]) && !IsShout(*Lines[0].Raw) && !Lines[0].bKeep && VoiceLong - LineHold > 1.2))
 	{
+		TArray<FRdtLine> Kept;
+		for (int32 Index = 0; Index < Lines.Num(); ++Index)
+		{
+			// Kalimat pertama yang sudah selesai diucapkan tidak perlu diulang.
+			const bool bSaid = Index == 0 && bVoiced && !bMid;
+			if (Lines[Index].bKeep && !bSaid)
+			{
+				Kept.Add(Lines[Index]);
+			}
+			else if (!bSaid)
+			{
+				UE_LOG(LogRdt, Verbose, TEXT("RDT_HILANG|%.1f|%s|%s"), Index == 0 ? LineHold : -1.0, *Lines[Index].Raw, Texts.Num() > 0 ? Texts[0] : TEXT(""));
+			}
+		}
 		Lines.Reset();
 		StartLine();
 		Say(Texts);
+		Lines.Append(Kept);
 		return;
 	}
 	// Surat Nenek dibaca sampai habis: sisanya disambung sesudah celetukan ini.
@@ -112,10 +154,68 @@ void FRdtStory::Interrupt(const TArray<const TCHAR*>& Texts)
 	const int32 Page = Rest.IndexOfByPredicate([](const FRdtLine& Line) { return Line.bNenek || Line.Who == TEXT('C'); });
 	Lines.SetNum(1);
 	Say(Texts);
-	if (Page != INDEX_NONE)
+	for (int32 Index = 1; Index < Rest.Num(); ++Index)
 	{
-		Rest.RemoveAt(0, FMath::Max(1, Page));
-		Lines.Append(Rest);
+		if (Rest[Index].bKeep || (Page != INDEX_NONE && Index >= Page))
+		{
+			Lines.Add(Rest[Index]);
+		}
+		else
+		{
+			UE_LOG(LogRdt, Verbose, TEXT("RDT_HILANG|-1.0|%s|%s"), *Rest[Index].Raw, Texts[0]);
+		}
+	}
+}
+
+void FRdtStory::MarkKept(const TArray<const TCHAR*>& Old, int32 Count)
+{
+	TArray<const TCHAR*> Texts;
+	for (int32 Index = 0; Index < Old.Num() && (Count <= 0 || Index < Count); ++Index)
+	{
+		House.bNight ? Texts.Append(Tonight(Old[Index])) : (void)Texts.Add(Old[Index]);
+	}
+	Count = 0;
+	for (int32 Index = 0; Index < Texts.Num() && (Count <= 0 || Index < Count); ++Index)
+	{
+		if (FRdtLine* Line = Lines.FindByPredicate([Text = Texts[Index]](const FRdtLine& One) { return One.Raw == Text; }))
+		{
+			Line->bKeep = true;
+		}
+	}
+}
+
+void FRdtStory::InterruptKeep(const TArray<const TCHAR*>& Texts, int32 Count)
+{
+	if (HasKept())
+	{
+		// Dua percakapan cerita tidak diselang-seling: yang lama dihabiskan dulu, celetukan di antaranya dibuang.
+		for (int32 Index = Lines.Num() - 1; Index > 0; --Index)
+		{
+			if (!Lines[Index].bKeep)
+			{
+				Lines.RemoveAt(Index);
+			}
+		}
+		Say(Texts);
+	}
+	else
+	{
+		Interrupt(Texts);
+	}
+	MarkKept(Texts, Count);
+}
+
+void FRdtStory::SayKeep(const TArray<const TCHAR*>& Texts, int32 Count)
+{
+	Say(Texts);
+	MarkKept(Texts, Count);
+}
+
+void FRdtStory::ReleaseKept()
+{
+	for (FRdtLine& Line : Lines)
+	{
+		Line.bKeep = false;
 	}
 }
 
@@ -195,7 +295,7 @@ void FRdtStory::Speak(float DeltaTime)
 		VoiceLong = Voice.IsValid() && Voice->Sound ? FMath::Max(0.4, double(Voice->Sound->GetDuration())) : 0.0;
 		Lips = VoiceLong > 0.0 ? RdtLips::Find(FCrc::StrCrc32(*Line.Raw)) : nullptr;
 		// Rekaman kalimatnya sudah berisi kokoknya sendiri.
-		if (VoiceLong <= 0.0 && Line.bJago && Line.Text.StartsWith(TEXT("KUKU")))
+		if (VoiceLong <= 0.0 && Line.bJago && Line.Raw.StartsWith(TEXT("J+KUKU")))
 		{
 			RdtAsset::Play(Game.GetWorld(), TEXT("kokok"), 0.8f);
 		}
@@ -270,7 +370,15 @@ bool FRdtStory::Prepare()
 	Ambience = MakeShared<FRdtAmbience>(Game, House);
 
 	bReady = true;
-	if (Start >= EStoryBeat::Jembatan)
+	if (House.bNight && Start <= EStoryBeat::Tangga)
+	{
+		PrepareNight(Start);
+	}
+	if (Start == EStoryBeat::Genteng)
+	{
+		Enter(Start);
+	}
+	else if (Start >= EStoryBeat::Jembatan)
 	{
 		House.HouseSize = UHouseStateSubsystem::HouseScale;
 		Carried->AttachToCarrier(Damar, true);
@@ -292,14 +400,21 @@ void FRdtStory::Enter(EStoryBeat Beat)
 		// Satu bagian terpecahkan: ujung lagu Nenek, bukan sekadar bunyi dapat barang.
 		RdtAsset::Play(Game.GetWorld(), TEXT("tuntas"), 0.25f + 0.55f * RdtAsset::MusicVolume);
 	}
+	ReleaseKept();
 	House.Beat = Beat;
 	BeatTime = 0.0;
 	Game.ReachPart(Beat);
 	LightHill();
+	if (House.bNight && Beat >= EStoryBeat::Sumber)
+	{
+		GetAir().Apply(*Game.GetWorld());
+	}
 	switch (Beat)
 	{
+	case EStoryBeat::Genteng:
+		break;
 	case EStoryBeat::Bertengkar:
-		PlayOpening();
+		House.bNight ? EnterQuarrel() : PlayOpening();
 		break;
 	case EStoryBeat::Menyusut:
 		Lines.Reset();
@@ -312,6 +427,11 @@ void FRdtStory::Enter(EStoryBeat Beat)
 		PlayJago();
 		break;
 	case EStoryBeat::Intip:
+		if (House.bNight)
+		{
+			EnterNightPeek();
+			break;
+		}
 		RdtAsset::Play(Game.GetWorld(), TEXT("derit"), 0.7f);
 		Say({TEXT("K?Eh, eh, eh! Pelan-pelan dong, Dam!"),
 			TEXT("D Keluar dulu deh, Kir. Buka pintunya."),
@@ -319,17 +439,40 @@ void FRdtStory::Enter(EStoryBeat Beat)
 			TEXT("D Siapa juga yang nanya. Bentar, kuintip. Agak miring, ya."), TEXT("K?Bentar, bentar! Aku pegangan dulu!")});
 		break;
 	case EStoryBeat::Jembatan:
+		if (House.bNight)
+		{
+			// Daftar tugas Nenek dan kartu tujuan bab milik Bab 1.
+			GoalAge = GoalLong;
+			ListAge = ListLong;
+			SayKeep({TEXT("K+Nemu panci Nenek. Muat di kepalaku, dong."), TEXT("K?Dapur sebelah sana? Pak, ini lantainya bolong."), TEXT("D?Bisa dilompatin nggak?"), TEXT("K Tiga meter, Dam. Sini, kamu aja yang lompat.")}, 2);
+			break;
+		}
 		Game.ReachChapter(1);
 		GoalAge = 0.0;
-		Say({TEXT("K+Nemu panci Nenek. Muat di kepalaku, dong."),
+		SayKeep({TEXT("K+Nemu panci Nenek. Muat di kepalaku, dong."),
 			TEXT("D Nomor satu tadi yang rusak dulu, kan? Ya kincir. Gerbang kita kebukanya pakai itu."),
 			TEXT("J Perkakas Kakek di loteng. Naiknya lewat dapur."),
 			TEXT("K?Dapur sebelah sana? Pak, ini lantainya bolong."),
 			TEXT("D?Bisa dilompatin nggak?"),
-			TEXT("K Tiga meter, Dam. Sini, kamu aja yang lompat.")});
+			TEXT("K Tiga meter, Dam. Sini, kamu aja yang lompat.")}, 3);
 		break;
 	case EStoryBeat::Tangga:
 		EnterStairs();
+		break;
+	case EStoryBeat::Talang:
+		EnterGutter();
+		break;
+	case EStoryBeat::Tempuran:
+		EnterConfluence();
+		break;
+	case EStoryBeat::Gorong:
+		EnterPipe();
+		break;
+	case EStoryBeat::Balai:
+		EnterHall();
+		break;
+	case EStoryBeat::Angkot:
+		EnterRide();
 		break;
 	case EStoryBeat::Kincir:
 		EnterMend();
@@ -339,7 +482,7 @@ void FRdtStory::Enter(EStoryBeat Beat)
 		break;
 	case EStoryBeat::Air:
 		House.bTinSeen = false;
-		Say({TEXT("K+Dapurnya ada airnya lagi! Tangkinya ikut penuh!"),
+		SayKeep({TEXT("K+Dapurnya ada airnya lagi! Tangkinya ikut penuh!"),
 			TEXT("D Kincirnya tetap diam, tapi. Talangnya jebol, kita terjang barusan."),
 			TEXT("K Ya udah, pakai air dapur. ...Dam, gagang kerannya mana?"),
 			TEXT("D Kucopot. Netes mulu tiap malam, siapa yang bisa tidur."),
@@ -366,11 +509,11 @@ void FRdtStory::Enter(EStoryBeat Beat)
 			Found->bCatAwake = true;
 		}
 		RdtAsset::Play(Game.GetWorld(), TEXT("meong"), 0.9f);
-		Interrupt({TEXT("D+Yen! Oyeeen! Sini, ikut. Kita mau naik."),
+		InterruptKeep({TEXT("D+Yen! Oyeeen! Sini, ikut. Kita mau naik."),
 			TEXT("K?Bangun, tuh. ...Dam, kok mukanya gitu?"),
 			TEXT("D~Anu. Kardus yang biasa dia tidurin, kemarin kubuang."),
 			TEXT("K!Dibuang?! Terus barusan kita tinggal, pula!"),
-			TEXT("J!Nanti dulu berantemnya! Pintu kebun kebuka tuh, lari!")});
+			TEXT("J!Nanti dulu berantemnya! Lari ke kebun, Dam!")});
 		break;
 	}
 	case EStoryBeat::Bos:
@@ -434,6 +577,16 @@ bool FRdtStory::IsQuiet() const
 	return PlayTime < NameLong || bGoal || bOpening;
 }
 
+bool FRdtStory::TeachesLow() const
+{
+	return House.Beat >= EStoryBeat::Sumber;
+}
+
+bool FRdtStory::CanTeach() const
+{
+	return !IsQuiet() && !(TeachesLow() && GetLine());
+}
+
 void FRdtStory::LightHill()
 {
 	if (ARdtHill* Hill = ARdtHill::Find(Game.GetWorld()))
@@ -466,10 +619,24 @@ void FRdtStory::TickBeat(float DeltaTime)
 	const AKiranaCharacter* Kirana = House.Kirana.Get();
 	const FVector Inside = Kirana->GetActorLocation() - UHouseStateSubsystem::InteriorOrigin;
 
+	if (House.bTrail)
+	{
+		TickTrail(DeltaTime);
+		return;
+	}
+	HoldVillage();
 	switch (House.Beat)
 	{
+	case EStoryBeat::Genteng:
+		TickRoof(DeltaTime);
+		break;
+
 	case EStoryBeat::Bertengkar:
-		// Seluruhnya adegan, lihat PlayOpening.
+		// Di Bab 1 seluruhnya adegan, lihat PlayOpening.
+		if (House.bNight)
+		{
+			TickQuarrel(DeltaTime);
+		}
 		break;
 
 	case EStoryBeat::Menyusut:
@@ -512,9 +679,14 @@ void FRdtStory::TickBeat(float DeltaTime)
 		break;
 
 	case EStoryBeat::Intip:
+		if (House.bNight)
+		{
+			TickNightPeek(DeltaTime);
+			break;
+		}
 		if (House.bPeeking && Lines.Num() <= 1 && Once(TEXT("mata raksasa")))
 		{
-			Interrupt({TEXT("K?AAAA! Ada muka! Gede banget!"),
+			InterruptKeep({TEXT("K?AAAA! Ada muka! Gede banget!"),
 			TEXT("D Ini aku."),
 			TEXT("K!Iya, tahu! Mundur dikit, lubang hidungmu kelihatan!"),
 			TEXT("D?Eh, kunci cadangan! Kan ada, di bawah pot."),
@@ -552,6 +724,26 @@ void FRdtStory::TickBeat(float DeltaTime)
 
 	case EStoryBeat::Tangga:
 		TickStairs(DeltaTime);
+		break;
+
+	case EStoryBeat::Talang:
+		TickGutter(DeltaTime);
+		break;
+
+	case EStoryBeat::Tempuran:
+		TickConfluence(DeltaTime);
+		break;
+
+	case EStoryBeat::Gorong:
+		TickPipe(DeltaTime);
+		break;
+
+	case EStoryBeat::Balai:
+		TickHall(DeltaTime);
+		break;
+
+	case EStoryBeat::Angkot:
+		TickRide(DeltaTime);
 		break;
 
 	case EStoryBeat::Kincir:
@@ -603,7 +795,7 @@ void FRdtStory::TickBeat(float DeltaTime)
 	case EStoryBeat::Selesai:
 		if (Lines.Num() == 0 && Once(TEXT("penutup")))
 		{
-			PlayEnding();
+			House.bNight ? PlayHome() : PlayEnding();
 		}
 		break;
 	}
@@ -623,7 +815,8 @@ void FRdtStory::TickKitchen(float DeltaTime)
 		else if (Phase == EHandlePhase::Held)
 		{
 			RdtAsset::Play(World, TEXT("dapat"), 0.7f);
-			Interrupt({TEXT("K+Ketemu gagangnya! Eh, ada kertas dilipat. Buat kita."),
+			ReleaseKept();
+			InterruptKeep({TEXT("K+Ketemu gagangnya! Eh, ada kertas dilipat. Buat kita."),
 				TEXT("C Dam, Kir. Kalian habis ribut, ya? Nggak usah ngeles, Nenek hafal."),
 				TEXT("D?Lho, kok tahu."),
 				TEXT("C Kuncinya sengaja kutaruh jauh. Naiknya santai saja, di jalan ada cabai rawit. Petik, sayang kalau busuk."),
@@ -670,7 +863,7 @@ void FRdtStory::TickWash(float DeltaTime)
 	{
 		// Kaki masih terendam saat air tumpah: ikut hanyut lewat jendela.
 		const double Feet = Kirana->GetActorLocation().Z - 96.0 - UHouseStateSubsystem::InteriorOrigin.Z;
-		const bool bWet = House.Water.PourRate > 4.0 && Feet < House.Water.Level - 6.0 && Feet > -50.0;
+		const bool bWet = House.Water.bTapOpen && House.Water.PourRate > 4.0 && Feet < House.Water.Level - 6.0 && Feet > -50.0;
 		WetTime = bWet ? WetTime + DeltaTime : 0.0;
 		if (WetTime > 0.45)
 		{
@@ -848,6 +1041,36 @@ void FRdtStory::SkipTo(EStoryBeat Beat)
 		return;
 	}
 	House.Stairs.Finish();
+	if (House.bNight && Beat >= EStoryBeat::Sumber)
+	{
+		PrepareLate(Beat);
+		if (Beat == EStoryBeat::Gorong)
+		{
+			PreparePipe(Game.GetRestAsked());
+		}
+		else if (Beat == EStoryBeat::Balai)
+		{
+			PrepareHall(Game.GetRestAsked());
+		}
+		else if (Beat == EStoryBeat::Angkot)
+		{
+			PrepareRide(Game.GetRestAsked());
+		}
+		if (Beat <= EStoryBeat::Sup)
+		{
+			return;
+		}
+	}
+	if (Beat == EStoryBeat::Talang)
+	{
+		PrepareGutter();
+		return;
+	}
+	if (Beat == EStoryBeat::Tempuran)
+	{
+		PrepareConfluence(Game.GetRestAsked());
+		return;
+	}
 	if (Beat == EStoryBeat::Kincir)
 	{
 		// Rumahnya sudah di batang pohon, dan Kirana baru saja membuka pintu loteng.
@@ -963,27 +1186,36 @@ void FRdtStory::TickTiny(float DeltaTime)
 	// 1. Oyen mengejar, Damar lari ke kebun samping.
 	if (!Oyen.bRoused && Lines.Num() <= 1)
 	{
-		Garden->bGateOpen = true;
-		RdtAsset::Play(World, TEXT("gerbang"), 0.6f, 1.3f);
 		RdtAsset::Play(World, TEXT("meong"), 0.9f, 0.8f);
-		Oyen.bRoused = true;
 		Oyen.Pos = Gate.IsValid() ? FVector2D(Gate->GetActorLocation()) + FVector2D(330.0, 0.0) : FVector2D(2730.0, 0.0);
+		Oyen.Prowl();
 		if (AWaterGate* Found = Gate.Get())
 		{
 			Found->bCatGone = true;
 		}
 	}
-	if (Oyen.bRoused && !bStaging && !House.bTiny && Oyen.Size > 1.3 && Lines.Num() == 0 && Garden->bGateOpen && Once(TEXT("oyen membesar")))
+	if (Oyen.bRoused && !bStaging && !House.bTiny && Oyen.Size > 1.3 && Lines.Num() == 0 && Once(TEXT("oyen membesar")))
 	{
 		// Aturan bab ini, terlihat dulu pada Oyen sebelum menimpa Kirana: perasaan yang besar jadi badan yang besar.
 		RdtAsset::Play(World, TEXT("raung"), 0.8f, 1.15f);
 		House.Quake = 1.4;
-		Interrupt({TEXT("D?Kok dia makin gede?!"), TEXT("J!Itu marahnya! Badannya ikut besar! Lari, Dam!")});
+		InterruptKeep({TEXT("D?Kok dia makin gede?!"), TEXT("J!Itu marahnya! Badannya ikut besar! Lari, Dam!"),
+			TEXT("D!Pintu kebunnya dikunci, Kir! Kuncinya di mana?!"), TEXT("K!Di dapur kayaknya! Kucari! Kamu lari dulu, jangan berhenti!")});
+		House.Memories.Escape.bOn = true;
+	}
+	if (!House.bTiny && !bStaging)
+	{
+		TickEscape(DeltaTime);
 	}
 	if (Garden->bGateOpen && Damar->GetActorLocation().Y > RdtGarden::Gate.Y + 150.0)
 	{
 		Garden->bGateOpen = false;
 		bStaging = true;
+		House.Memories.Escape.bOn = false;
+		// Pintunya menutup tepat di depan hidungnya.
+		Oyen.Calm();
+		Oyen.Pos = FVector2D(RdtGarden::Gate.X, 610.0);
+		House.Quake = 1.8;
 		RdtAsset::Play(World, TEXT("bentur_kayu0"), 0.9f, 0.8f);
 		// Damar berhenti mendadak: Kirana terlempar ke ruang tamu, tempat ia nanti mengecil. Jadi ruangannya tetap sama.
 		House.Jolt += FVector(9.0, 5.0, 0.0);
@@ -995,7 +1227,7 @@ void FRdtStory::TickTiny(float DeltaTime)
 		{
 			Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, 0.7f, FLinearColor(0.03f, 0.015f, 0.01f));
 		}
-		Interrupt({TEXT("D Hah... hah... Aman. Nggak muat dia lewat sini."),
+		InterruptKeep({TEXT("D Hah... hah... Aman. Nggak muat dia lewat sini."),
 			TEXT("K!Aku kelempar sampai ruang tamu, tahu nggak!"),
 			TEXT("K!Kebiasaan! Kardus dibuang, rumah dijual, aku tahunya belakangan terus!"),
 			TEXT("D!Ngabarin ke mana? Telepon aja nggak pernah kamu angkat!"),
@@ -1051,14 +1283,16 @@ void FRdtStory::TickTiny(float DeltaTime)
 			House.bAngry = false;
 			Resize(true);
 			bStaging = false;
-			Interrupt({TEXT("D?Kir? Kir! Kamu ke mana?"),
+			InterruptKeep({TEXT("D?Kir? Kir! Kamu ke mana?"),
 				TEXT("K?Di sini! Di lantai! Aku tinggal segede kancing!"),
 				TEXT("J Itu kecil hati namanya. Di rumah ini, kena hatinya, ciut badannya."),
 				TEXT("D~Kir. Yang tadi itu aku cuma..."),
 				TEXT("K Nanti aja. Dam, kancing! Kancing hati, inget nggak?"),
 				TEXT("D Yang dijahit Nenek tiap ada yang nangis? Biar hatinya nggak copot."),
-				TEXT("K+Nah! Terus kita umpetin di tempat main. Empat biji!"),
-				TEXT("D+Kamu cari di dalam, aku di kebun.")});
+				TEXT("K+Nah! Terus kita umpetin. Tiga di ruang tamu, satu kamu kalungin ke ayam!"),
+				TEXT("D+Ayamnya masih di sini, tuh. Yang tiga kamu ambil."),
+				TEXT("K!Aku segede kancing, Dam! Itu semua ketinggian!"),
+				TEXT("D?Ya udah. Rumahnya mau kuapain biar kamu nyampe?")});
 		}
 	}
 	if (!House.bTiny)
@@ -1073,7 +1307,7 @@ void FRdtStory::TickTiny(float DeltaTime)
 	{
 		if (Once(TEXT("semua kancing")))
 		{
-			Say({TEXT("K Dam. Dari tadi isinya kita berdua mulu, ya."),
+			SayKeep({TEXT("K Dam. Dari tadi isinya kita berdua mulu, ya."),
 				TEXT("D Iya. Kirain kamu udah lupa."),
 				TEXT("K Enak aja."),
 				TEXT("D?Kir... Oyen naik ke pagar.")});
@@ -1096,26 +1330,26 @@ void FRdtStory::Collect(EMemory Which)
 	switch (Which)
 	{
 	case EMemory::Swing:
-		Interrupt({TEXT("K+Kancing ayunan! Kamu dorong aku sampai nyangkut di pohon."),
+		InterruptKeep({TEXT("K+Kancing ayunan! Kamu dorong aku sampai nyangkut di pohon."),
 			TEXT("D Seingatku kamu jatuh, aku yang dijewer."),
 			TEXT("K Aku udah ngomong ke Nenek kamu nggak sengaja, kok."),
 			TEXT("D?Hah? Terus kenapa tetap dijewer?")});
 		break;
 	case EMemory::Well:
 		M.Well.bDone = true;
-		Interrupt({TEXT("K+Kancing sumur! Ini perahunya dari rapor jelekku, kan?"),
+		InterruptKeep({TEXT("K+Kancing sumur! Ini perahunya dari rapor jelekku, kan?"),
 			TEXT("D Raporku itu. Merah tiga. Kamu yang ngajak bikin perahu."),
 			TEXT("K?Masa? Bukannya kamu yang ngajarin ngelipatnya?"),
 			TEXT("D Nggak tahu, deh. Yang jelas tenggelam.")});
 		break;
 	case EMemory::Bike:
-		Interrupt({TEXT("K+Kancing sepeda! Ih, helm kuningku masih ada."),
+		InterruptKeep({TEXT("K+Kancing sepeda! Ih, helm kuningku masih ada."),
 			TEXT("D Aku yang gowes, kamu yang nyanyi. Sumbang."),
 			TEXT("K Kok terus nggak pernah lagi, ya?"),
 			TEXT("D Kamu kuliah, Kir. Masa kugowes sampai kota.")});
 		break;
 	default:
-		Interrupt({TEXT("K+Celengannya kebuka! Ada kancing, ada... surat utang?"),
+		InterruptKeep({TEXT("K+Celengannya kebuka! Ada kancing, ada... surat utang?"),
 			TEXT("K!Damar pinjam lima ribu. Dam! Ini tabunganku!"),
 			TEXT("D Buat makan ayam! Kamu sendiri yang nangis minta ayamnya jangan dijual."),
 			TEXT("K Oh iya. ...Tetap utang, ya. Lima ribu.")});
@@ -1130,7 +1364,7 @@ void FRdtStory::TickFinds()
 	const FVector Feet = House.GetKiranaFeet();
 	for (int32 Index = 0; Index < int32(EMemory::Count); ++Index)
 	{
-		const bool bShown = Index != int32(EMemory::Hens) || M.Herd.CountInside() == FHerdSim::Count;
+		const bool bShown = Index != int32(EMemory::Hens) || M.HasLanded();
 		if (bShown && !M.Has(EMemory(Index)) && FVector::Dist2D(Feet, RdtGiant::Hearts[Index]) < 11.0 && FMath::Abs(Feet.Z - RdtGiant::Hearts[Index].Z) < 12.0)
 		{
 			Collect(EMemory(Index));
@@ -1194,8 +1428,17 @@ void FRdtStory::TickHints(float DeltaTime)
 		if (LastInside == FHerdSim::Count)
 		{
 			RdtAsset::Play(World, TEXT("kaleng"), 0.8f, 1.2f);
-			Interrupt({TEXT("D+Masuk semua. Tutup, tutup!"), TEXT("K?Celengannya bertelur! Eh, bukan. Kancing!")});
+			Interrupt({TEXT("D+Masuk semua. Tutup, tutup!")});
 		}
+	}
+	if (M.Toss >= 0.0 && Once(TEXT("lempar kancing")))
+	{
+		Interrupt({TEXT("D+Dapat! Kulempar lewat cerobong, ya."), TEXT("K?Aduh! Kena celengan!")});
+	}
+	if (M.HasLanded() && Once(TEXT("kancing jatuh")))
+	{
+		RdtAsset::Play(World, TEXT("kaleng"), 0.9f, 0.8f);
+		ARdtPuffs::Dust(World, House.GetRoomSpace().TransformPosition(RdtGiant::Hearts[int32(EMemory::Hens)]), FVector(80.0, 80.0, 10.0), 10, 30.0f, 160.0f);
 	}
 
 	if (Lines.Num() > 0)
@@ -1204,20 +1447,26 @@ void FRdtStory::TickHints(float DeltaTime)
 	}
 	if (Toy == EToy::Swing && !M.Has(EMemory::Swing) && Once(TEXT("naik ayunan")))
 	{
-		Say({TEXT("D Aku naik ayunan, ya. Di situ ada yang gerak nggak?"), TEXT("K+Ada! Lampu gantungnya goyang!")});
+		Say({TEXT("D Kamu duduk di ayunan lagi, ya. Aku yang dorong."), TEXT("K+Ih, lampu gantungnya ikut goyang!")});
 	}
 	else if (Toy == EToy::Bike && !M.Has(EMemory::Bike) && Once(TEXT("naik sepeda")))
 	{
-		Say({TEXT("D+Sepeda Kakek! Kakiku udah nyampe pedalnya sekarang."), TEXT("K?Dam, mobil-mobilannya jalan sendiri!")});
+		Say({TEXT("D+Sepeda Kakek! Kakiku udah nyampe pedalnya sekarang."), TEXT("D Kamu kubonceng. Kabel lampunya kucolok ke rumah, ya."), TEXT("K?Dam, mobil-mobilannya jalan sendiri!")});
 	}
 	else if (Toy == EToy::Well && !M.Has(EMemory::Well) && Once(TEXT("pegang engkol")))
 	{
 		Say({TEXT("D Sumurnya masih ada airnya, nih."),
-			TEXT("K Di sini perahu kertasnya kandas. Kering.")});
+			TEXT("K Di sini perahu kertasnya kandas. Kering."),
+			TEXT("D Kutuangin, ya. Awas kepala.")});
 	}
 	else if (M.Music.IsPlaying() && Once(TEXT("lagu pertama")))
 	{
-		Say({TEXT("K+Piano kayu Nenek! Masih bunyi!"), TEXT("D?Kir, kok ayamnya pada nengok ke aku?")});
+		Say({TEXT("K+Piano kayu Nenek! Masih bunyi!"), TEXT("D?Kir, kok ayamnya pada nengok ke aku?"), TEXT("K+Itu kan lagu Nenek kalau manggil ayam pulang!")});
+	}
+	else if (Toy == EToy::None && !M.Has(EMemory::Hens) && !M.Music.IsPlaying() && M.Herd.Hens[FHerdSim::Collared].Climb < 0.0
+		&& FVector2D::Distance(M.Herd.Hens[FHerdSim::Collared].Pos, FVector2D(House.Damar->GetActorLocation())) < 200.0 && Once(TEXT("ayam kabur")))
+	{
+		Say({TEXT("D Sini, Yam. Kancingnya dulu. ...Yah, kabur.")});
 	}
 	BlockedTime = M.Rail.bBlocked ? BlockedTime + DeltaTime : 0.0;
 	if (BlockedTime > 1.6 && Once(TEXT("palang")))
@@ -1234,7 +1483,7 @@ void FRdtStory::TickBoss()
 	Oyen.Events.Reset();
 	const FVector PawSpot = House.GetRoomSpace().TransformPosition(Oyen.Paw);
 	const FVector CatSpot(Oyen.Pos, 60.0);
-	SetStorm(FMath::FInterpConstantTo(StormNow, Oyen.Phase == 0 ? 0.75 : Oyen.Phase == 1 ? 1.0 : 0.0, double(Game.GetWorld()->GetDeltaSeconds()), 0.35));
+	SetStorm(FMath::FInterpConstantTo(StormNow, Oyen.Phase == FOyenSim::Hunt ? 1.0 : Oyen.Phase == FOyenSim::Home ? 0.0 : 0.75, double(Game.GetWorld()->GetDeltaSeconds()), 0.35));
 	for (const EOyenEvent Event : Events)
 	{
 		switch (Event)
@@ -1248,9 +1497,9 @@ void FRdtStory::TickBoss()
 			break;
 		case EOyenEvent::Swat:
 			RdtAsset::Play(World, TEXT("geram"), 0.8f, 0.9f);
-			if (Oyen.Phase == 0 ? Once(TEXT("pukul dua kali")) : Once(TEXT("terkam dua kali")))
+			if (Oyen.Phase == FOyenSim::Cling ? Once(TEXT("pukul dua kali")) : Once(TEXT("terkam dua kali")))
 			{
-				Interrupt(Oyen.Phase == 0 ? TArray<const TCHAR*>{TEXT("K?Itu bohongan! Awas yang satunya!"), TEXT("D!Kir, dia ngincar kamu!")}
+				Interrupt(Oyen.Phase == FOyenSim::Cling ? TArray<const TCHAR*>{TEXT("K?Itu bohongan! Awas yang satunya!"), TEXT("D!Kir, dia ngincar kamu!")}
 					: TArray<const TCHAR*>{TEXT("D?Lompat lagi?!"), TEXT("K!Lari terus, Dam, jangan nengok!")});
 			}
 			break;
@@ -1267,6 +1516,7 @@ void FRdtStory::TickBoss()
 			break;
 		case EOyenEvent::HitKirana:
 			House.Kirana->Flatten(PawSpot);
+			House.Jolt += FVector(0.0, 0.0, 5.0);
 			Game.Freeze(0.14);
 			if (Once(TEXT("kena cakar")))
 			{
@@ -1277,7 +1527,7 @@ void FRdtStory::TickBoss()
 			RdtAsset::Play(World, TEXT("meong"), 0.9f, 0.8f);
 			if (Once(TEXT("kelitik")))
 			{
-				Interrupt({TEXT("K+Dia geli, Dam! Tuh, lupa marahnya!")});
+				Interrupt({TEXT("K+Dia geli, Dam! Tuh, lupa marahnya!"), TEXT("K!Elus! Mumpung masih kukelitikin!")});
 			}
 			break;
 		case EOyenEvent::Petted:
@@ -1285,11 +1535,11 @@ void FRdtStory::TickBoss()
 			RdtAsset::Play(World, TEXT("menyusut"), 0.5f, 1.4f);
 			ARdtPuffs::Splash(World, CatSpot, 20.0f, 8, 3.0f, 90.0f);
 			House.Damar->Nudge(CatSpot);
-			if (Oyen.Phase == 0 && Once(TEXT("elus")))
+			if (Once(TEXT("elus")))
 			{
 				Interrupt({TEXT("D?Eh, eh. Dia ngecil dikit!"), TEXT("K+Elus lagi, elus lagi!")});
 			}
-			else if (Oyen.Phase == 0 && Oyen.Hits == 3 && Once(TEXT("masih takut")))
+			else if (Oyen.Hits == 2 && Once(TEXT("masih takut")))
 			{
 				Interrupt({TEXT("D~Tanganku gemetaran, Kir."), TEXT("K Nggak apa-apa. Sekali lagi, ya?")});
 			}
@@ -1328,17 +1578,76 @@ void FRdtStory::TickBoss()
 			RdtAsset::Play(World, TEXT("meong"), 0.8f, 0.8f);
 			Game.Freeze(0.10);
 			break;
-		case EOyenEvent::PhaseTwo:
+		case EOyenEvent::Slash:
+			PlaySlash();
+			break;
+		case EOyenEvent::Skid:
+			PlaySkid();
+			break;
+		case EOyenEvent::Hook:
+			// Cakarnya menembus jendela: rumah di tangan Damar tersentak ke belakang, dan di dalam lantainya disapu.
+			RdtAsset::Play(World, TEXT("brak"), 0.6f, 1.2f);
+			House.Jolt += FVector(10.0, 0.0, 3.0);
+			RdtPad::Rumble(House.Damar.Get(), 0.7f, 0.25f);
+			RdtPad::Rumble(House.Kirana.Get(), 0.5f, 0.2f);
+			if (Once(TEXT("cakar masuk")))
+			{
+				Interrupt({TEXT("K!Dam, cakarnya masuk jendela! Nyangkut di papan!"), TEXT("D!Kuseret! Kamu cubit, Kir, cubit!")});
+			}
+			break;
+		case EOyenEvent::Pinched:
+			RdtAsset::Play(World, TEXT("meong"), 1.0f, 1.2f);
+			RdtAsset::Play(World, TEXT("ptuih"), 0.6f, 1.2f);
+			ARdtPuffs::Dust(World, PawSpot, FVector(90.0, 90.0, 20.0), 12, 40.0f, 200.0f);
+			House.Jolt += FVector(-7.0, 0.0, 2.0);
+			Game.Freeze(0.07);
+			if (Once(TEXT("cubit")))
+			{
+				Interrupt({TEXT("K+Rasain! Kucubit kelingkingnya!"), TEXT("D!Dia balik lagi! Lari!")});
+			}
+			break;
+		case EOyenEvent::Freed:
+			RdtAsset::Play(World, TEXT("geram"), 0.8f, 1.05f);
+			if (Once(TEXT("cakar lepas")))
+			{
+				Interrupt({TEXT("K!Yah, lepas! Kurang cepat!")});
+			}
+			break;
+		case EOyenEvent::Crash:
+			for (const FOyenSim::FDrop& Item : Oyen.Drops)
+			{
+				if (Item.Left <= 0.0 && Item.Left > -0.12)
+				{
+					ARdtPuffs::Dust(World, House.GetRoomSpace().TransformPosition(FVector(Item.Spot, 2.0)), FVector(90.0, 90.0, 12.0), 10, 40.0f, 210.0f);
+				}
+			}
+			RdtAsset::Vary(World, TEXT("bentur_keramik"), 3, 0.7f, 0.12f);
+			RdtPad::Rumble(House.Kirana.Get(), 0.4f, 0.1f);
+			if (Once(TEXT("barang jatuh")))
+			{
+				Interrupt({TEXT("K!Rak Nenek rontok semua! Awas kepalaku!"), TEXT("D!Dia lompatnya kenceng banget, Kir!")});
+			}
+			break;
+		case EOyenEvent::Downed:
+			Oyen.Pos = RdtGarden::KeepClear(FVector2D(House.Damar->GetActorLocation()) + FVector2D(House.Damar->GetActorLocation().X > 1355.0 ? -700.0 : 700.0, 120.0), 60.0);
+			ShowDowned();
+			break;
+		case EOyenEvent::PhaseCling:
+			RdtAsset::Play(World, TEXT("raung"), 0.9f, 1.0f);
+			House.Quake = 2.4;
+			Interrupt({TEXT("D!Dia mau nemplok ke rumahnya! Berat, Kir, berat!"), TEXT("K!Tahan, Dam! Cakarnya biar aku yang urus!")});
+			break;
+		case EOyenEvent::PhaseHunt:
 			RdtAsset::Play(World, TEXT("raung"), 1.0f, 0.85f);
 			ARdtPuffs::Dust(World, FVector(Oyen.Pos, 10.0), FVector(120.0, 120.0, 10.0), 26, 34.0f, 260.0f);
 			House.Quake = 3.2;
 			RdtPad::Rumble(House.Damar.Get(), 0.9f, 0.8f);
-			Interrupt({TEXT("D!Lho, malah makin gede! Sekarang aku yang diincar!"),
+			Interrupt({TEXT("D!Lho, malah makin gede! Dia mau nerkam!"),
 				TEXT("K?Dam, matanya ngikutin bola benang di sini, lho.")});
 			break;
-		case EOyenEvent::PhaseThree:
+		case EOyenEvent::PhaseHome:
 			RdtAsset::Play(World, TEXT("menyusut"), 0.9f, 0.8f);
-			Interrupt({TEXT("D?Ngecil dia. ...Kok mukanya gitu."),
+			InterruptKeep({TEXT("D?Ngecil dia. ...Kok mukanya gitu."),
 				TEXT("K Capek, kali. Dari tadi nggak ada tempat tidur."),
 				TEXT("D Ada satu kardus lagi di kebun. Isinya baju Nenek. Belum berani kubuang."),
 				TEXT("K Kalau Nenek nyanyi, dia pasti ngantuk. Kucoba, ya.")});
@@ -1347,7 +1656,7 @@ void FRdtStory::TickBoss()
 			RdtAsset::Play(World, TEXT("dengkur"), 1.0f, 0.9f);
 			bStaging = true;
 			StageTime = 0.0;
-			Interrupt({TEXT("K Tidur dia. ...Dam, yang dipeluk itu daster Nenek."),
+			InterruptKeep({TEXT("K Tidur dia. ...Dam, yang dipeluk itu daster Nenek."),
 				TEXT("D~Yang kubuang kemarin selimutnya Nenek. Nggak kulihat dulu isinya."),
 				TEXT("K~Dia nyari Nenek, Dam."),
 				TEXT("D~Tiap sore dia duduk di pintu. Kukira minta makan."),
@@ -1393,7 +1702,7 @@ FString FRdtStory::GetTinyObjective(bool bDamar) const
 	if (!House.bTiny)
 	{
 		const ARdtGarden* Garden = ARdtGarden::Find(Game.GetWorld());
-		return bDamar && Garden && Garden->bGateOpen ? TEXT("Lari ke kebun samping!") : FString();
+		return bDamar && Garden && Garden->bGateOpen ? FString(TEXT("Masuk ke kebun!")) : GetEscapeObjective(bDamar);
 	}
 	if (M.Found == FRdtMemories::AllFound)
 	{
@@ -1405,7 +1714,7 @@ FString FRdtStory::GetTinyObjective(bool bDamar) const
 	case EToy::Swing:
 		if (!M.Has(EMemory::Swing))
 		{
-			return bDamar ? TEXT("Ayun pakai {AtasBawah}. Tahan {Enter} buat berhenti") : TEXT("Ambil kancing hatinya");
+			return bDamar ? TEXT("Dorong {Panah} kiri kanan. Tahan {Enter} biar diam") : TEXT("Ambil kancing hatinya");
 		}
 		break;
 	case EToy::Well:
@@ -1425,13 +1734,22 @@ FString FRdtStory::GetTinyObjective(bool bDamar) const
 		{
 			return bDamar ? TEXT("Masukkan ayamnya ke kandang") : TEXT("Jaga lagunya jangan putus");
 		}
-		if (!M.Has(EMemory::Hens) && M.Herd.CountInside() == FHerdSim::Count)
+		if (M.CanTakeCollar())
 		{
-			return bDamar ? TEXT("Naiki mainan di kebun") + Count : TEXT("Cari kancing hati di celengan");
+			return bDamar ? TEXT("Ambil kancing di leher ayam") : TEXT("Cari kancing hati") + Count;
 		}
-		return (bDamar ? TEXT("Naiki mainan di kebun") : TEXT("Cari kancing hati")) + Count;
+		if (!M.Has(EMemory::Hens) && M.Toss >= 0.0 && !bDamar)
+		{
+			return TEXT("Ambil kancing yang jatuh");
+		}
+		if (bDamar)
+		{
+			// Yang tersisa cuma yang di ayam, atau masih ada yang ketinggian di dalam.
+			return (M.CountFound() == 3 && !M.Has(EMemory::Hens) ? TEXT("Tangkap ayam yang pakai kancing") : TEXT("Bantu Kirana sampai ke kancingnya")) + Count;
+		}
+		return TEXT("Cari kancing hati") + Count;
 	}
-	return bDamar ? TEXT("Turun ({P}), cari kancing berikutnya") + Count : TEXT("Cari kancing hati berikutnya") + Count;
+	return bDamar ? TEXT("Angkat rumahnya ({P}), cari kancing berikutnya") + Count : TEXT("Cari kancing hati berikutnya") + Count;
 }
 
 FString FRdtStory::GetBossObjective(bool bDamar) const
@@ -1441,37 +1759,69 @@ FString FRdtStory::GetBossObjective(bool bDamar) const
 	{
 		return FString();
 	}
+	const auto IsUnderFall = [&Oyen]
+	{
+		for (const FOyenSim::FDrop& Item : Oyen.Drops)
+		{
+			if (Item.Left > 0.0)
+			{
+				return true;
+			}
+		}
+		return false;
+	};
 	switch (Oyen.Phase)
 	{
-	case 0:
+	case FOyenSim::Run:
+		if (Oyen.Mood == EOyen::Hooked && Oyen.Time > FOyenSim::RakeTime)
+		{
+			return bDamar ? TEXT("Terus lari! Cakarnya nyangkut!") : TEXT("CUBIT cakarnya!");
+		}
+		if (Oyen.IsRaking())
+		{
+			return bDamar ? TEXT("BELOK!") : TEXT("LOMPATI cakarnya!");
+		}
+		return bDamar ? TEXT("Lari! Jangan sampai kena cakar") : TEXT("Siap-siap, cakarnya mau masuk");
+	case FOyenSim::Cling:
 		if (Oyen.Mood == EOyen::Ticklish)
 		{
-			return bDamar ? TEXT("Dia lagi geli! SEKARANG!") : TEXT("Dia lagi geli!");
+			return bDamar ? TEXT("Dia lagi geli! Maju, elus!") : TEXT("Terus kelitiki, jangan berhenti!");
 		}
 		if (Oyen.Mood == EOyen::Stuck)
 		{
 			return bDamar ? TEXT("Kakinya nyangkut! Tahan!") : TEXT("Kakinya NYANGKUT!");
 		}
-		return !bDamar ? TEXT("Bertahan! Cari kelemahan Oyen") : Oyen.IsClinging() ? TEXT("Jangan sampai jatuh!") : TEXT("Bertahan! Cari kelemahan Oyen");
-	case 1:
+		return !bDamar ? TEXT("Hindari cakarnya! Cari kelemahan Oyen") : Oyen.IsClinging() ? TEXT("Jangan sampai jatuh!") : TEXT("Oyen mau nemplok!");
+	case FOyenSim::Hunt:
+		if (!bDamar && IsUnderFall())
+		{
+			return TEXT("Awas kejatuhan barang!");
+		}
 		if (Oyen.Mood == EOyen::Peeking)
 		{
 			if (!bDamar)
 			{
 				return Oyen.IsBallAimed() ? TEXT("SEKARANG!") : TEXT("Oyen ngintip!");
 			}
-			return Oyen.IsBallAimed() ? TEXT("Tahan di situ!")
-				: TEXT("Oyen ngintip!");
+			return Oyen.IsBallAimed() ? TEXT("Tahan di situ!") : TEXT("Oyen ngintip!");
 		}
-		return bDamar ? TEXT("Lari dari Oyen!") : TEXT("Cari yang bikin Oyen lupa marah");
+		return bDamar ? (Oyen.IsLocked() ? TEXT("MINGGIR!") : TEXT("Lari dari Oyen!")) : TEXT("Jaga benangnya, Oyen suka lihat itu");
 	default:
-		return bDamar ? TEXT("Bikin Oyen tenang") : TEXT("Bikin Oyen tenang");
+		return TEXT("Bikin Oyen tenang");
 	}
 }
 
 FString FRdtStory::GetObjective(bool bDamar) const
 {
 	const FWaterSim& Water = House.Water;
+	if (House.bTrail)
+	{
+		return GetTrailObjective(bDamar);
+	}
+	if (House.bNight && House.Beat <= EStoryBeat::Intip && House.Beat != EStoryBeat::Angkat)
+	{
+		return GetNightObjective(bDamar);
+	}
 	switch (House.Beat)
 	{
 	case EStoryBeat::Angkat:
@@ -1495,6 +1845,16 @@ FString FRdtStory::GetObjective(bool bDamar) const
 		return bDamar ? TEXT("Bantu Kirana nyeberang ke dapur") : TEXT("Cari cara nyeberang ke dapur");
 	case EStoryBeat::Tangga:
 		return GetStairsObjective(bDamar);
+	case EStoryBeat::Talang:
+		return GetGutterObjective(bDamar);
+	case EStoryBeat::Tempuran:
+		return GetConfluenceObjective(bDamar);
+	case EStoryBeat::Gorong:
+		return GetPipeObjective(bDamar);
+	case EStoryBeat::Balai:
+		return GetHallObjective(bDamar);
+	case EStoryBeat::Angkot:
+		return GetRideObjective(bDamar);
 	case EStoryBeat::Kincir:
 		return GetMendObjective(bDamar);
 	case EStoryBeat::Sumber:
@@ -1512,7 +1872,7 @@ FString FRdtStory::GetObjective(bool bDamar) const
 		{
 			return bDamar ? TEXT("Bantu Kirana ambil kalengnya") : TEXT("Ambil gagang keran");
 		}
-		if (!Water.bTapOpen)
+		if (!Water.bTapOpen && Water.Wheel < 1.0)
 		{
 			return bDamar ? TEXT("Cari cara muterin kincir") : TEXT("Alirkan air di dapur");
 		}

@@ -41,17 +41,24 @@ def rangka_ayun():
 
 
 def ayunan():
+    """Ayunan papan lebar. Rumah duduk di atasnya memanjang searah ayunan, dan Damar mendorong dari sisi X-."""
     m = Model("SM_Ayunan")
     for s in (-1, 1):
-        # Talinya di luar bahu Damar dan di luar rumah di kepalanya.
-        m.tube([(s * 40, 0, 4), (s * 40, 0, -90), (s * 40, 0, -182)], 1.5, "Rotan", 9)
-        for z in (2, -176):
-            m.tube([(s * 40 + 2.6 * math.cos(a), 2.6 * math.sin(a), z - a * 0.7) for a in np.linspace(0, TAU * 2, 26)], 1.1, "Rotan", 7)
-        m.ball((s * 40, 0, -190), (3.4, 3.4, 3.8), "Rotan", 14, 9)
-    m.box((-48, -14, -185), (48, 14, -181), "Kayu_Muda")
-    m.blob((0, 0, -178), (36, 12.5, 4.0), "Kain_Merah", 3.4, 22, 9)
-    for x in (-15, 0, 15):
-        m.ball((x, 0, -174.2), (1.6, 1.6, 0.9), "Meteran", 10, 6)
+        m.tube([(s * 40, 0, 4), (s * 40, 0, -50), (s * 40, 0, -108)], 1.5, "Rotan", 9)
+        m.tube([(s * 40 + 2.6 * math.cos(a), 2.6 * math.sin(a), 2 - a * 0.7) for a in np.linspace(0, TAU * 2, 26)], 1.1, "Rotan", 7)
+        m.ball((s * 40, 0, -109), (3.0, 3.0, 3.4), "Rotan", 14, 9)
+        for d in (-1, 1):
+            # Talinya bercabang ke empat sudut papan, supaya rumahnya tidak terjungkal.
+            m.tube([(s * 40, 0, -108), (s * 40, d * 22, -181)], 1.4, "Rotan", 9)
+            m.ball((s * 40, d * 22, -187.5), (3.0, 3.0, 3.2), "Rotan", 14, 9)
+    for i in range(4):
+        m.tint = rng.random()
+        m.box((-46, -30 + i * 15.2, -185), (46, -15.6 + i * 15.2, -181), "Kayu_Muda")
+    m.tint = 0
+    for s in (-1, 1):
+        # Dua palang rendah: kaki rumahnya tidak bergeser.
+        m.box((s * 18 - 1.6, -29, -181), (s * 18 + 1.6, 29, -177.6), "Cat_Merah")
+        m.box((s * 34 - 2.4, -30, -188), (s * 34 + 2.4, 30, -185), "Kayu")
     return m.build(0.5)
 
 
@@ -87,15 +94,43 @@ def sumur():
     for i in range(26):
         a = rng.uniform(0, TAU)
         leaf_cluster(m, (82 * math.cos(a), 82 * math.sin(a), rng.uniform(0, 34)), rng.uniform(9, 16), 5)
+    # Bangku tempat menaruh rumah, dan talang bambu dari bibir sumur ke atas cerobongnya. Letaknya sama dengan ARdtGarden::GetSeat.
+    for i in range(3):
+        m.tint = rng.random()
+        m.box((80, 57 + i * 12.2, 42.4), (156, 68.6 + i * 12.2, 46), "Kayu_Muda")
+    m.tint = 0
+    for x in (87, 149):
+        for y in (61, 89):
+            m.box((x - 3, y - 3, -8), (x + 3, y + 3, 42.4), "Kayu")
+        m.box((x - 2, 61, 14), (x + 2, 89, 19), "Kayu")
+    a, b = np.array((16.0, 22.0, 90.0)), np.array((137.0, 72.0, 84.0))
+    along = (b - a) / np.linalg.norm(b - a)
+    side = np.cross((0, 0, 1), along)
+    side /= np.linalg.norm(side)
+    up = np.cross(along, side)
+    for r, flip in ((5.6, 1), (4.7, -1)):
+        rows = [[tuple(a + (b - a) * t + side * r * math.cos(k) + up * r * math.sin(k)) for k in circle(13, math.pi, TAU)[::flip]] for t in (0, 0.25, 0.5, 0.75, 1)]
+        m.sheet(rows, "Meteran" if flip > 0 else "Kayu_Muda")
+    for t in (0.02, 0.36, 0.7, 0.98):
+        c = a + (b - a) * t
+        m.tube([tuple(c + side * 5.6 * math.cos(k) + up * 5.6 * math.sin(k)) for k in circle(13, math.pi, TAU)], 0.9, "Kayu_Muda", 7)
+    for t, foot in ((0.40, 76), (0.62, -6)):
+        c = a + (b - a) * t
+        m.tube([(c[0], c[1], foot), (c[0], c[1], c[2] - 11)], 2.0, "Kulit_Kayu", 9)
+        for s in (-1, 1):
+            tip = c + side * s * 7.6
+            m.tube([(c[0], c[1], c[2] - 13), (tip[0], tip[1], c[2] + 2)], 1.4, "Kulit_Kayu", 8)
     m.hull((-80, -80, 0), (80, 80, 80))
+    m.hull((80, 57, 0), (156, 93, 46))
     return m.build(0.5)
 
 
 def engkol_sumur():
     """Titik nol di ujung batang penggulung, berputar di sumbu X."""
     m = Model("SM_SumurEngkol")
-    m.tube([(0, 0, 0), (8, 0, 0), (8, 0, -22), (22, 0, -22)], 1.8, "Besi", 9)
-    m.lathe([(0, 10), (2.8, 10), (3.2, 16), (2.8, 22), (0, 22)], "Kayu_Muda", 14, (0, 0, -22), 0)
+    m.tube([(0, 0, 0), (8, 0, 0), (8, 0, -22), (34, 0, -22)], 1.8, "Besi", 9)
+    # Cukup panjang untuk dua tangan.
+    m.lathe([(0, 10), (2.6, 10), (2.9, 22), (2.6, 34), (0, 34)], "Kayu_Muda", 14, (0, 0, -22), 0)
     return m.build(0)
 
 
@@ -163,10 +198,19 @@ def sepeda():
     m.lathe([(6.2, 3), (0, 4.2)], "Lampu_Kecil", 20, (46, 0, 92), 0)
     m.tube([P(-8, 52.4, 4), P(-56, 40, 4)], 0.7, "Besi", 6)
     m.tube([P(-8, 39.6, 4), P(-56, 32, 4)], 0.7, "Besi", 6)
-    for y in (-7, 0, 7):
-        m.tube([(-26, y * 0.6, 77), (-84, y, 76)], 0.9, "Besi", 7)
-    m.tube([(-80, 7, 76), (-57, 5, 37)], 0.8, "Besi", 6)
-    m.tube([(-80, -7, 76), (-57, -5, 37)], 0.8, "Besi", 6)
+    # Boncengan panjang berpapan: dulu tempat Kirana duduk, sekarang tempat rumahnya.
+    for y in (-7, 7):
+        m.tube([(-26, y * 0.6, 77), (-44, y, 76), (-114, y, 76)], 1.1, "Besi", 7)
+        m.tube([(-108, y, 76), (-57, y * 0.72, 37)], 1.0, "Besi", 6)
+        m.tube([(-62, y, 76), (-57, y * 0.72, 37)], 0.9, "Besi", 6)
+    for i in range(4):
+        m.tint = rng.random()
+        m.box((-113 + i * 18.4, -12.5, 76.6), (-96.4 + i * 18.4, 12.5, 78.6), "Kayu_Muda")
+    m.tint = 0
+    # Dinamo botol yang rodanya menempel di ban belakang. Kabelnya digambar di ARdtGarden::DrawWire.
+    m.lathe([(0, -7), (2.9, -6.4), (3.1, 3.6), (2.0, 5.0), (0, 5.2)], "Logam", 18, (-83.5, -7.4, 58))
+    m.lathe([(1.0, 5), (1.0, 7), (2.3, 7.2), (2.3, 9.6), (0, 9.8)], "Hitam", 14, (-83.5, -7.4, 58))
+    m.tube([(-83.5, -5, 56), (-72, -5, 50)], 0.9, "Besi", 6)
     for k in range(6):
         z, r = 80 + k * 4.6, 1 + k * 0.045
         m.tube([(62 + 15 * r * math.copysign(abs(math.cos(a)) ** 0.5, math.cos(a)), 17 * r * math.copysign(abs(math.sin(a)) ** 0.5, math.sin(a)), z) for a in circle(33)], 1.2, "Rotan", 6)
@@ -180,7 +224,7 @@ def sepeda():
         leaf_cluster(m, p, 11, 5)
         flower_head(m, p + (rng.normal(0, 4), rng.normal(0, 4), rng.uniform(9, 16)), (rng.normal(0, 0.4), rng.normal(0, 0.4), 1), 5.2, ("Bunga_Kuning", "Bunga_Merah", "Bunga_Putih")[i % 3], 8)
     m.tube([P(-30, 32), (-36, -22, 0)], 1.2, "Besi", 7)
-    m.hull((-88, -20, 0), (92, 20, 100))
+    m.hull((-114, -20, 0), (92, 20, 100))
     return m.build(0)
 
 
@@ -676,8 +720,8 @@ def gambar_krayon():
         m.beam((s * 26, 4, 0), (s * 8, -8, 128), 5, 4, "Kayu_Muda", (1, 0, 0))
     m.beam((0, -40, 0), (0, -9, 124), 5, 4, "Kayu_Muda", (1, 0, 0))
     m.box((-34, -3, 42), (34, 7, 46), "Kayu_Muda")
-    m.box((-31, -3.4, 46), (31, -1.4, 108), "Kayu", turn=(0, -5), pivot=(0, 0, 46))
-    m.picture((0, 1.4, 77), (28, 0, 0), (0, -2.45, 28), (0, 0.996, 0.087), "Isi", cell(0, 3))
+    m.box((-31, -3.4, 46), (31, -1.4, 108), "Kayu", turn=(0, 5), pivot=(0, 0, 46))
+    m.picture((0, -3.7, 77), (28, 0, 0), (0, -2.45, 28), (0, 0.996, 0.087), "Isi", cell(0, 3))
     for i, mat in enumerate(("Kain_Merah", "Cat_Biru", "Meteran", "Daun_Semak")):
         m.tube([(-24 + i * 7, 4.6, 47.2), (-18.6 + i * 7, 5.0, 47.2)], 0.9, mat, 8)
     m.hull((-30, -30, 0), (30, 8, 110))
@@ -776,8 +820,22 @@ def gembok():
     return m.build(0)
 
 
+def kunci_kebun():
+    """Kunci besi tua pintu kebun, dengan gantungan kain merah. Dibuat besar supaya terlihat sambil lari."""
+    m = Model("SM_KunciKebun")
+    m.tube([(0, 8.5 * math.cos(a), 21 + 8.5 * math.sin(a)) for a in circle(33)], 2.0, "Logam", 14)
+    m.tube([(0, 0, 13), (0, 0, -20)], 2.0, "Logam", 16)
+    for z, r in ((12.0, 3.4), (9.0, 2.9)):
+        m.tube([(0, 0, z - 0.9), (0, 0, z + 0.9)], r, "Logam", 18)
+    for z, wide in ((-18.0, 8.5), (-13.2, 6.2), (-9.6, 8.5)):
+        m.box((-1.3, 0.5, z - 1.3), (1.3, wide, z + 1.3), "Logam")
+    m.tube([(0, -7.5, 27), (0.5, -11, 24), (0.8, -13, 18)], 0.7, "Rotan", 8)
+    m.prism([(-15.5, 18), (-10.5, 18), (-9.6, 3), (-13, 6), (-16.6, 3)], 0, -0.6, 0.6, "Bunga_Merah")
+    return m.build(0.4)
+
+
 GROUPS = {
-    "kebun": (rangka_ayun, ayunan, sumur, engkol_sumur, timba, sepeda, roda, engkol, kandang, ayam, orangan, bedeng, pagar_pintu, pintu_kebun, kamera_tua),
+    "kebun": (rangka_ayun, ayunan, sumur, engkol_sumur, timba, sepeda, roda, engkol, kandang, ayam, orangan, bedeng, pagar_pintu, pintu_kebun, kamera_tua, kunci_kebun),
     "loteng": (loteng, kulit_loteng, loteng_isi, kotak_foto, gambar_krayon, perahu_kertas, helm, celengan, tangga_tali, pintu_loteng, gembok),
 }
 if __name__ == "__main__":

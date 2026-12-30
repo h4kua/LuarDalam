@@ -25,11 +25,13 @@ enum class ESoupAct : uint8;
  *   kecil_cebur: seperti kecil, tetapi Kirana sengaja tercebur dari perahu
  *   sup, balon: mulai dari kabut atau dari balon, berhenti begitu bagiannya selesai. balon_lanjut: dari balon sampai tamat. sup_adegan: memutar adegan wangi. sup_kabut: Damar nekat menembus kabut. sup_tombol dan balon_stik lewat jalur masukan sungguhan
  *   lompat, terobos: berusaha curang. Kirana melompati lubang lantai, Damar menyeberangi sungai tanpa teratai
+ *   Akhiran _iseng berlaku untuk semua bagian: di sela-sela mainnya, kedua pemain berulah sembarangan. -RdtBenih=<angka> mengulang ulah yang sama
  *   air: mulai dari titik simpan Keran, berhenti begitu gerbang terbuka
  *   foto: mengajak, menerima, sekali meleset, sekali salah gaya, lalu gaya bebas, dan memastikan kedua tokoh kembali ke tempatnya. foto_tombol dan foto_stik lewat jalur masukan sungguhan
  *   menu: menu awal, pengaturan, jeda, lalu mengulang bagian, semuanya lewat papan ketik
  *   judul: menonton gaya kedua tokoh di menu awal dari dekat, dari kiri sampai ke belakang
  *   adegan: menonton pembuka sampai habis, satu tangkapan layar untuk tiap gambar
+ *   malam: malam pembuka, dari genteng bocor sampai Kirana masuk loteng. malam_terperosok: Kirana sengaja jatuh dari jembatan dulu. malam_diam: Damar tidak mengerjakan apa pun
  *   album: membuka semua halaman bab, memastikan yang terkunci tidak bisa dimainkan, lalu memulai pembuka
  * Setelah itu ia mencatat hasil dan menutup game.
  */
@@ -56,9 +58,13 @@ public:
 	bool PlaysIntro() const { return Scenario == TEXT("selesai") || Scenario == TEXT("adegan") || (PressesKeys() && GetStart().IsEmpty() && !Scenario.StartsWith(TEXT("foto"))); }
 
 	/** Bagian bab tempat skenario ini mulai. Kosong berarti dari awal. */
-	FString GetStart() const { return Scenario.StartsWith(TEXT("tangga")) ? FString(TEXT("tangga")) : Scenario.StartsWith(TEXT("sumber")) ? FString(TEXT("sumber")) : Scenario.StartsWith(TEXT("titipan")) ? FString(TEXT("titipan")) : Scenario.StartsWith(TEXT("kincir")) || Scenario == TEXT("terobos") ? FString(TEXT("kincir")) : Scenario.StartsWith(TEXT("kecil")) ? FString(TEXT("kecil")) : Scenario.StartsWith(TEXT("sup")) ? FString(TEXT("sup")) : Scenario.StartsWith(TEXT("balon")) ? FString(TEXT("balon")) : Scenario.StartsWith(TEXT("bos")) ? FString(TEXT("bos")) : Scenario == TEXT("air") || Scenario.StartsWith(TEXT("air_")) ? FString(TEXT("air")) : FString(); }
+	FString GetStart() const { return Scenario.StartsWith(TEXT("tamat")) ? FString(TEXT("titipan")) : Scenario.StartsWith(TEXT("utuh")) ? FString(TEXT("genteng")) : Scenario.StartsWith(TEXT("malam")) ? FString(TEXT("genteng")) : Scenario.StartsWith(TEXT("talang")) ? FString(TEXT("talang")) : Scenario.StartsWith(TEXT("tempuran")) ? FString(TEXT("tempuran")) : Scenario.StartsWith(TEXT("gorong")) ? FString(TEXT("gorong")) : Scenario.StartsWith(TEXT("balai")) ? FString(TEXT("balai")) : Scenario.StartsWith(TEXT("angkot")) ? FString(TEXT("angkot")) : Scenario.StartsWith(TEXT("tangga")) ? FString(TEXT("tangga")) : Scenario.StartsWith(TEXT("sumber")) ? FString(TEXT("sumber")) : Scenario.StartsWith(TEXT("titipan")) ? FString(TEXT("titipan")) : Scenario.StartsWith(TEXT("kincir")) || Scenario == TEXT("terobos") ? FString(TEXT("kincir")) : Scenario.StartsWith(TEXT("kecil")) ? FString(TEXT("kecil")) : Scenario.StartsWith(TEXT("sup")) ? FString(TEXT("sup")) : Scenario.StartsWith(TEXT("balon")) ? FString(TEXT("balon")) : Scenario.StartsWith(TEXT("bos")) ? FString(TEXT("bos")) : Scenario == TEXT("air") || Scenario == TEXT("air_iseng") || Scenario.StartsWith(TEXT("air_")) ? FString(TEXT("air")) : FString(); }
 	/** Skenario pendek berhenti begitu gerbang kebun terlewati. */
-	bool PlaysWholeChapter() const { return PlaysIntro() || Scenario.StartsWith(TEXT("kecil")) || Scenario.StartsWith(TEXT("bos")) || Scenario == TEXT("balon_lanjut"); }
+	bool PlaysWholeChapter() const { return PlaysIntro() || Scenario.StartsWith(TEXT("kecil")) || Scenario.StartsWith(TEXT("bos")) || Scenario == TEXT("balon_lanjut") || PlaysNight(); }
+	/** Cerita malam sampai tamat: "tamat" dari kampung, "utuh" dari menit pertama. */
+	/** Babak yang jalurnya sedang dipakai. Tiap babak baru mulai dari titik pertama. */
+	int32 PathBeat = -1;
+	bool PlaysNight() const { return Scenario.StartsWith(TEXT("tamat")) || Scenario.StartsWith(TEXT("utuh")); }
 
 	FRdtInput Damar;
 	FRdtInput Kirana;
@@ -76,6 +82,13 @@ private:
 	/** Skenario yang berakhiran "acak": tombol ditekan sembarangan dulu, baru bagiannya diselesaikan. */
 	bool PlaysRandom() const { return Scenario.EndsWith(TEXT("acak")); }
 	void Fiddle(float DeltaTime);
+	/** Mengisi masukan kedua pemain dengan tombol sembarangan, dan mencatat kalau ada yang keluar dari dunia. */
+	void Scribble(float DeltaTime);
+	/** Skenario yang berakhiran "iseng": bagiannya dimainkan seperti biasa, tetapi berkali-kali diselingi ulah yang tidak ada hubungannya dengan tujuan. */
+	bool PlaysPranks() const { return Scenario.EndsWith(TEXT("iseng")); }
+	bool Prank(float DeltaTime);
+	double PrankWait = 4.0, PrankLeft = 0.0;
+	int32 PrankKind = 0, Pranks = 0;
 	static constexpr double FiddleLong = 45.0;
 	double FiddleTime = 0.0, FiddleWait = 0.0;
 	FRdtInput FiddleDamar, FiddleKirana;
@@ -132,6 +145,12 @@ private:
 
 	void Next();
 	void Shot(const FString& Name);
+	/** -RdtKeliling=9: tiap babak, sesudah sembilan detik, Damar dan Kirana berhenti dan menoleh ke empat arah. Untuk mencari pemandangan yang kosong. */
+	bool LookAround(float DeltaTime);
+	/** Berjalan di setapak penyambung, melompati parit dan batangnya. */
+	void SolveTrail();
+	TSet<int32> Looked;
+	double LookTime = -1.0, LookYaw[2] = {};
 	void Finish(bool bPassed, const FString& Detail);
 	void Observe(const AKiranaCharacter& Person, const FVector& Local);
 	void NoteFall(const AKiranaCharacter& Person, const FVector& Local, double CabinetX);
@@ -176,6 +195,22 @@ private:
 	void SolveMendKirana(const AKiranaCharacter& Person);
 	// Bagian Mata Air Kakek, di RdtAutopilotSpring.cpp.
 	void SolveSpring(const AKiranaCharacter& Person);
+	/** Talang tebing, di RdtAutopilotTalang.cpp. */
+	/** Malam pembuka, di RdtAutopilotMalam.cpp. Salah kalau bagiannya sudah lewat dan jalur biasa yang meneruskan. */
+	bool SolveNight(const AKiranaCharacter& Person);
+	int32 RoofStep = 0;
+	double LastNight = 0.0;
+	void SolveGutter(const AKiranaCharacter& Person);
+	/** Tempuran, di RdtAutopilotTempuran.cpp. */
+	void SolveConfluence(const AKiranaCharacter& Person);
+	/** Memutar sorot ke titik di Tempuran. Benar kalau sudah tepat. */
+	bool AimBeam(const FVector& Spot);
+	/** Balai dan angkot, di RdtAutopilotTukar.cpp. */
+	void SolveHall(const AKiranaCharacter& Person);
+	void SolveRide(const AKiranaCharacter& Person);
+	void SolvePipe(const AKiranaCharacter& Person);
+	int32 HallPole = -1;
+	void SolveLamps(const AKiranaCharacter& Person);
 	/** Skenario sumber_goyang: rakitnya digoyang keras sampai ke bibir sumur. */
 	bool Rocks(const struct FSpringSim& Sim) const;
 	/** Skenario sumber_adegan dan sumber_bablas: sesudah keluar sumur, keduanya berlari dan melompat sembarangan selama setengah menit. */
@@ -224,6 +259,11 @@ private:
 
 	// Bagian Sup dan Balon, di RdtAutopilotSoup.cpp.
 	void SolveSoup(const AKiranaCharacter& Person);
+	/** Skenario bos_pagar: Damar mencoba memanjat keluar dari kebun di tengah bos. */
+	bool ClimbFence();
+	int32 Fence = -1;
+	int32 Climbed = 0;
+	double FenceTime = 0.0;
 	/** Skenario bos_oleng: Damar sudah guling sekali. */
 	bool bToppled = false;
 	void SliceGrass(const AKiranaCharacter& Person, const FVector& Feet, ESoupAct Hers);
@@ -231,10 +271,19 @@ private:
 	void TurnDamar(double Yaw);
 	void GlideTo(const AKiranaCharacter& Person, const FVector& Feet, const FVector2D& Goal);
 	int32 SoupStage = -1;
-	bool bWasInMist = false;
+	/** Pijakan terakhir Kirana di gudang. */
+	int32 SoupFrom = 0;
+	bool bWasInMist = false, bWasBehindPlank = false;
 
 	// Kebun dan ruang raksasa, di RdtAutopilotGarden.cpp. Feet dan Goal dalam cm rumah.
 	void SolveTiny(const AKiranaCharacter& Person);
+	/** Dikejar Oyen di halaman, dan cara lari yang sama di babak pertama bosnya. */
+	void Escape(const AKiranaCharacter& Person);
+	void Flee(const FVector2D& Center, double Ring);
+	double FleeSide = 1.0, StuckBrotherAt = 0.0;
+	int32 FleeTurns = 0;
+	bool bFleeTurned = false;
+	FVector2D StuckBrother = FVector2D::ZeroVector;
 	void SolveBoss(const AKiranaCharacter& Person);
 	void ShootPhotos();
 	void HuntHens(const AKiranaCharacter& Person, const FVector& Feet);

@@ -81,6 +81,8 @@ namespace RdtKeys
 
 	/** Mengganti {P}, {Enter}, {E}, dan seterusnya di dalam kalimat dengan nama tombol yang sedang dipakai. */
 	FString Fill(const FString& Text);
+	/** Sama, tetapi tulisannya sudah dalam bahasa yang dipilih. */
+	FString Marks(const FString& Text);
 	/** Nama tombol di balik satu tanda, untuk di dalam kalimat. */
 	FString Say(const FString& Mark, bool bDamar);
 }

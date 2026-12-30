@@ -22,6 +22,19 @@ namespace
 
 	// Urutannya sekaligus urutan mengajarkannya: yang di atas didahulukan kalau beberapa cocok.
 	const FRdtLesson Lessons[] = {
+		// Malam pembuka: keduanya masih di luar, sebesar biasa.
+		{TEXT("jalan"), true, TEXT("{Jalan}"), TEXT("Jalan"), TEXT("Kamu Damar, yang jaga rumah."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Genteng; }, Walked},
+		{TEXT("jalan"), false, TEXT("{WASD}"), TEXT("Jalan"), TEXT("Kamu Kirana, baru turun dari bus."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Genteng; }, Walked},
+		{TEXT("lihat"), true, TEXT("{Kamera}"), TEXT("Lihat sekitar"), TEXT("Putar pandanganmu ke arah mana saja."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Genteng; }, Looked, 18.0},
+		{TEXT("lihat"), false, TEXT("{KameraK}"), TEXT("Lihat sekitar"), TEXT("Putar pandanganmu ke arah mana saja."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Genteng; }, Looked, 18.0},
+		{TEXT("pakai"), true, TEXT("{P}"), TEXT("Pakai"), TEXT("Buat angkat, buka, dan ambil barang."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Genteng && FVector::Dist2D(House.Damar->GetActorLocation(), FVector(120.0, -255.0, 0.0)) < 170.0; }, Used},
+		{TEXT("lompat"), false, TEXT("{Spasi}"), TEXT("Lompat"), TEXT("Lari dulu, baru lompat, biar jauh."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Genteng && House.Night.Bridge.On >= FBridgeSim::Count - 11; }, Jumped},
 		{TEXT("pakai"), true, TEXT("{P}"), TEXT("Pakai"), TEXT("Buat angkat, buka, dan ambil barang."),
 			[](const FHouse& House) { return House.Beat == EStoryBeat::Angkat && IsNearHouse(House); }, Used},
 		{TEXT("miring"), true, TEXT("{IJKL}"), TEXT("Miringkan rumah"), TEXT("Isinya ikut miring. Kirana bisa merosot."),
@@ -48,6 +61,42 @@ namespace
 		// Alat baru dikenalkan sekali, waktu pertama kali dipegang.
 		{TEXT("lompat"), true, TEXT("{Enter}"), TEXT("Lompat"), TEXT("Kamu lompat, seisi rumah ikut mental."),
 			[](const FHouse& House) { return House.Beat == EStoryBeat::Tangga && House.bStairs && !House.Mend.bParked; }, Jumped},
+		{TEXT("putar"), true, TEXT("{Jalan}"), TEXT("Putar badan"), TEXT("Kamu hadap mana, rumahnya ikut hadap situ."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Talang && House.bAttic && House.Lamps.bPeer; }, Walked, 20.0},
+		{TEXT("intip"), false, TEXT("{WASD}"), TEXT("Geser pandangan"), TEXT("Cuma sedikit. Sisanya minta Damar memutar rumah."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Talang && House.bAttic && House.Lamps.bPeer; }, Walked, 20.0},
+		{TEXT("luncur"), true, TEXT("{Jalan}"), TEXT("Condong, rem, dorong"), TEXT("Samping buat condong, mundur ngerem, maju dorong."),
+			[](const FHouse& House) { return House.bGutter; }, Walked, 20.0},
+		{TEXT("pemberat"), false, TEXT("{AD}"), TEXT("Jadi pemberat"), TEXT("Rumahnya miring ke arah kamu berdiri."),
+			[](const FHouse& House) { return House.bGutter; }, Strafed, 20.0},
+		{TEXT("sorot"), false, TEXT("{WASD}"), TEXT("Arahkan lampu"), TEXT("Damar cuma bisa jalan cepat di tempat yang terang."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Tempuran && House.Confluence.bLens; }, Walked, 20.0},
+		{TEXT("keran"), false, TEXT("{WASD}"), TEXT("Putar keran"), TEXT("Maju buka, mundur tutup. Dilepas, nutup sendiri."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Tempuran && House.Confluence.bValve; }, Walked, 20.0},
+		{TEXT("panjat"), true, TEXT("{Jalan}"), TEXT("Pindah pegangan"), TEXT("Yang mengkilap licin. Yang gelap belum bisa dipegang."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Tempuran && House.Confluence.Stage == EConfluence::Roots && House.Confluence.bBusy; }, Walked, 20.0},
+		{TEXT("imbang"), true, TEXT("{Jalan}"), TEXT("Jaga imbang"), TEXT("Batangnya oleng ke satu sisi, kamu ke sisi satunya."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Tempuran && House.Confluence.Stage == EConfluence::Log && House.Confluence.bBusy; }, Strafed, 20.0},
+		{TEXT("roda"), true, TEXT("{Jalan}"), TEXT("Jalan di roda"), TEXT("Rodanya bawa kamu turun. Jalan terus ke puncaknya."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Tempuran && House.Confluence.Stage == EConfluence::Wheel && House.Confluence.bRides; }, Strafed, 20.0},
+		{TEXT("guling"), true, TEXT("{Jalan}"), TEXT("Gulingkan rumah"), TEXT("Dorong ke samping. Atapnya harus pas ke celah."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Gorong && House.Pipe.bStuck; }, Strafed, 25.0},
+		{TEXT("palang"), false, TEXT("{E}"), TEXT("Pindahkan palang"), TEXT("Cuma satu. Pasang di sisi yang mau jadi lantai."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Gorong && House.Pipe.bStuck; }, Used, 30.0},
+		{TEXT("bayangan"), false, TEXT("{WASD}"), TEXT("Jadi raksasa"), TEXT("Maju ke lampu, bayanganmu membesar. Mundur, mengecil."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Balai && House.bShade; }, Walked, 20.0},
+		{TEXT("tiang"), true, TEXT("{P}"), TEXT("Angkat tiang"), TEXT("Tahan terpalnya. Kalau tiangnya oleng, kamu cepat capek."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Balai && House.bSeated; }, Used, 30.0},
+		{TEXT("tali"), false, TEXT("{E}"), TEXT("Tarik tali"), TEXT("Pindah ke sisi yang kendor dulu, baru tarik."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Angkot && House.Angkot.Stage == EAngkotStage::Ropes; }, Used, 25.0},
+		{TEXT("ketuk"), true, TEXT("{P}"), TEXT("Ketuk dinding"), TEXT("Kasih tahu Kirana sisi yang kendor."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Angkot && House.Angkot.Stage == EAngkotStage::Ropes; }, Used, 25.0},
+		{TEXT("merebah"), false, TEXT("{WASD}"), TEXT("Merebah dan condong"), TEXT("Mundur buat merebah. Samping buat menghindar."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Angkot && House.Angkot.Stage == EAngkotStage::Fog; }, Walked, 20.0},
+		{TEXT("lampu"), true, TEXT("{Jalan}"), TEXT("Sorot jalan"), TEXT("Kirana nggak bisa lihat ke depan. Kamu matanya."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Angkot && House.Angkot.Stage == EAngkotStage::Fog; }, Walked, 20.0},
+		{TEXT("ganjal"), false, TEXT("{E}"), TEXT("Lempar ganjal"), TEXT("Cuma nahan kalau rodanya lagi napak."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Angkot && House.Angkot.Stage == EAngkotStage::Climb; }, Used, 25.0},
 		{TEXT("bidik"), true, TEXT("{IJKL}"), TEXT("Bidik ketapel"), TEXT("Tahan sambil arahkan ke yang mau kamu tembak."),
 			[](const FHouse& House) { return House.Beat == EStoryBeat::Kincir && House.Mend.bSling && House.Mend.bParked; }, Tilted},
 		{TEXT("tembak"), true, TEXT("{Tembak}"), TEXT("Tembak"), TEXT("Tekan selagi membidik."),
@@ -56,14 +105,18 @@ namespace
 			[](const FHouse& House) { return House.Mend.bParked && House.Mend.bScope; }, Walked, 25.0},
 		{TEXT("lori"), false, TEXT("{AD}"), TEXT("Jalankan rumah"), TEXT("Rumahnya di atas rel. Berat badanmu yang bikin jalan."),
 			[](const FHouse& House) { return House.Spring.bInside && !House.Spring.bAfloat; }, Strafed},
-		{TEXT("lampu"), false, TEXT("{E}"), TEXT("Sentak tali lampu"), TEXT("Lampunya terang sebentar. Kelelawar nggak suka."),
-			[](const FHouse& House) { return House.Spring.bInside && !House.Spring.bAfloat; }, Used},
+		{TEXT("lampu"), false, TEXT("{E}"), TEXT("Tarik tali lampu"), TEXT("Sekali buat matikan, sekali lagi buat nyalakan."),
+			[](const FHouse& House) { return House.Spring.IsRiding() && House.Spring.bAboard; }, Used},
+		{TEXT("papan"), true, TEXT("{Jalan}"), TEXT("Geser di papan"), TEXT("Ada batu yang menjuntai. Pindah ke sisi yang kosong."),
+			[](const FHouse& House) { return House.Spring.IsRiding() && House.Spring.bAboard; }, Walked, 16.0},
 		{TEXT("tuas"), true, TEXT("{P}"), TEXT("Tarik, putar"), TEXT("Buat tuas, akar, dan roda di dalam gua."),
-			[](const FHouse& House) { return House.Spring.bInside && !House.Spring.bAfloat; }, Used, 14.0},
+			[](const FHouse& House) { return House.Spring.bInside && House.Spring.bDocked && !House.Spring.bAfloat; }, Used, 14.0},
 		{TEXT("rakit"), false, TEXT("{AD}"), TEXT("Pindah berat"), TEXT("Rakitnya oleng ke arah kalian berdiri."),
 			[](const FHouse& House) { return House.Spring.bInside && House.Spring.bAfloat; }, Strafed, 16.0},
 		{TEXT("rakit"), true, TEXT("{Jalan}"), TEXT("Pindah berat"), TEXT("Rakitnya oleng ke arah kalian berdiri."),
 			[](const FHouse& House) { return House.Spring.bInside && House.Spring.bAfloat; }, Walked, 16.0},
+		{TEXT("sandar"), true, TEXT("{IJKL}"), TEXT("Miringkan pelan"), TEXT("Rumahnya bersandar, jadi miringnya bertahan."),
+			[](const FHouse& House) { return House.Beat == EStoryBeat::Titipan && House.bLeaned && House.Titip.Where == ETitip::Plank; }, Tilted, 14.0},
 		{TEXT("tahan"), false, TEXT("{Shift}"), TEXT("Tahan barangnya"), TEXT("Selama ditahan, dia diam. Lepas, dia meluncur."),
 			[](const FHouse& House) { return House.Beat == EStoryBeat::Titipan && House.Titip.Where == ETitip::Plank; }, Gripped},
 		{TEXT("layang"), false, TEXT("{AD}"), TEXT("Jaga layangan"), TEXT("Di tengah angin, benangnya paling kencang."),
@@ -110,7 +163,19 @@ void FRdtLessons::SkipBasics()
 	}
 }
 
-void FRdtLessons::Feed(bool bDamar, const FRdtInput& Input, const UHouseStateSubsystem& House, double Dt)
+void FRdtLessons::Learn(int32 Index)
+{
+	// Tombol yang sama bisa diajarkan di malam pembuka atau di Bab 1. Sekali bisa, kembarannya tidak muncul lagi.
+	for (int32 Twin = 0; Twin < int32(UE_ARRAY_COUNT(Lessons)); ++Twin)
+	{
+		if (Lessons[Twin].bDamar == Lessons[Index].bDamar && FCString::Strcmp(Lessons[Twin].Id, Lessons[Index].Id) == 0)
+		{
+			Known.Add(Twin);
+		}
+	}
+}
+
+void FRdtLessons::Feed(bool bDamar, const FRdtInput& Input, const UHouseStateSubsystem& House, double Dt, bool bSeen)
 {
 	if (!House.Damar.IsValid() || !House.House.IsValid() || House.bScene)
 	{
@@ -147,7 +212,7 @@ void FRdtLessons::Feed(bool bDamar, const FRdtInput& Input, const UHouseStateSub
 			Sum += One.Did(Input, House, Dt);
 			if (Sum > 1.6)
 			{
-				Known.Add(Index);
+				Learn(Index);
 				continue;
 			}
 		}
@@ -169,16 +234,16 @@ void FRdtLessons::Feed(bool bDamar, const FRdtInput& Input, const UHouseStateSub
 				continue;
 			}
 		}
-		Desk.Age += Dt;
+		Desk.Age += bSeen ? Dt : 0.0;
 		Desk.Progress = FMath::Min(1.0, Desk.Progress + One.Did(Input, House, Dt));
 		if (Desk.Progress >= 1.0)
 		{
-			Known.Add(Index);
+			Learn(Index);
 			Desk.DoneAge = 0.0;
 		}
 		else if (Desk.Age > One.Long)
 		{
-			Known.Add(Index);
+			Learn(Index);
 			Desk = FDesk();
 			Desk.Rest = 1.0;
 		}

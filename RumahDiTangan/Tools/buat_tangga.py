@@ -430,7 +430,13 @@ def slats(m, x, y, z0, z1, gap=2.0):
     m.tint = 0
     for sx in (-1, 1):
         for sy in (-1, 1):
-            m.box((min(sx * (x + 1), sx * (x - 7)), min(sy * (y + 1), sy * (y + 0.1)), z0), (max(sx * (x + 1), sx * (x - 7)), max(sy * (y + 1), sy * (y + 0.1)), z1), "Papan")
+            m.tint = rng.random()
+            m.box((min(sx * (x + 1.4), sx * (x - 8)), min(sy * (y + 1.8), sy * (y + 0.1)), z0), (max(sx * (x + 1.4), sx * (x - 8)), max(sy * (y + 1.8), sy * (y + 0.1)), z1), "Kayu_Muda", grain=2)
+            # Kepala paku, dua di tiap bilah.
+            for r in range(rows):
+                for part in (0.28, 0.72):
+                    m.ball((sx * (x - 3.2 + rng.uniform(-0.8, 0.8)), sy * (y + 1.9), z0 + (r + part) * tall), (0.9, 0.5, 0.9), "Besi", 7, 4)
+    m.tint = 0
 
 
 def peti_kayu():
@@ -457,54 +463,100 @@ def meja_kayu():
 
 
 def alas_kasur():
-    """Peti-peti di bawah kasur pegas. Bibirnya menonjol ke arah jalan (Y positif) dan jadi pijakan."""
+    """Dipan Nenek: ranjang kayu berlaci dengan sandaran kepala di ujung X positif. Lebih lebar dari kasurnya, dan sisanya (Y positif) jadi pijakan."""
     m = Model("SM_AlasKasur")
-    x, y, top = box_of("BARANG_KASUR")
-    lip = denah.BARANG_BIBIR[3] - denah.BARANG_KASUR[3]
+    x, y, _ = box_of("BARANG_KASUR")
+    far = y + denah.BARANG_BIBIR[3] - denah.BARANG_KASUR[3]
     high = denah.BARANG_BIBIR[4]
-    for x0, x1 in ((-x, -2), (2, x)):
-        part = Model("x")
-        w, middle = (x1 - x0) / 2, (x0 + x1) / 2
-        d, off = (2 * y + lip) / 2, lip / 2
-        m.box((x0 + 3, -y + 3, 1), (x1 - 3, y + lip - 3, high - 3), "Kayu")
-        for r in range(4):
-            a, b = r * (high - 3) / 4 + 1, (r + 1) * (high - 3) / 4 - 1
-            for yy in ((-y, -y + 3), (y + lip - 3, y + lip)):
-                m.tint = rng.random()
-                m.box((x0, yy[0], a), (x1, yy[1], b), "Kayu_Muda")
-            for xx in ((x0, x0 + 3), (x1 - 3, x1)):
-                m.tint = rng.random()
-                m.box((xx[0], -y + 3, a), (xx[1], y + lip - 3, b), "Kayu_Muda")
-        m.tint = 0
-        planks(m, x0, x1, -y, y + lip, high - 3, high, "Kayu_Muda", 19)
-        del part, w, middle, d, off
-    m.hull((-x, -y, 0), (x, y + lip, high))
+    for sx in (-1, 1):
+        for yy in (-y + 5, far - 5):
+            m.lathe([(5.0, 0), (5.6, 2), (3.6, 5), (4.8, 9), (4.8, 14)], "Kayu", 14, (sx * (x - 6), yy, 0))
+    m.box((-x + 2, -y + 2, 11), (x - 2, far - 3, high - 4), "Kayu")
+    # Dua laci besar menghadap jalan, dengan bingkai dan kenop.
+    for s in (-1, 1):
+        a, b = sorted((s * 3.0, s * (x - 6)))
+        m.box((a, far - 4, 17), (b, far - 1.2, high - 9), "Bufet")
+        m.box((a + 6, far - 1.6, 23), (b - 6, far - 0.2, high - 15), "Bufet_Pintu")
+        for k in (0.27, 0.73):
+            m.ball((a + (b - a) * k, far + 1.6, (high + 8) / 2), (2.5, 2.5, 2.5), "Logam", 14, 9)
+    m.box((-x, far - 3, high - 9), (x, far, high - 3.4), "Kayu")
+    m.box((-x, -y, high - 9), (-x + 3, far, high - 3.4), "Kayu")
+    planks(m, -x, x, -y, far, high - 3.4, high, "Papan", 19)
+    # Sandaran kepala: dua tiang bubut, papan bawah, jari-jari, dan mahkota melengkung.
+    middle, half = (far - y) / 2, (far + y) / 2 - 5
+    for s in (-1, 1):
+        m.lathe([(4.4, 0), (4.4, high), (5.4, high + 3), (3.4, high + 8), (4.6, high + 30), (3.4, high + 58), (5.0, high + 63), (3.2, high + 67), (4.6, high + 73), (0.2, high + 79)], "Kayu", 16, (x + 4.6, middle + s * half, 0))
+    m.box((x + 2.8, middle - half, 16), (x + 6.4, middle + half, high + 8), "Kayu")
+    for k in range(7):
+        m.lathe([(1.5, high + 8), (2.4, high + 22), (1.3, high + 26), (2.4, high + 30), (1.5, high + 52)], "Kayu", 10, (x + 4.6, middle + half * 0.84 * (k - 3) / 3, 0))
+    arch = [(x + 4.6, middle + half * t, high + 55 + 13 * (1 - t * t)) for t in np.linspace(-1, 1, 21)]
+    m.tube(arch, 3.0, "Kayu", 12)
+    m.tube([(px, py, pz - 7) for px, py, pz in arch[1:-1]], 2.2, "Kayu", 10)
+    m.hull((-x, -y, 0), (x, far, high))
+    m.hull((x, -y, 0), (x + 9, far, high + 66))
     return m.build(0.4)
 
 
 def kasur_pegas():
-    """Kasur pegas berkancing. Titik nolnya di alasnya, supaya memipih ke bawah saat diinjak."""
+    """Kasur lurik berkancing dengan pinggir bulat dan lis merah. Titik nolnya di alasnya, supaya memipih ke bawah saat diinjak."""
     m = Model("SM_KasurPegas")
     x, y, top = box_of("BARANG_KASUR")
     tall = top - denah.BARANG_BIBIR[4]
-    n, k = 34, 18
-    def at(u, v):
-        px, py = -x + 2 * x * u, -y + 2 * y * v
-        dip = 0.0
-        for i in range(6):
-            for j in range(3):
-                bx, by = -x + 2 * x * (i + 0.5) / 6, -y + 2 * y * (j + 0.5) / 3
-                dip += 3.2 * math.exp(-((px - bx) ** 2 + (py - by) ** 2) / 60)
-        round_off = 6 * max(0, max(abs(px) / x, abs(py) / y) - 0.93) / 0.07
-        return (px, py, tall - dip - round_off)
-    grid = [[at(i / n, j / k) for i in range(n + 1)] for j in range(k + 1)]
-    m.sheet(grid, "Batik")
-    m.box((-x, -y, 0), (x, y, tall - 5.4), "Kain_Putih", skip=("z+",))
-    for z in (2, tall - 6):
-        m.tube([(sx * x, sy * y, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], 2.2, "Kain_Merah", 8)
+    curve, corner = 9.0, 11.0
+    tufts = [(-x + 2 * x * (i + 0.5) / 6, -y + 2 * y * (j + 0.5) / 3) for i in range(6) for j in range(3)]
+    # Lurik memanjang: tiap baris titik tepat di batas warnanya, supaya garisnya lurus.
+    rows, colors, at, turn = [-y], [], -y, 0
+    stripes = ((4.4, "Kain_Putih"), (2.6, "Kain_Biru"), (1.6, "Kain_Putih"), (1.5, "Kain_Merah"), (1.6, "Kain_Putih"), (2.6, "Kain_Biru"))
+    while at < y - 0.05:
+        wide, cloth = stripes[turn % len(stripes)]
+        end = min(y, at + wide)
+        for k in range(max(1, round((end - at) / 1.7))):
+            rows.append(at + (end - at) * (k + 1) / max(1, round((end - at) / 1.7)))
+            colors.append(cloth)
+        at, turn = end, turn + 1
+
+    def reach(py):
+        """Setengah panjang di baris ini: sudutnya membulat."""
+        inside = max(0.0, abs(py) - (y - corner))
+        return x - corner + math.sqrt(max(0.0, corner ** 2 - inside ** 2))
+
+    def height(px, py):
+        edge = min(y - abs(py), reach(py) - abs(px))
+        # Di sudut, jarak ke tepi dihitung ke lengkungnya.
+        cx, cy = abs(px) - (x - corner), abs(py) - (y - corner)
+        if cx > 0 and cy > 0:
+            edge = corner - math.hypot(cx, cy)
+        k = min(1.0, max(0.0, edge) / curve)
+        dip = sum(5.2 * math.exp(-((px - bx) ** 2 + (py - by) ** 2) / 34) + 1.1 * math.exp(-((px - bx) ** 2 + (py - by) ** 2) / 220) for bx, by in tufts)
+        return tall - curve + curve * math.sqrt(max(0.0, 1 - (1 - k) ** 2)) - dip * min(1.0, k * 1.2)
+
+    steps = [math.copysign(1 - (1 - abs(t)) ** 1.35, t) for t in np.linspace(-1, 1, 63)]
+    grid = [[(reach(py) * t, py, height(reach(py) * t, py)) for t in steps] for py in rows]
+    part = m.begin(kind="sheet", size=0)
+    for i in range(len(rows) - 1):
+        for j in range(len(steps) - 1):
+            m.poly([grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]], colors[i], part)
+    # Sisi tegaknya sedikit menggembung, dijahit di antara dua lis.
+    ring = []
+    for cx, cy, start in ((x - corner, y - corner, 0), (-x + corner, y - corner, 90), (-x + corner, -y + corner, 180), (x - corner, -y + corner, 270)):
+        for a in np.linspace(start, start + 90, 8):
+            ring.append((cx, cy, math.cos(math.radians(a)), math.sin(math.radians(a))))
+    ring.append(ring[0])
+    low, up = 4.0, tall - curve
+    wall = [[(cx + dx * (corner + 1.7 * math.sin(math.pi * k)), cy + dy * (corner + 1.7 * math.sin(math.pi * k)), low + (up - low) * k) for cx, cy, dx, dy in ring] for k in np.linspace(0, 1, 7)]
+    part = m.begin(kind="sheet", size=0)
     for i in range(6):
-        for j in range(3):
-            m.ball((-x + 2 * x * (i + 0.5) / 6, -y + 2 * y * (j + 0.5) / 3, tall - 3.4), (2.6, 2.6, 1.2), "Kain_Merah", 10, 6)
+        for j in range(len(ring) - 1):
+            m.poly([wall[i][j], wall[i + 1][j], wall[i + 1][j + 1], wall[i][j + 1]], "Kain_Putih", part)
+    for z in (low, up):
+        m.tube([(cx + dx * (corner + 0.4), cy + dy * (corner + 0.4), z) for cx, cy, dx, dy in ring], 1.5, "Kain_Merah", 8)
+    m.box((-x + corner * 0.5, -y + corner * 0.5, 0), (x - corner * 0.5, y - corner * 0.5, low + 0.5), "Kain_Putih")
+    for bx, by in tufts:
+        m.ball((bx, by, height(bx, by) + 0.7), (2.3, 2.3, 1.1), "Kain_Merah", 12, 6)
+    # Gagang kain untuk mengangkatnya, dua di tiap sisi panjang.
+    for s in (-1, 1):
+        for bx in (-x * 0.45, x * 0.45):
+            m.tube([(bx - 9, s * (y + 0.8), up - 7), (bx - 5, s * (y + 4.2), up - 8.5), (bx + 5, s * (y + 4.2), up - 8.5), (bx + 9, s * (y + 0.8), up - 7)], 1.3, "Kain_Biru", 8)
     m.hull((-x, -y, 0), (x, y, tall))
     return m.build(0)
 

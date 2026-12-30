@@ -347,6 +347,29 @@ void FRdtStory::PlayGate()
 	SceneSong = 0.5f;
 	TArray<FRdtShot> Shots;
 	Shots.Add(Film(2.8, {FVector(1930.0, -250.0, 175.0), FVector(2040.0, -200.0, 165.0), FVector(2400.0, 0.0, 160.0), FVector(2420.0, 0.0, 170.0), 50.0f, 46.0f}));
+	if (!House.IsWashedOut())
+	{
+		// Kincirnya sudah tidak butuh air lagi, jadi Kirana menutup kerannya dan dapurnya surut.
+		AKiranaCharacter* Kirana = House.Kirana.Get();
+		const FVector Room = UHouseStateSubsystem::InteriorOrigin, Tap = Room + FVector(585.0, 0.0, 112.0);
+		FRdtShot Shut = Film(3.2, {Tap + FVector(-235.0, 175.0, 95.0), Tap + FVector(-260.0, 160.0, 80.0), Tap + FVector(-60.0, 10.0, -10.0), Tap + FVector(-80.0, 10.0, -35.0), 54.0f, 58.0f});
+		Shut.Share = 0.0;
+		Shut.Begin = [Kirana, Room, Tap]
+		{
+			FRdtScene::Place(Kirana, Room + FVector(505.0, 0.0, 0.0), 0.0);
+			Kirana->Watch = Tap;
+			Kirana->Fiddle(Tap);
+		};
+		Shut.Act = [this](double Time)
+		{
+			if (Time > 0.45 && House.Water.bTapOpen)
+			{
+				House.Water.bTapOpen = false;
+				RdtAsset::Play(Game.GetWorld(), TEXT("derit"), 0.6f, 1.5f);
+			}
+		};
+		Shots.Add(MoveTemp(Shut));
+	}
 	FRdtShot Road = Film(8.0, {FVector(2300.0, -40.0, 230.0), FVector(2480.0, -30.0, 300.0), FVector(3300.0, 60.0, 260.0), FVector(8400.0, 0.0, 1000.0), 54.0f, 30.0f},
 		{TEXT("K?Eh, lampion di bukit nyala sendiri!"),
 			TEXT("J Satu lampion, satu kali akur. Kuhitung dari atap, lho."),
@@ -363,6 +386,8 @@ void FRdtStory::PlayGate()
 	Shots.Add(MoveTemp(Road));
 	Game.PlayScene(TEXT("gerbang"), MoveTemp(Shots), [this]
 	{
+		House.Water.bTapOpen = false;
+		House.Kirana->Watch.Reset();
 		ListAge = 0.0;
 		Say({TEXT("D+Gerbangnya kebuka! Nomor satu beres. Tuh, bisa kan kita."),
 			TEXT("K+Aku yang mikir, kamu yang basah. Adil.")});
@@ -397,6 +422,28 @@ void FRdtStory::PlayAroma()
 		Kirana->Watch = Pot;
 	};
 	Shots.Add(MoveTemp(Ready));
+	if (House.bNight)
+	{
+		// Sarapan dulu. Uapnya sudah mulai mengangkat selimut di cerobong.
+		const FVector Halt(1750.0, 0.0, 0.0);
+		FRdtShot Eat = Film(6.0, {Halt + FVector(255.0, 90.0, 158.0), Halt + FVector(225.0, 74.0, 162.0), Halt + FVector(0.0, 0.0, 140.0), Halt + FVector(0.0, 0.0, 150.0), 48.0f, 44.0f},
+			{TEXT("D+Semangkuk dulu. Laper dari jam tiga."), TEXT("K~Dulu kamu masak ini sendirian, ya, buat Nenek."), TEXT("D+Enam setengah, kata Nenek. Yang ini delapan, lah.")});
+		Eat.Begin = [Damar, Kirana, Halt]
+		{
+			Kirana->Watch.Reset();
+			FRdtScene::Place(Damar, Halt, 0.0);
+			Damar->GetBody()->Mood = int32(ERdtMood::Happy);
+		};
+		Shots.Add(MoveTemp(Eat));
+		Game.PlayScene(TEXT("sarapan"), MoveTemp(Shots), [this, Damar, Halt]
+		{
+			FRdtScene::Place(Damar, Halt, 0.0);
+			PrepareLate(EStoryBeat::Balon);
+			SkipCooking();
+			Enter(EStoryBeat::Balon);
+		});
+		return;
+	}
 	FRdtShot Clears = Film(6.0, {FVector(1390.0, 60.0, 190.0), FVector(1330.0, 40.0, 235.0), FVector(2400.0, 0.0, 95.0), FVector(2700.0, 0.0, 170.0), 56.0f, 50.0f},
 		{TEXT("D?Kir, kabutnya minggir! Beneran ngikut wanginya!"), TEXT("K~Dulu kamu masak ini sendirian, ya, buat Nenek."), TEXT("D+Enam setengah, kata Nenek. Yang ini delapan, lah.")});
 	Clears.Begin = [Damar, Kirana]
@@ -478,9 +525,9 @@ void FRdtStory::PlayCatName()
 	Game.PlayScene(TEXT("oyen"), MoveTemp(Shots), [this]
 	{
 		House.Memories.Oyen.Begin();
-		Say({TEXT("K?Ada kaki kucing di jendela! Segede bus!"),
+		SayKeep({TEXT("K?Ada kaki kucing di jendela! Segede bus!"),
 			TEXT("D!Dia minta kardusnya! Aku kabur ya, Kir, aku kabur!"),
-			TEXT("K!Heh! Aku masih di dalam!")});
+			TEXT("K!Heh! Aku masih di dalam!")}, 2);
 	});
 }
 
@@ -492,7 +539,7 @@ void FRdtStory::SetStorm(double Amount)
 	}
 	StormNow = Amount;
 	static const FRdtAir Rage{17.0, 57.0, 5.4f, 3900.0f, 1.9f, 0.012f, FLinearColor(0.55f, 0.25f, 0.15f), FLinearColor(1.0f, 0.93f, 0.88f), 0.45f};
-	FRdtAir::Mix(FRdtChapter::All()[1].Air, Rage, Amount).Apply(*Game.GetWorld());
+	FRdtAir::Mix(GetAir(), Rage, Amount).Apply(*Game.GetWorld());
 }
 
 void FRdtStory::PlayEnding()

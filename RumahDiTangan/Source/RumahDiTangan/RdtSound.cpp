@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "RdtCharacters.h"
 #include "RdtMixer.h"
+#include "RdtWords.h"
 #include "RumahDiTangan.h"
 #include "Sound/ReverbEffect.h"
 #include "Sound/SoundAttenuation.h"
@@ -230,8 +231,8 @@ void RdtAsset::Warm(TArray<TObjectPtr<UObject>>& Keep)
 
 UAudioComponent* RdtAsset::Speak(const UObject* World, const FString& Line, float Volume)
 {
-	// Namanya dihitung dari kalimatnya sendiri, sama dengan Tools/buat_suara_tokoh.py.
-	const FString Name = FString::Printf(TEXT("S_vo_%08x"), FCrc::StrCrc32(*Line));
+	// Namanya dihitung dari kalimat Indonesianya, juga untuk suara Inggris, sama dengan Tools/buat_suara_tokoh.py.
+	const FString Name = FString::Printf(TEXT("%s_%08x"), RdtWords::IsEnglish() ? TEXT("S_en") : TEXT("S_vo"), FCrc::StrCrc32(*Line));
 	const FString Path = TEXT("/Game/Suara/") + Name;
 	if (!FPackageName::DoesPackageExist(Path))
 	{
@@ -241,7 +242,8 @@ UAudioComponent* RdtAsset::Speak(const UObject* World, const FString& Line, floa
 	// Dipakai untuk teks di video promosi: -LogCmds="LogRdt Verbose".
 	UE_LOG(LogRdt, Verbose, TEXT("RDT_UCAP|%.2f|%s"), World->GetWorld()->GetAudioTimeSeconds(), *Line);
 	USoundBase* Sound = Load<USoundBase>(Path + TEXT(".") + Name);
-	return Sound ? Start(World, Sound, FMath::Max(Volume, 0.001f), 1.0f, true) : nullptr;
+	// Semua ucapan terdengar dari tengah, sama keras dan tanpa gema. Kalau ikut sisi tokohnya, separuh kalimat pelan di satu telinga.
+	return Sound ? UGameplayStatics::SpawnSound2D(World, Sound, FMath::Max(Volume, 0.001f), 1.0f, 0.0f, nullptr, false, true) : nullptr;
 }
 
 UAudioComponent* RdtAsset::Loop(const UObject* World, const FString& Name)

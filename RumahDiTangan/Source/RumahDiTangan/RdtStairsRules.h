@@ -252,6 +252,15 @@ struct FStairSim
 	static constexpr double Grace = 0.28, Early = 0.28;
 	/** Pantulan kasur untuk Damar. Naiknya 138 cm, cukup sampai ke atas lemari. */
 	static constexpr double BedJump = 520.0;
+	/**
+	 * Secepat apa kasurnya melempar balik. Injakan pertama dari tempat lain, atau menolak tepat waktu, terlempar penuh.
+	 * Tanpa menolak, pantulannya mengecil sendiri lalu berhenti, seperti kasur sungguhan. Nol berarti diam.
+	 */
+	static double GetBounce(double Fall, bool bFresh, double PressAge)
+	{
+		const double Rest = Fall * 0.6;
+		return Fall > 150.0 && (bFresh || PressAge < 0.26) ? BedJump : Rest > 130.0 ? FMath::Min(Rest, BedJump * 0.9) : 0.0;
+	}
 	static constexpr double SwayLong = 3.4, SwayWide = 26.0;
 	/** Selama Kirana di ruang tangga, rumahnya cukup dimiringkan sedikit. */
 	static constexpr float MaxTilt = 15.0f;
@@ -276,6 +285,8 @@ struct FStairSim
 	double HopLeft = 0.0, MegaLeft = 0.0;
 	/** Banyaknya lompatan bareng yang berhasil. */
 	int32 Lifts = 0, Megas = 0;
+	/** Banyaknya pantulan penuh Damar di kasur. */
+	int32 Bounces = 0;
 
 	double GetLift() const { return MegaLeft > 0.0 ? Mega : HopLeft > 0.0 ? Shared : Plain; }
 

@@ -8,6 +8,8 @@ namespace
 
 	constexpr double FillPit = 75.0;
 	constexpr double FillRoom = 9.0;
+	constexpr double DrainPit = 90.0;
+	constexpr double DrainRoom = 24.0;
 
 	/** Kelas ringan: mulai meluncur di 8 derajat. */
 	constexpr double LightFriction = 0.14;
@@ -41,6 +43,11 @@ void FWaterSim::Advance(FVector2D TiltDeg, bool bHitsWheel, double Dt)
 		if (bTapOpen)
 		{
 			Level += (Level < 0.0 ? FillPit : FillRoom) * FixedStep;
+		}
+		else
+		{
+			// Keran ditutup: airnya surut lewat celah di dasar lubang lantai.
+			Level = FMath::Max(PitBottom, Level - (Level < 0.0 ? DrainPit : DrainRoom) * FixedStep);
 		}
 
 		const double Over = TiltDeg.X - PourStartDeg;

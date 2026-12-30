@@ -79,6 +79,13 @@ public:
 	UPROPERTY()
 	FString Part;
 
+	/** Titik simpan ceritanya, terpisah dari Bab 1 yang lama. */
+	UPROPERTY()
+	FString NightPart;
+	/** Tahap terakhir di Tempuran. */
+	UPROPERTY()
+	int32 NightRest = 0;
+
 	/** Pengaturan: 0 sampai 10. */
 	UPROPERTY()
 	int32 Volume = 8;
@@ -117,6 +124,9 @@ public:
 	/** Kerasnya suara tokoh, 0 sampai 10. */
 	UPROPERTY()
 	int32 Voice = 7;
+	/** Bahasa tulisan dan suara tokoh: 0 Indonesia, 1 Inggris. */
+	UPROPERTY()
+	int32 Language = 0;
 	/** Petunjuk Pak Jago: 0 hanya kalau ditanya, 1 jarang, 2 sering. Namanya baru, supaya simpanan lama ikut memakai bawaan yang baru. */
 	UPROPERTY()
 	int32 HintRate = 0;

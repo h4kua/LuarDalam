@@ -124,6 +124,11 @@ bool RdtBind::IsAllowed(const FKey& Key, bool bPad, FString& Why)
 	return Why.IsEmpty();
 }
 
+bool RdtBind::IsSlip(EAct Act, const FKey& Key)
+{
+	return Key.IsMouseButton() && (Act == EAct::HisTurnLeft || Act == EAct::HisTurnRight || Act == EAct::HerTurnLeft || Act == EAct::HerTurnRight);
+}
+
 EAct RdtBind::Set(EAct Act, const FKey& Key)
 {
 	const int32 Mine = int32(Act);
@@ -189,7 +194,8 @@ void RdtBind::Load(const TMap<FString, FString>& Saved)
 	{
 		const FInfo& Row = Table()[Index];
 		const FString* Found = Saved.Find(Row.Id);
-		const FKey Key = Found ? FKey(**Found) : Row.Default;
+		const FKey Asked = Found ? FKey(**Found) : Row.Default;
+		const FKey Key = IsSlip(EAct(Index), Asked) ? Row.Default : Asked;
 		FString Why;
 		bGood &= IsAllowed(Key, Row.bPad, Why);
 		for (int32 Before = 0; Before < Index; ++Before)

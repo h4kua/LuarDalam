@@ -84,7 +84,7 @@ void FRdtStory::TickTalk(float DeltaTime)
 	TalkWait -= DeltaTime;
 	const bool bCalm = (House.Beat == EStoryBeat::Intip && Done.Contains(TEXT("cari kunci"))) || House.Beat == EStoryBeat::Jembatan || House.Beat == EStoryBeat::Tangga || (House.Beat == EStoryBeat::Kincir && !House.Mend.bScope)
 		|| (House.Beat == EStoryBeat::Sumber && !House.Spring.bInside) || (House.Beat == EStoryBeat::Air && !House.bTinSeen) || (House.Beat == EStoryBeat::Titipan && House.Titip.Where == ETitip::Rack)
-		|| (House.Beat == EStoryBeat::Sup && !House.Soup.IsSinging() && !House.Soup.IsCooking()) || (House.Beat == EStoryBeat::Kecil && House.bTiny && House.Memories.Toy == EToy::None);
+		|| (House.Beat == EStoryBeat::Sup && !House.bCellar && !House.Soup.IsCooking()) || (House.Beat == EStoryBeat::Kecil && House.bTiny && House.Memories.Toy == EToy::None);
 	if (!bCalm || Lines.Num() > 0 || bStaging || IsQuiet() || Game.GetPhoto() || BeatTime < 6.0)
 	{
 		TalkQuiet = 0.0;
@@ -98,7 +98,7 @@ void FRdtStory::TickTalk(float DeltaTime)
 	for (int32 Index = 0; Index < Talks().Num(); ++Index)
 	{
 		const FTalk& One = Talks()[Index];
-		if (!Talked.Contains(Index) && House.Beat >= One.From && House.Beat <= One.To)
+		if (!House.bNight && !Talked.Contains(Index) && House.Beat >= One.From && House.Beat <= One.To)
 		{
 			Talked.Add(Index);
 			TalkNow = Index;

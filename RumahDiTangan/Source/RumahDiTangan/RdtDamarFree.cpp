@@ -41,7 +41,19 @@ void ADamarCharacter::Roam(const FRdtInput& Input, float DeltaTime)
 	PeekHold = 0.0f;
 	PeekAlpha = FMath::FInterpConstantTo(PeekAlpha, 0.0f, DeltaTime, 4.0f);
 	// Kalau kameranya terdesak sampai ke kepala, badannya disembunyikan dulu dari layarnya sendiri.
-	GetMesh()->SetOwnerNoSee(CameraReach < 0.27);
+	const bool bClose = CameraReach < 0.27;
+	if (GetMesh()->bOwnerNoSee != bClose)
+	{
+		// Rambut, sarung, dan sandalnya ikut, supaya tidak tertinggal melayang.
+		GetMesh()->SetOwnerNoSee(bClose);
+		for (USceneComponent* Part : GetMesh()->GetAttachChildren())
+		{
+			if (UPrimitiveComponent* Worn = Cast<UPrimitiveComponent>(Part))
+			{
+				Worn->SetOwnerNoSee(bClose);
+			}
+		}
+	}
 	URdtBody* Body = GetBody();
 	Body->HoldAlpha = FMath::FInterpConstantTo(Body->HoldAlpha, 0.0f, DeltaTime, 3.0f);
 	Body->Balance = FMath::Min(Body->Balance, Body->HoldAlpha);
@@ -83,11 +95,14 @@ void ADamarCharacter::Roam(const FRdtInput& Input, float DeltaTime)
 		SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(), FRotator(0.0, GetControlRotation().Yaw, 0.0), DeltaTime, 700.0f));
 	}
 	Movement->bOrientRotationToMovement = !bAims;
-	Movement->MaxWalkSpeed = bAims ? AimWalkSpeed : RunSpeed;
+	// Di dasar lembah yang gelap ia meraba. Begitu disorot Kirana, ia berani lari.
+	Pace = RdtMath::Ease(Pace, State->Beat == EStoryBeat::Tempuran && !IsLitHere() ? 0.3 : 1.0, double(DeltaTime), 4.0);
+	Movement->MaxWalkSpeed = (bAims ? AimWalkSpeed : RunSpeed) * Pace;
 	Movement->JumpZVelocity = FreeJump;
 	TOptional<FVector2D> Steer;
 	const ARdtSpring* Cave = State->Spring.bInside ? ARdtSpring::Find(GetWorld()) : nullptr;
-	if (State->Mend.bParked || Cave)
+	const bool bPond = State->Beat == EStoryBeat::Tempuran && State->Confluence.Stage == EConfluence::Lily;
+	if (State->Mend.bParked || Cave || bPond)
 	{
 		const FMendSim& M = State->Mend;
 		TArray<RdtMend::FLanding, TInlineAllocator<5>> Landings;
@@ -118,6 +133,16 @@ void ADamarCharacter::Roam(const FRdtInput& Input, float DeltaTime)
 				Offer(10 + Index, {UHouseStateSubsystem::SpringOrigin + FVector(Stone.At, Stone.Top), FVector2D::ZeroVector, Stone.Half.X - 38.0});
 			}
 			Offer(20, {Cave->GetDeck(), FVector2D::ZeroVector, RdtSpring::RaftHalf - 44.0});
+		}
+		else if (bPond)
+		{
+			for (int32 Index = 0; Index < FConfluenceSim::Buds; ++Index)
+			{
+				if (State->Confluence.Bud[Index].bOpen)
+				{
+					Offer(30 + Index, {UHouseStateSubsystem::ConfluenceOrigin + FConfluenceSim::GetBud(Index)});
+				}
+			}
 		}
 		else
 		{

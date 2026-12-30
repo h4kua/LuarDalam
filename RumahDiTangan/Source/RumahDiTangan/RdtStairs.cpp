@@ -187,6 +187,18 @@ void ARdtStairs::Ring(int32 Bell)
 	}
 }
 
+void ARdtStairs::Spring(double Speed)
+{
+	ADamarCharacter* Damar = GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Damar.Get();
+	const float Strong = float(Speed / FStairSim::BedJump);
+	Damar->LaunchCharacter(FVector(0.0, 0.0, Speed), false, true);
+	RdtAsset::Play(Damar, TEXT("boing"), 0.85f * Strong, FMath::FRandRange(0.93f, 1.03f) + 0.25f * (1.0f - Strong));
+	ARdtPuffs::Dust(GetWorld(), Damar->GetActorLocation() - FVector(0.0, 0.0, 92.0), FVector(34.0, 24.0, 3.0), 2 + int32(5.0f * Strong), 11.0f * Strong, 70.0f * Strong);
+	GetWorld()->GetSubsystem<UHouseStateSubsystem>()->Jolt += FVector(0.0, 0.0, 5.0 * Strong);
+	SpringAge = 0.0;
+	bWeak = Strong < 0.99f;
+}
+
 void ARdtStairs::Whoosh(bool bMega)
 {
 	UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
@@ -446,12 +458,13 @@ void ARdtStairs::RunRules(float DeltaTime)
 	const UPrimitiveComponent* Base = Movement->IsMovingOnGround() ? Cast<UPrimitiveComponent>(Damar->GetMovementBaseObject()) : nullptr;
 	const FVector Here = Damar->GetActorLocation();
 	const bool bCanHop = !House->bTiny && Damar->GetOut() == EOut::None;
+	SpringAge += DeltaTime;
 	if (Movement->IsFalling())
 	{
 		if (!bAirborne)
 		{
 			bHopping = Movement->Velocity.Z > 200.0;
-			bBouncing = bHopping && bOnBed;
+			bBouncing = bHopping && bOnBed && Movement->Velocity.Z > 440.0;
 			if (bHopping)
 			{
 				Thump(bBouncing ? 1.0f : 0.55f);
@@ -459,6 +472,14 @@ void ARdtStairs::RunRules(float DeltaTime)
 		}
 		bAirborne = true;
 		FallSpeed = Movement->Velocity.Z;
+		if (bWeak && SpringAge < 0.16 && Damar->GetPressAge() < 0.05)
+		{
+			// Menolak sedikit terlambat masih dihitung.
+			Spring(FStairSim::BedJump);
+			++Sim.Bounces;
+			bHopping = bBouncing = true;
+			Thump(1.0f);
+		}
 	}
 	else
 	{
@@ -468,20 +489,18 @@ void ARdtStairs::RunRules(float DeltaTime)
 		{
 			Squash = FMath::Max(Squash, 0.02);
 			SquashSpeed += FMath::Clamp(-FallSpeed / 90.0, 0.8, 5.0);
-			if (bCanHop && FallSpeed < -150.0)
+			if (const double Speed = bCanHop ? FStairSim::GetBounce(-FallSpeed, !bWasOnBed, Damar->GetPressAge()) : 0.0; Speed > 0.0)
 			{
-				// Kasur pegasnya melempar balik setiap kali diinjak dari atas, sampai Damar turun dari sana.
-				Damar->LaunchCharacter(FVector(0.0, 0.0, FStairSim::BedJump), false, true);
-				RdtAsset::Play(Damar, TEXT("boing"), 0.85f, FMath::FRandRange(0.93f, 1.03f));
-				ARdtPuffs::Dust(GetWorld(), Here - FVector(0.0, 0.0, 92.0), FVector(34.0, 24.0, 3.0), 7, 11.0f, 70.0f);
-				House->Jolt += FVector(0.0, 0.0, 5.0);
-				RdtPad::Rumble(House->Kirana.Get(), 0.5f, 0.15f);
+				Spring(Speed);
+				Sim.Bounces += Speed >= FStairSim::BedJump;
+				RdtPad::Rumble(House->Kirana.Get(), float(0.5 * Speed / FStairSim::BedJump), 0.15f);
 			}
 		}
 		if (bHopping)
 		{
 			Thump(0.7f);
 		}
+		bWasOnBed = bOnBed;
 		bAirborne = bHopping = bBouncing = false;
 		FallSpeed = 0.0;
 	}
@@ -653,7 +672,8 @@ void ARdtStairs::MoveHens(float DeltaTime)
 	for (int32 Index = 0; Index < RdtStairs::Hens; ++Index)
 	{
 		FHen& Hen = Flocking[Index];
-		Hens[Index]->SetVisibility(!bHome);
+		// Malam pembuka: Mbok Jum masih tidur di keranjang gantung.
+		Hens[Index]->SetVisibility(!bHome && !(House->bNight && Index == RdtStairs::OldHen && !House->Night.Bridge.bBroken));
 		if (bHome)
 		{
 			continue;

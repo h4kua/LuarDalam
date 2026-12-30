@@ -239,9 +239,9 @@ void ARdtLife::TickLeaves(const FVector& Damar, double Dt)
 
 void ARdtLife::TickMotes(const UHouseStateSubsystem& House)
 {
-	// Di gudang yang gelap bintiknya bercahaya seperti spora jamur, di ruangan lain hanya debu yang melayang di cahaya.
+	// Di gudang yang gelap dan di ruangan lain, debu yang melayang di cahaya.
 	const FVector Eye = House.Kirana->GetActorLocation();
-	const int32 Kind = House.bCellar ? 1 : 0;
+	constexpr int32 Kind = 0;
 	const FVector Box(620.0, 620.0, 300.0);
 	TArray<FTransform> Places;
 	Places.Reserve(MoteCount);

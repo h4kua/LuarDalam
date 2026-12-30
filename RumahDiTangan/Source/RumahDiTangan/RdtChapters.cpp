@@ -48,10 +48,17 @@ const TArray<FRdtPart>& FRdtPart::All()
 		{EStoryBeat::Sumber, TEXT("sumber"), TEXT("Mata Air Kakek"), 1},
 		{EStoryBeat::Air, TEXT("air"), TEXT("Keran dan Kincir"), 1},
 		{EStoryBeat::Titipan, TEXT("titipan"), TEXT("Titipan Tetangga"), 1},
-		{EStoryBeat::Sup, TEXT("sup"), TEXT("Sup Wangi"), 1},
 		{EStoryBeat::Balon, TEXT("balon"), TEXT("Balon Kompor"), 1},
 		{EStoryBeat::Kecil, TEXT("kecil"), TEXT("Kecil Hati"), 1},
 		{EStoryBeat::Bos, TEXT("bos"), TEXT("Raja Kardus"), 1},
+		// Cerita yang dilihat pemain. Bab 1 yang lama di atasnya hanya untuk uji.
+		{EStoryBeat::Genteng, TEXT("genteng"), TEXT("Genteng Bocor"), 1},
+		{EStoryBeat::Talang, TEXT("talang"), TEXT("Talang Kakek"), 1},
+		{EStoryBeat::Tempuran, TEXT("tempuran"), TEXT("Tempuran"), 1},
+		{EStoryBeat::Gorong, TEXT("gorong"), TEXT("Rumah Terguling"), 1},
+		{EStoryBeat::Balai, TEXT("balai"), TEXT("Raksasa di Layar"), 1},
+		{EStoryBeat::Angkot, TEXT("angkot"), TEXT("Numpang Angkot"), 1},
+		{EStoryBeat::Sup, TEXT("sup"), TEXT("Sup Wangi"), 1},
 	};
 	return Parts;
 }

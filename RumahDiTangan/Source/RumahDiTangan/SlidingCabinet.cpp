@@ -91,3 +91,9 @@ void ASlidingCabinet::Bridge()
 	Sim.Drop = Sim.DropDepth;
 	Sim.Phase = ESlidePhase::Bridged;
 }
+
+void ASlidingCabinet::Stow()
+{
+	Sim.Reset();
+	Sim.Phase = ESlidePhase::Bridged;
+}

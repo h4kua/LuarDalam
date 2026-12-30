@@ -95,7 +95,7 @@ def barang():
     m = Model("SM_Rantang")
     for i in range(3):
         z = i * 8.6
-        m.lathe([(0, z + 0.2), (10.6, z + 0.2), (11.4, z + 1.2), (11.4, z + 7.6), (12, z + 8.2), (12, z + 8.8)], "Blirik", 32)
+        m.lathe([(0, z + 0.2), (10.6, z + 0.2), (11.4, z + 1.2), (11.4, z + 7.6), (12, z + 8.2), (12, z + 8.8), (10.4, z + 8.8)], "Blirik", 32)
     m.lathe([(12.1, 25.6), (12.1, 27), (10.4, 28.6), (4, 30.2), (0, 30.4)], "Blirik", 32)
     m.ball((0, 0, 31.6), (1.8, 1.8, 1.5), "Kain_Merah", 14, 9)
     for s in (-1, 1):
@@ -327,7 +327,9 @@ def sawah():
         for t in np.linspace(0, 1, k + 1):
             grow = 1.5 + 17 * t ** 0.8
             z = top - 1.2 * (t > 0) - (top - deep) * t
-            rows.append([(cx + q * hx + np.sign(q) * abs(q) ** 3 * (grow + 2.6 * math.sin(i * 0.7 + wob[0]) * t), cy + p * hy + np.sign(p) * abs(p) ** 3 * (grow + 2.6 * math.sin(i * 0.9 + wob[1]) * t), z) for i, (q, p) in enumerate(ring)])
+            # Rumputnya menjuntai tidak rata melewati bibir tanah.
+            hang = lambda i: (7 * math.sin(i * 1.13 + wob[2]) + 5 * math.sin(i * 2.71 + wob[3]) + 3 * math.sin(i * 5.3)) * (0.9 if 0.2 < t < 0.3 else 0.0)
+            rows.append([(cx + q * hx + np.sign(q) * abs(q) ** 3 * (grow + 2.6 * math.sin(i * 0.7 + wob[0]) * t), cy + p * hy + np.sign(p) * abs(p) ** 3 * (grow + 2.6 * math.sin(i * 0.9 + wob[1]) * t), z + hang(i)) for i, (q, p) in enumerate(ring)])
         side, cap = m.begin(size=0), m.begin(size=0)
         for j in range(k):
             for i in range(len(ring)):

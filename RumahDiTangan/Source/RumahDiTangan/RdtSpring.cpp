@@ -91,6 +91,21 @@ ARdtSpring::ARdtSpring()
 	{
 		Rope = Add(TEXT("SM_TaliGua"));
 	}
+	RidePlank = Add(TEXT("SM_PapanGantung"), true);
+	for (TObjectPtr<UStaticMeshComponent>& Rope : RideRopes)
+	{
+		Rope = Add(TEXT("SM_TaliGua"));
+	}
+	const TCHAR* const SpikeNames[] = {TEXT("SM_BatuJuntai_A"), TEXT("SM_BatuJuntai_B")};
+	for (int32 Index = 0; Index < RdtSpring::Spikes; ++Index)
+	{
+		SpikeRocks[Index] = Add(SpikeNames[Index % 2]);
+		// Sesudah dilewati, batunya ada di antara kamera dan Damar. Turunan bertopengnya menipis di depan kamera.
+		if (UMaterialInterface* Thin = RdtAsset::Material(TEXT("MS_Batu_Gua")))
+		{
+			SpikeRocks[Index]->SetMaterial(0, Thin);
+		}
+	}
 	LeverBase = Add(TEXT("SM_TuasAlas"));
 	LeverArm = Add(TEXT("SM_TuasGagang"));
 	const TCHAR* const RootNames[] = {TEXT("SM_AkarGua_A"), TEXT("SM_AkarGua_B"), TEXT("SM_AkarGua_C")};
@@ -149,6 +164,11 @@ void ARdtSpring::BeginPlay()
 	LeverBase->SetWorldLocation(World3D(RdtSpring::Pin));
 	GateFrame->SetWorldLocation(World3D(RdtSpring::Gate));
 	ValveBase->SetWorldLocation(World3D(RdtSpring::Wheel));
+	for (int32 Index = 0; Index < RdtSpring::Spikes; ++Index)
+	{
+		const RdtSpring::FSpike& Spike = RdtSpring::SpikeSpots[Index];
+		SpikeRocks[Index]->SetWorldLocationAndRotation(World3D(FVector(Spike.X, RdtSpring::PlankY + 40.0 * Spike.Side, 0.0)), FRotator(0.0, Spike.Side > 0 ? 180.0 : 0.0, 0.0));
+	}
 	const auto Rope = [this](int32 Index, const FVector& A, const FVector& B) { Ropes[Index]->SetWorldTransform(Stretch(A, B)); };
 	Rope(4, Pulley, RdtSpring::Lift + FVector(0.0, 0.0, Ceiling));
 	for (int32 Index = 0; Index < RdtSpring::Beams; ++Index)
@@ -162,8 +182,9 @@ void ARdtSpring::BeginPlay()
 	for (int32 Index = 0; Index < BatCount; ++Index)
 	{
 		FBat& Bat = Bats.AddDefaulted_GetRef();
-		// Bergerombol di langit-langit, sebagian besar di atas batu loncatan.
-		Bat.Home = FVector(280.0 + 800.0 * (Index + Dice.FRandRange(0.0, 1.0)) / BatCount, Dice.FRandRange(-10.0, 330.0), Dice.FRandRange(560.0, 586.0));
+		// Tidur bergerombol di tiga sarang, tepat di atas relnya.
+		const RdtSpring::FRoost& Roost = RdtSpring::RoostSpots[Index % RdtSpring::Roosts];
+		Bat.Home = FVector(Dice.FRandRange(Roost.From, Roost.To), Dice.FRandRange(-190.0, 150.0), Dice.FRandRange(548.0, 586.0));
 		Bat.Pos = Bat.Home;
 		Bat.Seed = Dice.FRandRange(0.0, 10.0);
 		Bat.Yaw = Dice.FRandRange(-180.0, 180.0);
@@ -230,6 +251,9 @@ void ARdtSpring::RunRules(double Dt)
 	Now.bGround = Damar->IsOnGround() && Damar->GetOut() == EOut::None;
 	const FVector Deck = GetDeck() - UHouseStateSubsystem::SpringOrigin;
 	Now.bOnRaft = FMath::Abs(Now.Damar.X - Deck.X) < RdtSpring::RaftHalf + 20.0 && FMath::Abs(Now.Damar.Y - Deck.Y) < RdtSpring::RaftHalf + 20.0 && Now.Damar.Z > Deck.Z - 16.0 && Now.Damar.Z < Deck.Z + 130.0;
+	const FVector OnPlank = RidePlank->GetComponentTransform().InverseTransformPosition(Damar->GetActorLocation() - FVector(0.0, 0.0, 96.0));
+	// Melompat kecil di papan masih dihitung naik, supaya lorinya tidak langsung ditinggal.
+	Now.bOnPlank = FMath::Abs(OnPlank.X) < RdtSpring::PlankHalf.X + 14.0 && FMath::Abs(OnPlank.Y) < RdtSpring::PlankHalf.Y + 14.0 && OnPlank.Z > -20.0 && OnPlank.Z < 130.0 && Damar->GetOut() == EOut::None;
 	Now.bPin = bPin;
 	Now.bPull = bPull;
 	Now.bTurn = bTurn;
@@ -292,16 +316,36 @@ void ARdtSpring::Tell(ESpringEvent Event)
 	{
 	case ESpringEvent::Swarm:
 	{
-		// Diangkat ramai-ramai, lalu dijatuhkan di batu sebelumnya. Lengkungnya dihitung supaya jatuhnya tepat.
-		const FVector From = Damar->GetActorLocation() - FVector(0.0, 0.0, 96.0), To = GetLastStand();
-		constexpr double Long = 0.95;
-		const double Gravity = -Damar->GetCharacterMovement()->GetGravityZ();
-		Damar->LaunchCharacter(FVector((To.X - From.X) / Long, (To.Y - From.Y) / Long, (To.Z + 6.0 - From.Z) / Long + 0.5 * Gravity * Long), true, true);
+		// Semuanya menyerbu ke jendela yang menyala, dan lorinya terdorong mundur.
+		House->Jolt += FVector(-7.0, 0.0, 2.0);
+		RideDipSpeed -= 60.0;
+		RideRollSpeed += FMath::RandBool() ? 40.0 : -40.0;
+		RdtPad::Rumble(Kirana, 0.6f, 0.35f);
+		RdtAsset::Play(World, TEXT("derit"), 0.5f, 1.2f);
 		RdtAsset::Vary(Damar, TEXT("kelelawar"), 3, 1.0f, 0.0f);
 		RdtAsset::Play(Damar, TEXT("kaget_damar"), 0.8f);
 		RdtPad::Rumble(Damar, 0.7f, 0.35f);
 		break;
 	}
+	case ESpringEvent::LampOut:
+	case ESpringEvent::LampBack:
+		RdtAsset::Play(World, TEXT("saklar"), 0.7f, Event == ESpringEvent::LampOut ? 0.85f : 1.2f);
+		break;
+	case ESpringEvent::Bonk:
+		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.8f, 0.0f, 0.7f);
+		RdtAsset::Play(Damar, TEXT("kaget_damar"), 0.7f, 1.1f);
+		GetWorld()->GetAuthGameMode<ARdtGameMode>()->Freeze(0.06);
+		RideDipSpeed -= 50.0;
+		House->Jolt += FVector(-5.0, 0.0, 1.0);
+		RdtPad::Rumble(Damar, 0.8f, 0.2f);
+		RdtPad::Rumble(Kirana, 0.35f, 0.12f);
+		ARdtPuffs::Dust(World, Damar->GetActorLocation() + FVector(20.0, 0.0, 86.0), FVector(16.0, 20.0, 12.0), 10, 8.0f, 90.0f);
+		break;
+	case ESpringEvent::Docked:
+		RdtAsset::Vary(World, TEXT("bentur_kayu"), 3, 0.7f, 0.0f, 0.8f);
+		RdtAsset::Play(World, TEXT("jepret"), 0.6f, 0.8f);
+		RdtPad::Rumble(Damar, 0.5f, 0.15f);
+		break;
 	case ESpringEvent::Hooked:
 		RdtAsset::Vary(World, TEXT("bentur_logam"), 3, 0.6f, 0.0f, 0.9f);
 		RdtAsset::Play(World, TEXT("derit"), 0.4f, 1.3f);
@@ -392,13 +436,60 @@ void ARdtSpring::PlaceHouse(double Dt)
 		Carried->Hang(HouseSpot, HouseLean);
 	}
 	Lamp->SetWorldLocation(World3D(Spot + HouseLean.RotateVector(FVector(0.0, 34.0, 10.0))));
-	const double Flash = FMath::SmoothStep(0.0, 0.12, FSpringSim::FlashLong - Sim.FlashLeft) * FMath::SmoothStep(0.0, 0.5, Sim.FlashLeft);
 	// Lampu minyak tidak pernah benar-benar diam.
 	const double Flicker = 1.0 + 0.05 * FMath::Sin(Time * 11.0) * FMath::Sin(Time * 3.7);
-	Lamp->SetAttenuationRadius(float(FMath::Lerp(FSpringSim::Glow, FSpringSim::FlashGlow, Flash) * 1.25));
-	LampPower = RdtMath::Ease(LampPower, FMath::Lerp(1.0, 1.9, Flash) * Flicker, Dt, 14.0);
+	Lamp->SetAttenuationRadius(float(FSpringSim::Glow * 1.25));
+	LampPower = RdtMath::Ease(LampPower, Sim.IsDark() ? 0.0 : Flicker, Dt, Sim.IsDark() ? 20.0 : 9.0);
 	// Lebih dari ini, kulit dan baju Damar ikut jadi kuning rata waktu lampunya dekat.
 	Lamp->SetIntensity(float(3.6 * LampPower));
+}
+
+FVector ARdtSpring::GetRideRope(double Side) const
+{
+	// Tali di sisi yang diminta, setinggi dada.
+	return RidePlank->GetComponentTransform().TransformPosition(FVector(6.0, Side * (RdtSpring::PlankHalf.Y - 6.0), 112.0));
+}
+
+void ARdtSpring::ShowRide(double Dt)
+{
+	const UHouseStateSubsystem* House = GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const FSpringSim& Sim = House->Spring;
+	const ADamarCharacter* Damar = House->Damar.Get();
+	const bool bStands = Damar->IsOnGround() && Damar->GetMovementBaseObject() == RidePlank;
+	if (bStands && !bWasOnPlank)
+	{
+		RideDipSpeed -= 46.0;
+		RdtAsset::Vary(GetWorld(), TEXT("derit_halus"), 3, 0.5f, 0.1f, 0.9f);
+	}
+	bWasOnPlank = bStands;
+	const double At = Sim.bDocked ? RdtSpring::RideDock : Sim.X;
+	const FVector Rest(At, RdtSpring::PlankY, RdtSpring::PlankTop);
+	const double Off = bStands ? (Damar->GetActorLocation().Y - World3D(Rest).Y) / RdtSpring::PlankHalf.Y : 0.0;
+	RdtMath::Spring(RideDip, RideDipSpeed, bStands ? -4.0 : 0.0, 90.0, 6.0, Dt);
+	RdtMath::Spring(RideRoll, RideRollSpeed, -4.5 * Off, 46.0, 4.5, Dt);
+	// Sesudah merapat papannya bersandar di batu, jadi ayunannya tinggal sedikit.
+	const double Loose = Sim.bDocked ? 0.15 : 1.0;
+	const FQuat Tip = FQuat(FVector::YAxisVector, FMath::DegreesToRadians(1.3 * Loose * Sim.Swing)) * FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Loose * (RideRoll + 0.5 * FMath::Sin(Time * 1.4))));
+	RidePlank->SetWorldLocationAndRotation(World3D(Rest + FVector(-1.6 * Loose * Sim.Swing, 0.0, RideDip)), Tip);
+	// Empat tali bertemu di satu gelang, dan gelangnya tergantung di lengan lori. Di teras, gelangnya berpindah ke kait langit-langit.
+	const FVector Hoop = FVector(At, RdtSpring::PlankY, RdtSpring::RailZ + 92.0);
+	for (int32 Index = 0; Index < 4; ++Index)
+	{
+		const FVector Corner((Index & 1 ? 1.0 : -1.0) * (RdtSpring::PlankHalf.X - 6.0), (Index & 2 ? 1.0 : -1.0) * (RdtSpring::PlankHalf.Y - 4.0), 0.0);
+		const FVector Foot = RidePlank->GetComponentTransform().TransformPosition(Corner) - UHouseStateSubsystem::SpringOrigin;
+		RideRopes[Index]->SetWorldTransform(Stretch(Foot, Hoop, 1.2));
+	}
+	if (Sim.bDocked)
+	{
+		RideRopes[4]->SetWorldTransform(Stretch(Hoop, FVector(RdtSpring::RideDock, RdtSpring::PlankY, Ceiling), 1.4));
+		RideRopes[5]->SetVisibility(false);
+	}
+	else
+	{
+		const FVector Mast(Sim.X, RdtSpring::RailY, RdtSpring::RailZ + 6.0), Top(Sim.X, RdtSpring::RailY + 20.0, RdtSpring::RailZ + 104.0);
+		RideRopes[4]->SetWorldTransform(Stretch(Top, Hoop, 3.4));
+		RideRopes[5]->SetWorldTransform(Stretch(Mast, Top, 3.4));
+	}
 }
 
 void ARdtSpring::ShowRail(double Dt)
@@ -551,24 +642,25 @@ void ARdtSpring::ShowBats(double Dt)
 	const FSpringSim& Sim = House->Spring;
 	const ADamarCharacter* Damar = House->Damar.Get();
 	const FVector Head = Damar->GetActorLocation() - UHouseStateSubsystem::SpringOrigin + FVector(0.0, 0.0, 70.0);
-	const bool bCarrying = Sim.SwarmAge < 0.95;
+	const bool bCarrying = Sim.SwarmAge < 1.3;
 	const double Fear = bCarrying ? 1.0 : Sim.Fear;
 	for (int32 Index = 0; Index < Bats.Num(); ++Index)
 	{
 		FBat& Bat = Bats[Index];
 		const double Turn = Time * (2.4 + 0.5 * FMath::Sin(Bat.Seed)) + Bat.Seed * 2.1;
-		const double Gap = Bat.Home.X - Sim.X, Reach = Sim.GetReach() * 0.8;
+		const double Gap = Bat.Home.X - Sim.X;
+		const int32 Under = FSpringSim::GetRoost(Sim.X);
 		// Yang dekat dengan Damar datang lebih dulu, sisanya menyusul sesuai takutnya.
-		const bool bHunts = Fear > 0.04 + 0.5 * double(Index % 7) / 7.0;
-		const bool bFlees = FMath::Abs(Gap) < Reach;
+		const bool bHunts = Fear > 0.04 + 0.5 * double(Index % 7) / 7.0 && (bCarrying ? FMath::Abs(Gap) < 420.0 : Under == Index % RdtSpring::Roosts);
 		FVector Aim = Bat.Home;
 		double Pull = 30.0, Calm = 9.0;
 		if (bCarrying && bHunts)
 		{
-			// Mencengkeram baju dan kerah, sayapnya mengepak di atas kepala.
-			Aim = Head + FVector(34.0 * FMath::Cos(Bat.Seed * 7.0), 34.0 * FMath::Sin(Bat.Seed * 7.0), 6.0 + 26.0 * FMath::Frac(Bat.Seed));
-			Pull = 420.0;
-			Calm = 30.0;
+			// Separuh menubruk jendela yang menyala, separuh mengusir yang berdiri di papan.
+			const FVector Target = Index & 1 ? Head : FVector(Sim.X, RdtSpring::RailY + 30.0, RdtSpring::HouseZ + 20.0);
+			Aim = Target + FVector(46.0 * FMath::Cos(Turn * 1.9), 46.0 * FMath::Sin(Turn * 1.9), 10.0 + 34.0 * FMath::Frac(Bat.Seed) + 16.0 * FMath::Sin(Turn * 2.6));
+			Pull = 150.0;
+			Calm = 14.0;
 		}
 		else if (bHunts)
 		{
@@ -577,15 +669,8 @@ void ARdtSpring::ShowBats(double Dt)
 			Pull = 46.0;
 			Calm = 8.0;
 		}
-		else if (bFlees && Sim.bInside)
-		{
-			// Cahaya rumahnya lewat: menyingkir ke pinggir terang sambil berputar-putar.
-			Aim = Bat.Home + FVector((Gap < 0.0 ? -1.0 : 1.0) * (Reach - FMath::Abs(Gap) + 40.0) + 30.0 * FMath::Cos(Turn), 36.0 * FMath::Sin(Turn), -26.0 + 14.0 * FMath::Sin(Turn * 1.4));
-			Pull = 22.0;
-			Calm = 6.5;
-		}
 		RdtMath::Spring(Bat.Pos, Bat.Vel, Aim, Pull, Calm, Dt);
-		const bool bAloft = bHunts || bFlees || FVector::DistSquared(Bat.Pos, Bat.Home) > 90.0;
+		const bool bAloft = bHunts || FVector::DistSquared(Bat.Pos, Bat.Home) > 90.0;
 		Bat.Fly = RdtMath::Ease(Bat.Fly, bAloft ? 1.0 : 0.0, Dt, 7.0);
 		if (Bat.Vel.SizeSquared2D() > 400.0)
 		{
@@ -608,7 +693,7 @@ void ARdtSpring::ShowBats(double Dt)
 		}
 	}
 	Squeak -= Dt;
-	if (Sim.bInside && Squeak < 0.0 && (Fear > 0.08 || FSpringSim::IsBatty(Sim.X)))
+	if (Sim.bInside && Squeak < 0.0 && (Fear > 0.08 || (Sim.IsRiding() && FSpringSim::GetRoost(Sim.X) >= 0)))
 	{
 		Squeak = FMath::FRandRange(0.25, 0.6) / FMath::Max(0.25, Fear);
 		RdtAsset::Vary(Damar, TEXT("kelelawar"), 3, float(FMath::Lerp(0.16, 0.75, Fear)), 0.1f, FMath::FRandRange(0.92f, 1.12f));
@@ -711,6 +796,7 @@ void ARdtSpring::Tick(float DeltaTime)
 		return;
 	}
 	ShowRail(Dt);
+	ShowRide(Dt);
 	ShowGate(Dt);
 	ShowRaft(Dt);
 	ShowBats(Dt);

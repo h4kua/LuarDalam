@@ -46,6 +46,26 @@ enum class EMendAct : uint8
 	Scope
 };
 
+/** Hal yang bisa dilakukan satu pemain di Tempuran. */
+enum class EConfluenceAct : uint8
+{
+	None,
+	Lens,
+	Valve,
+	Hang,
+	Seat,
+	Lift,
+	Hook,
+	Board,
+	Off,
+	Jab,
+	Climb,
+	Lever,
+	Mount,
+	Nail,
+	Cross
+};
+
 /** Hal yang bisa dilakukan satu pemain di gua Mata Air Kakek. */
 enum class ESpringAct : uint8
 {
@@ -80,8 +100,8 @@ enum class ESoupAct : uint8
 	GoUp,
 	TakeUmbrella,
 	TakeSalt,
+	Scale,
 	TakeGrass,
-	Clap,
 	Chop,
 	Add,
 	Fan,
@@ -130,6 +150,13 @@ public:
 	/** Bagian Kincir, di RdtGameModeMend.cpp. */
 	EMendAct FindMendAct(bool bDamar) const;
 	TOptional<FVector> DoMendAct(bool bDamar);
+	/** Tempuran, di RdtGameModeTempuran.cpp. */
+	/** Balai: meja proyektornya terjangkau, dan tiang tratag yang terjangkau atau -1. */
+	bool IsNearTable() const;
+	int32 GetPoleHere() const;
+	EConfluenceAct FindConfluenceAct(bool bDamar) const;
+	TOptional<FVector> DoConfluenceAct(bool bDamar);
+	TPair<FString, FString> GetConfluencePrompt(bool bDamar) const;
 	/** Bagian Mata Air Kakek, di RdtGameModeSpring.cpp. */
 	ESpringAct FindSpringAct(bool bDamar) const;
 	TOptional<FVector> DoSpringAct(bool bDamar);
@@ -167,6 +194,11 @@ public:
 	void FinishStory();
 	/** Mengulang dari titik simpan terakhir. */
 	void Restart();
+	/** Perjalanan baru di malam hari, dari menu judul. */
+	/** Perjalanan malam: dari titik simpannya, atau dari genteng bocor. */
+	void StartNight(bool bFresh = false);
+	/** Dudukan talang tempat mulai, kalau diminta. Kurang dari nol = dari halaman. */
+	int32 GetRestAsked() const { return RestAsked; }
 
 	/** Menu awal, jeda, dan pengaturan. */
 	FRdtMenu& GetMenu() const { return *Menu; }
@@ -256,11 +288,14 @@ private:
 	/** Damar yang tercebur ke sungai kembali ke pijakan kering terakhirnya. */
 	void CheckRiver(float DeltaTime);
 	TOptional<FVector> DamarStand;
+	int32 RestAsked = -1;
 	double RiverStandTime = 0.0;
 	int32 RiverCount = 0;
 	TPair<FString, FString> GetMendPrompt(bool bDamar) const;
 	TPair<FString, FString> GetStairPrompt(bool bDamar) const;
 	TPair<FString, FString> GetSpringPrompt(bool bDamar) const;
+	/** Damar di depan bangku yang benar, barangnya sudah di papan, dan rumahnya belum disandarkan. */
+	bool CanLean() const;
 	TPair<FString, FString> GetTitipPrompt(bool bDamar) const;
 	void TakeRopeUp(int32 Landing);
 	TPair<FString, FString> GetSoupPrompt(bool bDamar) const;

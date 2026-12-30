@@ -11,20 +11,24 @@ namespace RdtCellar
 	const FVector Stand(-985.0, -215.0, 300.0);
 	const FVector Climb(-1130.0, 80.0, 300.0);
 
-	constexpr int32 Caps = 3;
-	const FVector CapSpots[Caps] = {FVector(-515.0, -40.0, 285.0), FVector(-55.0, 60.0, 285.0), FVector(405.0, -40.0, 285.0)};
-	const FVector Window(0.0, -520.0, 480.0);
+	/** Tiga pijakan di antara ambang dan rak garam: tampah bawang yang digantung, tumpukan peti, tampah lagi. Atas tampahnya setinggi Top. */
+	constexpr double Lane = -12.0, Top = 262.0, Dish = 76.0, Crate = 55.0;
+	constexpr double Dishes[2] = {-505.0, 395.0};
+	constexpr double Stack = -55.0;
+	/** Tali tampahnya diikat di balok, setinggi ini. */
+	constexpr double Hook = 560.0;
+	constexpr double LedgeEnd = -900.0, RackStart = 790.0;
 
 	const FVector Salt(1040.0, -60.0, 270.0);
 	/** Tangga tali di lantai batu, terjulur setelah garamnya ditemukan. */
 	const FVector Rope(1130.0, 120.0, 270.0);
 	const FVector Back(1050.0, 80.0, 270.0);
+	/** Kaki tangga tali di tepi rak garam. Terjulur bersama yang di atas, supaya yang jatuh ke lantai tidak perlu memutar lewat dapur. */
+	const FVector Ledge(782.0, 60.0, 0.0);
 
-	constexpr int32 Tones = 3;
-	const FVector Singers[Tones] = {FVector(860.0, -512.0, 545.0), FVector(985.0, -512.0, 545.0), FVector(1110.0, -512.0, 545.0)};
-	constexpr int32 Rounds = 3;
-	/** Atas jamur tangga. Yang ke-n tumbuh setelah lagu ke-n benar. */
-	const FVector Steps[Rounds] = {FVector(1080.0, -420.0, 318.0), FVector(950.0, -420.0, 366.0), FVector(820.0, -420.0, 414.0)};
+	/** Laci lemari jamu. Atasnya di sini kalau sudah menjulur. Urutannya dari kanan ke kiri menurut Kirana, dan kebalikannya menurut Damar yang berdiri di luar dinding itu. */
+	constexpr int32 Drawers = 3, Rounds = Drawers;
+	const FVector Steps[Drawers] = {FVector(1080.0, -425.0, 318.0), FVector(950.0, -425.0, 366.0), FVector(820.0, -425.0, 414.0)};
 	const FVector Grass(600.0, -430.0, 458.0);
 
 	/** Di dapur, cm rumah. */
@@ -39,21 +43,16 @@ namespace RdtCellar
 	constexpr double PotTop = 88.0;
 
 	/** Di halaman, cm dunia. */
-	const FVector Bells[Tones] = {FVector(1610.0, -622.0, 0.0), FVector(1750.0, -622.0, 0.0), FVector(1880.0, -622.0, 0.0)};
 	const FVector Tree(1990.0, 400.0, 0.0);
-	/** Arah hadap Damar saat matahari sore masuk tegak lurus lewat jendela gudang. */
-	constexpr double SunYaw = -123.0;
 }
 
 enum class ESoupEvent : uint8
 {
-	CapOpens,
-	CapCloses,
-	Sings,
-	Rings,
-	Claps,
-	Wrong,
-	StepGrows,
+	DrawerOut,
+	DrawerShut,
+	/** Laci yang seret baru menjulur sedikit. */
+	DrawerStuck,
+	Climbs,
 	LeafFalls,
 	LeafInside,
 	LeafMissed,
@@ -63,7 +62,7 @@ enum class ESoupEvent : uint8
 	Boils
 };
 
-/** Aturan memasak sup: jamur yang membuka kena matahari, lagu kentongan, daun jeruk yang jatuh ke cerobong, dan panci yang diaduk. */
+/** Aturan memasak sup: tampah gantung yang berayun waktu rumahnya miring, laci yang menjulur waktu dindingnya diketuk, daun jeruk yang jatuh ke cerobong, dan panci yang diaduk. */
 struct RUMAHDITANGAN_API FSoupSim
 {
 	/** Tutup gudang sudah dibuka oleh rumahnya. */
@@ -77,46 +76,27 @@ struct RUMAHDITANGAN_API FSoupSim
 	enum class EStage : uint8 { Salt, Grass, Leaves, Pot, Ready };
 	EStage GetStage() const { return !bSalt ? EStage::Salt : !bGrass ? EStage::Grass : Leaves < LeavesNeeded ? EStage::Leaves : !bCooked ? EStage::Pot : EStage::Ready; }
 
-	// ---- Garam: cahaya dan jamur ----
-	struct FCap
-	{
-		double Warm = 0.0, Left = 0.0;
-		bool bOpen = false;
-	};
-	FCap Caps[RdtCellar::Caps];
-	static constexpr double WarmTime = 0.45;
-	static constexpr double OpenTime = 6.5;
-	static constexpr double LightReach = 76.0;
-	/** Letak cahaya di sepanjang ruangan untuk arah hadap Damar. Kosong kalau mataharinya tidak masuk lewat jendela. */
-	static TOptional<double> LightAt(double Yaw);
-	TOptional<double> Light;
-	/** Standing = jamur yang sedang diinjak Kirana, atau -1. */
-	void Shine(TOptional<double> At, int32 Standing, double Dt);
+	// ---- Garam: tampah gantung ----
+	/** Sudut ayunan tiap tampah dalam radian. Positif berarti ke X+, arah rak garam. */
+	double Lean[2] = {}, LeanSpeed[2] = {};
+	static constexpr double Rope = RdtCellar::Hook - RdtCellar::Top;
+	/** Tilt = miring rumah ke X+ dalam derajat. */
+	void Rock(double Tilt, double Dt);
+	double GetDish(int32 Index) const { return RdtCellar::Dishes[Index] + Rope * FMath::Sin(Lean[Index]); }
+	/** Celah kosong di depan pijakan ke-n: 0 ambang, 1 tampah, 2 peti, 3 tampah. */
+	double GetGap(int32 From) const;
 
-	// ---- Sereh: lagu ----
-	/** Lagunya duet: nada 0 sampai 2 dipukul Damar di kentongan, dan nada ini tepukan Kirana. Ketiga jamurnya menyala bersama. */
-	static constexpr int32 Clap = RdtCellar::Tones;
-	TArray<int32> Notes, Heard;
-	/** Nada yang sedang ditunggu, atau -1. */
-	int32 GetNext() const { return Round < RdtCellar::Rounds && !IsSinging() && SingWait <= 0.0 && Notes.IsValidIndex(Heard.Num()) ? Notes[Heard.Num()] : -1; }
+	// ---- Sereh: laci lemari jamu ----
+	bool bOut[RdtCellar::Drawers] = {};
+	double Stays[RdtCellar::Drawers] = {};
+	/** Laci terakhir seret: butuh dua ketukan. */
+	bool bLoose = false;
+	static constexpr double StayTime = 9.0;
+	/** Laci tertinggi yang sudah pernah dipijak, 0 sampai 3. */
 	int32 Round = 0;
-	/** Jamur yang sedang bernyanyi, atau -1, dan detik sejak lagunya mulai. Negatif berarti tidak sedang bernyanyi. */
-	double SingTime = -1.0;
-	double SingWait = 1.0;
-	static constexpr double NoteTime = 0.62;
-	int32 GetSinger() const;
-	bool IsSinging() const { return SingTime >= 0.0; }
-	static int32 GetLength(int32 InRound) { return 4 + InRound; }
-	void Compose(FRandomStream& Dice);
-	void Sing();
-	/** bReady = Kirana sudah berdiri di tingkat yang benar. */
-	void AdvanceSong(double Dt, bool bReady);
-	/** Pukulan kentongan atau tepukan. */
-	void HitBell(int32 Tone);
-	int32 LastNote = -1;
-	/** Lama tidak ada yang berbunyi: lagunya diulang sendiri, supaya yang lupa tidak buntu. */
-	double Quiet = 0.0;
-	static constexpr double QuietLimit = 18.0;
+	/** Damar mengetuk dinding luarnya. Standing = laci yang sedang diinjak Kirana, atau -1. */
+	void Knock(int32 Drawer, int32 Standing);
+	void AdvanceDrawers(int32 Standing, double Dt);
 
 	// ---- Mengiris sereh, sambil menunggu daun ----
 	static constexpr int32 SlicesNeeded = 24;
@@ -151,12 +131,18 @@ struct RUMAHDITANGAN_API FSoupSim
 	// ---- Memasak ----
 	double Heat = 0.0, Stir = 0.0, Cook = 0.0;
 	static constexpr double CookTime = 24.0;
-	/** Arah adukan berganti di tiap seperempat matang. Positif = berlawanan jarum jam di layar Damar. */
+	/** Arah adukan dibalik di tiap seperempat matang. */
 	static constexpr int32 Turns = 4;
 	int32 Quarter = 0;
 	/** Selama masih dijelaskan, supnya belum sampai ke arah yang kedua. */
 	bool bTold = true;
-	double GetStirWay() const { return Quarter % 2 ? -1.0 : 1.0; }
+	/** Arah yang diminta: 1 = berlawanan jarum jam di layar Damar, -1 = searah, 0 = Damar belum mulai, jadi ia bebas memilih. */
+	int32 StirWay = 0;
+	/** Stik Damar apa adanya, dan sendoknya yang mengikuti. Miring rumah terlalu lambat untuk dijadikan ukuran. */
+	FVector2D Stick = FVector2D::ZeroVector, Spoon = FVector2D::ZeroVector;
+	/** Putaran sendok, radian per detik, dirata-rata supaya tombol papan ketik yang melompat-lompat juga terbaca. */
+	double Swirl = 0.0;
+	bool IsStirredWrong() const { return StirWay != 0 && Swirl * StirWay < -0.7; }
 	/** Detik sejak arahnya berganti. */
 	double FlipAge = 100.0;
 	static constexpr double WarmFrom = 0.32;
@@ -164,14 +150,13 @@ struct RUMAHDITANGAN_API FSoupSim
 	double StirAngle = 0.0;
 	FVector2D LastStir = FVector2D::ZeroVector;
 	void Fan() { Heat = FMath::Min(1.0, Heat + 0.17); }
-	/** Tilt = miringnya rumah dalam derajat. */
-	void AdvanceCook(double Dt, const FVector2D& Tilt);
+	void AdvanceCook(double Dt);
 	bool IsHeatGood() const { return Heat > WarmFrom && Heat < HotFrom; }
 
 	TArray<ESoupEvent> Events;
 };
 
-/** Rumah yang diterbangkan selimut perca: jalurnya, cincin wangi, dan gagak yang hinggap di balon. */
+/** Rumah yang diterbangkan selimut perca: jalurnya, pusaran angin, dan gagak yang hinggap di balon. */
 struct RUMAHDITANGAN_API FBalloonSim
 {
 	/** Titik-titik jalur, cm dunia. Titik pertama diganti tempat Damar berangkat. */
@@ -186,6 +171,8 @@ struct RUMAHDITANGAN_API FBalloonSim
 	bool bFlying = false, bLanded = false;
 	double Time = 0.0;
 	double Heat = 0.55, Side = 0.0, SideSpeed = 0.0, Up = 0.0;
+	/** Sisa dorongan angin naik yang baru dilewati, detik. */
+	double Gust = 0.0;
 	/** Ayunan yang diminta pemain: -1 kiri sampai 1 kanan. */
 	double Steer = 0.0;
 	static constexpr double Speed = 245.0;
@@ -205,7 +192,7 @@ struct RUMAHDITANGAN_API FBalloonSim
 	int32 Taken = 0;
 	static constexpr double RingReach = 120.0;
 	static constexpr int32 Hoops = 18;
-	/** Kurang dari ini berarti selimutnya terbang memutar sekali lagi. Paling banyak dua kali, dan cincinnya makin mudah diraih. */
+	/** Kurang dari ini berarti selimutnya terbang memutar sekali lagi. Paling banyak dua kali, dan pusarannya makin mudah diraih. */
 	static constexpr int32 RingsNeeded = 9;
 	static constexpr int32 LastLap = 2;
 	int32 Lap = 0;
