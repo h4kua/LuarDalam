@@ -90,6 +90,7 @@ Semua hasil di bawah dari pemain otomatis. Belum dimainkan manusia.
 - **Pertemuan di halaman** mulai begitu Damar dan Kirana berdekatan, di mana pun. Sebelumnya menunggu Kirana lewat gerbang dan satu genteng ditambal, jadi pemain bisa berdiri berhadapan tanpa ada yang terjadi.
 - **Pindah ruangan tanpa tombol**: Kirana memegang tangga tali begitu ia berjalan ke situ, lalu dipanjat dengan arah jalan. Pintu dimasuki dengan berjalan. Kodenya `RdtTangga.cpp`. Damar masuk talang dan gua dengan berjalan ke mulutnya.
 - **Pintu yang kelihatan isinya**: pintu lantai atas ke ruang tangga, dan pintu loteng (`RdtCelah.*`). Lubang di lantai dan langit-langit (dapur, loteng, gudang) serta pintu tanah ke gua belum memakainya; layarnya masih meredup seperempat detik.
+- **Cerita utuh** (`utuh`): lulus sampai tamat dalam 1.851 detik, tanpa tertarik balik dan tanpa aset yang hilang. Dijalankan tanpa gambar.
 - Lulus juga: `talang`, `sumber`, `kincir`, `sup`, `tangga`, `malam`, `tangga_lantai_sendiri`, `tangga_lantai_pingsan`, dan semua uji hitungan. Lantai atas dijalankan sendirian: 80 fps, 1 persen terendah 66.
 - **Jembatan gantung**: dasar lembahnya sekarang ada, dengan sungai, kampung, hutan, dan tiang batu. Rumput dan pohon yang melayang di langit sudah hilang.
 - **Menu tombol** (`ganti`): lulus. Kolom pemain dipindah dengan panah kiri dan kanan, dan tombol yang ditunggu ditulis besar di tengah.
