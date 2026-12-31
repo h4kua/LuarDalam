@@ -47,4 +47,13 @@ namespace RdtMath
 		Now = T(Aim + (Off * (C + Half * S) + Was * S) * Fade);
 		Speed = T((Was * (C - Half * S) - Off * (Stiffness * S)) * Fade);
 	}
+
+	/** Anak tangga tempat satu kaki atau tangan berada saat badannya setinggi Height anak tangga. Tiap anggota badan diam di satu anak tangga, lalu pindah dua sekaligus. */
+	inline double HoldRung(double Height, double Late, double& OutSwing)
+	{
+		const double Half = (Height + Late) * 0.5, Whole = FMath::FloorToDouble(Half), Part = Half - Whole;
+		const double Go = FMath::SmoothStep(0.55, 1.0, Part);
+		OutSwing = FMath::Sin(Go * UE_DOUBLE_PI);
+		return 2.0 * (Whole + Go) - Late;
+	}
 }

@@ -91,7 +91,9 @@ void ARdtNight::HideDay()
 			for (UPrimitiveComponent* Part : TInlineComponentArray<UPrimitiveComponent*>(Actor))
 			{
 				const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Part);
-				if (!Mesh || GetNameSafe(Mesh->GetStaticMesh()) != TEXT("SM_AyamAtap"))
+				// Tangga tali dan lubang di langit-langit dapur juga miliknya. Tanpa keduanya Kirana memanjat udara.
+				static const TSet<FString> Stays = {TEXT("SM_AyamAtap"), TEXT("SM_TanggaTali"), TEXT("SM_PintuLoteng"), TEXT("SM_TutupLoteng"), TEXT("SM_Gembok")};
+				if (!Mesh || !Stays.Contains(GetNameSafe(Mesh->GetStaticMesh())))
 				{
 					DayParts.Add(Part);
 					Part->SetHiddenInGame(true);

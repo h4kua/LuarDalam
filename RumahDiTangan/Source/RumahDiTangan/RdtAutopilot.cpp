@@ -2097,9 +2097,13 @@ void FRdtAutopilot::Play(float DeltaTime)
 		Shot(TEXT("ambang_gua"));
 	}
 	LadderTime = Climbs->Kirana.IsValid() && Climbs->Kirana->IsOnLadder() ? LadderTime + DeltaTime : 0.0;
-	if (LadderTime > 0.7)
+	for (int32 Tick = 0; Tick < 5; ++Tick)
 	{
-		Shot(FString::Printf(TEXT("panjat_babak%d"), int32(Climbs->Beat)));
+		// Beberapa foto dari satu panjatan, supaya kakinya terlihat berpindah.
+		if (LadderTime > 0.6 + 0.35 * Tick)
+		{
+			Shot(FString::Printf(TEXT("panjat%s_%d_babak%d"), Climbs->bStairs ? TEXT("_ruang") : TEXT(""), Tick, int32(Climbs->Beat)));
+		}
 	}
 	if (Total > (Scenario.StartsWith(TEXT("malam")) || Scenario.StartsWith(TEXT("tangga")) || Scenario.StartsWith(TEXT("talang")) || Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("lereng")) || Scenario.StartsWith(TEXT("sumber")) || Scenario.StartsWith(TEXT("titipan")) || Scenario.StartsWith(TEXT("kincir")) || Scenario.StartsWith(TEXT("sup")) || (Scenario.StartsWith(TEXT("balon")) && !PlaysWholeChapter()) ? (Scenario.StartsWith(TEXT("tempuran")) || Scenario.StartsWith(TEXT("bak")) || (Scenario.StartsWith(TEXT("balai")) || Scenario.StartsWith(TEXT("gorong"))) || Scenario.StartsWith(TEXT("angkot")) || Scenario.StartsWith(TEXT("lereng")) ? 420.0 : 240.0) : Scenario.StartsWith(TEXT("utuh")) ? 2700.0 : TimeLimit) * (PlaysPranks() ? 2.5 : 1.0))
 	{

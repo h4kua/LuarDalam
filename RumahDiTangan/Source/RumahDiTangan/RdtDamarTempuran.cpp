@@ -278,9 +278,18 @@ bool ADamarCharacter::ActInConfluence(FRdtActing& Acting, float DeltaTime)
 			Grip(Side, FMath::Lerp(From, To, Go) + Clear * 1.6 * FMath::Sin(Go * UE_DOUBLE_PI), FVector::XAxisVector, 5.0);
 		}
 		const double Turn = (Wall.FromRow + (Wall.Row - Wall.FromRow) * Step + (Wall.Row == Wall.FromRow ? Step : 0.0)) * UE_DOUBLE_PI;
-		Acting.Sit = 0.42f;
-		Acting.Pedal = 0.8f;
-		Acting.Crank = Turn;
+		Acting.Sit = 1.0f;
+		// Telapaknya menginjak pegangan yang di bawahnya. Di akar pegangannya terlalu rapat, jadi telapaknya menjepit batangnya. Kaki seberang tangan yang berangkat menyusul paling akhir.
+		const auto Tread = [&](int32 Lane, int32 Row)
+		{
+			return Zero + Clear * 0.6 + Sim.GetHold(Wall, (Lane - 1) * FHoldWall::LaneWide, Row) + FVector(0.0, 0.0, bRoots ? -114.0 : 15.0 - Wall.Pitch);
+		};
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const double Go = Side == Lead ? Pick(0.4, 0.95, Step) : Pick(0.15, 0.7, Step);
+			const FVector Sole = FMath::Lerp(Tread(Wall.FromLane, Wall.FromRow), Tread(Wall.Lane, Wall.Row), Go) + Clear * 1.3 * FMath::Sin(Go * UE_DOUBLE_PI);
+			Acting.Feet[Side] = Space.InverseTransformPosition(Sole) + FVector(Side ? -10.0 : 10.0, -7.0, 0.0);
+		}
 		Acting.Lean = FVector2D(-6.0, 5.0 * FMath::Sin(Turn));
 		Acting.Gaze = Step < 1.0 ? To : bRoots ? GetActorLocation() + FVector(0.0, -30.0, -160.0) : Zero + Sim.GetCrow();
 		return true;
@@ -315,12 +324,15 @@ bool ADamarCharacter::ActInConfluence(FRdtActing& Acting, float DeltaTime)
 		if (!Sim.bRides)
 		{
 			const double Turn = Sim.Climb * 9.0 * UE_DOUBLE_PI;
-			Acting.Sit = 0.5f;
-			Acting.Pedal = 1.0f;
-			Acting.Crank = Turn;
+			Acting.Sit = 1.0f;
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
 				const double Sign = Side ? -1.0 : 1.0;
+				double Swing = 0.0;
+				// Anak tangga pertama dan jaraknya sama dengan kuda-kuda roda di Tools/buat_tempuran.py.
+				constexpr double Pitch = 848.0 / 26.0;
+				const double Height = (Space.GetLocation().Z - Zero.Z - WheelHub.Z + 386.0) / Pitch, Rung = RdtMath::HoldRung(Height, Side, Swing) + 1.0;
+				Acting.Feet[Side] = FVector(Sign * 9.0, 25.0 - 13.0 * Swing, (Rung - Height) * Pitch + 11.0);
 				Acting.Grab(Side, FVector(Sign * 19.0, 34.0, 122.0 + Sign * 15.0 * FMath::Sin(Turn)), FVector(0.0, 1.0, 0.4), FVector(-Sign, 0.25, 0.0), 2.6, FVector::ZAxisVector);
 			}
 			return true;

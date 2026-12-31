@@ -496,6 +496,8 @@ private:
 		FVector Foot = FVector::ZeroVector, Land = FVector::ZeroVector;
 		double Top = 0.0, Yaw = 0.0, Along = 0.0, Step = 0.0, Over = -1.0, Rest = 0.0;
 		TFunction<void()> Then;
+		/** Tangga tali yang sedang dipanjat. Tangan dan kakinya dipasang di anak tangga benda ini. */
+		TWeakObjectPtr<class UStaticMeshComponent> Rope;
 		bool bOn = false, bDown = false;
 	};
 	FRungs Rungs;

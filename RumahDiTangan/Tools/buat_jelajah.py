@@ -787,13 +787,13 @@ def tangga_tali():
     """Tangga tali. Titik nol di langit-langit."""
     m = Model("SM_TanggaTali")
     for s in (-1, 1):
-        m.tube([(s * 17, 0, 6), (s * 17.4, 0, -146), (s * 17, 0, -292)], 1.5, "Rotan", 9)
+        m.tube([(s * 17, 0, 6), (s * 17.4, 0, -146), (s * 17, 0, -292)], 2.2, "Rotan", 12)
     for i in range(10):
         z = -26 - i * 28.5
         m.tint = rng.random()
-        m.box((-21, -2.8, z - 1.7), (21, 2.8, z + 1.7), "Kayu_Muda")
+        m.box((-21, -3.6, z - 2.2), (21, 3.6, z + 2.2), "Kayu")
         for s in (-1, 1):
-            m.ball((s * 17.2, 0, z - 3.2), (2.5, 2.5, 2.0), "Rotan", 12, 8)
+            m.ball((s * 17.2, 0, z - 3.2), (3.5, 3.5, 2.8), "Rotan", 14, 9)
     return m.build(0.5)
 
 
@@ -836,6 +836,7 @@ def kunci_kebun():
 
 GROUPS = {
     "kebun": (rangka_ayun, ayunan, sumur, engkol_sumur, timba, sepeda, roda, engkol, kandang, ayam, orangan, bedeng, pagar_pintu, pintu_kebun, kamera_tua, kunci_kebun),
+    "tangga": (tangga_tali,),
     "loteng": (loteng, kulit_loteng, loteng_isi, kotak_foto, gambar_krayon, perahu_kertas, helm, celengan, tangga_tali, pintu_loteng, gembok),
 }
 if __name__ == "__main__":

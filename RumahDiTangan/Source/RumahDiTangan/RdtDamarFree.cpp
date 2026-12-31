@@ -346,13 +346,15 @@ bool ADamarCharacter::ActFree(FRdtActing& Acting, float DeltaTime)
 		const double Turn = ClimbStep * UE_DOUBLE_PI;
 		Acting = FRdtActing();
 		Acting.bFloat = true;
-		Acting.Sit = 0.55f;
-		Acting.Pedal = 1.0f;
-		Acting.Crank = Turn;
+		Acting.Sit = 1.0f;
 		Acting.Lean = FVector2D(-4.0, 5.0 * FMath::Sin(Turn));
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			const double Sign = Side ? -1.0 : 1.0;
+			// Telapaknya menjepit sulur dan diam di situ selama badannya naik.
+			double Swing = 0.0;
+			const double Height = GetMesh()->GetComponentLocation().Z / 30.0, Rung = RdtMath::HoldRung(Height, Side, Swing) + 1.0;
+			Acting.Feet[Side] = FVector(Sign * 9.0, 25.0 - 13.0 * Swing, (Rung - Height) * 30.0 + 11.0);
 			// Sulurnya tumbuh lurus ke atas. Telapaknya dari samping, jarinya melingkar di belakang batangnya.
 			Acting.Grab(Side, FVector(Sign * 14.0, 34.0, 126.0 + Sign * 17.0 * FMath::Sin(Turn)), FVector(0.0, 1.0, 0.45), FVector(-Sign, 0.25, 0.0), 2.6, FVector::ZAxisVector);
 		}

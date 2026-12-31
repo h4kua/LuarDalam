@@ -164,3 +164,7 @@ Rangkaian 1 dan 2 dari cerita baru bisa dimainkan tersambung dari "Main Baru", m
 4. Selaraskan naskah, alur, dan implementasi dengan `cerita-lengkap.md`, lalu ukur waktu dan keseimbangan dengan pasangan manusia.
 
 Daftar uji versi yang ada masih ada di `checklist-perbaikan.md`.
+
+## Memanjat yang tampak melayang (31 Desember, belum dirilis)
+
+Tangga tali dapur hilang di cerita malam; sekarang tampil. Talinya ditebalkan. Kaki dan tangan Kirana berpegangan di anak tangga yang sebenarnya, di dapur, gudang bawah, dan ruang tangga. Kaki Damar menginjak batu di tebing sarang gagak, menjepit batang di akar beringin, dan menginjak anak tangga kincir malam. Sulur lembah memakai cara yang sama, tetapi belum difoto. `tangga`, `tangga_lantai`, `malam`, `sup`, `kincir`, dan `tempuran` lulus, uji hitungan juga. `tangga` sendirian 69 fps, terendah 58. Cerita utuh terakhir lulus 1.843,6 detik sebelum perubahan ini.
