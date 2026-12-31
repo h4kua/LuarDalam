@@ -167,4 +167,8 @@ Daftar uji versi yang ada masih ada di `checklist-perbaikan.md`.
 
 ## Memanjat yang tampak melayang (31 Desember, belum dirilis)
 
-Tangga tali dapur hilang di cerita malam; sekarang tampil. Talinya ditebalkan. Kaki dan tangan Kirana berpegangan di anak tangga yang sebenarnya, di dapur, gudang bawah, dan ruang tangga. Kaki Damar menginjak batu di tebing sarang gagak, menjepit batang di akar beringin, dan menginjak anak tangga kincir malam. Sulur lembah memakai cara yang sama, tetapi belum difoto. `tangga`, `tangga_lantai`, `malam`, `sup`, `kincir`, dan `tempuran` lulus, uji hitungan juga. `tangga` sendirian 69 fps, terendah 58. Cerita utuh terakhir lulus 1.843,6 detik sebelum perubahan ini.
+Tangga tali dapur hilang di cerita malam; sekarang tampil. Talinya ditebalkan. Kaki dan tangan Kirana berpegangan di anak tangga yang sebenarnya, di dapur, gudang bawah, dan ruang tangga. Kaki Damar menginjak batu di tebing sarang gagak, menjepit batang di akar beringin, dan menginjak anak tangga kincir malam. Sulur lembah memakai cara yang sama, tetapi belum difoto. `tangga`, `tangga_lantai`, `malam`, `sup`, `kincir`, dan `tempuran` lulus, uji hitungan juga. `tangga` sendirian 69 fps, terendah 58.
+
+Tokoh juga tidak lagi berdiri di luar tepi pijakannya: `KeepFooting` di `RdtCharacters.cpp` menggeser kakinya kembali ke atas benda, kecuali pemain memang berjalan keluar. Di keranjang jemuran ia merosot sampai ke dalam.
+
+`utuh` lulus dua kali: 1.963,7 detik dengan gambar (rata-rata 73 fps, 1 persen paling lambat 51) sebelum `KeepFooting`, dan 1.844,5 detik tanpa gambar sesudahnya. Tidak ada yang jatuh keluar peta. Penarik keranjang dibuat sesudah keduanya dan diuji lewat `tangga` dan `malam`.

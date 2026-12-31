@@ -32,6 +32,7 @@
 #include "RdtSoup.h"
 #include "RdtSpring.h"
 #include "WaterGate.h"
+#include "Components/CapsuleComponent.h"
 
 namespace
 {
@@ -201,6 +202,37 @@ void FRdtAutopilot::Shot(const FString& Name)
 	{
 		Shots.Add(Name);
 		FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("UjiMiring") / Scenario + TEXT("_") + Name + TEXT(".png"), true, false);
+	}
+}
+
+void FRdtAutopilot::SpotFloating(float DeltaTime)
+{
+	const UHouseStateSubsystem* House = Game.GetWorld()->GetSubsystem<UHouseStateSubsystem>();
+	const ACharacter* Who[] = {House->Damar.Get(), House->Kirana.Get()};
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		const ACharacter* Person = Who[Index];
+		if (!Person || House->bScene || DeltaTime <= 0.0f)
+		{
+			AirTime[Index] = 0.0;
+			continue;
+		}
+		const FVector Soles = Person->GetActorLocation() - FVector(0.0, 0.0, Person->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+		const double Rate = FMath::Abs(Soles.Z - AirWas[Index]) / DeltaTime;
+		AirWas[Index] = Soles.Z;
+		FCollisionQueryParams Skip(TEXT("Melayang"), true, Person);
+		FHitResult Hit;
+		const bool bFloor = Game.GetWorld()->SweepSingleByChannel(Hit, Soles + FVector(0.0, 0.0, 30.0), Soles - FVector(0.0, 0.0, 22.0), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(14.0f), Skip)
+			|| Game.GetWorld()->SweepSingleByChannel(Hit, Soles + FVector(0.0, 0.0, 30.0), Soles - FVector(0.0, 0.0, 22.0), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(14.0f), Skip);
+		AirTime[Index] = !bFloor && Rate < 90.0 ? AirTime[Index] + DeltaTime : 0.0;
+		int32& Count = AirCount.FindOrAdd(int32(House->Beat) * 2 + Index);
+		if (AirTime[Index] > 0.6 && Total - AirSeen[Index] > 8.0 && Count < 4)
+		{
+			AirSeen[Index] = Total;
+			const FString Name = FString::Printf(TEXT("melayang_b%02d_%s%d"), int32(House->Beat), Index ? TEXT("K") : TEXT("D"), Count++);
+			UE_LOG(LogRdt, Display, TEXT("RDT_MELAYANG|%s|%s|detik %.1f"), *Name, *Soles.ToCompactString(), Total);
+			Shot(Name);
+		}
 	}
 }
 
@@ -2096,6 +2128,7 @@ void FRdtAutopilot::Play(float DeltaTime)
 	{
 		Shot(TEXT("ambang_gua"));
 	}
+	SpotFloating(DeltaTime);
 	LadderTime = Climbs->Kirana.IsValid() && Climbs->Kirana->IsOnLadder() ? LadderTime + DeltaTime : 0.0;
 	for (int32 Tick = 0; Tick < 5; ++Tick)
 	{

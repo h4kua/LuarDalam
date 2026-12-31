@@ -615,6 +615,17 @@ void ARdtStairs::ShowRoom(float DeltaTime)
 	const double Dt = FMath::Min(double(DeltaTime), 0.1);
 	Shake *= FMath::Exp(-2.6 * Dt);
 	Stand = Stands == Lamp ? EStand::Lamp : Stands == Basket ? EStand::Basket : EStand::Floor;
+	if (Stand == EStand::Basket)
+	{
+		// Keranjangnya melengkung ke tengah: yang mendarat di bibirnya merosot masuk, kecuali memang berjalan keluar.
+		AKiranaCharacter* Rider = House->Kirana.Get();
+		const FVector Off = (Basket->GetComponentLocation() - Rider->GetActorLocation()) * FVector(1.0, 1.0, 0.0);
+		const double Far = Off.Size();
+		if (Far > 20.0 && (Rider->GetLastMovementInputVector() | Off) > -0.3 * Far)
+		{
+			Rider->AddActorWorldOffset(Off / Far * FMath::Min(Far - 20.0, 170.0 * FMath::Min(Dt, 0.05)), true);
+		}
+	}
 	const double SwayNow = Sim.GetSway();
 	StandPush = Stand == EStand::Basket ? Sim.BasketSpeed : Stand == EStand::Lamp && Dt > 0.0 ? FMath::Clamp((SwayNow - SwayWas) / Dt, -60.0, 60.0) : 0.0;
 	SwayWas = SwayNow;

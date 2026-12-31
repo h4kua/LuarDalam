@@ -45,6 +45,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void PostInitializeComponents() override;
 	virtual void Tick(float DeltaTime) override;
+	void KeepFooting(float DeltaTime);
 
 	class URdtBody* GetBody() const;
 

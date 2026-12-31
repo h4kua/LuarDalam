@@ -105,9 +105,28 @@ void ARdtCharacter::Tip(double Forward, double Side)
 	PlaceBody();
 }
 
+void ARdtCharacter::KeepFooting(float DeltaTime)
+{
+	// Kapsulnya masih tertahan walau badannya sudah di luar tepi, jadi tokohnya tampak berdiri di udara. Kakinya digeser ke atas pijakannya, kecuali pemain memang berjalan keluar.
+	constexpr double Overhang = 13.0, Pace = 150.0;
+	const UCharacterMovementComponent* Movement = GetCharacterMovement();
+	const FHitResult& Floor = Movement->CurrentFloor.HitResult;
+	if (!Movement->IsMovingOnGround() || Out != EOut::None || !Movement->CurrentFloor.bBlockingHit || Floor.ImpactNormal.Z < 0.96)
+	{
+		return;
+	}
+	const FVector Back = (Floor.ImpactPoint - GetActorLocation()) * FVector(1.0, 1.0, 0.0);
+	const double Far = Back.Size();
+	if (Far > Overhang && (GetLastMovementInputVector() | Back) > -0.3 * Far)
+	{
+		AddActorWorldOffset(Back / Far * FMath::Min(Far - Overhang, Pace * FMath::Min(DeltaTime, 0.05f)), true);
+	}
+}
+
 void ARdtCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	KeepFooting(DeltaTime);
 
 	const ARdtGameMode* Game = GetWorld()->GetAuthGameMode<ARdtGameMode>();
 	const FRdtLine* Line = Game && Game->GetStory() ? Game->GetStory()->GetLine() : nullptr;

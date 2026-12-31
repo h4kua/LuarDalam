@@ -105,6 +105,10 @@ private:
 	TOptional<double> StartYaw;
 	double CameraDrift = 0.0;
 	double LadderTime = 0.0;
+	/** Memotret tokoh yang diam di udara tanpa apa pun di bawah telapaknya: Damar lalu Kirana. */
+	void SpotFloating(float DeltaTime);
+	double AirTime[2] = {0.0, 0.0}, AirSeen[2] = {-100.0, -100.0}, AirWas[2] = {0.0, 0.0};
+	TMap<int32, int32> AirCount;
 	double DoorWait = 0.0;
 	double GazeTime = 0.0;
 	bool Gaze(float DeltaTime);
